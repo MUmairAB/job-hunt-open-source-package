@@ -3,9 +3,10 @@
 Local job-search tools for finding relevant roles, explaining matches with
 evidence, preparing application drafts, and tracking applications.
 
-The project is in its foundation stage. Live job collection, model inference, the
-web dashboard, voice interaction and application handling are planned features.
-No current command submits applications.
+The project is in early development. Local posting import and search are
+available, with experimental collection from configured public ATS boards.
+Model inference, the web dashboard, voice interaction and application handling
+are planned features. No current command submits applications.
 
 ## Development setup
 
@@ -48,6 +49,37 @@ Paths inside the config are relative to that file. Omitting `data_dir` uses the
 config's own directory. Omitting `database_path` places `jobcopilot.sqlite3` inside
 `data_dir`. `jhc init` is safe to repeat and applies transactional schema
 migrations. It does not import real data.
+
+Save manually pasted posting text as UTF-8 in `data/posting.txt`, then import it:
+
+```sh
+uv run jhc import-text data/posting.txt --company "Example Company" --title "ML Engineer" --url "https://example.org/jobs/example"
+uv run jhc search Python
+```
+
+The reference URL is never fetched by `import-text`, including LinkedIn and
+Indeed links. Without a URL, employer or title, input remains a raw snapshot
+until those facts are supplied; searchable jobs require all three.
+
+For a company whose public ATS board permits access, supply its verified board
+token and employer name explicitly:
+
+```sh
+uv run jhc fetch --source lever --board your-board-token --company "Example Company"
+```
+
+Supported public sources are `greenhouse`, `lever` and `ashby`; Lever EU boards
+use `--lever-region eu`. Fetching uses bounded HTTPS requests to exact API hosts.
+Only a complete successful collection enters storage. Repeating imports preserves
+source snapshots and updates observations; older snapshots do not overwrite newer
+job facts. Normalization currently merges exact canonical URLs conservatively,
+with conflicting identities refused. Search uses literal text and opens storage
+read-only. It does not rank results or imply that a job matches the profile.
+
+Read [source conditions](docs/sources.md) and
+[transport boundaries](docs/source-transport.md) before collection. Job Bank
+network access is deferred; Adzuna and Jooble require resolved terms and local
+credentials before activation. Manually pasted text remains available.
 
 The [candidate company list](docs/company-seeds.md) contains 100 proposals for
 review. It does not establish available jobs or permission to collect postings.
