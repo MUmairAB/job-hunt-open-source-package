@@ -1,0 +1,145 @@
+"""Inspect release archives and optionally smoke-test an isolated wheel install."""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import tarfile
+import tempfile
+import venv
+import zipfile
+from pathlib import Path, PurePosixPath
+
+SOURCE_ROOTS = {
+    "src",
+    "tests",
+    "eval",
+    "docs",
+    "config",
+    "scripts",
+    "pyproject.toml",
+    "uv.lock",
+    "README.md",
+    "LICENSE",
+    "config.example.toml",
+    ".python-version",
+    ".gitignore",
+    "PKG-INFO",
+}
+SMOKE_CODE = """
+from contextlib import closing
+from pathlib import Path
+import socket
+import sys
+
+def reject_network(*arguments, **keywords):
+    raise RuntimeError('Network access is disabled during the package smoke check')
+
+socket.socket = reject_network
+from jobcopilot import __version__
+from jobcopilot.config import load_settings
+from jobcopilot.db import connect_database, migrate_database
+from jobcopilot.evaluation import validate_datasets
+from jobcopilot.runtime import BackendCapabilities, Device, select_device
+
+assert load_settings().application.mode == 'manual'
+assert not Path('data').exists()
+with closing(connect_database(Path('smoke.sqlite3'))) as connection:
+    assert migrate_database(connection) == 1
+assert validate_datasets()['model_quality_status'] == 'NOT_RUN'
+selection = select_device(Device.CPU, BackendCapabilities('smoke', (Device.CPU,)))
+assert selection.selected == Device.CPU
+assert 'torch' not in sys.modules and 'mlx' not in sys.modules
+print('Isolated wheel smoke check passed:', __version__)
+"""
+
+
+def check_source(source: Path) -> None:
+    """Reject files outside the declared source release roots."""
+    expected_prefix = source.name.removesuffix(".tar.gz")
+    with tarfile.open(source) as archive:
+        for member in archive.getmembers():
+            parts = PurePosixPath(member.name).parts
+            if (
+                len(parts) < 2
+                or parts[0] != expected_prefix
+                or parts[1] not in SOURCE_ROOTS
+                or ".." in parts
+                or any(part.startswith(".") for part in parts[2:])
+                or not member.isfile()
+            ):
+                raise ValueError(f"Unexpected source archive member: {member.name}")
+
+
+def check_wheel(wheel: Path) -> None:
+    """Verify portable package resources and restrict wheel contents."""
+    metadata_root = wheel.name.split("-", 2)
+    metadata_prefix = f"{metadata_root[0]}-{metadata_root[1]}.dist-info"
+    with zipfile.ZipFile(wheel) as archive:
+        for name in archive.namelist():
+            parts = PurePosixPath(name).parts
+            if (
+                parts[0] not in {"jobcopilot", metadata_prefix}
+                or ".." in parts
+                or any(part.startswith(".") for part in parts)
+            ):
+                raise ValueError(f"Unexpected wheel member: {name}")
+        archive.read("jobcopilot/db/migrations/001_initial.sql")
+        archive.read("jobcopilot/py.typed")
+        for name, count in (("questions", 30), ("postings", 20)):
+            document = json.loads(archive.read(f"jobcopilot/evaluation/datasets/{name}.json"))
+            if document["provenance"] != "synthetic" or len(document["items"]) != count:
+                raise ValueError("Bundled evaluation fixtures do not match the expected contract")
+        archive.read("jobcopilot/evaluation/datasets/records.json")
+
+
+def check_install(wheel: Path) -> None:
+    """Install dependencies, then execute without sockets outside the source tree."""
+    executable = shutil.which("uv")
+    if executable is None:
+        raise RuntimeError("uv is required for the isolated installation check")
+    with tempfile.TemporaryDirectory(prefix="jhc-distribution-") as directory:
+        root = Path(directory)
+        environment_path = root / "environment"
+        venv.EnvBuilder(with_pip=False).create(environment_path)
+        python_path = environment_path / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+        environment = os.environ.copy()
+        environment.pop("PYTHONPATH", None)
+        environment.pop("PYTHONHOME", None)
+        subprocess.run(
+            [executable, "pip", "install", "--python", str(python_path), str(wheel)],
+            check=True,
+            cwd=root,
+            env=environment,
+        )
+        subprocess.run(
+            [str(python_path), "-I", "-c", SMOKE_CODE], check=True, cwd=root, env=environment
+        )
+        subprocess.run(
+            [str(python_path), "-I", "-m", "jobcopilot.cli", "version"],
+            check=True,
+            cwd=root,
+            env=environment,
+        )
+
+
+def main() -> None:
+    """Check one freshly built release pair and its optional isolated installation."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dist", type=Path, default=Path("dist"))
+    parser.add_argument("--install", action="store_true")
+    options = parser.parse_args()
+    wheels = list(options.dist.glob("*.whl"))
+    sources = list(options.dist.glob("*.tar.gz"))
+    if len(wheels) != 1 or len(sources) != 1:
+        raise ValueError("Build into a clean directory containing one wheel and one source archive")
+    check_source(sources[0])
+    check_wheel(wheels[0])
+    if options.install:
+        check_install(wheels[0].resolve())
+    print("Distribution archive checks passed.")
+
+
+if __name__ == "__main__":
+    main()

@@ -27,8 +27,24 @@ dev = [
 [tool.hatch.build.targets.wheel]
 packages = ["src/jobcopilot"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"eval/datasets" = "jobcopilot/evaluation/datasets"
+
 [tool.hatch.build.targets.sdist]
-include = ["src/", "tests/", "eval/", "docs/", "pyproject.toml", "uv.lock", "README.md", "LICENSE", "config.example.toml"]
+include = [
+  "/src/**",
+  "/tests/**",
+  "/eval/**",
+  "/docs/**",
+  "/config/**",
+  "/scripts/**",
+  "/pyproject.toml",
+  "/uv.lock",
+  "/README.md",
+  "/LICENSE",
+  "/config.example.toml",
+  "/.python-version",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
