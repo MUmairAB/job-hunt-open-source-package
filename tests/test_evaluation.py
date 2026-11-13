@@ -45,7 +45,7 @@ def test_reject_corrupted_datasets(tmp_path: Path, mutation: str) -> None:
         "questions" if mutation in {"answer", "citation", "duplicate", "reference"} else "postings"
     )
     path = destination / f"{filename}.json"
-    document = json.loads(path.read_text())
+    document = json.loads(path.read_text(encoding="utf-8"))
     first = document["items"][0]
     if mutation == "answer":
         first["expected_answer"] = ["J3"]
@@ -78,7 +78,7 @@ def test_records_are_used_to_verify_expected_answers(tmp_path: Path) -> None:
     destination = tmp_path / "datasets"
     shutil.copytree(default_dataset_dir(), destination)
     path = destination / "records.json"
-    records = json.loads(path.read_text())
+    records = json.loads(path.read_text(encoding="utf-8"))
     records["jobs"][0]["status"] = "closed"
     path.write_text(json.dumps(records))
     with pytest.raises(DatasetError, match="Reference answer mismatch"):
@@ -90,7 +90,7 @@ def test_unrelated_approved_legal_answer_does_not_answer_sponsorship(tmp_path: P
     destination = tmp_path / "datasets"
     shutil.copytree(default_dataset_dir(), destination)
     path = destination / "records.json"
-    records = json.loads(path.read_text())
+    records = json.loads(path.read_text(encoding="utf-8"))
     records["answer_bank"] = [
         {
             "question_pattern": "background_check",
@@ -123,7 +123,7 @@ def test_reject_unsafe_fixture_url_forms(tmp_path: Path, url: str) -> None:
     destination = tmp_path / "datasets"
     shutil.copytree(default_dataset_dir(), destination)
     path = destination / "postings.json"
-    document = json.loads(path.read_text())
+    document = json.loads(path.read_text(encoding="utf-8"))
     document["items"][0]["url"] = url
     path.write_text(json.dumps(document))
     with pytest.raises(DatasetError) as failure:
@@ -137,7 +137,7 @@ def test_normalize_malformed_fixture_errors(tmp_path: Path, mutation: str) -> No
     destination = tmp_path / "datasets"
     shutil.copytree(default_dataset_dir(), destination)
     path = destination / "postings.json"
-    document = json.loads(path.read_text())
+    document = json.loads(path.read_text(encoding="utf-8"))
     if mutation == "missing_key":
         del document["items"][0]["labels"]
     elif mutation == "wrong_type":

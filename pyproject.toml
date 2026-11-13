@@ -67,4 +67,4 @@ quote-style = "double"
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["src/jobcopilot"]
+files = ["src/jobcopilot", "scripts"]
