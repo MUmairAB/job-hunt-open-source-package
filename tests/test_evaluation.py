@@ -20,6 +20,16 @@ def test_validate_synthetic_datasets_without_working_directory_dependency(
     assert result["agent_questions"] == 30
     assert result["extraction_postings"] == 20
     assert result["model_quality_status"] == "NOT_RUN"
+    assert result["dedupe_pairs"] == 100
+    assert result["dedupe_quality_status"] == "NOT_RUN"
+
+
+def test_all_fixture_validation_rejects_missing_dedupe_references(tmp_path: Path) -> None:
+    destination = tmp_path / "datasets"
+    shutil.copytree(default_dataset_dir(), destination)
+    (destination / "dedupe.json").unlink()
+    with pytest.raises(DatasetError, match="Malformed dataset"):
+        validate_datasets(destination)
 
 
 @pytest.mark.parametrize(

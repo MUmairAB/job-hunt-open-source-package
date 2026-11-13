@@ -195,8 +195,15 @@ def _compute(reference: dict[str, Any], records: dict[str, Any]) -> Any:
 
 def validate_datasets(dataset_dir: Path | None = None) -> dict[str, Any]:
     """Validate fixtures and normalize malformed-input errors without exposing data."""
+    from jobcopilot.evaluation.dedupe import load_dedupe_dataset
+
     try:
-        return _validate_datasets(dataset_dir)
+        report = _validate_datasets(dataset_dir)
+        root = dataset_dir if dataset_dir is not None else default_dataset_dir()
+        dedupe = load_dedupe_dataset(root / "dedupe.json")
+        report["dedupe_pairs"] = len(dedupe.pairs)
+        report["dedupe_quality_status"] = "NOT_RUN"
+        return report
     except DatasetError:
         raise
     except (KeyError, IndexError, TypeError, AttributeError, ValueError, OSError):

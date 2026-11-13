@@ -23,14 +23,18 @@ uv run ruff format --check .
 uv run mypy
 ```
 
+Dependencies are declared in `pyproject.toml`; `uv.lock` pins the development
+environment. For a standard pip installation, run `python -m pip install .`.
+
 The default test suite blocks network sockets and does not load models or require
 a GPU. Dependency installation needs network access on the first run. Optional
 live and hardware checks are explicitly marked and excluded from ordinary tests.
 
 `jhc doctor` checks configuration and reports the host platform. It does not
 probe GPU runtimes or claim that a model can execute. `jhc eval` currently
-validates 30 synthetic questions and 20 labelled synthetic postings; it reports
-model quality as `NOT_RUN`. See the [fixture rubric](eval/README.md).
+validates 30 synthetic questions, 20 labelled synthetic postings and 100 synthetic
+deduplication pairs. Model and deduplication quality remain `NOT_RUN`. See the
+[fixture rubric](eval/README.md) and [deduplication rubric](eval/dedupe.md).
 
 To create local storage, create the `data` directory, copy `config.example.toml`
 to `data/config.toml`, then run:

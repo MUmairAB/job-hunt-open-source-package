@@ -92,6 +92,9 @@ def check_wheel(wheel: Path) -> None:
             if document["provenance"] != "synthetic" or len(document["items"]) != count:
                 raise ValueError("Bundled evaluation fixtures do not match the expected contract")
         archive.read("jobcopilot/evaluation/datasets/records.json")
+        dedupe = json.loads(archive.read("jobcopilot/evaluation/datasets/dedupe.json"))
+        if dedupe["provenance"] != "synthetic" or len(dedupe["pairs"]) != 100:
+            raise ValueError("Bundled dedupe references do not match the expected contract")
 
 
 def check_install(wheel: Path) -> None:
