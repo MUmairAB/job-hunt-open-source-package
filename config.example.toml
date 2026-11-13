@@ -1,0 +1,36 @@
+# Copy to data/config.toml. Relative paths are based on this file's directory.
+# Omit data_dir to use that directory, avoiding data/data.
+# database_path defaults to data_dir/jobcopilot.sqlite3.
+
+[target]
+# Search preferences remain adjustable.
+markets = ["Canada", "Remote open to Canada"]
+roles = ["AI Engineer", "ML Engineer", "Applied Scientist"]
+seniority = ["junior", "intermediate"]
+
+[email]
+method = "mbox"
+
+[models]
+backend = "unconfigured"
+endpoint = "http://127.0.0.1:11434"
+device = "auto" # cpu, cuda, mps (PyTorch), metal (native/served), auto
+allow_cpu_fallback = false
+# Set installed local model identifiers after evaluation.
+# Local endpoints alone cannot ensure offline operation: the future adapter must
+# also disable daemon-side cloud execution and reject redirects.
+
+[voice]
+enabled = false
+language = "en"
+spoken_replies = false
+max_recording_seconds = 60
+processing_timeout_seconds = 120
+retain_audio = false
+
+[application]
+mode = "manual"
+daily_cap = 5
+score_threshold = 0.8
+allowed_domains = []
+# Auto mode configuration does not satisfy session confirmation or other gates.
