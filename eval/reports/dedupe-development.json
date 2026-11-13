@@ -1,0 +1,43 @@
+{
+  "baseline": "exact-canonical-url-v1",
+  "dataset_version": "1.0",
+  "errors": {
+    "invalid_input_records": 0,
+    "invalid_predictions": 0,
+    "missing_predictions": 0
+  },
+  "human_review_status": "NOT_REVIEWED",
+  "limitations": [
+    "Synthetic labels have not been reviewed by a human.",
+    "No fuzzy matching, embeddings, company alias resolution or model inference.",
+    "Distinct canonical URLs remain separate even when requisition IDs match.",
+    "Latency, memory and live source behavior were not measured."
+  ],
+  "method_inputs": [
+    "company",
+    "url",
+    "requisition_id"
+  ],
+  "metrics": {
+    "f1": 0.5714285714285715,
+    "false_negative": 18,
+    "false_positive": 0,
+    "invalid_predictions": 0,
+    "missing_predictions": 0,
+    "precision": 1.0,
+    "recall": 0.4,
+    "total": 60,
+    "true_negative": 30,
+    "true_positive": 12
+  },
+  "provenance": "synthetic",
+  "quality_scope": "synthetic development pairs only; no real-world or holdout claim",
+  "report_version": "1.0",
+  "settings": {
+    "dedupe_rule": "exact_canonical_url_with_identity_conflict_veto"
+  },
+  "split_counts": {
+    "development_evaluated": 60,
+    "test_evaluated": 0
+  }
+}
