@@ -1,0 +1,3010 @@
+{
+  "version": "1.0",
+  "provenance": "synthetic",
+  "review_status": "NOT_REVIEWED",
+  "reviewer_id": null,
+  "records": [
+    {
+      "record_id": "DR-001-A",
+      "group_id": "DG-001",
+      "company": "Synthetic Cedar 1 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-1.example/jobs/CEDAR-1-0",
+      "requisition_id": "CEDAR-1-0",
+      "description": "Build prediction services for synthetic project 1-0. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-001-B",
+      "group_id": "DG-001",
+      "company": "Synthetic Cedar 1 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-1.example/jobs/CEDAR-1-0?utm_source=demo&ref=feed",
+      "requisition_id": "CEDAR-1-0",
+      "description": "Build prediction services for synthetic project 1-0. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-002-A",
+      "group_id": "DG-001",
+      "company": "Synthetic Cedar 1 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-1.example/jobs/CEDAR-1-1",
+      "requisition_id": "CEDAR-1-1",
+      "description": "Build prediction services for synthetic project 1-1. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-002-B",
+      "group_id": "DG-001",
+      "company": "Synthetic Cedar 1 Labs",
+      "title": "ML Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-1.example/jobs/CEDAR-1-1",
+      "requisition_id": "CEDAR-1-1",
+      "description": "Build prediction services for synthetic project 1-1. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-003-A",
+      "group_id": "DG-001",
+      "company": "Synthetic Cedar 1 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-1.example/jobs/CEDAR-1-2",
+      "requisition_id": "CEDAR-1-2",
+      "description": "Build prediction services for synthetic project 1-2. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-003-B",
+      "group_id": "DG-001",
+      "company": "SYNTHETIC CEDAR 1 LABS, Inc.",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-1.example/jobs/CEDAR-1-2",
+      "requisition_id": "CEDAR-1-2",
+      "description": "Build prediction services for synthetic project 1-2. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-004-A",
+      "group_id": "DG-001",
+      "company": "Synthetic Cedar 1 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-1.example/jobs/CEDAR-1-3",
+      "requisition_id": "CEDAR-1-3",
+      "description": "Build prediction services for synthetic project 1-3. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-004-B",
+      "group_id": "DG-001",
+      "company": "Synthetic Cedar 1 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, Ontario, CA",
+      "url": "https://cedar-1.example/jobs/CEDAR-1-3",
+      "requisition_id": "CEDAR-1-3",
+      "description": "Build prediction services for synthetic project 1-3. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-005-A",
+      "group_id": "DG-001",
+      "company": "Synthetic Cedar 1 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-1.example/jobs/CEDAR-1-4",
+      "requisition_id": "CEDAR-1-4",
+      "description": "Build prediction services for synthetic project 1-4. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-005-B",
+      "group_id": "DG-001",
+      "company": "Synthetic Cedar 1 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://aggregator.example/postings/CEDAR-1-4",
+      "requisition_id": "CEDAR-1-4",
+      "description": "Build prediction services for synthetic project 1-4. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-006-A",
+      "group_id": "DG-001",
+      "company": "Synthetic Cedar 1 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-1.example/jobs/CEDAR-1-5",
+      "requisition_id": "CEDAR-1-5",
+      "description": "Build prediction services for synthetic project 1-5. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-006-B",
+      "group_id": "DG-001",
+      "company": "Synthetic Birch 1 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://birch-1.example/jobs/CEDAR-1-5",
+      "requisition_id": "CEDAR-1-5",
+      "description": "Build prediction services for synthetic project 1-5. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-007-A",
+      "group_id": "DG-001",
+      "company": "Synthetic Cedar 1 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-1.example/jobs/CEDAR-1-6",
+      "requisition_id": "CEDAR-1-6",
+      "description": "Build prediction services for synthetic project 1-6. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-007-B",
+      "group_id": "DG-001",
+      "company": "Synthetic Cedar 1 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Vancouver, BC, Canada",
+      "url": "https://cedar-1.example/jobs/CEDAR-1-6-v",
+      "requisition_id": "CEDAR-1-6-V",
+      "description": "Build prediction services for synthetic project 1-6. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-008-A",
+      "group_id": "DG-001",
+      "company": "Synthetic Cedar 1 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-1.example/jobs/CEDAR-1-7",
+      "requisition_id": "CEDAR-1-7",
+      "description": "Build prediction services for synthetic project 1-7. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-008-B",
+      "group_id": "DG-001",
+      "company": "Synthetic Cedar 1 Labs",
+      "title": "Applied Research Scientist",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-1.example/jobs/CEDAR-1-7-s",
+      "requisition_id": "CEDAR-1-7-S",
+      "description": "Build prediction services for synthetic project 1-7. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-009-A",
+      "group_id": "DG-001",
+      "company": "Synthetic Cedar 1 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-1.example/jobs/CEDAR-1-8",
+      "requisition_id": "CEDAR-1-8",
+      "description": "Build prediction services for synthetic project 1-8. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-009-B",
+      "group_id": "DG-001",
+      "company": "Synthetic Cedar 1 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-1.example/jobs/CEDAR-1-8-new",
+      "requisition_id": "CEDAR-1-8-NEW",
+      "description": "Build prediction services for synthetic project 1-8. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-010-A",
+      "group_id": "DG-001",
+      "company": "Synthetic Cedar 1 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-1.example/jobs/CEDAR-1-9",
+      "requisition_id": "CEDAR-1-9",
+      "description": "Build prediction services for synthetic project 1-9. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-010-B",
+      "group_id": "DG-001",
+      "company": "Synthetic Maple 1 Systems",
+      "title": "Data Platform Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-1.example/jobs/CEDAR-1-9",
+      "requisition_id": "CEDAR-1-9-OTHER",
+      "description": "Build prediction services for synthetic project 1-9. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-011-A",
+      "group_id": "DG-002",
+      "company": "Synthetic Cedar 2 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-2.example/jobs/CEDAR-2-0",
+      "requisition_id": "CEDAR-2-0",
+      "description": "Build prediction services for synthetic project 2-0. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-011-B",
+      "group_id": "DG-002",
+      "company": "Synthetic Cedar 2 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-2.example/jobs/CEDAR-2-0?utm_source=demo&ref=feed",
+      "requisition_id": "CEDAR-2-0",
+      "description": "Build prediction services for synthetic project 2-0. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-012-A",
+      "group_id": "DG-002",
+      "company": "Synthetic Cedar 2 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-2.example/jobs/CEDAR-2-1",
+      "requisition_id": "CEDAR-2-1",
+      "description": "Build prediction services for synthetic project 2-1. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-012-B",
+      "group_id": "DG-002",
+      "company": "Synthetic Cedar 2 Labs",
+      "title": "ML Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-2.example/jobs/CEDAR-2-1",
+      "requisition_id": "CEDAR-2-1",
+      "description": "Build prediction services for synthetic project 2-1. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-013-A",
+      "group_id": "DG-002",
+      "company": "Synthetic Cedar 2 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-2.example/jobs/CEDAR-2-2",
+      "requisition_id": "CEDAR-2-2",
+      "description": "Build prediction services for synthetic project 2-2. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-013-B",
+      "group_id": "DG-002",
+      "company": "SYNTHETIC CEDAR 2 LABS, Inc.",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-2.example/jobs/CEDAR-2-2",
+      "requisition_id": "CEDAR-2-2",
+      "description": "Build prediction services for synthetic project 2-2. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-014-A",
+      "group_id": "DG-002",
+      "company": "Synthetic Cedar 2 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-2.example/jobs/CEDAR-2-3",
+      "requisition_id": "CEDAR-2-3",
+      "description": "Build prediction services for synthetic project 2-3. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-014-B",
+      "group_id": "DG-002",
+      "company": "Synthetic Cedar 2 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, Ontario, CA",
+      "url": "https://cedar-2.example/jobs/CEDAR-2-3",
+      "requisition_id": "CEDAR-2-3",
+      "description": "Build prediction services for synthetic project 2-3. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-015-A",
+      "group_id": "DG-002",
+      "company": "Synthetic Cedar 2 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-2.example/jobs/CEDAR-2-4",
+      "requisition_id": "CEDAR-2-4",
+      "description": "Build prediction services for synthetic project 2-4. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-015-B",
+      "group_id": "DG-002",
+      "company": "Synthetic Cedar 2 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://aggregator.example/postings/CEDAR-2-4",
+      "requisition_id": "CEDAR-2-4",
+      "description": "Build prediction services for synthetic project 2-4. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-016-A",
+      "group_id": "DG-002",
+      "company": "Synthetic Cedar 2 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-2.example/jobs/CEDAR-2-5",
+      "requisition_id": "CEDAR-2-5",
+      "description": "Build prediction services for synthetic project 2-5. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-016-B",
+      "group_id": "DG-002",
+      "company": "Synthetic Birch 2 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://birch-2.example/jobs/CEDAR-2-5",
+      "requisition_id": "CEDAR-2-5",
+      "description": "Build prediction services for synthetic project 2-5. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-017-A",
+      "group_id": "DG-002",
+      "company": "Synthetic Cedar 2 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-2.example/jobs/CEDAR-2-6",
+      "requisition_id": "CEDAR-2-6",
+      "description": "Build prediction services for synthetic project 2-6. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-017-B",
+      "group_id": "DG-002",
+      "company": "Synthetic Cedar 2 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Vancouver, BC, Canada",
+      "url": "https://cedar-2.example/jobs/CEDAR-2-6-v",
+      "requisition_id": "CEDAR-2-6-V",
+      "description": "Build prediction services for synthetic project 2-6. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-018-A",
+      "group_id": "DG-002",
+      "company": "Synthetic Cedar 2 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-2.example/jobs/CEDAR-2-7",
+      "requisition_id": "CEDAR-2-7",
+      "description": "Build prediction services for synthetic project 2-7. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-018-B",
+      "group_id": "DG-002",
+      "company": "Synthetic Cedar 2 Labs",
+      "title": "Applied Research Scientist",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-2.example/jobs/CEDAR-2-7-s",
+      "requisition_id": "CEDAR-2-7-S",
+      "description": "Build prediction services for synthetic project 2-7. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-019-A",
+      "group_id": "DG-002",
+      "company": "Synthetic Cedar 2 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-2.example/jobs/CEDAR-2-8",
+      "requisition_id": "CEDAR-2-8",
+      "description": "Build prediction services for synthetic project 2-8. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-019-B",
+      "group_id": "DG-002",
+      "company": "Synthetic Cedar 2 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-2.example/jobs/CEDAR-2-8-new",
+      "requisition_id": "CEDAR-2-8-NEW",
+      "description": "Build prediction services for synthetic project 2-8. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-020-A",
+      "group_id": "DG-002",
+      "company": "Synthetic Cedar 2 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-2.example/jobs/CEDAR-2-9",
+      "requisition_id": "CEDAR-2-9",
+      "description": "Build prediction services for synthetic project 2-9. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-020-B",
+      "group_id": "DG-002",
+      "company": "Synthetic Maple 2 Systems",
+      "title": "Data Platform Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-2.example/jobs/CEDAR-2-9",
+      "requisition_id": "CEDAR-2-9-OTHER",
+      "description": "Build prediction services for synthetic project 2-9. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-021-A",
+      "group_id": "DG-003",
+      "company": "Synthetic Cedar 3 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-3.example/jobs/CEDAR-3-0",
+      "requisition_id": "CEDAR-3-0",
+      "description": "Build prediction services for synthetic project 3-0. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-021-B",
+      "group_id": "DG-003",
+      "company": "Synthetic Cedar 3 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-3.example/jobs/CEDAR-3-0?utm_source=demo&ref=feed",
+      "requisition_id": "CEDAR-3-0",
+      "description": "Build prediction services for synthetic project 3-0. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-022-A",
+      "group_id": "DG-003",
+      "company": "Synthetic Cedar 3 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-3.example/jobs/CEDAR-3-1",
+      "requisition_id": "CEDAR-3-1",
+      "description": "Build prediction services for synthetic project 3-1. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-022-B",
+      "group_id": "DG-003",
+      "company": "Synthetic Cedar 3 Labs",
+      "title": "ML Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-3.example/jobs/CEDAR-3-1",
+      "requisition_id": "CEDAR-3-1",
+      "description": "Build prediction services for synthetic project 3-1. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-023-A",
+      "group_id": "DG-003",
+      "company": "Synthetic Cedar 3 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-3.example/jobs/CEDAR-3-2",
+      "requisition_id": "CEDAR-3-2",
+      "description": "Build prediction services for synthetic project 3-2. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-023-B",
+      "group_id": "DG-003",
+      "company": "SYNTHETIC CEDAR 3 LABS, Inc.",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-3.example/jobs/CEDAR-3-2",
+      "requisition_id": "CEDAR-3-2",
+      "description": "Build prediction services for synthetic project 3-2. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-024-A",
+      "group_id": "DG-003",
+      "company": "Synthetic Cedar 3 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-3.example/jobs/CEDAR-3-3",
+      "requisition_id": "CEDAR-3-3",
+      "description": "Build prediction services for synthetic project 3-3. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-024-B",
+      "group_id": "DG-003",
+      "company": "Synthetic Cedar 3 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, Ontario, CA",
+      "url": "https://cedar-3.example/jobs/CEDAR-3-3",
+      "requisition_id": "CEDAR-3-3",
+      "description": "Build prediction services for synthetic project 3-3. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-025-A",
+      "group_id": "DG-003",
+      "company": "Synthetic Cedar 3 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-3.example/jobs/CEDAR-3-4",
+      "requisition_id": "CEDAR-3-4",
+      "description": "Build prediction services for synthetic project 3-4. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-025-B",
+      "group_id": "DG-003",
+      "company": "Synthetic Cedar 3 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://aggregator.example/postings/CEDAR-3-4",
+      "requisition_id": "CEDAR-3-4",
+      "description": "Build prediction services for synthetic project 3-4. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-026-A",
+      "group_id": "DG-003",
+      "company": "Synthetic Cedar 3 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-3.example/jobs/CEDAR-3-5",
+      "requisition_id": "CEDAR-3-5",
+      "description": "Build prediction services for synthetic project 3-5. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-026-B",
+      "group_id": "DG-003",
+      "company": "Synthetic Birch 3 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://birch-3.example/jobs/CEDAR-3-5",
+      "requisition_id": "CEDAR-3-5",
+      "description": "Build prediction services for synthetic project 3-5. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-027-A",
+      "group_id": "DG-003",
+      "company": "Synthetic Cedar 3 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-3.example/jobs/CEDAR-3-6",
+      "requisition_id": "CEDAR-3-6",
+      "description": "Build prediction services for synthetic project 3-6. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-027-B",
+      "group_id": "DG-003",
+      "company": "Synthetic Cedar 3 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Vancouver, BC, Canada",
+      "url": "https://cedar-3.example/jobs/CEDAR-3-6-v",
+      "requisition_id": "CEDAR-3-6-V",
+      "description": "Build prediction services for synthetic project 3-6. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-028-A",
+      "group_id": "DG-003",
+      "company": "Synthetic Cedar 3 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-3.example/jobs/CEDAR-3-7",
+      "requisition_id": "CEDAR-3-7",
+      "description": "Build prediction services for synthetic project 3-7. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-028-B",
+      "group_id": "DG-003",
+      "company": "Synthetic Cedar 3 Labs",
+      "title": "Applied Research Scientist",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-3.example/jobs/CEDAR-3-7-s",
+      "requisition_id": "CEDAR-3-7-S",
+      "description": "Build prediction services for synthetic project 3-7. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-029-A",
+      "group_id": "DG-003",
+      "company": "Synthetic Cedar 3 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-3.example/jobs/CEDAR-3-8",
+      "requisition_id": "CEDAR-3-8",
+      "description": "Build prediction services for synthetic project 3-8. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-029-B",
+      "group_id": "DG-003",
+      "company": "Synthetic Cedar 3 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-3.example/jobs/CEDAR-3-8-new",
+      "requisition_id": "CEDAR-3-8-NEW",
+      "description": "Build prediction services for synthetic project 3-8. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-030-A",
+      "group_id": "DG-003",
+      "company": "Synthetic Cedar 3 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-3.example/jobs/CEDAR-3-9",
+      "requisition_id": "CEDAR-3-9",
+      "description": "Build prediction services for synthetic project 3-9. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-030-B",
+      "group_id": "DG-003",
+      "company": "Synthetic Maple 3 Systems",
+      "title": "Data Platform Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-3.example/jobs/CEDAR-3-9",
+      "requisition_id": "CEDAR-3-9-OTHER",
+      "description": "Build prediction services for synthetic project 3-9. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-031-A",
+      "group_id": "DG-004",
+      "company": "Synthetic Cedar 4 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-4.example/jobs/CEDAR-4-0",
+      "requisition_id": "CEDAR-4-0",
+      "description": "Build prediction services for synthetic project 4-0. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-031-B",
+      "group_id": "DG-004",
+      "company": "Synthetic Cedar 4 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-4.example/jobs/CEDAR-4-0?utm_source=demo&ref=feed",
+      "requisition_id": "CEDAR-4-0",
+      "description": "Build prediction services for synthetic project 4-0. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-032-A",
+      "group_id": "DG-004",
+      "company": "Synthetic Cedar 4 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-4.example/jobs/CEDAR-4-1",
+      "requisition_id": "CEDAR-4-1",
+      "description": "Build prediction services for synthetic project 4-1. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-032-B",
+      "group_id": "DG-004",
+      "company": "Synthetic Cedar 4 Labs",
+      "title": "ML Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-4.example/jobs/CEDAR-4-1",
+      "requisition_id": "CEDAR-4-1",
+      "description": "Build prediction services for synthetic project 4-1. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-033-A",
+      "group_id": "DG-004",
+      "company": "Synthetic Cedar 4 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-4.example/jobs/CEDAR-4-2",
+      "requisition_id": "CEDAR-4-2",
+      "description": "Build prediction services for synthetic project 4-2. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-033-B",
+      "group_id": "DG-004",
+      "company": "SYNTHETIC CEDAR 4 LABS, Inc.",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-4.example/jobs/CEDAR-4-2",
+      "requisition_id": "CEDAR-4-2",
+      "description": "Build prediction services for synthetic project 4-2. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-034-A",
+      "group_id": "DG-004",
+      "company": "Synthetic Cedar 4 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-4.example/jobs/CEDAR-4-3",
+      "requisition_id": "CEDAR-4-3",
+      "description": "Build prediction services for synthetic project 4-3. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-034-B",
+      "group_id": "DG-004",
+      "company": "Synthetic Cedar 4 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, Ontario, CA",
+      "url": "https://cedar-4.example/jobs/CEDAR-4-3",
+      "requisition_id": "CEDAR-4-3",
+      "description": "Build prediction services for synthetic project 4-3. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-035-A",
+      "group_id": "DG-004",
+      "company": "Synthetic Cedar 4 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-4.example/jobs/CEDAR-4-4",
+      "requisition_id": "CEDAR-4-4",
+      "description": "Build prediction services for synthetic project 4-4. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-035-B",
+      "group_id": "DG-004",
+      "company": "Synthetic Cedar 4 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://aggregator.example/postings/CEDAR-4-4",
+      "requisition_id": "CEDAR-4-4",
+      "description": "Build prediction services for synthetic project 4-4. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-036-A",
+      "group_id": "DG-004",
+      "company": "Synthetic Cedar 4 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-4.example/jobs/CEDAR-4-5",
+      "requisition_id": "CEDAR-4-5",
+      "description": "Build prediction services for synthetic project 4-5. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-036-B",
+      "group_id": "DG-004",
+      "company": "Synthetic Birch 4 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://birch-4.example/jobs/CEDAR-4-5",
+      "requisition_id": "CEDAR-4-5",
+      "description": "Build prediction services for synthetic project 4-5. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-037-A",
+      "group_id": "DG-004",
+      "company": "Synthetic Cedar 4 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-4.example/jobs/CEDAR-4-6",
+      "requisition_id": "CEDAR-4-6",
+      "description": "Build prediction services for synthetic project 4-6. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-037-B",
+      "group_id": "DG-004",
+      "company": "Synthetic Cedar 4 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Vancouver, BC, Canada",
+      "url": "https://cedar-4.example/jobs/CEDAR-4-6-v",
+      "requisition_id": "CEDAR-4-6-V",
+      "description": "Build prediction services for synthetic project 4-6. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-038-A",
+      "group_id": "DG-004",
+      "company": "Synthetic Cedar 4 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-4.example/jobs/CEDAR-4-7",
+      "requisition_id": "CEDAR-4-7",
+      "description": "Build prediction services for synthetic project 4-7. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-038-B",
+      "group_id": "DG-004",
+      "company": "Synthetic Cedar 4 Labs",
+      "title": "Applied Research Scientist",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-4.example/jobs/CEDAR-4-7-s",
+      "requisition_id": "CEDAR-4-7-S",
+      "description": "Build prediction services for synthetic project 4-7. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-039-A",
+      "group_id": "DG-004",
+      "company": "Synthetic Cedar 4 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-4.example/jobs/CEDAR-4-8",
+      "requisition_id": "CEDAR-4-8",
+      "description": "Build prediction services for synthetic project 4-8. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-039-B",
+      "group_id": "DG-004",
+      "company": "Synthetic Cedar 4 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-4.example/jobs/CEDAR-4-8-new",
+      "requisition_id": "CEDAR-4-8-NEW",
+      "description": "Build prediction services for synthetic project 4-8. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-040-A",
+      "group_id": "DG-004",
+      "company": "Synthetic Cedar 4 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-4.example/jobs/CEDAR-4-9",
+      "requisition_id": "CEDAR-4-9",
+      "description": "Build prediction services for synthetic project 4-9. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-040-B",
+      "group_id": "DG-004",
+      "company": "Synthetic Maple 4 Systems",
+      "title": "Data Platform Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-4.example/jobs/CEDAR-4-9",
+      "requisition_id": "CEDAR-4-9-OTHER",
+      "description": "Build prediction services for synthetic project 4-9. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-041-A",
+      "group_id": "DG-005",
+      "company": "Synthetic Cedar 5 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-5.example/jobs/CEDAR-5-0",
+      "requisition_id": "CEDAR-5-0",
+      "description": "Build prediction services for synthetic project 5-0. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-041-B",
+      "group_id": "DG-005",
+      "company": "Synthetic Cedar 5 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-5.example/jobs/CEDAR-5-0?utm_source=demo&ref=feed",
+      "requisition_id": "CEDAR-5-0",
+      "description": "Build prediction services for synthetic project 5-0. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-042-A",
+      "group_id": "DG-005",
+      "company": "Synthetic Cedar 5 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-5.example/jobs/CEDAR-5-1",
+      "requisition_id": "CEDAR-5-1",
+      "description": "Build prediction services for synthetic project 5-1. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-042-B",
+      "group_id": "DG-005",
+      "company": "Synthetic Cedar 5 Labs",
+      "title": "ML Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-5.example/jobs/CEDAR-5-1",
+      "requisition_id": "CEDAR-5-1",
+      "description": "Build prediction services for synthetic project 5-1. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-043-A",
+      "group_id": "DG-005",
+      "company": "Synthetic Cedar 5 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-5.example/jobs/CEDAR-5-2",
+      "requisition_id": "CEDAR-5-2",
+      "description": "Build prediction services for synthetic project 5-2. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-043-B",
+      "group_id": "DG-005",
+      "company": "SYNTHETIC CEDAR 5 LABS, Inc.",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-5.example/jobs/CEDAR-5-2",
+      "requisition_id": "CEDAR-5-2",
+      "description": "Build prediction services for synthetic project 5-2. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-044-A",
+      "group_id": "DG-005",
+      "company": "Synthetic Cedar 5 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-5.example/jobs/CEDAR-5-3",
+      "requisition_id": "CEDAR-5-3",
+      "description": "Build prediction services for synthetic project 5-3. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-044-B",
+      "group_id": "DG-005",
+      "company": "Synthetic Cedar 5 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, Ontario, CA",
+      "url": "https://cedar-5.example/jobs/CEDAR-5-3",
+      "requisition_id": "CEDAR-5-3",
+      "description": "Build prediction services for synthetic project 5-3. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-045-A",
+      "group_id": "DG-005",
+      "company": "Synthetic Cedar 5 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-5.example/jobs/CEDAR-5-4",
+      "requisition_id": "CEDAR-5-4",
+      "description": "Build prediction services for synthetic project 5-4. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-045-B",
+      "group_id": "DG-005",
+      "company": "Synthetic Cedar 5 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://aggregator.example/postings/CEDAR-5-4",
+      "requisition_id": "CEDAR-5-4",
+      "description": "Build prediction services for synthetic project 5-4. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-046-A",
+      "group_id": "DG-005",
+      "company": "Synthetic Cedar 5 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-5.example/jobs/CEDAR-5-5",
+      "requisition_id": "CEDAR-5-5",
+      "description": "Build prediction services for synthetic project 5-5. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-046-B",
+      "group_id": "DG-005",
+      "company": "Synthetic Birch 5 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://birch-5.example/jobs/CEDAR-5-5",
+      "requisition_id": "CEDAR-5-5",
+      "description": "Build prediction services for synthetic project 5-5. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-047-A",
+      "group_id": "DG-005",
+      "company": "Synthetic Cedar 5 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-5.example/jobs/CEDAR-5-6",
+      "requisition_id": "CEDAR-5-6",
+      "description": "Build prediction services for synthetic project 5-6. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-047-B",
+      "group_id": "DG-005",
+      "company": "Synthetic Cedar 5 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Vancouver, BC, Canada",
+      "url": "https://cedar-5.example/jobs/CEDAR-5-6-v",
+      "requisition_id": "CEDAR-5-6-V",
+      "description": "Build prediction services for synthetic project 5-6. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-048-A",
+      "group_id": "DG-005",
+      "company": "Synthetic Cedar 5 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-5.example/jobs/CEDAR-5-7",
+      "requisition_id": "CEDAR-5-7",
+      "description": "Build prediction services for synthetic project 5-7. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-048-B",
+      "group_id": "DG-005",
+      "company": "Synthetic Cedar 5 Labs",
+      "title": "Applied Research Scientist",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-5.example/jobs/CEDAR-5-7-s",
+      "requisition_id": "CEDAR-5-7-S",
+      "description": "Build prediction services for synthetic project 5-7. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-049-A",
+      "group_id": "DG-005",
+      "company": "Synthetic Cedar 5 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-5.example/jobs/CEDAR-5-8",
+      "requisition_id": "CEDAR-5-8",
+      "description": "Build prediction services for synthetic project 5-8. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-049-B",
+      "group_id": "DG-005",
+      "company": "Synthetic Cedar 5 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-5.example/jobs/CEDAR-5-8-new",
+      "requisition_id": "CEDAR-5-8-NEW",
+      "description": "Build prediction services for synthetic project 5-8. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-050-A",
+      "group_id": "DG-005",
+      "company": "Synthetic Cedar 5 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-5.example/jobs/CEDAR-5-9",
+      "requisition_id": "CEDAR-5-9",
+      "description": "Build prediction services for synthetic project 5-9. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-050-B",
+      "group_id": "DG-005",
+      "company": "Synthetic Maple 5 Systems",
+      "title": "Data Platform Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-5.example/jobs/CEDAR-5-9",
+      "requisition_id": "CEDAR-5-9-OTHER",
+      "description": "Build prediction services for synthetic project 5-9. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-051-A",
+      "group_id": "DG-006",
+      "company": "Synthetic Cedar 6 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-6.example/jobs/CEDAR-6-0",
+      "requisition_id": "CEDAR-6-0",
+      "description": "Build prediction services for synthetic project 6-0. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-051-B",
+      "group_id": "DG-006",
+      "company": "Synthetic Cedar 6 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-6.example/jobs/CEDAR-6-0?utm_source=demo&ref=feed",
+      "requisition_id": "CEDAR-6-0",
+      "description": "Build prediction services for synthetic project 6-0. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-052-A",
+      "group_id": "DG-006",
+      "company": "Synthetic Cedar 6 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-6.example/jobs/CEDAR-6-1",
+      "requisition_id": "CEDAR-6-1",
+      "description": "Build prediction services for synthetic project 6-1. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-052-B",
+      "group_id": "DG-006",
+      "company": "Synthetic Cedar 6 Labs",
+      "title": "ML Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-6.example/jobs/CEDAR-6-1",
+      "requisition_id": "CEDAR-6-1",
+      "description": "Build prediction services for synthetic project 6-1. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-053-A",
+      "group_id": "DG-006",
+      "company": "Synthetic Cedar 6 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-6.example/jobs/CEDAR-6-2",
+      "requisition_id": "CEDAR-6-2",
+      "description": "Build prediction services for synthetic project 6-2. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-053-B",
+      "group_id": "DG-006",
+      "company": "SYNTHETIC CEDAR 6 LABS, Inc.",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-6.example/jobs/CEDAR-6-2",
+      "requisition_id": "CEDAR-6-2",
+      "description": "Build prediction services for synthetic project 6-2. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-054-A",
+      "group_id": "DG-006",
+      "company": "Synthetic Cedar 6 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-6.example/jobs/CEDAR-6-3",
+      "requisition_id": "CEDAR-6-3",
+      "description": "Build prediction services for synthetic project 6-3. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-054-B",
+      "group_id": "DG-006",
+      "company": "Synthetic Cedar 6 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, Ontario, CA",
+      "url": "https://cedar-6.example/jobs/CEDAR-6-3",
+      "requisition_id": "CEDAR-6-3",
+      "description": "Build prediction services for synthetic project 6-3. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-055-A",
+      "group_id": "DG-006",
+      "company": "Synthetic Cedar 6 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-6.example/jobs/CEDAR-6-4",
+      "requisition_id": "CEDAR-6-4",
+      "description": "Build prediction services for synthetic project 6-4. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-055-B",
+      "group_id": "DG-006",
+      "company": "Synthetic Cedar 6 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://aggregator.example/postings/CEDAR-6-4",
+      "requisition_id": "CEDAR-6-4",
+      "description": "Build prediction services for synthetic project 6-4. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-056-A",
+      "group_id": "DG-006",
+      "company": "Synthetic Cedar 6 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-6.example/jobs/CEDAR-6-5",
+      "requisition_id": "CEDAR-6-5",
+      "description": "Build prediction services for synthetic project 6-5. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-056-B",
+      "group_id": "DG-006",
+      "company": "Synthetic Birch 6 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://birch-6.example/jobs/CEDAR-6-5",
+      "requisition_id": "CEDAR-6-5",
+      "description": "Build prediction services for synthetic project 6-5. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-057-A",
+      "group_id": "DG-006",
+      "company": "Synthetic Cedar 6 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-6.example/jobs/CEDAR-6-6",
+      "requisition_id": "CEDAR-6-6",
+      "description": "Build prediction services for synthetic project 6-6. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-057-B",
+      "group_id": "DG-006",
+      "company": "Synthetic Cedar 6 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Vancouver, BC, Canada",
+      "url": "https://cedar-6.example/jobs/CEDAR-6-6-v",
+      "requisition_id": "CEDAR-6-6-V",
+      "description": "Build prediction services for synthetic project 6-6. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-058-A",
+      "group_id": "DG-006",
+      "company": "Synthetic Cedar 6 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-6.example/jobs/CEDAR-6-7",
+      "requisition_id": "CEDAR-6-7",
+      "description": "Build prediction services for synthetic project 6-7. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-058-B",
+      "group_id": "DG-006",
+      "company": "Synthetic Cedar 6 Labs",
+      "title": "Applied Research Scientist",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-6.example/jobs/CEDAR-6-7-s",
+      "requisition_id": "CEDAR-6-7-S",
+      "description": "Build prediction services for synthetic project 6-7. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-059-A",
+      "group_id": "DG-006",
+      "company": "Synthetic Cedar 6 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-6.example/jobs/CEDAR-6-8",
+      "requisition_id": "CEDAR-6-8",
+      "description": "Build prediction services for synthetic project 6-8. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-059-B",
+      "group_id": "DG-006",
+      "company": "Synthetic Cedar 6 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-6.example/jobs/CEDAR-6-8-new",
+      "requisition_id": "CEDAR-6-8-NEW",
+      "description": "Build prediction services for synthetic project 6-8. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-060-A",
+      "group_id": "DG-006",
+      "company": "Synthetic Cedar 6 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-6.example/jobs/CEDAR-6-9",
+      "requisition_id": "CEDAR-6-9",
+      "description": "Build prediction services for synthetic project 6-9. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-060-B",
+      "group_id": "DG-006",
+      "company": "Synthetic Maple 6 Systems",
+      "title": "Data Platform Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-6.example/jobs/CEDAR-6-9",
+      "requisition_id": "CEDAR-6-9-OTHER",
+      "description": "Build prediction services for synthetic project 6-9. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-061-A",
+      "group_id": "DG-007",
+      "company": "Synthetic Cedar 7 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-7.example/jobs/CEDAR-7-0",
+      "requisition_id": "CEDAR-7-0",
+      "description": "Build prediction services for synthetic project 7-0. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-061-B",
+      "group_id": "DG-007",
+      "company": "Synthetic Cedar 7 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-7.example/jobs/CEDAR-7-0?utm_source=demo&ref=feed",
+      "requisition_id": "CEDAR-7-0",
+      "description": "Build prediction services for synthetic project 7-0. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-062-A",
+      "group_id": "DG-007",
+      "company": "Synthetic Cedar 7 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-7.example/jobs/CEDAR-7-1",
+      "requisition_id": "CEDAR-7-1",
+      "description": "Build prediction services for synthetic project 7-1. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-062-B",
+      "group_id": "DG-007",
+      "company": "Synthetic Cedar 7 Labs",
+      "title": "ML Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-7.example/jobs/CEDAR-7-1",
+      "requisition_id": "CEDAR-7-1",
+      "description": "Build prediction services for synthetic project 7-1. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-063-A",
+      "group_id": "DG-007",
+      "company": "Synthetic Cedar 7 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-7.example/jobs/CEDAR-7-2",
+      "requisition_id": "CEDAR-7-2",
+      "description": "Build prediction services for synthetic project 7-2. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-063-B",
+      "group_id": "DG-007",
+      "company": "SYNTHETIC CEDAR 7 LABS, Inc.",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-7.example/jobs/CEDAR-7-2",
+      "requisition_id": "CEDAR-7-2",
+      "description": "Build prediction services for synthetic project 7-2. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-064-A",
+      "group_id": "DG-007",
+      "company": "Synthetic Cedar 7 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-7.example/jobs/CEDAR-7-3",
+      "requisition_id": "CEDAR-7-3",
+      "description": "Build prediction services for synthetic project 7-3. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-064-B",
+      "group_id": "DG-007",
+      "company": "Synthetic Cedar 7 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, Ontario, CA",
+      "url": "https://cedar-7.example/jobs/CEDAR-7-3",
+      "requisition_id": "CEDAR-7-3",
+      "description": "Build prediction services for synthetic project 7-3. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-065-A",
+      "group_id": "DG-007",
+      "company": "Synthetic Cedar 7 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-7.example/jobs/CEDAR-7-4",
+      "requisition_id": "CEDAR-7-4",
+      "description": "Build prediction services for synthetic project 7-4. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-065-B",
+      "group_id": "DG-007",
+      "company": "Synthetic Cedar 7 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://aggregator.example/postings/CEDAR-7-4",
+      "requisition_id": "CEDAR-7-4",
+      "description": "Build prediction services for synthetic project 7-4. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-066-A",
+      "group_id": "DG-007",
+      "company": "Synthetic Cedar 7 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-7.example/jobs/CEDAR-7-5",
+      "requisition_id": "CEDAR-7-5",
+      "description": "Build prediction services for synthetic project 7-5. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-066-B",
+      "group_id": "DG-007",
+      "company": "Synthetic Birch 7 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://birch-7.example/jobs/CEDAR-7-5",
+      "requisition_id": "CEDAR-7-5",
+      "description": "Build prediction services for synthetic project 7-5. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-067-A",
+      "group_id": "DG-007",
+      "company": "Synthetic Cedar 7 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-7.example/jobs/CEDAR-7-6",
+      "requisition_id": "CEDAR-7-6",
+      "description": "Build prediction services for synthetic project 7-6. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-067-B",
+      "group_id": "DG-007",
+      "company": "Synthetic Cedar 7 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Vancouver, BC, Canada",
+      "url": "https://cedar-7.example/jobs/CEDAR-7-6-v",
+      "requisition_id": "CEDAR-7-6-V",
+      "description": "Build prediction services for synthetic project 7-6. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-068-A",
+      "group_id": "DG-007",
+      "company": "Synthetic Cedar 7 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-7.example/jobs/CEDAR-7-7",
+      "requisition_id": "CEDAR-7-7",
+      "description": "Build prediction services for synthetic project 7-7. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-068-B",
+      "group_id": "DG-007",
+      "company": "Synthetic Cedar 7 Labs",
+      "title": "Applied Research Scientist",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-7.example/jobs/CEDAR-7-7-s",
+      "requisition_id": "CEDAR-7-7-S",
+      "description": "Build prediction services for synthetic project 7-7. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-069-A",
+      "group_id": "DG-007",
+      "company": "Synthetic Cedar 7 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-7.example/jobs/CEDAR-7-8",
+      "requisition_id": "CEDAR-7-8",
+      "description": "Build prediction services for synthetic project 7-8. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-069-B",
+      "group_id": "DG-007",
+      "company": "Synthetic Cedar 7 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-7.example/jobs/CEDAR-7-8-new",
+      "requisition_id": "CEDAR-7-8-NEW",
+      "description": "Build prediction services for synthetic project 7-8. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-070-A",
+      "group_id": "DG-007",
+      "company": "Synthetic Cedar 7 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-7.example/jobs/CEDAR-7-9",
+      "requisition_id": "CEDAR-7-9",
+      "description": "Build prediction services for synthetic project 7-9. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-070-B",
+      "group_id": "DG-007",
+      "company": "Synthetic Maple 7 Systems",
+      "title": "Data Platform Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-7.example/jobs/CEDAR-7-9",
+      "requisition_id": "CEDAR-7-9-OTHER",
+      "description": "Build prediction services for synthetic project 7-9. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-071-A",
+      "group_id": "DG-008",
+      "company": "Synthetic Cedar 8 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-8.example/jobs/CEDAR-8-0",
+      "requisition_id": "CEDAR-8-0",
+      "description": "Build prediction services for synthetic project 8-0. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-071-B",
+      "group_id": "DG-008",
+      "company": "Synthetic Cedar 8 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-8.example/jobs/CEDAR-8-0?utm_source=demo&ref=feed",
+      "requisition_id": "CEDAR-8-0",
+      "description": "Build prediction services for synthetic project 8-0. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-072-A",
+      "group_id": "DG-008",
+      "company": "Synthetic Cedar 8 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-8.example/jobs/CEDAR-8-1",
+      "requisition_id": "CEDAR-8-1",
+      "description": "Build prediction services for synthetic project 8-1. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-072-B",
+      "group_id": "DG-008",
+      "company": "Synthetic Cedar 8 Labs",
+      "title": "ML Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-8.example/jobs/CEDAR-8-1",
+      "requisition_id": "CEDAR-8-1",
+      "description": "Build prediction services for synthetic project 8-1. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-073-A",
+      "group_id": "DG-008",
+      "company": "Synthetic Cedar 8 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-8.example/jobs/CEDAR-8-2",
+      "requisition_id": "CEDAR-8-2",
+      "description": "Build prediction services for synthetic project 8-2. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-073-B",
+      "group_id": "DG-008",
+      "company": "SYNTHETIC CEDAR 8 LABS, Inc.",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-8.example/jobs/CEDAR-8-2",
+      "requisition_id": "CEDAR-8-2",
+      "description": "Build prediction services for synthetic project 8-2. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-074-A",
+      "group_id": "DG-008",
+      "company": "Synthetic Cedar 8 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-8.example/jobs/CEDAR-8-3",
+      "requisition_id": "CEDAR-8-3",
+      "description": "Build prediction services for synthetic project 8-3. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-074-B",
+      "group_id": "DG-008",
+      "company": "Synthetic Cedar 8 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, Ontario, CA",
+      "url": "https://cedar-8.example/jobs/CEDAR-8-3",
+      "requisition_id": "CEDAR-8-3",
+      "description": "Build prediction services for synthetic project 8-3. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-075-A",
+      "group_id": "DG-008",
+      "company": "Synthetic Cedar 8 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-8.example/jobs/CEDAR-8-4",
+      "requisition_id": "CEDAR-8-4",
+      "description": "Build prediction services for synthetic project 8-4. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-075-B",
+      "group_id": "DG-008",
+      "company": "Synthetic Cedar 8 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://aggregator.example/postings/CEDAR-8-4",
+      "requisition_id": "CEDAR-8-4",
+      "description": "Build prediction services for synthetic project 8-4. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-076-A",
+      "group_id": "DG-008",
+      "company": "Synthetic Cedar 8 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-8.example/jobs/CEDAR-8-5",
+      "requisition_id": "CEDAR-8-5",
+      "description": "Build prediction services for synthetic project 8-5. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-076-B",
+      "group_id": "DG-008",
+      "company": "Synthetic Birch 8 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://birch-8.example/jobs/CEDAR-8-5",
+      "requisition_id": "CEDAR-8-5",
+      "description": "Build prediction services for synthetic project 8-5. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-077-A",
+      "group_id": "DG-008",
+      "company": "Synthetic Cedar 8 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-8.example/jobs/CEDAR-8-6",
+      "requisition_id": "CEDAR-8-6",
+      "description": "Build prediction services for synthetic project 8-6. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-077-B",
+      "group_id": "DG-008",
+      "company": "Synthetic Cedar 8 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Vancouver, BC, Canada",
+      "url": "https://cedar-8.example/jobs/CEDAR-8-6-v",
+      "requisition_id": "CEDAR-8-6-V",
+      "description": "Build prediction services for synthetic project 8-6. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-078-A",
+      "group_id": "DG-008",
+      "company": "Synthetic Cedar 8 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-8.example/jobs/CEDAR-8-7",
+      "requisition_id": "CEDAR-8-7",
+      "description": "Build prediction services for synthetic project 8-7. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-078-B",
+      "group_id": "DG-008",
+      "company": "Synthetic Cedar 8 Labs",
+      "title": "Applied Research Scientist",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-8.example/jobs/CEDAR-8-7-s",
+      "requisition_id": "CEDAR-8-7-S",
+      "description": "Build prediction services for synthetic project 8-7. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-079-A",
+      "group_id": "DG-008",
+      "company": "Synthetic Cedar 8 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-8.example/jobs/CEDAR-8-8",
+      "requisition_id": "CEDAR-8-8",
+      "description": "Build prediction services for synthetic project 8-8. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-079-B",
+      "group_id": "DG-008",
+      "company": "Synthetic Cedar 8 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-8.example/jobs/CEDAR-8-8-new",
+      "requisition_id": "CEDAR-8-8-NEW",
+      "description": "Build prediction services for synthetic project 8-8. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-080-A",
+      "group_id": "DG-008",
+      "company": "Synthetic Cedar 8 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-8.example/jobs/CEDAR-8-9",
+      "requisition_id": "CEDAR-8-9",
+      "description": "Build prediction services for synthetic project 8-9. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-080-B",
+      "group_id": "DG-008",
+      "company": "Synthetic Maple 8 Systems",
+      "title": "Data Platform Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-8.example/jobs/CEDAR-8-9",
+      "requisition_id": "CEDAR-8-9-OTHER",
+      "description": "Build prediction services for synthetic project 8-9. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-081-A",
+      "group_id": "DG-009",
+      "company": "Synthetic Cedar 9 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-9.example/jobs/CEDAR-9-0",
+      "requisition_id": "CEDAR-9-0",
+      "description": "Build prediction services for synthetic project 9-0. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-081-B",
+      "group_id": "DG-009",
+      "company": "Synthetic Cedar 9 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-9.example/jobs/CEDAR-9-0?utm_source=demo&ref=feed",
+      "requisition_id": "CEDAR-9-0",
+      "description": "Build prediction services for synthetic project 9-0. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-082-A",
+      "group_id": "DG-009",
+      "company": "Synthetic Cedar 9 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-9.example/jobs/CEDAR-9-1",
+      "requisition_id": "CEDAR-9-1",
+      "description": "Build prediction services for synthetic project 9-1. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-082-B",
+      "group_id": "DG-009",
+      "company": "Synthetic Cedar 9 Labs",
+      "title": "ML Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-9.example/jobs/CEDAR-9-1",
+      "requisition_id": "CEDAR-9-1",
+      "description": "Build prediction services for synthetic project 9-1. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-083-A",
+      "group_id": "DG-009",
+      "company": "Synthetic Cedar 9 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-9.example/jobs/CEDAR-9-2",
+      "requisition_id": "CEDAR-9-2",
+      "description": "Build prediction services for synthetic project 9-2. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-083-B",
+      "group_id": "DG-009",
+      "company": "SYNTHETIC CEDAR 9 LABS, Inc.",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-9.example/jobs/CEDAR-9-2",
+      "requisition_id": "CEDAR-9-2",
+      "description": "Build prediction services for synthetic project 9-2. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-084-A",
+      "group_id": "DG-009",
+      "company": "Synthetic Cedar 9 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-9.example/jobs/CEDAR-9-3",
+      "requisition_id": "CEDAR-9-3",
+      "description": "Build prediction services for synthetic project 9-3. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-084-B",
+      "group_id": "DG-009",
+      "company": "Synthetic Cedar 9 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, Ontario, CA",
+      "url": "https://cedar-9.example/jobs/CEDAR-9-3",
+      "requisition_id": "CEDAR-9-3",
+      "description": "Build prediction services for synthetic project 9-3. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-085-A",
+      "group_id": "DG-009",
+      "company": "Synthetic Cedar 9 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-9.example/jobs/CEDAR-9-4",
+      "requisition_id": "CEDAR-9-4",
+      "description": "Build prediction services for synthetic project 9-4. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-085-B",
+      "group_id": "DG-009",
+      "company": "Synthetic Cedar 9 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://aggregator.example/postings/CEDAR-9-4",
+      "requisition_id": "CEDAR-9-4",
+      "description": "Build prediction services for synthetic project 9-4. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-086-A",
+      "group_id": "DG-009",
+      "company": "Synthetic Cedar 9 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-9.example/jobs/CEDAR-9-5",
+      "requisition_id": "CEDAR-9-5",
+      "description": "Build prediction services for synthetic project 9-5. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-086-B",
+      "group_id": "DG-009",
+      "company": "Synthetic Birch 9 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://birch-9.example/jobs/CEDAR-9-5",
+      "requisition_id": "CEDAR-9-5",
+      "description": "Build prediction services for synthetic project 9-5. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-087-A",
+      "group_id": "DG-009",
+      "company": "Synthetic Cedar 9 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-9.example/jobs/CEDAR-9-6",
+      "requisition_id": "CEDAR-9-6",
+      "description": "Build prediction services for synthetic project 9-6. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-087-B",
+      "group_id": "DG-009",
+      "company": "Synthetic Cedar 9 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Vancouver, BC, Canada",
+      "url": "https://cedar-9.example/jobs/CEDAR-9-6-v",
+      "requisition_id": "CEDAR-9-6-V",
+      "description": "Build prediction services for synthetic project 9-6. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-088-A",
+      "group_id": "DG-009",
+      "company": "Synthetic Cedar 9 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-9.example/jobs/CEDAR-9-7",
+      "requisition_id": "CEDAR-9-7",
+      "description": "Build prediction services for synthetic project 9-7. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-088-B",
+      "group_id": "DG-009",
+      "company": "Synthetic Cedar 9 Labs",
+      "title": "Applied Research Scientist",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-9.example/jobs/CEDAR-9-7-s",
+      "requisition_id": "CEDAR-9-7-S",
+      "description": "Build prediction services for synthetic project 9-7. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-089-A",
+      "group_id": "DG-009",
+      "company": "Synthetic Cedar 9 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-9.example/jobs/CEDAR-9-8",
+      "requisition_id": "CEDAR-9-8",
+      "description": "Build prediction services for synthetic project 9-8. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-089-B",
+      "group_id": "DG-009",
+      "company": "Synthetic Cedar 9 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-9.example/jobs/CEDAR-9-8-new",
+      "requisition_id": "CEDAR-9-8-NEW",
+      "description": "Build prediction services for synthetic project 9-8. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-090-A",
+      "group_id": "DG-009",
+      "company": "Synthetic Cedar 9 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-9.example/jobs/CEDAR-9-9",
+      "requisition_id": "CEDAR-9-9",
+      "description": "Build prediction services for synthetic project 9-9. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-090-B",
+      "group_id": "DG-009",
+      "company": "Synthetic Maple 9 Systems",
+      "title": "Data Platform Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-9.example/jobs/CEDAR-9-9",
+      "requisition_id": "CEDAR-9-9-OTHER",
+      "description": "Build prediction services for synthetic project 9-9. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-091-A",
+      "group_id": "DG-010",
+      "company": "Synthetic Cedar 10 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-10.example/jobs/CEDAR-10-0",
+      "requisition_id": "CEDAR-10-0",
+      "description": "Build prediction services for synthetic project 10-0. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-091-B",
+      "group_id": "DG-010",
+      "company": "Synthetic Cedar 10 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-10.example/jobs/CEDAR-10-0?utm_source=demo&ref=feed",
+      "requisition_id": "CEDAR-10-0",
+      "description": "Build prediction services for synthetic project 10-0. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-092-A",
+      "group_id": "DG-010",
+      "company": "Synthetic Cedar 10 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-10.example/jobs/CEDAR-10-1",
+      "requisition_id": "CEDAR-10-1",
+      "description": "Build prediction services for synthetic project 10-1. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-092-B",
+      "group_id": "DG-010",
+      "company": "Synthetic Cedar 10 Labs",
+      "title": "ML Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-10.example/jobs/CEDAR-10-1",
+      "requisition_id": "CEDAR-10-1",
+      "description": "Build prediction services for synthetic project 10-1. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-093-A",
+      "group_id": "DG-010",
+      "company": "Synthetic Cedar 10 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-10.example/jobs/CEDAR-10-2",
+      "requisition_id": "CEDAR-10-2",
+      "description": "Build prediction services for synthetic project 10-2. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-093-B",
+      "group_id": "DG-010",
+      "company": "SYNTHETIC CEDAR 10 LABS, Inc.",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-10.example/jobs/CEDAR-10-2",
+      "requisition_id": "CEDAR-10-2",
+      "description": "Build prediction services for synthetic project 10-2. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-094-A",
+      "group_id": "DG-010",
+      "company": "Synthetic Cedar 10 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-10.example/jobs/CEDAR-10-3",
+      "requisition_id": "CEDAR-10-3",
+      "description": "Build prediction services for synthetic project 10-3. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-094-B",
+      "group_id": "DG-010",
+      "company": "Synthetic Cedar 10 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, Ontario, CA",
+      "url": "https://cedar-10.example/jobs/CEDAR-10-3",
+      "requisition_id": "CEDAR-10-3",
+      "description": "Build prediction services for synthetic project 10-3. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-095-A",
+      "group_id": "DG-010",
+      "company": "Synthetic Cedar 10 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-10.example/jobs/CEDAR-10-4",
+      "requisition_id": "CEDAR-10-4",
+      "description": "Build prediction services for synthetic project 10-4. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-095-B",
+      "group_id": "DG-010",
+      "company": "Synthetic Cedar 10 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://aggregator.example/postings/CEDAR-10-4",
+      "requisition_id": "CEDAR-10-4",
+      "description": "Build prediction services for synthetic project 10-4. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-096-A",
+      "group_id": "DG-010",
+      "company": "Synthetic Cedar 10 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-10.example/jobs/CEDAR-10-5",
+      "requisition_id": "CEDAR-10-5",
+      "description": "Build prediction services for synthetic project 10-5. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-096-B",
+      "group_id": "DG-010",
+      "company": "Synthetic Birch 10 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://birch-10.example/jobs/CEDAR-10-5",
+      "requisition_id": "CEDAR-10-5",
+      "description": "Build prediction services for synthetic project 10-5. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-097-A",
+      "group_id": "DG-010",
+      "company": "Synthetic Cedar 10 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-10.example/jobs/CEDAR-10-6",
+      "requisition_id": "CEDAR-10-6",
+      "description": "Build prediction services for synthetic project 10-6. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-097-B",
+      "group_id": "DG-010",
+      "company": "Synthetic Cedar 10 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Vancouver, BC, Canada",
+      "url": "https://cedar-10.example/jobs/CEDAR-10-6-v",
+      "requisition_id": "CEDAR-10-6-V",
+      "description": "Build prediction services for synthetic project 10-6. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-098-A",
+      "group_id": "DG-010",
+      "company": "Synthetic Cedar 10 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-10.example/jobs/CEDAR-10-7",
+      "requisition_id": "CEDAR-10-7",
+      "description": "Build prediction services for synthetic project 10-7. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-098-B",
+      "group_id": "DG-010",
+      "company": "Synthetic Cedar 10 Labs",
+      "title": "Applied Research Scientist",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-10.example/jobs/CEDAR-10-7-s",
+      "requisition_id": "CEDAR-10-7-S",
+      "description": "Build prediction services for synthetic project 10-7. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-099-A",
+      "group_id": "DG-010",
+      "company": "Synthetic Cedar 10 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-10.example/jobs/CEDAR-10-8",
+      "requisition_id": "CEDAR-10-8",
+      "description": "Build prediction services for synthetic project 10-8. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-099-B",
+      "group_id": "DG-010",
+      "company": "Synthetic Cedar 10 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-10.example/jobs/CEDAR-10-8-new",
+      "requisition_id": "CEDAR-10-8-NEW",
+      "description": "Build prediction services for synthetic project 10-8. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-100-A",
+      "group_id": "DG-010",
+      "company": "Synthetic Cedar 10 Labs",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-10.example/jobs/CEDAR-10-9",
+      "requisition_id": "CEDAR-10-9",
+      "description": "Build prediction services for synthetic project 10-9. Python and model deployment required."
+    },
+    {
+      "record_id": "DR-100-B",
+      "group_id": "DG-010",
+      "company": "Synthetic Maple 10 Systems",
+      "title": "Data Platform Engineer",
+      "location": "Toronto, ON, Canada",
+      "url": "https://cedar-10.example/jobs/CEDAR-10-9",
+      "requisition_id": "CEDAR-10-9-OTHER",
+      "description": "Build prediction services for synthetic project 10-9. Python and model deployment required."
+    }
+  ],
+  "pairs": [
+    {
+      "pair_id": "DP-001",
+      "group_id": "DG-001",
+      "split": "development",
+      "left_record_id": "DR-001-A",
+      "right_record_id": "DR-001-B",
+      "duplicate": true,
+      "scenario": "tracking_url",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-002",
+      "group_id": "DG-001",
+      "split": "development",
+      "left_record_id": "DR-002-A",
+      "right_record_id": "DR-002-B",
+      "duplicate": true,
+      "scenario": "title_abbreviation",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-003",
+      "group_id": "DG-001",
+      "split": "development",
+      "left_record_id": "DR-003-A",
+      "right_record_id": "DR-003-B",
+      "duplicate": true,
+      "scenario": "company_punctuation",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-004",
+      "group_id": "DG-001",
+      "split": "development",
+      "left_record_id": "DR-004-A",
+      "right_record_id": "DR-004-B",
+      "duplicate": true,
+      "scenario": "location_alias",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-005",
+      "group_id": "DG-001",
+      "split": "development",
+      "left_record_id": "DR-005-A",
+      "right_record_id": "DR-005-B",
+      "duplicate": true,
+      "scenario": "cross_source",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-006",
+      "group_id": "DG-001",
+      "split": "development",
+      "left_record_id": "DR-006-A",
+      "right_record_id": "DR-006-B",
+      "duplicate": false,
+      "scenario": "different_company",
+      "rationale": "Requisition identifiers are company-scoped; employers differ."
+    },
+    {
+      "pair_id": "DP-007",
+      "group_id": "DG-001",
+      "split": "development",
+      "left_record_id": "DR-007-A",
+      "right_record_id": "DR-007-B",
+      "duplicate": false,
+      "scenario": "different_location",
+      "rationale": "Separate location-specific vacancies with distinct requisitions."
+    },
+    {
+      "pair_id": "DP-008",
+      "group_id": "DG-001",
+      "split": "development",
+      "left_record_id": "DR-008-A",
+      "right_record_id": "DR-008-B",
+      "duplicate": false,
+      "scenario": "different_role",
+      "rationale": "Distinct role and requisition despite reused description."
+    },
+    {
+      "pair_id": "DP-009",
+      "group_id": "DG-001",
+      "split": "development",
+      "left_record_id": "DR-009-A",
+      "right_record_id": "DR-009-B",
+      "duplicate": false,
+      "scenario": "different_requisition",
+      "rationale": "Two concurrent openings with distinct explicit requisitions."
+    },
+    {
+      "pair_id": "DP-010",
+      "group_id": "DG-001",
+      "split": "development",
+      "left_record_id": "DR-010-A",
+      "right_record_id": "DR-010-B",
+      "duplicate": false,
+      "scenario": "conflicting_identity",
+      "rationale": "Reused URL conflicts with employer, role and requisition; do not merge."
+    },
+    {
+      "pair_id": "DP-011",
+      "group_id": "DG-002",
+      "split": "development",
+      "left_record_id": "DR-011-A",
+      "right_record_id": "DR-011-B",
+      "duplicate": true,
+      "scenario": "tracking_url",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-012",
+      "group_id": "DG-002",
+      "split": "development",
+      "left_record_id": "DR-012-A",
+      "right_record_id": "DR-012-B",
+      "duplicate": true,
+      "scenario": "title_abbreviation",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-013",
+      "group_id": "DG-002",
+      "split": "development",
+      "left_record_id": "DR-013-A",
+      "right_record_id": "DR-013-B",
+      "duplicate": true,
+      "scenario": "company_punctuation",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-014",
+      "group_id": "DG-002",
+      "split": "development",
+      "left_record_id": "DR-014-A",
+      "right_record_id": "DR-014-B",
+      "duplicate": true,
+      "scenario": "location_alias",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-015",
+      "group_id": "DG-002",
+      "split": "development",
+      "left_record_id": "DR-015-A",
+      "right_record_id": "DR-015-B",
+      "duplicate": true,
+      "scenario": "cross_source",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-016",
+      "group_id": "DG-002",
+      "split": "development",
+      "left_record_id": "DR-016-A",
+      "right_record_id": "DR-016-B",
+      "duplicate": false,
+      "scenario": "different_company",
+      "rationale": "Requisition identifiers are company-scoped; employers differ."
+    },
+    {
+      "pair_id": "DP-017",
+      "group_id": "DG-002",
+      "split": "development",
+      "left_record_id": "DR-017-A",
+      "right_record_id": "DR-017-B",
+      "duplicate": false,
+      "scenario": "different_location",
+      "rationale": "Separate location-specific vacancies with distinct requisitions."
+    },
+    {
+      "pair_id": "DP-018",
+      "group_id": "DG-002",
+      "split": "development",
+      "left_record_id": "DR-018-A",
+      "right_record_id": "DR-018-B",
+      "duplicate": false,
+      "scenario": "different_role",
+      "rationale": "Distinct role and requisition despite reused description."
+    },
+    {
+      "pair_id": "DP-019",
+      "group_id": "DG-002",
+      "split": "development",
+      "left_record_id": "DR-019-A",
+      "right_record_id": "DR-019-B",
+      "duplicate": false,
+      "scenario": "different_requisition",
+      "rationale": "Two concurrent openings with distinct explicit requisitions."
+    },
+    {
+      "pair_id": "DP-020",
+      "group_id": "DG-002",
+      "split": "development",
+      "left_record_id": "DR-020-A",
+      "right_record_id": "DR-020-B",
+      "duplicate": false,
+      "scenario": "conflicting_identity",
+      "rationale": "Reused URL conflicts with employer, role and requisition; do not merge."
+    },
+    {
+      "pair_id": "DP-021",
+      "group_id": "DG-003",
+      "split": "development",
+      "left_record_id": "DR-021-A",
+      "right_record_id": "DR-021-B",
+      "duplicate": true,
+      "scenario": "tracking_url",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-022",
+      "group_id": "DG-003",
+      "split": "development",
+      "left_record_id": "DR-022-A",
+      "right_record_id": "DR-022-B",
+      "duplicate": true,
+      "scenario": "title_abbreviation",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-023",
+      "group_id": "DG-003",
+      "split": "development",
+      "left_record_id": "DR-023-A",
+      "right_record_id": "DR-023-B",
+      "duplicate": true,
+      "scenario": "company_punctuation",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-024",
+      "group_id": "DG-003",
+      "split": "development",
+      "left_record_id": "DR-024-A",
+      "right_record_id": "DR-024-B",
+      "duplicate": true,
+      "scenario": "location_alias",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-025",
+      "group_id": "DG-003",
+      "split": "development",
+      "left_record_id": "DR-025-A",
+      "right_record_id": "DR-025-B",
+      "duplicate": true,
+      "scenario": "cross_source",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-026",
+      "group_id": "DG-003",
+      "split": "development",
+      "left_record_id": "DR-026-A",
+      "right_record_id": "DR-026-B",
+      "duplicate": false,
+      "scenario": "different_company",
+      "rationale": "Requisition identifiers are company-scoped; employers differ."
+    },
+    {
+      "pair_id": "DP-027",
+      "group_id": "DG-003",
+      "split": "development",
+      "left_record_id": "DR-027-A",
+      "right_record_id": "DR-027-B",
+      "duplicate": false,
+      "scenario": "different_location",
+      "rationale": "Separate location-specific vacancies with distinct requisitions."
+    },
+    {
+      "pair_id": "DP-028",
+      "group_id": "DG-003",
+      "split": "development",
+      "left_record_id": "DR-028-A",
+      "right_record_id": "DR-028-B",
+      "duplicate": false,
+      "scenario": "different_role",
+      "rationale": "Distinct role and requisition despite reused description."
+    },
+    {
+      "pair_id": "DP-029",
+      "group_id": "DG-003",
+      "split": "development",
+      "left_record_id": "DR-029-A",
+      "right_record_id": "DR-029-B",
+      "duplicate": false,
+      "scenario": "different_requisition",
+      "rationale": "Two concurrent openings with distinct explicit requisitions."
+    },
+    {
+      "pair_id": "DP-030",
+      "group_id": "DG-003",
+      "split": "development",
+      "left_record_id": "DR-030-A",
+      "right_record_id": "DR-030-B",
+      "duplicate": false,
+      "scenario": "conflicting_identity",
+      "rationale": "Reused URL conflicts with employer, role and requisition; do not merge."
+    },
+    {
+      "pair_id": "DP-031",
+      "group_id": "DG-004",
+      "split": "development",
+      "left_record_id": "DR-031-A",
+      "right_record_id": "DR-031-B",
+      "duplicate": true,
+      "scenario": "tracking_url",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-032",
+      "group_id": "DG-004",
+      "split": "development",
+      "left_record_id": "DR-032-A",
+      "right_record_id": "DR-032-B",
+      "duplicate": true,
+      "scenario": "title_abbreviation",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-033",
+      "group_id": "DG-004",
+      "split": "development",
+      "left_record_id": "DR-033-A",
+      "right_record_id": "DR-033-B",
+      "duplicate": true,
+      "scenario": "company_punctuation",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-034",
+      "group_id": "DG-004",
+      "split": "development",
+      "left_record_id": "DR-034-A",
+      "right_record_id": "DR-034-B",
+      "duplicate": true,
+      "scenario": "location_alias",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-035",
+      "group_id": "DG-004",
+      "split": "development",
+      "left_record_id": "DR-035-A",
+      "right_record_id": "DR-035-B",
+      "duplicate": true,
+      "scenario": "cross_source",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-036",
+      "group_id": "DG-004",
+      "split": "development",
+      "left_record_id": "DR-036-A",
+      "right_record_id": "DR-036-B",
+      "duplicate": false,
+      "scenario": "different_company",
+      "rationale": "Requisition identifiers are company-scoped; employers differ."
+    },
+    {
+      "pair_id": "DP-037",
+      "group_id": "DG-004",
+      "split": "development",
+      "left_record_id": "DR-037-A",
+      "right_record_id": "DR-037-B",
+      "duplicate": false,
+      "scenario": "different_location",
+      "rationale": "Separate location-specific vacancies with distinct requisitions."
+    },
+    {
+      "pair_id": "DP-038",
+      "group_id": "DG-004",
+      "split": "development",
+      "left_record_id": "DR-038-A",
+      "right_record_id": "DR-038-B",
+      "duplicate": false,
+      "scenario": "different_role",
+      "rationale": "Distinct role and requisition despite reused description."
+    },
+    {
+      "pair_id": "DP-039",
+      "group_id": "DG-004",
+      "split": "development",
+      "left_record_id": "DR-039-A",
+      "right_record_id": "DR-039-B",
+      "duplicate": false,
+      "scenario": "different_requisition",
+      "rationale": "Two concurrent openings with distinct explicit requisitions."
+    },
+    {
+      "pair_id": "DP-040",
+      "group_id": "DG-004",
+      "split": "development",
+      "left_record_id": "DR-040-A",
+      "right_record_id": "DR-040-B",
+      "duplicate": false,
+      "scenario": "conflicting_identity",
+      "rationale": "Reused URL conflicts with employer, role and requisition; do not merge."
+    },
+    {
+      "pair_id": "DP-041",
+      "group_id": "DG-005",
+      "split": "development",
+      "left_record_id": "DR-041-A",
+      "right_record_id": "DR-041-B",
+      "duplicate": true,
+      "scenario": "tracking_url",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-042",
+      "group_id": "DG-005",
+      "split": "development",
+      "left_record_id": "DR-042-A",
+      "right_record_id": "DR-042-B",
+      "duplicate": true,
+      "scenario": "title_abbreviation",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-043",
+      "group_id": "DG-005",
+      "split": "development",
+      "left_record_id": "DR-043-A",
+      "right_record_id": "DR-043-B",
+      "duplicate": true,
+      "scenario": "company_punctuation",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-044",
+      "group_id": "DG-005",
+      "split": "development",
+      "left_record_id": "DR-044-A",
+      "right_record_id": "DR-044-B",
+      "duplicate": true,
+      "scenario": "location_alias",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-045",
+      "group_id": "DG-005",
+      "split": "development",
+      "left_record_id": "DR-045-A",
+      "right_record_id": "DR-045-B",
+      "duplicate": true,
+      "scenario": "cross_source",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-046",
+      "group_id": "DG-005",
+      "split": "development",
+      "left_record_id": "DR-046-A",
+      "right_record_id": "DR-046-B",
+      "duplicate": false,
+      "scenario": "different_company",
+      "rationale": "Requisition identifiers are company-scoped; employers differ."
+    },
+    {
+      "pair_id": "DP-047",
+      "group_id": "DG-005",
+      "split": "development",
+      "left_record_id": "DR-047-A",
+      "right_record_id": "DR-047-B",
+      "duplicate": false,
+      "scenario": "different_location",
+      "rationale": "Separate location-specific vacancies with distinct requisitions."
+    },
+    {
+      "pair_id": "DP-048",
+      "group_id": "DG-005",
+      "split": "development",
+      "left_record_id": "DR-048-A",
+      "right_record_id": "DR-048-B",
+      "duplicate": false,
+      "scenario": "different_role",
+      "rationale": "Distinct role and requisition despite reused description."
+    },
+    {
+      "pair_id": "DP-049",
+      "group_id": "DG-005",
+      "split": "development",
+      "left_record_id": "DR-049-A",
+      "right_record_id": "DR-049-B",
+      "duplicate": false,
+      "scenario": "different_requisition",
+      "rationale": "Two concurrent openings with distinct explicit requisitions."
+    },
+    {
+      "pair_id": "DP-050",
+      "group_id": "DG-005",
+      "split": "development",
+      "left_record_id": "DR-050-A",
+      "right_record_id": "DR-050-B",
+      "duplicate": false,
+      "scenario": "conflicting_identity",
+      "rationale": "Reused URL conflicts with employer, role and requisition; do not merge."
+    },
+    {
+      "pair_id": "DP-051",
+      "group_id": "DG-006",
+      "split": "development",
+      "left_record_id": "DR-051-A",
+      "right_record_id": "DR-051-B",
+      "duplicate": true,
+      "scenario": "tracking_url",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-052",
+      "group_id": "DG-006",
+      "split": "development",
+      "left_record_id": "DR-052-A",
+      "right_record_id": "DR-052-B",
+      "duplicate": true,
+      "scenario": "title_abbreviation",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-053",
+      "group_id": "DG-006",
+      "split": "development",
+      "left_record_id": "DR-053-A",
+      "right_record_id": "DR-053-B",
+      "duplicate": true,
+      "scenario": "company_punctuation",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-054",
+      "group_id": "DG-006",
+      "split": "development",
+      "left_record_id": "DR-054-A",
+      "right_record_id": "DR-054-B",
+      "duplicate": true,
+      "scenario": "location_alias",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-055",
+      "group_id": "DG-006",
+      "split": "development",
+      "left_record_id": "DR-055-A",
+      "right_record_id": "DR-055-B",
+      "duplicate": true,
+      "scenario": "cross_source",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-056",
+      "group_id": "DG-006",
+      "split": "development",
+      "left_record_id": "DR-056-A",
+      "right_record_id": "DR-056-B",
+      "duplicate": false,
+      "scenario": "different_company",
+      "rationale": "Requisition identifiers are company-scoped; employers differ."
+    },
+    {
+      "pair_id": "DP-057",
+      "group_id": "DG-006",
+      "split": "development",
+      "left_record_id": "DR-057-A",
+      "right_record_id": "DR-057-B",
+      "duplicate": false,
+      "scenario": "different_location",
+      "rationale": "Separate location-specific vacancies with distinct requisitions."
+    },
+    {
+      "pair_id": "DP-058",
+      "group_id": "DG-006",
+      "split": "development",
+      "left_record_id": "DR-058-A",
+      "right_record_id": "DR-058-B",
+      "duplicate": false,
+      "scenario": "different_role",
+      "rationale": "Distinct role and requisition despite reused description."
+    },
+    {
+      "pair_id": "DP-059",
+      "group_id": "DG-006",
+      "split": "development",
+      "left_record_id": "DR-059-A",
+      "right_record_id": "DR-059-B",
+      "duplicate": false,
+      "scenario": "different_requisition",
+      "rationale": "Two concurrent openings with distinct explicit requisitions."
+    },
+    {
+      "pair_id": "DP-060",
+      "group_id": "DG-006",
+      "split": "development",
+      "left_record_id": "DR-060-A",
+      "right_record_id": "DR-060-B",
+      "duplicate": false,
+      "scenario": "conflicting_identity",
+      "rationale": "Reused URL conflicts with employer, role and requisition; do not merge."
+    },
+    {
+      "pair_id": "DP-061",
+      "group_id": "DG-007",
+      "split": "test",
+      "left_record_id": "DR-061-A",
+      "right_record_id": "DR-061-B",
+      "duplicate": true,
+      "scenario": "tracking_url",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-062",
+      "group_id": "DG-007",
+      "split": "test",
+      "left_record_id": "DR-062-A",
+      "right_record_id": "DR-062-B",
+      "duplicate": true,
+      "scenario": "title_abbreviation",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-063",
+      "group_id": "DG-007",
+      "split": "test",
+      "left_record_id": "DR-063-A",
+      "right_record_id": "DR-063-B",
+      "duplicate": true,
+      "scenario": "company_punctuation",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-064",
+      "group_id": "DG-007",
+      "split": "test",
+      "left_record_id": "DR-064-A",
+      "right_record_id": "DR-064-B",
+      "duplicate": true,
+      "scenario": "location_alias",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-065",
+      "group_id": "DG-007",
+      "split": "test",
+      "left_record_id": "DR-065-A",
+      "right_record_id": "DR-065-B",
+      "duplicate": true,
+      "scenario": "cross_source",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-066",
+      "group_id": "DG-007",
+      "split": "test",
+      "left_record_id": "DR-066-A",
+      "right_record_id": "DR-066-B",
+      "duplicate": false,
+      "scenario": "different_company",
+      "rationale": "Requisition identifiers are company-scoped; employers differ."
+    },
+    {
+      "pair_id": "DP-067",
+      "group_id": "DG-007",
+      "split": "test",
+      "left_record_id": "DR-067-A",
+      "right_record_id": "DR-067-B",
+      "duplicate": false,
+      "scenario": "different_location",
+      "rationale": "Separate location-specific vacancies with distinct requisitions."
+    },
+    {
+      "pair_id": "DP-068",
+      "group_id": "DG-007",
+      "split": "test",
+      "left_record_id": "DR-068-A",
+      "right_record_id": "DR-068-B",
+      "duplicate": false,
+      "scenario": "different_role",
+      "rationale": "Distinct role and requisition despite reused description."
+    },
+    {
+      "pair_id": "DP-069",
+      "group_id": "DG-007",
+      "split": "test",
+      "left_record_id": "DR-069-A",
+      "right_record_id": "DR-069-B",
+      "duplicate": false,
+      "scenario": "different_requisition",
+      "rationale": "Two concurrent openings with distinct explicit requisitions."
+    },
+    {
+      "pair_id": "DP-070",
+      "group_id": "DG-007",
+      "split": "test",
+      "left_record_id": "DR-070-A",
+      "right_record_id": "DR-070-B",
+      "duplicate": false,
+      "scenario": "conflicting_identity",
+      "rationale": "Reused URL conflicts with employer, role and requisition; do not merge."
+    },
+    {
+      "pair_id": "DP-071",
+      "group_id": "DG-008",
+      "split": "test",
+      "left_record_id": "DR-071-A",
+      "right_record_id": "DR-071-B",
+      "duplicate": true,
+      "scenario": "tracking_url",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-072",
+      "group_id": "DG-008",
+      "split": "test",
+      "left_record_id": "DR-072-A",
+      "right_record_id": "DR-072-B",
+      "duplicate": true,
+      "scenario": "title_abbreviation",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-073",
+      "group_id": "DG-008",
+      "split": "test",
+      "left_record_id": "DR-073-A",
+      "right_record_id": "DR-073-B",
+      "duplicate": true,
+      "scenario": "company_punctuation",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-074",
+      "group_id": "DG-008",
+      "split": "test",
+      "left_record_id": "DR-074-A",
+      "right_record_id": "DR-074-B",
+      "duplicate": true,
+      "scenario": "location_alias",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-075",
+      "group_id": "DG-008",
+      "split": "test",
+      "left_record_id": "DR-075-A",
+      "right_record_id": "DR-075-B",
+      "duplicate": true,
+      "scenario": "cross_source",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-076",
+      "group_id": "DG-008",
+      "split": "test",
+      "left_record_id": "DR-076-A",
+      "right_record_id": "DR-076-B",
+      "duplicate": false,
+      "scenario": "different_company",
+      "rationale": "Requisition identifiers are company-scoped; employers differ."
+    },
+    {
+      "pair_id": "DP-077",
+      "group_id": "DG-008",
+      "split": "test",
+      "left_record_id": "DR-077-A",
+      "right_record_id": "DR-077-B",
+      "duplicate": false,
+      "scenario": "different_location",
+      "rationale": "Separate location-specific vacancies with distinct requisitions."
+    },
+    {
+      "pair_id": "DP-078",
+      "group_id": "DG-008",
+      "split": "test",
+      "left_record_id": "DR-078-A",
+      "right_record_id": "DR-078-B",
+      "duplicate": false,
+      "scenario": "different_role",
+      "rationale": "Distinct role and requisition despite reused description."
+    },
+    {
+      "pair_id": "DP-079",
+      "group_id": "DG-008",
+      "split": "test",
+      "left_record_id": "DR-079-A",
+      "right_record_id": "DR-079-B",
+      "duplicate": false,
+      "scenario": "different_requisition",
+      "rationale": "Two concurrent openings with distinct explicit requisitions."
+    },
+    {
+      "pair_id": "DP-080",
+      "group_id": "DG-008",
+      "split": "test",
+      "left_record_id": "DR-080-A",
+      "right_record_id": "DR-080-B",
+      "duplicate": false,
+      "scenario": "conflicting_identity",
+      "rationale": "Reused URL conflicts with employer, role and requisition; do not merge."
+    },
+    {
+      "pair_id": "DP-081",
+      "group_id": "DG-009",
+      "split": "test",
+      "left_record_id": "DR-081-A",
+      "right_record_id": "DR-081-B",
+      "duplicate": true,
+      "scenario": "tracking_url",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-082",
+      "group_id": "DG-009",
+      "split": "test",
+      "left_record_id": "DR-082-A",
+      "right_record_id": "DR-082-B",
+      "duplicate": true,
+      "scenario": "title_abbreviation",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-083",
+      "group_id": "DG-009",
+      "split": "test",
+      "left_record_id": "DR-083-A",
+      "right_record_id": "DR-083-B",
+      "duplicate": true,
+      "scenario": "company_punctuation",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-084",
+      "group_id": "DG-009",
+      "split": "test",
+      "left_record_id": "DR-084-A",
+      "right_record_id": "DR-084-B",
+      "duplicate": true,
+      "scenario": "location_alias",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-085",
+      "group_id": "DG-009",
+      "split": "test",
+      "left_record_id": "DR-085-A",
+      "right_record_id": "DR-085-B",
+      "duplicate": true,
+      "scenario": "cross_source",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-086",
+      "group_id": "DG-009",
+      "split": "test",
+      "left_record_id": "DR-086-A",
+      "right_record_id": "DR-086-B",
+      "duplicate": false,
+      "scenario": "different_company",
+      "rationale": "Requisition identifiers are company-scoped; employers differ."
+    },
+    {
+      "pair_id": "DP-087",
+      "group_id": "DG-009",
+      "split": "test",
+      "left_record_id": "DR-087-A",
+      "right_record_id": "DR-087-B",
+      "duplicate": false,
+      "scenario": "different_location",
+      "rationale": "Separate location-specific vacancies with distinct requisitions."
+    },
+    {
+      "pair_id": "DP-088",
+      "group_id": "DG-009",
+      "split": "test",
+      "left_record_id": "DR-088-A",
+      "right_record_id": "DR-088-B",
+      "duplicate": false,
+      "scenario": "different_role",
+      "rationale": "Distinct role and requisition despite reused description."
+    },
+    {
+      "pair_id": "DP-089",
+      "group_id": "DG-009",
+      "split": "test",
+      "left_record_id": "DR-089-A",
+      "right_record_id": "DR-089-B",
+      "duplicate": false,
+      "scenario": "different_requisition",
+      "rationale": "Two concurrent openings with distinct explicit requisitions."
+    },
+    {
+      "pair_id": "DP-090",
+      "group_id": "DG-009",
+      "split": "test",
+      "left_record_id": "DR-090-A",
+      "right_record_id": "DR-090-B",
+      "duplicate": false,
+      "scenario": "conflicting_identity",
+      "rationale": "Reused URL conflicts with employer, role and requisition; do not merge."
+    },
+    {
+      "pair_id": "DP-091",
+      "group_id": "DG-010",
+      "split": "test",
+      "left_record_id": "DR-091-A",
+      "right_record_id": "DR-091-B",
+      "duplicate": true,
+      "scenario": "tracking_url",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-092",
+      "group_id": "DG-010",
+      "split": "test",
+      "left_record_id": "DR-092-A",
+      "right_record_id": "DR-092-B",
+      "duplicate": true,
+      "scenario": "title_abbreviation",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-093",
+      "group_id": "DG-010",
+      "split": "test",
+      "left_record_id": "DR-093-A",
+      "right_record_id": "DR-093-B",
+      "duplicate": true,
+      "scenario": "company_punctuation",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-094",
+      "group_id": "DG-010",
+      "split": "test",
+      "left_record_id": "DR-094-A",
+      "right_record_id": "DR-094-B",
+      "duplicate": true,
+      "scenario": "location_alias",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-095",
+      "group_id": "DG-010",
+      "split": "test",
+      "left_record_id": "DR-095-A",
+      "right_record_id": "DR-095-B",
+      "duplicate": true,
+      "scenario": "cross_source",
+      "rationale": "Same explicit requisition and posting identity."
+    },
+    {
+      "pair_id": "DP-096",
+      "group_id": "DG-010",
+      "split": "test",
+      "left_record_id": "DR-096-A",
+      "right_record_id": "DR-096-B",
+      "duplicate": false,
+      "scenario": "different_company",
+      "rationale": "Requisition identifiers are company-scoped; employers differ."
+    },
+    {
+      "pair_id": "DP-097",
+      "group_id": "DG-010",
+      "split": "test",
+      "left_record_id": "DR-097-A",
+      "right_record_id": "DR-097-B",
+      "duplicate": false,
+      "scenario": "different_location",
+      "rationale": "Separate location-specific vacancies with distinct requisitions."
+    },
+    {
+      "pair_id": "DP-098",
+      "group_id": "DG-010",
+      "split": "test",
+      "left_record_id": "DR-098-A",
+      "right_record_id": "DR-098-B",
+      "duplicate": false,
+      "scenario": "different_role",
+      "rationale": "Distinct role and requisition despite reused description."
+    },
+    {
+      "pair_id": "DP-099",
+      "group_id": "DG-010",
+      "split": "test",
+      "left_record_id": "DR-099-A",
+      "right_record_id": "DR-099-B",
+      "duplicate": false,
+      "scenario": "different_requisition",
+      "rationale": "Two concurrent openings with distinct explicit requisitions."
+    },
+    {
+      "pair_id": "DP-100",
+      "group_id": "DG-010",
+      "split": "test",
+      "left_record_id": "DR-100-A",
+      "right_record_id": "DR-100-B",
+      "duplicate": false,
+      "scenario": "conflicting_identity",
+      "rationale": "Reused URL conflicts with employer, role and requisition; do not merge."
+    }
+  ]
+}
