@@ -1,0 +1,567 @@
+{
+  "checked_date": "2026-11-13",
+  "collection_schedule": "Sequential bounded runs of newly verified references; no failed or empty board counted as successful.",
+  "coverage_count_definition": "Distinct configured employer names with stored jobs; empty/failed boards excluded.",
+  "directory_employers": 60,
+  "directory_sha256": "3aa6265dd341046414e96747673b0c35f039ccdc566f92c66d7c391cb0044291",
+  "fetched_at_max": "2026-11-14T02:05:31.807149+00:00",
+  "fetched_at_min": "2026-11-14T01:50:49.341971+00:00",
+  "limitations": [
+    "All listed board roles and locations, not a filtered Canada-only or junior-AI cohort.",
+    "Reference verification and successful reads do not grant redistribution or training rights.",
+    "The superseded Wealthsimple Lever board was empty; only its current successful Ashby board counts.",
+    "Capco exceeded the default 5 MB body limit and was refused; other failed boards remain unsuccessful.",
+    "Source text and raw payloads remain local. Counts change as source postings change."
+  ],
+  "market_eligibility_status": "NOT_EVALUATED",
+  "outcome_counts": {
+    "EMPTY": 1,
+    "FAILED": 8,
+    "SUCCESS": 51
+  },
+  "outcomes": [
+    {
+      "board": "1password",
+      "company": "1Password",
+      "jobs_created": 80,
+      "raw_inserted": 80,
+      "received": 80,
+      "source": "ashby",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "achievers",
+      "company": "Achievers",
+      "jobs_created": 13,
+      "raw_inserted": 13,
+      "received": 13,
+      "source": "lever",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "ada18",
+      "company": "Ada",
+      "jobs_created": 7,
+      "raw_inserted": 7,
+      "received": 7,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "affirm",
+      "company": "Affirm",
+      "jobs_created": 217,
+      "raw_inserted": 217,
+      "received": 217,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "alan",
+      "company": "Alan",
+      "jobs_created": 138,
+      "raw_inserted": 138,
+      "received": 138,
+      "source": "ashby",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "anthropic",
+      "company": "Anthropic",
+      "jobs_created": 0,
+      "raw_inserted": 0,
+      "received": 0,
+      "source": "greenhouse",
+      "status": "FAILED"
+    },
+    {
+      "board": "appdirect",
+      "company": "AppDirect",
+      "jobs_created": 36,
+      "raw_inserted": 36,
+      "received": 36,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "applydigital",
+      "company": "Apply Digital",
+      "jobs_created": 10,
+      "raw_inserted": 10,
+      "received": 10,
+      "source": "lever",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "ashby",
+      "company": "Ashby",
+      "jobs_created": 76,
+      "raw_inserted": 76,
+      "received": 76,
+      "source": "ashby",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "autotradercanada",
+      "company": "AutoTrader.ca",
+      "jobs_created": 28,
+      "raw_inserted": 28,
+      "received": 28,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "braze",
+      "company": "Braze",
+      "jobs_created": 0,
+      "raw_inserted": 0,
+      "received": 0,
+      "source": "greenhouse",
+      "status": "FAILED"
+    },
+    {
+      "board": "capco",
+      "company": "Capco",
+      "jobs_created": 0,
+      "raw_inserted": 0,
+      "received": 0,
+      "source": "greenhouse",
+      "status": "FAILED"
+    },
+    {
+      "board": "caylent",
+      "company": "Caylent",
+      "jobs_created": 53,
+      "raw_inserted": 53,
+      "received": 53,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "cerebras",
+      "company": "Cerebras Systems",
+      "jobs_created": 125,
+      "raw_inserted": 125,
+      "received": 125,
+      "source": "ashby",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "canadaboard",
+      "company": "Cloudbeds",
+      "jobs_created": 8,
+      "raw_inserted": 8,
+      "received": 8,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "clutch",
+      "company": "Clutch",
+      "jobs_created": 82,
+      "raw_inserted": 82,
+      "received": 82,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "cohere",
+      "company": "Cohere",
+      "jobs_created": 121,
+      "raw_inserted": 121,
+      "received": 121,
+      "source": "ashby",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "datadog",
+      "company": "Datadog",
+      "jobs_created": 384,
+      "raw_inserted": 384,
+      "received": 384,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "Deel",
+      "company": "Deel",
+      "jobs_created": 0,
+      "raw_inserted": 0,
+      "received": 0,
+      "source": "ashby",
+      "status": "EMPTY"
+    },
+    {
+      "board": "dept",
+      "company": "DEPT",
+      "jobs_created": 186,
+      "raw_inserted": 186,
+      "received": 186,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "evenup",
+      "company": "EvenUp",
+      "jobs_created": 0,
+      "raw_inserted": 0,
+      "received": 0,
+      "source": "ashby",
+      "status": "FAILED"
+    },
+    {
+      "board": "fullscript",
+      "company": "Fullscript",
+      "jobs_created": 17,
+      "raw_inserted": 17,
+      "received": 17,
+      "source": "lever",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "gatikaiinc",
+      "company": "Gatik",
+      "jobs_created": 67,
+      "raw_inserted": 67,
+      "received": 67,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "geotab",
+      "company": "Geotab",
+      "jobs_created": 63,
+      "raw_inserted": 63,
+      "received": 63,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "gitlab",
+      "company": "GitLab",
+      "jobs_created": 251,
+      "raw_inserted": 251,
+      "received": 251,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "greenhouse",
+      "company": "Greenhouse Software",
+      "jobs_created": 20,
+      "raw_inserted": 20,
+      "received": 20,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "guidepoint",
+      "company": "Guidepoint",
+      "jobs_created": 105,
+      "raw_inserted": 105,
+      "received": 105,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "hiive",
+      "company": "Hiive",
+      "jobs_created": 0,
+      "raw_inserted": 0,
+      "received": 0,
+      "source": "ashby",
+      "status": "FAILED"
+    },
+    {
+      "board": "hootsuite",
+      "company": "Hootsuite",
+      "jobs_created": 12,
+      "raw_inserted": 12,
+      "received": 12,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "jane",
+      "company": "Jane",
+      "jobs_created": 27,
+      "raw_inserted": 27,
+      "received": 27,
+      "source": "ashby",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "jobber",
+      "company": "Jobber",
+      "jobs_created": 40,
+      "raw_inserted": 40,
+      "received": 40,
+      "source": "ashby",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "koho",
+      "company": "KOHO",
+      "jobs_created": 10,
+      "raw_inserted": 10,
+      "received": 10,
+      "source": "ashby",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "later",
+      "company": "Later",
+      "jobs_created": 31,
+      "raw_inserted": 31,
+      "received": 31,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "leagueinc",
+      "company": "League",
+      "jobs_created": 3,
+      "raw_inserted": 3,
+      "received": 3,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "linear",
+      "company": "Linear",
+      "jobs_created": 33,
+      "raw_inserted": 33,
+      "received": 33,
+      "source": "ashby",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "lvs1",
+      "company": "Long View Systems",
+      "jobs_created": 41,
+      "raw_inserted": 41,
+      "received": 41,
+      "source": "lever",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "mejuri",
+      "company": "Mejuri",
+      "jobs_created": 191,
+      "raw_inserted": 191,
+      "received": 191,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "momentumfinancialservicesgroup",
+      "company": "Momentum Financial Services Group",
+      "jobs_created": 24,
+      "raw_inserted": 24,
+      "received": 24,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "mthreerecruitingportal",
+      "company": "mthree",
+      "jobs_created": 55,
+      "raw_inserted": 55,
+      "received": 55,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "newton",
+      "company": "Newton",
+      "jobs_created": 5,
+      "raw_inserted": 5,
+      "received": 5,
+      "source": "lever",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "openai",
+      "company": "OpenAI",
+      "jobs_created": 0,
+      "raw_inserted": 0,
+      "received": 0,
+      "source": "ashby",
+      "status": "FAILED"
+    },
+    {
+      "board": "pointclickcare",
+      "company": "PointClickCare",
+      "jobs_created": 81,
+      "raw_inserted": 81,
+      "received": 81,
+      "source": "lever",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "quandri",
+      "company": "Quandri",
+      "jobs_created": 16,
+      "raw_inserted": 16,
+      "received": 16,
+      "source": "lever",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "ramp",
+      "company": "Ramp",
+      "jobs_created": 180,
+      "raw_inserted": 180,
+      "received": 180,
+      "source": "ashby",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "render",
+      "company": "Render",
+      "jobs_created": 38,
+      "raw_inserted": 38,
+      "received": 38,
+      "source": "ashby",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "robinhood",
+      "company": "Robinhood",
+      "jobs_created": 165,
+      "raw_inserted": 165,
+      "received": 165,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "samsara",
+      "company": "Samsara",
+      "jobs_created": 0,
+      "raw_inserted": 0,
+      "received": 0,
+      "source": "greenhouse",
+      "status": "FAILED"
+    },
+    {
+      "board": "sentry",
+      "company": "Sentry",
+      "jobs_created": 39,
+      "raw_inserted": 39,
+      "received": 39,
+      "source": "ashby",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "simpleventures",
+      "company": "Simple Ventures",
+      "jobs_created": 6,
+      "raw_inserted": 6,
+      "received": 6,
+      "source": "lever",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "stripe",
+      "company": "Stripe",
+      "jobs_created": 0,
+      "raw_inserted": 0,
+      "received": 0,
+      "source": "greenhouse",
+      "status": "FAILED"
+    },
+    {
+      "board": "tailscale",
+      "company": "Tailscale",
+      "jobs_created": 79,
+      "raw_inserted": 79,
+      "received": 79,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "tenstorrent",
+      "company": "Tenstorrent",
+      "jobs_created": 133,
+      "raw_inserted": 133,
+      "received": 133,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "tubi-canada",
+      "company": "Tubi",
+      "jobs_created": 12,
+      "raw_inserted": 12,
+      "received": 12,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "twilio",
+      "company": "Twilio",
+      "jobs_created": 115,
+      "raw_inserted": 115,
+      "received": 115,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "vanta",
+      "company": "Vanta",
+      "jobs_created": 80,
+      "raw_inserted": 80,
+      "received": 80,
+      "source": "ashby",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "visier",
+      "company": "Visier",
+      "jobs_created": 2,
+      "raw_inserted": 2,
+      "received": 2,
+      "source": "ashby",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "vmlcanadaen",
+      "company": "VML",
+      "jobs_created": 9,
+      "raw_inserted": 9,
+      "received": 9,
+      "source": "greenhouse",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "waveapps",
+      "company": "Wave",
+      "jobs_created": 9,
+      "raw_inserted": 9,
+      "received": 9,
+      "source": "lever",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "wealthsimple",
+      "company": "Wealthsimple",
+      "jobs_created": 41,
+      "raw_inserted": 41,
+      "received": 41,
+      "source": "ashby",
+      "status": "SUCCESS"
+    },
+    {
+      "board": "zapier",
+      "company": "Zapier",
+      "jobs_created": 10,
+      "raw_inserted": 10,
+      "received": 10,
+      "source": "ashby",
+      "status": "SUCCESS"
+    }
+  ],
+  "report_version": "1.0",
+  "stored_companies": 51,
+  "stored_jobs": 3574
+}

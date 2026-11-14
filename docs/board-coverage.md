@@ -6,6 +6,8 @@ The directory in [source-boards.json](../config/source-boards.json) contains **6
 
 Only directory metadata is stored here. Posting text, live API responses and applicant data are absent. Reference verification does not perform or measure API collection; collection runs are reported separately. Collection must use the guarded source transport and source terms described in [Job sources](sources.md). Preserve employer links, keep employer content local, and exclude unlisted postings. No reference from a private or explicitly unlisted board is included. Search results pointing to referral-only or explicitly unlisted boards were excluded. A previously indexed public role may since have closed; its reference does not promise an active vacancy.
 
+On 14 November 2026 (UTC), sequential directory runs stored 3,574 postings from 51 employers. Eight boards failed and one returned no postings; they are not counted. The runs include every listed role and location, so this count is not a Canada-only or junior AI/ML cohort. Only aggregate per-board counts appear in the [coverage record](../eval/reports/source-coverage.json); posting text remains local. Counts change as employers update their boards.
+
 | Employer | Public ATS reference | Canada relevance evidence |
 | --- | --- | --- |
 | 1Password | [ashby: `1password`](https://jobs.ashbyhq.com/1password) | [Remote role explicitly includes Canada.](https://jobs.ashbyhq.com/1password/d80df65c-3219-4290-b2e7-1a76c2446d65/) |
