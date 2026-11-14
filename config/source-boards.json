@@ -1,0 +1,605 @@
+{
+  "schema_version": 1,
+  "boards": [
+    {
+      "company": "1Password",
+      "source": "ashby",
+      "board_token": "1password",
+      "region": "global",
+      "reference_url": "https://jobs.ashbyhq.com/1password",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.ashbyhq.com/1password/d80df65c-3219-4290-b2e7-1a76c2446d65/",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Achievers",
+      "source": "lever",
+      "board_token": "achievers",
+      "region": "global",
+      "reference_url": "https://jobs.lever.co/achievers?location=Toronto",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.lever.co/achievers?location=Toronto",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Ada",
+      "source": "greenhouse",
+      "board_token": "ada18",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/ada18",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/ada18",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Affirm",
+      "source": "greenhouse",
+      "board_token": "affirm",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/affirm",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/affirm?offices%5B%5D=4022513003",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Alan",
+      "source": "ashby",
+      "board_token": "alan",
+      "region": "global",
+      "reference_url": "https://jobs.ashbyhq.com/alan",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.ashbyhq.com/alan/5c71238c-2b3c-41c6-8ffc-bab9fe4944b3",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Anthropic",
+      "source": "greenhouse",
+      "board_token": "anthropic",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/anthropic/jobs/5418421008",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/anthropic/jobs/5418421008",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "AppDirect",
+      "source": "greenhouse",
+      "board_token": "appdirect",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/appdirect?error=true",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/appdirect?error=true",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Apply Digital",
+      "source": "lever",
+      "board_token": "applydigital",
+      "region": "global",
+      "reference_url": "https://jobs.lever.co/applydigital/",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.lever.co/applydigital/?location=Canada",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Ashby",
+      "source": "ashby",
+      "board_token": "ashby",
+      "region": "global",
+      "reference_url": "https://jobs.ashbyhq.com/ashby/54714e14-7cbc-4402-b8d4-c0a2dae97299",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.ashbyhq.com/ashby/54714e14-7cbc-4402-b8d4-c0a2dae97299",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "AutoTrader.ca",
+      "source": "greenhouse",
+      "board_token": "autotradercanada",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/autotradercanada?error=true",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/autotradercanada?error=true",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Braze",
+      "source": "greenhouse",
+      "board_token": "braze",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/braze/jobs/8226922",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/braze/jobs/8226922",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Capco",
+      "source": "greenhouse",
+      "board_token": "capco",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/capco",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/capco?offices%5B%5D=69390",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Caylent",
+      "source": "greenhouse",
+      "board_token": "caylent",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/caylent",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/caylent",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Cerebras Systems",
+      "source": "ashby",
+      "board_token": "cerebras",
+      "region": "global",
+      "reference_url": "https://jobs.ashbyhq.com/cerebras/89ed36d3-d7e4-4c41-b466-2e39a30a84f4",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.ashbyhq.com/cerebras/89ed36d3-d7e4-4c41-b466-2e39a30a84f4",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Cloudbeds",
+      "source": "greenhouse",
+      "board_token": "canadaboard",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/canadaboard",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/canadaboard",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Clutch",
+      "source": "greenhouse",
+      "board_token": "clutch",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/clutch?error=true",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/clutch?error=true",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Cohere",
+      "source": "ashby",
+      "board_token": "cohere",
+      "region": "global",
+      "reference_url": "https://jobs.ashbyhq.com/cohere",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.ashbyhq.com/cohere/e824f0bd-72e6-4a9b-aecb-e604e3ca8ac2",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Datadog",
+      "source": "greenhouse",
+      "board_token": "datadog",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/datadog/jobs/6522865",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/datadog/jobs/6522865",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Deel",
+      "source": "ashby",
+      "board_token": "Deel",
+      "region": "global",
+      "reference_url": "https://jobs.ashbyhq.com/Deel/e2bff53e-f42e-48ce-b045-bed7d6ffd8c7",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.ashbyhq.com/Deel/e2bff53e-f42e-48ce-b045-bed7d6ffd8c7",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "DEPT",
+      "source": "greenhouse",
+      "board_token": "dept",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/dept/jobs/8338020",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/dept/jobs/8338020",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "EvenUp",
+      "source": "ashby",
+      "board_token": "evenup",
+      "region": "global",
+      "reference_url": "https://jobs.ashbyhq.com/evenup/1f9f259a-23ba-4035-8af8-d457738e2297",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.ashbyhq.com/evenup/1f9f259a-23ba-4035-8af8-d457738e2297",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Fullscript",
+      "source": "lever",
+      "board_token": "fullscript",
+      "region": "global",
+      "reference_url": "https://jobs.lever.co/fullscript",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.lever.co/fullscript/?location=Canada+Remote",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Gatik",
+      "source": "greenhouse",
+      "board_token": "gatikaiinc",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/gatikaiinc/jobs/4682970006",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/gatikaiinc/jobs/4682970006",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Geotab",
+      "source": "greenhouse",
+      "board_token": "geotab",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/geotab",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/geotab",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "GitLab",
+      "source": "greenhouse",
+      "board_token": "gitlab",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/gitlab/",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/gitlab/",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Greenhouse Software",
+      "source": "greenhouse",
+      "board_token": "greenhouse",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/greenhouse/jobs/8204473?gh_jid=8204473",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/greenhouse/jobs/8204473?gh_jid=8204473",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Guidepoint",
+      "source": "greenhouse",
+      "board_token": "guidepoint",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/guidepoint/jobs/8628051002",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/guidepoint/jobs/8628051002",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Hiive",
+      "source": "ashby",
+      "board_token": "hiive",
+      "region": "global",
+      "reference_url": "https://jobs.ashbyhq.com/hiive/637bd72d-df11-4159-8d8e-3d671a6a15a2",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.ashbyhq.com/hiive/637bd72d-df11-4159-8d8e-3d671a6a15a2",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Hootsuite",
+      "source": "greenhouse",
+      "board_token": "hootsuite",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/hootsuite",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/hootsuite",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Jane",
+      "source": "ashby",
+      "board_token": "jane",
+      "region": "global",
+      "reference_url": "https://jobs.ashbyhq.com/jane/7cc4d8ef-7218-47ba-91f6-acce6b6a61b7",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.ashbyhq.com/jane/7cc4d8ef-7218-47ba-91f6-acce6b6a61b7",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Jobber",
+      "source": "ashby",
+      "board_token": "jobber",
+      "region": "global",
+      "reference_url": "https://jobs.ashbyhq.com/jobber/41a2ee3f-47b9-4b37-bac6-630fd8ab5fa2",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.ashbyhq.com/jobber/41a2ee3f-47b9-4b37-bac6-630fd8ab5fa2",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "KOHO",
+      "source": "ashby",
+      "board_token": "koho",
+      "region": "global",
+      "reference_url": "https://jobs.ashbyhq.com/koho",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.ashbyhq.com/koho/2903b2ea-ae70-4c87-a967-675d3f8dee59",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Later",
+      "source": "greenhouse",
+      "board_token": "later",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/later",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/later",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "League",
+      "source": "greenhouse",
+      "board_token": "leagueinc",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/leagueinc",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/leagueinc",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Linear",
+      "source": "ashby",
+      "board_token": "linear",
+      "region": "global",
+      "reference_url": "https://jobs.ashbyhq.com/linear/d062065e-05bb-42ce-a430-ec205695cc2e?source=dm7DwYM4lW",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.ashbyhq.com/linear/d062065e-05bb-42ce-a430-ec205695cc2e?source=dm7DwYM4lW",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Long View Systems",
+      "source": "lever",
+      "board_token": "lvs1",
+      "region": "global",
+      "reference_url": "https://jobs.lever.co/lvs1",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.lever.co/lvs1?location=Toronto",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Mejuri",
+      "source": "greenhouse",
+      "board_token": "mejuri",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/mejuri/jobs/4722291006?gh_src=81c6d5d16us",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/mejuri/jobs/4722291006?gh_src=81c6d5d16us",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Momentum Financial Services Group",
+      "source": "greenhouse",
+      "board_token": "momentumfinancialservicesgroup",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/momentumfinancialservicesgroup?gh_src=remotehunt.app",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/momentumfinancialservicesgroup?gh_src=remotehunt.app",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "mthree",
+      "source": "greenhouse",
+      "board_token": "mthreerecruitingportal",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/mthreerecruitingportal/jobs/4703461006",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/mthreerecruitingportal/jobs/4703461006",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Newton",
+      "source": "lever",
+      "board_token": "newton",
+      "region": "global",
+      "reference_url": "https://jobs.lever.co/newton",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.lever.co/newton",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "OpenAI",
+      "source": "ashby",
+      "board_token": "openai",
+      "region": "global",
+      "reference_url": "https://jobs.ashbyhq.com/openai/d7a7c653-19d8-43db-800e-ce4dd2abf9ec",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.ashbyhq.com/openai/d7a7c653-19d8-43db-800e-ce4dd2abf9ec",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "PointClickCare",
+      "source": "lever",
+      "board_token": "pointclickcare",
+      "region": "global",
+      "reference_url": "https://jobs.lever.co/pointclickcare/",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.lever.co/pointclickcare/",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Quandri",
+      "source": "lever",
+      "board_token": "quandri",
+      "region": "global",
+      "reference_url": "https://jobs.lever.co/quandri",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.lever.co/quandri?workplaceType=hybrid",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Ramp",
+      "source": "ashby",
+      "board_token": "ramp",
+      "region": "global",
+      "reference_url": "https://jobs.ashbyhq.com/ramp/6b8f241c-a5e4-407a-baab-37aa7cb84d77",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.ashbyhq.com/ramp/6b8f241c-a5e4-407a-baab-37aa7cb84d77",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Render",
+      "source": "ashby",
+      "board_token": "render",
+      "region": "global",
+      "reference_url": "https://jobs.ashbyhq.com/render/c7d896f2-20a9-4b44-9f7d-13929a0fe453",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.ashbyhq.com/render/c7d896f2-20a9-4b44-9f7d-13929a0fe453",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Robinhood",
+      "source": "greenhouse",
+      "board_token": "robinhood",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/robinhood/jobs/8093267?gh_jid=8093267&gh_src=83",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/robinhood/jobs/8093267?gh_jid=8093267&gh_src=83",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Samsara",
+      "source": "greenhouse",
+      "board_token": "samsara",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/samsara/jobs/8207928",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/samsara/jobs/8207928",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Sentry",
+      "source": "ashby",
+      "board_token": "sentry",
+      "region": "global",
+      "reference_url": "https://jobs.ashbyhq.com/sentry/c8f08641-a748-44fd-80b9-d3283848606b/",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.ashbyhq.com/sentry/c8f08641-a748-44fd-80b9-d3283848606b/",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Simple Ventures",
+      "source": "lever",
+      "board_token": "simpleventures",
+      "region": "global",
+      "reference_url": "https://jobs.lever.co/simpleventures",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.lever.co/simpleventures?location=Toronto",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Stripe",
+      "source": "greenhouse",
+      "board_token": "stripe",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/embed/job_app?for=stripe&token=7351761",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/embed/job_app?for=stripe&token=7351761",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Tailscale",
+      "source": "greenhouse",
+      "board_token": "tailscale",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/tailscale/jobs/4710703005",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/tailscale/jobs/4710703005",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Tenstorrent",
+      "source": "greenhouse",
+      "board_token": "tenstorrent",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/tenstorrent",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/tenstorrent?offices%5B%5D=4023686007",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Tubi",
+      "source": "greenhouse",
+      "board_token": "tubi-canada",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/tubi-canada",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/tubi-canada",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Twilio",
+      "source": "greenhouse",
+      "board_token": "twilio",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/twilio/jobs/8332638?gh_src=jobsinuk.app",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/twilio/jobs/8332638?gh_src=jobsinuk.app",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Vanta",
+      "source": "ashby",
+      "board_token": "vanta",
+      "region": "global",
+      "reference_url": "https://jobs.ashbyhq.com/vanta/581791d7-c63d-45fe-b6a7-f2d8f6532af7",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.ashbyhq.com/vanta/581791d7-c63d-45fe-b6a7-f2d8f6532af7",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Visier",
+      "source": "ashby",
+      "board_token": "visier",
+      "region": "global",
+      "reference_url": "https://jobs.ashbyhq.com/visier/d4cbef2a-5935-4ac4-9ae9-44944fa8adcb",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.ashbyhq.com/visier/d4cbef2a-5935-4ac4-9ae9-44944fa8adcb",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "VML",
+      "source": "greenhouse",
+      "board_token": "vmlcanadaen",
+      "region": "global",
+      "reference_url": "https://job-boards.greenhouse.io/vmlcanadaen?error=true",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/vmlcanadaen?error=true",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Wave",
+      "source": "lever",
+      "board_token": "waveapps",
+      "region": "global",
+      "reference_url": "https://jobs.lever.co/waveapps/",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.lever.co/waveapps?location=Canada",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Wealthsimple",
+      "source": "ashby",
+      "board_token": "wealthsimple",
+      "region": "global",
+      "reference_url": "https://jobs.ashbyhq.com/wealthsimple/93453282-d95c-42a3-87e4-b13df7d9ec03/",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.ashbyhq.com/wealthsimple/93453282-d95c-42a3-87e4-b13df7d9ec03/",
+      "verification_status": "verified_board_reference"
+    },
+    {
+      "company": "Zapier",
+      "source": "ashby",
+      "board_token": "zapier",
+      "region": "global",
+      "reference_url": "https://jobs.ashbyhq.com/zapier/45b2c110-f8e0-497a-914c-72fddf447ed0?gh_jid=4650700002",
+      "checked_date": "2026-11-13",
+      "canada_relevance_evidence_url": "https://jobs.ashbyhq.com/zapier/45b2c110-f8e0-497a-914c-72fddf447ed0?gh_jid=4650700002",
+      "verification_status": "verified_board_reference"
+    }
+  ]
+}
