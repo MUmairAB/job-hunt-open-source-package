@@ -1,0 +1,189 @@
+"""Score local extraction against owner-labelled postings for one approved split."""
+
+import argparse
+import hashlib
+import json
+import platform
+import statistics
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any, Literal
+
+from jobcopilot.config import load_settings
+from jobcopilot.evaluation.extraction import (
+    ExtractionReference,
+    run_live_extraction,
+    score_extractions,
+)
+from jobcopilot.extract.extractor import PROMPT_VERSION
+from jobcopilot.extract.schema import Extraction
+from jobcopilot.llm.ollama import OllamaGenerator
+
+Split = Literal["development", "test"]
+SCORED_REVIEW_STATUS = "HUMAN_REVIEWED"
+CATEGORICAL_FIELDS = ("seniority", "remote_type", "visa_sponsorship")
+
+
+class OwnerPacketError(ValueError):
+    """Reject packets that are unapproved, altered or malformed."""
+
+
+def _value(label: object, field: str) -> str:
+    value = label.get("value") if isinstance(label, dict) else None
+    if not isinstance(value, str):
+        raise OwnerPacketError(f"Invalid {field} label")
+    return value
+
+
+def _skills(labels: object, field: str) -> tuple[str, ...]:
+    if not isinstance(labels, list):
+        raise OwnerPacketError(f"Invalid {field} labels")
+    return tuple(_value(label, field) for label in labels)
+
+
+def load_owner_references(
+    path: Path, split: Split
+) -> tuple[list[ExtractionReference], dict[str, Any]]:
+    """Load reviewed items of one split from an approved owner packet.
+
+    Only the requested split is converted. Items not marked human-reviewed are
+    excluded and counted. Each source text must match its recorded hash, so a
+    damaged or edited posting cannot be scored against labels made on another.
+    """
+    if split not in {"development", "test"}:
+        raise OwnerPacketError("Unknown split")
+    raw = path.read_bytes()
+    packet = json.loads(raw)
+    if packet.get("split_review_status") != "APPROVED":
+        raise OwnerPacketError("The packet split has not been approved")
+    groups: dict[str, str] = {}
+    references: list[ExtractionReference] = []
+    excluded = 0
+    for item in packet["items"]:
+        if item.get("split") not in {"development", "test"}:
+            raise OwnerPacketError("Every item needs an approved split")
+        if groups.setdefault(item["company_group_id"], item["split"]) != item["split"]:
+            raise OwnerPacketError("A company group crosses splits")
+        if item["split"] != split:
+            continue
+        if item.get("review_status") != SCORED_REVIEW_STATUS:
+            excluded += 1
+            continue
+        text = item["source_text"]
+        if hashlib.sha256(text.encode("utf-8")).hexdigest() != item["source_text_sha256"]:
+            raise OwnerPacketError("Source text does not match its recorded hash")
+        labels = item["labels"]
+        references.append(
+            ExtractionReference(
+                item["item_id"],
+                text,
+                _skills(labels["must_have_skills"], "must_have_skills"),
+                _skills(labels["nice_to_have_skills"], "nice_to_have_skills"),
+                *(_value(labels[field], field) for field in CATEGORICAL_FIELDS),
+            )
+        )
+    if not references:
+        raise OwnerPacketError("No reviewed items in this split")
+    metadata = {
+        "packet_id": packet.get("packet_id"),
+        "packet_file_sha256": hashlib.sha256(raw).hexdigest(),
+        "split": split,
+        "scored_items": len(references),
+        "excluded_unreviewed_items": excluded,
+        "company_groups": len(
+            {item["company_group_id"] for item in packet["items"] if item["split"] == split}
+        ),
+    }
+    return references, metadata
+
+
+def describe_items(
+    references: Sequence[ExtractionReference], predictions: dict[str, object]
+) -> list[dict[str, Any]]:
+    """List per-item differences for development error analysis only."""
+    rows = []
+    for reference in references:
+        prediction = predictions.get(reference.identifier)
+        row: dict[str, Any] = {"item_id": reference.identifier, "failed": prediction is None}
+        if isinstance(prediction, Extraction):
+            for field, truth in (
+                ("must_have_skills", reference.required),
+                ("nice_to_have_skills", reference.preferred),
+            ):
+                actual = {item.value for item in getattr(prediction, field)}
+                row[field] = {
+                    "missed": sorted(set(truth) - actual),
+                    "extra": sorted(actual - set(truth)),
+                }
+            for field in CATEGORICAL_FIELDS:
+                value = getattr(prediction, field)
+                row[field] = {
+                    "owner": getattr(reference, field),
+                    "model": value.value if value is not None else "unknown",
+                }
+        rows.append(row)
+    return rows
+
+
+def main(arguments: Sequence[str] | None = None) -> None:
+    """Run one live split evaluation and write a private report."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--live", action="store_true")
+    parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument("--packet", type=Path, required=True)
+    parser.add_argument("--split", choices=("development", "test"), required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    options = parser.parse_args(arguments)
+    if not options.live:
+        parser.error("Real model evaluation requires --live")
+    settings = load_settings(options.config)
+    if settings.models.model is None:
+        parser.error("Configure an installed local model")
+    references, metadata = load_owner_references(options.packet, options.split)
+    run = run_live_extraction(references, OllamaGenerator(settings.models), settings.models.model)
+    report: dict[str, Any] = {
+        "report_version": "1.0",
+        "provenance": "owner_labelled_job_postings",
+        "human_review_status": "OWNER_REVIEWED",
+        **metadata,
+        "model": settings.models.model,
+        "model_digest": run.digest if run.unverified_failures == 0 else None,
+        "unverified_revision_failures": run.unverified_failures,
+        "prompt_version": PROMPT_VERSION,
+        "max_output_tokens": 2048,
+        "max_attempts": 1,
+        "timeout_seconds_per_item": 120,
+        "platform": platform.system(),
+        "architecture": platform.machine(),
+        "python": platform.python_version(),
+        "observed_device": None,
+        "peak_memory_status": "NOT_MEASURED",
+        "metrics": score_extractions(references, run.predictions),
+        "metric_definition": (
+            "Skills match after Unicode, whitespace and case normalization only; failed "
+            "items count as missed skills and incorrect categories."
+        ),
+        "latency_seconds": {
+            "min": min(run.elapsed),
+            "median": statistics.median(run.elapsed),
+            "max": max(run.elapsed),
+            "total": sum(run.elapsed),
+        },
+        "implementation_sha256": {
+            name: hashlib.sha256(Path(module).read_bytes()).hexdigest()
+            for name, module in (
+                ("owner_extraction.py", __file__),
+                ("extraction.py", Path(__file__).with_name("extraction.py")),
+            )
+        },
+    }
+    if options.split == "development":
+        report["items"] = describe_items(references, run.predictions)
+    options.output.parent.mkdir(parents=True, exist_ok=True)
+    with options.output.open("x", encoding="utf-8") as stream:
+        stream.write(json.dumps(report, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
+    print(json.dumps(report["metrics"], indent=2))
+
+
+if __name__ == "__main__":
+    main()

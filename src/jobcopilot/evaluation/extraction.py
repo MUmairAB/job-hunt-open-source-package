@@ -118,22 +118,24 @@ def score_extractions(
     }
 
 
-def main() -> None:
-    """Run a local development pilot only when explicitly enabled."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--live", action="store_true")
-    parser.add_argument("--config", type=Path, required=True)
-    parser.add_argument(
-        "--output", type=Path, default=Path("data/eval/extraction-development.json")
-    )
-    arguments = parser.parse_args()
-    if not arguments.live:
-        parser.error("Real model evaluation requires --live")
-    settings = load_settings(arguments.config)
-    if settings.models.model is None:
-        parser.error("Configure an installed local model")
-    generator = OllamaGenerator(settings.models)
-    references = load_synthetic_development()
+@dataclass(frozen=True)
+class LiveRun:
+    """Keep predictions with the revision evidence needed to interpret them."""
+
+    predictions: dict[str, object]
+    elapsed: list[float]
+    digest: str | None
+    unverified_failures: int
+
+
+def run_live_extraction(
+    references: Sequence[ExtractionReference],
+    generator: OllamaGenerator,
+    model: str,
+    *,
+    progress: bool = True,
+) -> LiveRun:
+    """Send only each reference's source text and refuse mixed model revisions."""
     predictions: dict[str, object] = {}
     elapsed: list[float] = []
     digest: str | None = None
@@ -144,7 +146,7 @@ def main() -> None:
             predictions[reference.identifier] = extract_description(
                 reference.text,
                 generator,
-                settings.models.model,
+                model,
                 timeout_seconds=120,
                 max_output_tokens=2048,
             )
@@ -161,7 +163,34 @@ def main() -> None:
                     raise RuntimeError("Model revision changed; discard this evaluation run")
                 digest = current
         elapsed.append(time.perf_counter() - started)
-        print(f"Completed {index}/{len(references)} development items", flush=True)
+        if progress:
+            print(f"Completed {index}/{len(references)} items", flush=True)
+    return LiveRun(predictions, elapsed, digest, unverified_failures)
+
+
+def main() -> None:
+    """Run a local development pilot only when explicitly enabled."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--live", action="store_true")
+    parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument(
+        "--output", type=Path, default=Path("data/eval/extraction-development.json")
+    )
+    arguments = parser.parse_args()
+    if not arguments.live:
+        parser.error("Real model evaluation requires --live")
+    settings = load_settings(arguments.config)
+    if settings.models.model is None:
+        parser.error("Configure an installed local model")
+    generator = OllamaGenerator(settings.models)
+    references = load_synthetic_development()
+    run = run_live_extraction(references, generator, settings.models.model)
+    predictions, elapsed, digest, unverified_failures = (
+        run.predictions,
+        run.elapsed,
+        run.digest,
+        run.unverified_failures,
+    )
     report = {
         "report_version": "1.0",
         "provenance": "synthetic",
