@@ -64,7 +64,8 @@ class BoardDirectory(BaseModel):
 
     @model_validator(mode="after")
     def check_unique_companies(self) -> Self:
-        identities = {(board.source, board.board_token, board.region) for board in self.boards}
+        # Provider identities omit the Lever region, so one token may appear once.
+        identities = {(board.source, board.board_token) for board in self.boards}
         companies = {normalize_company_name(board.company) for board in self.boards}
         if len(identities) != len(self.boards) or len(companies) != len(self.boards):
             raise ValueError("Directory employers and boards must be unique")
@@ -115,6 +116,7 @@ def collect_directory(
                 board.board_token,
                 postings,
                 observed_at=observed_at,
+                region=board.region,
                 close_after_missed_fetches=close_after_missed_fetches,
             )
             outcomes.append(
@@ -131,6 +133,9 @@ def collect_directory(
                 }
             )
         except (ValueError, OSError, sqlite3.Error):
+            if connection.in_transaction:
+                # A failed savepoint rollback must not leave later boards uncommitted.
+                connection.rollback()
             outcomes.append(
                 {
                     "company": board.company,

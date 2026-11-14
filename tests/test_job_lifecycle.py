@@ -255,3 +255,72 @@ def test_configured_threshold_is_bounded() -> None:
     for value in (0, 101):
         with pytest.raises(ValidationError):
             Settings.model_validate({"sources": {"close_after_missed_fetches": value}})
+
+
+def test_token_tracked_for_one_lever_region_is_refused_for_the_other(
+    connection: sqlite3.Connection,
+) -> None:
+    record_board_collection(connection, "lever", "shared", [], observed_at=START, region="global")
+    with pytest.raises(IngestionError, match="another region"):
+        record_board_collection(
+            connection, "lever", "shared", [], observed_at=START + timedelta(days=1), region="eu"
+        )
+    with pytest.raises(IngestionError, match="region"):
+        record_board_collection(connection, "ashby", "x", [], observed_at=START, region="eu")
+
+
+def test_directory_rejects_one_lever_token_in_two_regions() -> None:
+    def entry(region: str, host: str) -> dict[str, str]:
+        return {
+            "company": f"Company {region}",
+            "source": "lever",
+            "board_token": "shared",
+            "region": region,
+            "reference_url": f"https://{host}/shared",
+            "checked_date": "2026-01-01",
+            "canada_relevance_evidence_url": f"https://{host}/shared",
+            "verification_status": "verified_board_reference",
+        }
+
+    boards = [entry("global", "jobs.lever.co"), entry("eu", "jobs.eu.lever.co")]
+    with pytest.raises(ValidationError, match="unique"):
+        BoardDirectory.model_validate_json(json.dumps({"schema_version": 1, "boards": boards}))
+
+
+def test_failed_savepoint_rollback_does_not_leave_later_boards_uncommitted(
+    connection: sqlite3.Connection, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def leave_transaction_open(*arguments: Any, **keywords: Any) -> Any:
+        connection.execute("INSERT INTO companies (name, normalized_name) VALUES ('x', 'x')")
+        raise sqlite3.OperationalError("synthetic double failure")
+
+    monkeypatch.setattr(
+        "jobcopilot.sources.directory.record_board_collection", leave_transaction_open
+    )
+
+    class EmptyTransport:
+        def get(self, url: str) -> SourceResponse:
+            return SourceResponse(body=b"[]", final_url=url)
+
+    directory = BoardDirectory.model_validate_json(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "boards": [
+                    {
+                        "company": "Synthetic Company",
+                        "source": "lever",
+                        "board_token": "example",
+                        "reference_url": "https://jobs.lever.co/example",
+                        "checked_date": "2026-01-01",
+                        "canada_relevance_evidence_url": "https://jobs.lever.co/example",
+                        "verification_status": "verified_board_reference",
+                    }
+                ],
+            }
+        )
+    )
+    outcomes = collect_directory(connection, directory, EmptyTransport())
+    assert outcomes[0]["status"] == "FAILED"
+    assert not connection.in_transaction
+    assert connection.execute("SELECT count(*) FROM companies").fetchone()[0] == 0

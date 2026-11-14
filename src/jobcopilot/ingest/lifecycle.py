@@ -51,6 +51,7 @@ def record_board_collection(
     postings: Sequence[RawPosting],
     *,
     observed_at: datetime,
+    region: str = "global",
     close_after_missed_fetches: int = DEFAULT_CLOSE_AFTER_MISSED_FETCHES,
 ) -> BoardCollectionSummary:
     """Store one complete board read and update missed-fetch counts atomically.
@@ -60,13 +61,16 @@ def record_board_collection(
     Failed or partial reads must not reach this function, so they never count.
     A job listed again reopens and its count resets. Each board read must be
     strictly newer than the previous recorded read of that board; replayed or
-    out-of-order reads are refused. Board identity is the source plus configured
-    token, so Lever global and EU boards that share a token are not distinguished.
+    out-of-order reads are refused. Provider identities do not record the Lever
+    region, so a token tracked under one region is refused for the other rather
+    than letting either read count misses against the other's jobs.
     """
     if source not in BOARD_SOURCES:
         raise IngestionError("Lifecycle tracking requires a public ATS board")
     if not isinstance(board_token, str) or not BOARD_TOKEN_PATTERN.fullmatch(board_token):
         raise IngestionError("Invalid board token")
+    if region not in {"global", "eu"} or (region == "eu" and source != "lever"):
+        raise IngestionError("Invalid board region")
     if type(close_after_missed_fetches) is not int or not 1 <= close_after_missed_fetches <= 100:
         raise IngestionError("Missed-fetch threshold must be between 1 and 100")
     if not isinstance(observed_at, datetime) or observed_at.utcoffset() is None:
@@ -93,11 +97,17 @@ def record_board_collection(
         ).fetchone()[0]
         if previous is not None and timestamp <= previous:
             raise IngestionError("Board read is not newer than its previous recorded read")
+        regions = connection.execute(
+            "SELECT DISTINCT region FROM board_observations WHERE source = ? AND board_token = ?",
+            (source, board_token),
+        ).fetchall()
+        if any(row[0] != region for row in regions):
+            raise IngestionError("Board token is already tracked for another region")
         ingestion = ingest_postings(connection, validated)
         connection.execute(
-            "INSERT INTO board_observations (source, board_token, observed_at, posting_count) "
-            "VALUES (?, ?, ?, ?)",
-            (source, board_token, timestamp, len(validated)),
+            "INSERT INTO board_observations "
+            "(source, board_token, region, observed_at, posting_count) VALUES (?, ?, ?, ?, ?)",
+            (source, board_token, region, timestamp, len(validated)),
         )
         rows = connection.execute(
             "SELECT jobs.id, jobs.status, jobs.missed_fetches, raw_postings.source_id "

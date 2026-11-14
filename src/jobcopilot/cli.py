@@ -202,6 +202,7 @@ def fetch(
                 board,
                 postings,
                 observed_at=observed_at,
+                region=lever_region,
                 close_after_missed_fetches=settings.sources.close_after_missed_fetches,
             )
     except (OSError, sqlite3.Error, ValueError):
