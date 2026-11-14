@@ -5,6 +5,21 @@ from urllib.parse import unquote_plus, urlsplit, urlunsplit
 
 from jobcopilot.sources.models import validate_reference_url
 
+LEGAL_FORM_WORDS = frozenset(
+    {
+        "inc",
+        "incorporated",
+        "ltd",
+        "limited",
+        "llc",
+        "corp",
+        "corporation",
+        "plc",
+        "gmbh",
+        "ulc",
+        "ltee",
+    }
+)
 TRACKING_PARAMETERS = frozenset(
     {"utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid"}
 )
@@ -18,6 +33,25 @@ def normalize_text(value: str) -> str:
 def normalize_company_name(value: str) -> str:
     """Build an exact name key without removing meaningful company words."""
     return normalize_text(value).casefold()
+
+
+def company_match_key(value: str) -> str:
+    """Compare employer names without punctuation, accents or trailing legal forms.
+
+    Use this only to compare postings, never as a stored identity: affiliated
+    entities that differ only by legal form compare equal. A name made only of
+    legal-form words or punctuation keeps its exact key.
+    """
+    decomposed = unicodedata.normalize("NFKD", normalize_company_name(value))
+    unaccented = "".join(
+        character for character in decomposed if not unicodedata.combining(character)
+    )
+    words = "".join(character if character.isalnum() else " " for character in unaccented).split()
+    while len(words) > 1 and words[-1] in LEGAL_FORM_WORDS:
+        words.pop()
+    if not words or (len(words) == 1 and words[0] in LEGAL_FORM_WORDS):
+        return normalize_company_name(value)
+    return " ".join(words)
 
 
 def canonicalize_url(value: str) -> str:

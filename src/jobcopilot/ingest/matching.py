@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import Literal
 
-from jobcopilot.ingest.normalize import canonicalize_url, normalize_company_name, normalize_text
+from jobcopilot.ingest.normalize import canonicalize_url, company_match_key, normalize_text
 
 MatchingStatus = Literal["duplicate", "candidate", "distinct"]
 MAX_EMBEDDING_DIMENSIONS = 65_536
@@ -110,7 +110,8 @@ def decide_duplicate(
     The default similarity threshold is an unmeasured policy, not a tuned quality
     claim. Supplied vectors must describe the respective unchanged descriptions
     under the same embedding model and revision; this function cannot verify that
-    provenance. Similarity alone never confirms a duplicate. Missing vectors do
+    provenance. Employer names compare without punctuation, accents or trailing
+    legal-form words. Similarity alone never confirms a duplicate. Missing vectors do
     not trigger model calls. No repository merge or persistence occurs here.
     """
     if not isinstance(left, MatchingRecord) or not isinstance(right, MatchingRecord):
@@ -125,7 +126,7 @@ def decide_duplicate(
     ):
         raise ValueError("Similarity threshold must be finite and between 0 and 1")
     similarity = _similarity(left_embedding, right_embedding)
-    if normalize_company_name(left.company) != normalize_company_name(right.company):
+    if company_match_key(left.company) != company_match_key(right.company):
         return DuplicateDecision("distinct", "company_identity_conflict", similarity)
     if (
         left.source is not None

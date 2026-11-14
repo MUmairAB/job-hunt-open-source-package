@@ -6,6 +6,7 @@ from typing import Any
 import pytest
 
 from jobcopilot.ingest.matching import MatchingRecord, decide_duplicate
+from jobcopilot.ingest.normalize import company_match_key, normalize_company_name
 
 
 def record(**changes: Any) -> MatchingRecord:
@@ -82,8 +83,26 @@ def test_missing_location_does_not_count_as_matching_location() -> None:
     )
 
 
-def test_company_suffix_is_not_removed() -> None:
-    assert decide_duplicate(record(), record(company="Synthetic Company Inc")).status == "distinct"
+@pytest.mark.parametrize(
+    "company", ["SYNTHETIC COMPANY, Inc.", "Synthetic-Company Ltd", "Synthetic Company Corp."]
+)
+def test_legal_form_and_punctuation_do_not_split_one_employer(company: str) -> None:
+    decision = decide_duplicate(record(), record(company=company))
+    assert (decision.status, decision.reason) == ("duplicate", "matching_canonical_url")
+
+
+@pytest.mark.parametrize("company", ["Synthetic", "Synthetic Company Labs", "Synthetic Co"])
+def test_meaningful_company_words_still_separate_employers(company: str) -> None:
+    decision = decide_duplicate(record(), record(company=company))
+    assert decision.reason == "company_identity_conflict"
+
+
+def test_company_match_key_keeps_names_made_only_of_legal_forms() -> None:
+    assert company_match_key("Montréal Labs Ltée") == "montreal labs"
+    assert company_match_key("Inc.") == "inc."
+    assert company_match_key("Limited Inc") == "limited inc"
+    assert company_match_key("!!!") == "!!!"
+    assert normalize_company_name("Synthetic, Inc.") == "synthetic, inc."
 
 
 def test_high_similarity_proposes_review_without_automatic_merge() -> None:
