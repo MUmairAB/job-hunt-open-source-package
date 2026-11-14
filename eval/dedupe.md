@@ -18,4 +18,6 @@ Precision is TP / (TP + FP + errors), recall is TP / (TP + FN + errors), and F1 
 
 On development pairs, the primary policy confirmed 30 of 30 duplicates with no false merges. Without requisition IDs it confirmed 18 of 30; counting review candidates then reached 30 of 30 with 6 false candidates ([report](reports/dedupe-matching-development.json)). These results are tuned on development data. Every synthetic record has a requisition ID, which real postings often lack, and no embeddings were used.
 
+The frozen method then ran once on the 40 test pairs. The primary policy confirmed 20 of 20 duplicates with no false merges; without requisition IDs it confirmed 12 of 20, and counting review candidates reached 20 of 20 with 4 false candidates ([report](reports/dedupe-matching-test.json)). Test pairs follow the same synthetic scenario templates as development pairs, so this held-out result shows consistency with those templates rather than real-world duplicate quality. Labels remain unreviewed by a human.
+
 Regenerate a report with `python -m jobcopilot.evaluation.matching_runner --split development`. Run the test split only with a frozen method, and treat any later change prompted by test results as exploratory.
