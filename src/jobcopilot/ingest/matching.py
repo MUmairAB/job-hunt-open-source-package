@@ -5,7 +5,12 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import Literal
 
-from jobcopilot.ingest.normalize import canonicalize_url, company_match_key, normalize_text
+from jobcopilot.ingest.normalize import (
+    canonicalize_url,
+    company_match_key,
+    normalize_company_name,
+    normalize_text,
+)
 
 MatchingStatus = Literal["duplicate", "candidate", "distinct"]
 MAX_EMBEDDING_DIMENSIONS = 65_536
@@ -136,15 +141,22 @@ def decide_duplicate(
         and left.provider_id != right.provider_id
     ):
         return DuplicateDecision("distinct", "provider_identity_conflict", similarity)
-    if left.employer_requisition_id is not None and right.employer_requisition_id is not None:
-        if left.employer_requisition_id != right.employer_requisition_id:
-            return DuplicateDecision("distinct", "employer_requisition_conflict", similarity)
-        return DuplicateDecision("duplicate", "matching_employer_requisition", similarity)
-    if (
+    same_url = (
         left.url is not None
         and right.url is not None
         and canonicalize_url(left.url) == canonicalize_url(right.url)
-    ):
+    )
+    if left.employer_requisition_id is not None and right.employer_requisition_id is not None:
+        if left.employer_requisition_id != right.employer_requisition_id:
+            return DuplicateDecision("distinct", "employer_requisition_conflict", similarity)
+        if normalize_company_name(left.company) == normalize_company_name(right.company):
+            return DuplicateDecision("duplicate", "matching_employer_requisition", similarity)
+        if not same_url:
+            # Legal-form variants may be affiliated entities reusing short requisition IDs.
+            return DuplicateDecision(
+                "candidate", "matching_requisition_with_employer_name_variant", similarity
+            )
+    if same_url:
         return DuplicateDecision("duplicate", "matching_canonical_url", similarity)
     title_matches = normalize_text(left.title).casefold() == normalize_text(right.title).casefold()
     location_matches = (

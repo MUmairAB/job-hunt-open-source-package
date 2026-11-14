@@ -182,3 +182,32 @@ def test_records_and_decisions_are_immutable() -> None:
 def test_malformed_identity_facts_are_rejected(changes: dict[str, Any]) -> None:
     with pytest.raises(ValueError):
         record(**changes)
+
+
+def test_requisition_alone_does_not_confirm_employer_name_variants() -> None:
+    left = record(
+        company="Acme Inc", title="Nurse", location="Halifax", employer_requisition_id="1001"
+    )
+    right = record(
+        company="Acme Ltd",
+        title="Software Engineer",
+        location="London",
+        url="https://jobs.example/other",
+        employer_requisition_id="1001",
+    )
+    decision = decide_duplicate(left, right)
+    assert decision.status == "candidate"
+    assert decision.reason == "matching_requisition_with_employer_name_variant"
+    same_url = decide_duplicate(left, replace(right, url=left.url))
+    assert (same_url.status, same_url.reason) == ("duplicate", "matching_canonical_url")
+    exact = decide_duplicate(left, replace(right, company=" ACME  inc"))
+    assert exact.status == "duplicate"
+
+
+@pytest.mark.parametrize(
+    "left,right",
+    [("ガス", "カス"), ("क्षमा", "कषमा"), ("Crème", "Creme")],
+)
+def test_company_match_key_strips_only_latin_accents(left: str, right: str) -> None:
+    expected_equal = left == "Crème"
+    assert (company_match_key(left) == company_match_key(right)) is expected_equal

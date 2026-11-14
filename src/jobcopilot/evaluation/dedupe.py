@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from jobcopilot.evaluation.validation import default_dataset_dir
+from jobcopilot.ingest.normalize import company_match_key
 
 Split = Literal["development", "test"]
 
@@ -94,7 +95,7 @@ class DedupeDataset(BaseModel):
                 ]
                 if record.requisition_id:
                     fingerprints.append(
-                        ("requisition", record.company.casefold(), record.requisition_id)
+                        ("requisition", company_match_key(record.company), record.requisition_id)
                     )
                 for fingerprint in fingerprints:
                     if identities.setdefault(fingerprint, pair.split) != pair.split:

@@ -18,7 +18,7 @@ from jobcopilot.evaluation.dedupe import (
 from jobcopilot.ingest import matching, normalize
 from jobcopilot.ingest.matching import DuplicateDecision, MatchingRecord, decide_duplicate
 
-METHOD_VERSION = "identity-matching-v1"
+METHOD_VERSION = "identity-matching-v2"
 # Declared before test-split measurement. The primary policy merges only confirmed
 # identities; review candidates are reported separately and never auto-merged.
 POLICIES = ("confirmed_only", "confirmed_or_review_candidate")

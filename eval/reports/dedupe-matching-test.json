@@ -28,8 +28,8 @@
   "dataset_version": "1.0",
   "human_review_status": "NOT_REVIEWED",
   "implementation_sha256": {
-    "matching.py": "1e3c7d1e9bff10c2d22dbca7d69811edd4c533607c9476cdb90c6da1102982db",
-    "normalize.py": "93c70bcfd2a5ab12f54c72da1f07eefa5abb04f87ce7f643051e4004a93c49b8"
+    "matching.py": "79b5a37ab6fbb390793f90897f8ee7eb95358dac97fd10d3a3725f95f484a302",
+    "normalize.py": "886da33c036a546c47edec19000b8015970b1fe21f998ade30d287888d51223c"
   },
   "limitations": [
     "Synthetic labels have not been reviewed by a human.",
@@ -38,7 +38,7 @@
     "Company legal-form handling was chosen after development error analysis.",
     "Latency, memory and live source behavior were not measured."
   ],
-  "method": "identity-matching-v1",
+  "method": "identity-matching-v2",
   "method_inputs": [
     "company",
     "title",
