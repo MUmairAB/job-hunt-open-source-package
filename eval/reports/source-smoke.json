@@ -1,0 +1,51 @@
+{
+  "checked_date": "2026-11-13",
+  "checks": [
+    {
+      "board": "cohere",
+      "company": "Cohere",
+      "fetched_at_max": "2026-11-13T21:31:44.419721+00:00",
+      "fetched_at_min": "2026-11-13T21:31:44.419721+00:00",
+      "raw_snapshots": 122,
+      "read_parse_store_status": "PASS",
+      "reference_url": "https://jobs.ashbyhq.com/cohere",
+      "source": "ashby"
+    },
+    {
+      "board": "affirm",
+      "company": "Affirm",
+      "fetched_at_max": "2026-11-13T21:31:56.347071+00:00",
+      "fetched_at_min": "2026-11-13T21:31:56.347071+00:00",
+      "raw_snapshots": 219,
+      "read_parse_store_status": "PASS",
+      "reference_url": "https://job-boards.greenhouse.io/affirm",
+      "source": "greenhouse"
+    },
+    {
+      "board": "waveapps",
+      "company": "Wave HQ",
+      "fetched_at_max": "2026-11-13T21:31:31.937326+00:00",
+      "fetched_at_min": "2026-11-13T21:31:31.937326+00:00",
+      "raw_snapshots": 9,
+      "read_parse_store_status": "PASS",
+      "reference_url": "https://jobs.lever.co/waveapps",
+      "source": "lever"
+    }
+  ],
+  "companies": 3,
+  "implementation_sha256": {
+    "src/jobcopilot/ingest/repository.py": "b59f7304790f383b155dfacf8c45fdeff71e31c09f7d0b834b02862b4cd75a6d",
+    "src/jobcopilot/sources/fetch.py": "75427c8f2f20e556cbe175dc319ae28b51aba8bb7f531a967f07ecff8afcf3ec",
+    "src/jobcopilot/sources/transport.py": "732a96c11d8f606b6abb46779968cb31052b7a656dbaeeba6a1e7ea5505b0c55"
+  },
+  "limitations": [
+    "One board per ATS; all board roles, locations and seniorities are included.",
+    "Counts vary with source updates; no claim of 500 postings from 50 companies.",
+    "No source content is redistributed in this aggregate report.",
+    "Successful source access does not establish redistribution or training rights."
+  ],
+  "market_eligibility_status": "NOT_EVALUATED",
+  "model_quality_status": "NOT_RUN",
+  "report_version": "1.0",
+  "stored_jobs": 350
+}

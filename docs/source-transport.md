@@ -15,3 +15,15 @@ The transport is intended for sequential use. Create one instance for a bounded 
 Offline tests cover refusals, mixed DNS answers, redirects, retries, budgets, caching and the real connection's numeric-address/TLS-hostname contract using fake sockets. They do not establish successful live integration, real certificate interoperability, provider availability or posting coverage.
 
 The implementation follows Python's [HTTP client interface](https://docs.python.org/3.12/library/http.client.html), [verified TLS context and `server_hostname` behavior](https://docs.python.org/3.12/library/ssl.html), and [IP-address classification](https://docs.python.org/3.12/library/ipaddress.html). Documentation checked 13 November 2026.
+
+## Read integration check
+
+On 13 November 2026, the CLI fetched, parsed and stored 9 Wave HQ postings through Lever, 122 Cohere postings through Ashby and 219 Affirm postings through Greenhouse. The 350 jobs span three companies and include all board roles and locations. This checks one real board per adapter; it does not establish target-market eligibility, extraction quality or the milestone's 50-company coverage. Only aggregate counts and implementation hashes appear in the [result record](../eval/reports/source-smoke.json); source text remains local.
+
+Repeat a read-only check explicitly, after verifying a board's access conditions:
+
+```sh
+uv run python scripts/check_sources.py --live --source lever --board your-board-token --company "Example Company"
+```
+
+Without `--live`, the script exits before constructing a transport. It prints counts without storing or displaying posting content. The ordinary CI suite does not run live checks.
