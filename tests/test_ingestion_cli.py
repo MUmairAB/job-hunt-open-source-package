@@ -144,3 +144,49 @@ def test_bad_text_input_fails_before_initializing_database(tmp_path: Path, conte
     result = CliRunner().invoke(app, ["import-text", str(path), "--config", str(config)])
     assert result.exit_code == 2
     assert not (tmp_path / "jobcopilot.sqlite3").exists()
+
+
+def test_directory_command_reports_partial_failure_with_successes_retained(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from test_board_directory import board
+
+    class FakeTransport:
+        def get(self, url: str) -> SourceResponse:
+            if "/broken?" in url:
+                raise SourceTransportError("PRIVATE FAILURE")
+            return SourceResponse(
+                body=json.dumps(
+                    [
+                        {
+                            "id": "one",
+                            "text": "ML Engineer",
+                            "description": "Python",
+                            "hostedUrl": "https://jobs.lever.co/listed/one",
+                        }
+                    ]
+                ).encode(),
+                final_url=url,
+            )
+
+    monkeypatch.setattr("jobcopilot.cli.SourceTransport", FakeTransport)
+    directory = tmp_path / "boards.json"
+    directory.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "boards": [board("Listed", "listed"), board("Broken", "broken")],
+            }
+        ),
+        encoding="utf-8",
+    )
+    config = configuration(tmp_path)
+    runner = CliRunner()
+    result = runner.invoke(
+        app, ["fetch-directory", "--boards", str(directory), "--config", str(config)]
+    )
+    assert result.exit_code == 1, result.output
+    assert json.loads(result.stdout)["failed_boards"] == 1
+    assert "PRIVATE FAILURE" not in result.output
+    result = runner.invoke(app, ["search", "--config", str(config)])
+    assert len(json.loads(result.stdout)) == 1

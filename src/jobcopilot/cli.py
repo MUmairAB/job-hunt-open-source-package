@@ -14,9 +14,13 @@ from jobcopilot.config import Settings, load_settings
 from jobcopilot.db import connect_database, migrate_database
 from jobcopilot.evaluation import validate_datasets
 from jobcopilot.evaluation.validation import DatasetError
+from jobcopilot.extract.extractor import extract_description
+from jobcopilot.extract.repository import persist_extraction
 from jobcopilot.ingest.repository import ingest_postings, search_jobs
+from jobcopilot.llm.ollama import OllamaGenerator
 from jobcopilot.sources import RawPosting, import_pasted_text
 from jobcopilot.sources.boards import SourcePayloadError
+from jobcopilot.sources.directory import collect_directory, load_directory
 from jobcopilot.sources.fetch import BoardFetchError, fetch_board
 from jobcopilot.sources.models import SourceName
 from jobcopilot.sources.transport import SourceTransport, SourceTransportError
@@ -197,6 +201,91 @@ def search(
         typer.echo("Cannot search storage; initialize and import postings first.", err=True)
         raise typer.Exit(code=2) from None
     typer.echo(json.dumps([record.model_dump(mode="json") for record in records], indent=2))
+
+
+@app.command("fetch-directory")
+def fetch_directory(
+    boards: Annotated[Path, typer.Option(help="Local reviewed board directory JSON.")],
+    config: ConfigOption = None,
+) -> None:
+    """Collect explicit boards with shared budgets and separate failure outcomes."""
+    settings = _read_configuration(config)
+    try:
+        directory = load_directory(boards)
+        settings.database_path.parent.mkdir(parents=True, exist_ok=True)
+        with closing(connect_database(settings.database_path)) as connection:
+            migrate_database(connection)
+            outcomes = collect_directory(connection, directory, SourceTransport())
+    except (ValueError, OSError, sqlite3.Error):
+        typer.echo("Cannot collect directory; check the board file and local storage.", err=True)
+        raise typer.Exit(code=2) from None
+    failures = sum(outcome["status"] == "FAILED" for outcome in outcomes)
+    typer.echo(
+        json.dumps(
+            {
+                "outcomes": outcomes,
+                "successful_boards": sum(outcome["status"] == "SUCCESS" for outcome in outcomes),
+                "empty_boards": sum(outcome["status"] == "EMPTY" for outcome in outcomes),
+                "failed_boards": failures,
+            },
+            indent=2,
+        )
+    )
+    if failures:
+        raise typer.Exit(code=1)
+
+
+@app.command("extract")
+def extract(
+    job_id: Annotated[int, typer.Argument(min=1, help="Local job identity from search.")],
+    attempts: Annotated[int, typer.Option(min=1, max=3)] = 1,
+    timeout: Annotated[float, typer.Option(min=1, max=3600)] = 120,
+    config: ConfigOption = None,
+) -> None:
+    """Extract one local posting through a configured local-only model."""
+    settings = _read_configuration(config)
+    try:
+        if settings.models.model is None:
+            raise ValueError("Configure an installed model")
+        with closing(connect_database(settings.database_path, read_only=True)) as connection:
+            row = connection.execute(
+                "SELECT description_text FROM jobs WHERE id = ?", (job_id,)
+            ).fetchone()
+            if row is None:
+                raise ValueError("Unknown job")
+            description = str(row[0])
+        generator = OllamaGenerator(settings.models)
+        extracted = extract_description(
+            description,
+            generator,
+            settings.models.model,
+            max_attempts=attempts,
+            timeout_seconds=timeout,
+        )
+        digest = generator.validated_model_digest
+        if digest is None:
+            raise ValueError("Model revision was not verified")
+        version = f"unique-quotes-v3:{settings.models.model}:{digest}"
+        with closing(connect_database(settings.database_path, must_exist=True)) as connection:
+            stored = persist_extraction(connection, job_id, description, extracted, version)
+    except (OSError, ValueError, sqlite3.Error):
+        typer.echo(
+            "Cannot extract job; check local model setup, source freshness and output validity.",
+            err=True,
+        )
+        raise typer.Exit(code=2) from None
+    typer.echo(
+        json.dumps(
+            {
+                "job_id": job_id,
+                "fields_stored": stored,
+                "model_digest": digest,
+                "extraction": extracted.model_dump(mode="json"),
+                "semantic_review_status": "NOT_REVIEWED",
+            },
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

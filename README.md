@@ -4,9 +4,9 @@ Local job-search tools for finding relevant roles, explaining matches with
 evidence, preparing application drafts, and tracking applications.
 
 The project is in early development. Local posting import and search are
-available, with experimental collection from configured public ATS boards.
-Model inference, the web dashboard, voice interaction and application handling
-are planned features. No current command submits applications.
+available, with experimental public ATS collection and local model extraction.
+The web dashboard, voice interaction and application handling are planned
+features. No current command submits applications.
 
 ## Development setup
 
@@ -34,7 +34,8 @@ live and hardware checks are explicitly marked and excluded from ordinary tests.
 `jhc doctor` checks configuration and reports the host platform. It does not
 probe GPU runtimes or claim that a model can execute. `jhc eval` currently
 validates 30 synthetic questions, 20 labelled synthetic postings and 100 synthetic
-deduplication pairs. Model and deduplication quality remain `NOT_RUN`. See the
+deduplication pairs. This fixture-only command reports quality as `NOT_RUN` and
+does not execute models or scoring baselines. See the
 [fixture rubric](eval/README.md) and [deduplication rubric](eval/dedupe.md).
 
 To create local storage, create the `data` directory, copy `config.example.toml`
@@ -68,6 +69,17 @@ token and employer name explicitly:
 uv run jhc fetch --source lever --board your-board-token --company "Example Company"
 ```
 
+To collect an explicitly reviewed directory with shared request budgets:
+
+```sh
+uv run jhc fetch-directory --boards config/source-boards.json
+```
+
+The bundled directory contains 60 board references. Collection reports successful,
+empty and failed boards separately; partial failure exits with status 1 and keeps
+completed imports. References do not establish that every posting fits Canada or
+the target roles.
+
 Supported public sources are `greenhouse`, `lever` and `ashby`; Lever EU boards
 use `--lever-region eu`. Fetching uses bounded HTTPS requests to exact API hosts.
 Only a complete successful collection enters storage. Repeating imports preserves
@@ -80,6 +92,19 @@ Read [source conditions](docs/sources.md) and
 [transport boundaries](docs/source-transport.md) before collection. Job Bank
 network access is deferred; Adzuna and Jooble require resolved terms and local
 credentials before activation. Manually pasted text remains available.
+
+After following the [local model setup](docs/local-models.md), use the local job
+ID returned by search to extract one description:
+
+```sh
+uv run jhc extract 1
+```
+
+The model supplies exact source quotes; the application calculates and verifies
+their Unicode offsets. Stored fields include the verified model digest. Source
+changes invalidate old fields, and stale in-flight results are refused. Output
+remains `NOT_REVIEWED` for semantic correctness until evaluated or reviewed.
+No model is downloaded by these commands.
 
 The [candidate company list](docs/company-seeds.md) contains 100 proposals for
 review. It does not establish available jobs or permission to collect postings.
