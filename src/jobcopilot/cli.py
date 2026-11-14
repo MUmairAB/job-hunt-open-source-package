@@ -4,6 +4,7 @@ import json
 import platform
 import sqlite3
 from contextlib import closing
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Literal, cast
 
@@ -16,6 +17,7 @@ from jobcopilot.evaluation import validate_datasets
 from jobcopilot.evaluation.validation import DatasetError
 from jobcopilot.extract.extractor import extract_description
 from jobcopilot.extract.repository import persist_extraction
+from jobcopilot.ingest.lifecycle import record_board_collection
 from jobcopilot.ingest.repository import ingest_postings, search_jobs
 from jobcopilot.llm.ollama import OllamaGenerator
 from jobcopilot.sources import RawPosting, import_pasted_text
@@ -173,6 +175,7 @@ def fetch(
 ) -> None:
     """Fetch a permitted company ATS board and store the complete result."""
     settings = _read_configuration(config)
+    observed_at = datetime.now(UTC)
     try:
         if lever_region not in {"global", "eu"}:
             raise BoardFetchError("Invalid region")
@@ -182,13 +185,29 @@ def fetch(
             company,
             SourceTransport(),
             lever_region=cast(Literal["global", "eu"], lever_region),
+            now=lambda: observed_at,
         )
     except (BoardFetchError, SourcePayloadError, SourceTransportError, ValueError):
         typer.echo(
             "Cannot fetch this board; check source access, token and request limits.", err=True
         )
         raise typer.Exit(code=2) from None
-    _store_postings(settings, postings)
+    try:
+        settings.database_path.parent.mkdir(parents=True, exist_ok=True)
+        with closing(connect_database(settings.database_path)) as connection:
+            migrate_database(connection)
+            summary = record_board_collection(
+                connection,
+                source,
+                board,
+                postings,
+                observed_at=observed_at,
+                close_after_missed_fetches=settings.sources.close_after_missed_fetches,
+            )
+    except (OSError, sqlite3.Error, ValueError):
+        typer.echo("Cannot store postings; check the database and source identities.", err=True)
+        raise typer.Exit(code=2) from None
+    typer.echo(summary.model_dump_json(indent=2))
 
 
 @app.command("search")
@@ -221,7 +240,12 @@ def fetch_directory(
         settings.database_path.parent.mkdir(parents=True, exist_ok=True)
         with closing(connect_database(settings.database_path)) as connection:
             migrate_database(connection)
-            outcomes = collect_directory(connection, directory, SourceTransport())
+            outcomes = collect_directory(
+                connection,
+                directory,
+                SourceTransport(),
+                close_after_missed_fetches=settings.sources.close_after_missed_fetches,
+            )
     except (ValueError, OSError, sqlite3.Error):
         typer.echo("Cannot collect directory; check the board file and local storage.", err=True)
         raise typer.Exit(code=2) from None

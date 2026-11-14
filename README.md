@@ -88,6 +88,14 @@ job facts. Normalization currently merges exact canonical URLs conservatively,
 with conflicting identities refused. Search uses literal text and opens storage
 read-only. It does not rank results or imply that a job matches the profile.
 
+Each complete board read, including an empty one, counts one missed fetch for
+every stored job from that board that it no longer lists. After
+`close_after_missed_fetches` consecutive misses (default 3, set under
+`[sources]`), the job is marked closed. A failed or incomplete read never counts.
+A closed job that reappears is reopened. A board read older than or equal to the
+board's previous recorded read is refused. Closing means the board stopped
+listing the job; it does not confirm that the vacancy was filled.
+
 Read [source conditions](docs/sources.md) and
 [transport boundaries](docs/source-transport.md) before collection. Job Bank
 network access is deferred; Adzuna and Jooble require resolved terms and local

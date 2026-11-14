@@ -1,0 +1,257 @@
+"""Verify missed-fetch closing and reopening with synthetic board reads."""
+
+import json
+import sqlite3
+from collections.abc import Iterator
+from contextlib import closing
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+import pytest
+from pydantic import ValidationError
+
+from jobcopilot.config import Settings
+from jobcopilot.db import connect_database, database, migrate_database
+from jobcopilot.ingest import IngestionError, ingest_postings
+from jobcopilot.ingest.lifecycle import record_board_collection
+from jobcopilot.sources.directory import BoardDirectory, collect_directory
+from jobcopilot.sources.models import RawPosting
+from jobcopilot.sources.transport import SourceResponse
+
+START = datetime(2026, 1, 1, tzinfo=UTC)
+
+
+@pytest.fixture
+def connection(tmp_path: Path) -> Iterator[sqlite3.Connection]:
+    with closing(connect_database(tmp_path / "synthetic.sqlite3")) as opened:
+        migrate_database(opened)
+        yield opened
+
+
+def posting(identifier: str, observed_at: datetime, board: str = "example") -> RawPosting:
+    return RawPosting(
+        source="greenhouse",
+        source_id=json.dumps([board, identifier]),
+        url=f"https://jobs.example/{board}/{identifier}",
+        fetched_at=observed_at,
+        title="ML Engineer",
+        company="Synthetic Company" if board == "example" else "Other Company",
+        location="Toronto",
+        description_text="Python",
+        payload_json=json.dumps({"id": identifier}),
+    )
+
+
+def read(
+    connection: sqlite3.Connection, day: int, identifiers: list[str], threshold: int = 3
+) -> Any:
+    observed_at = START + timedelta(days=day)
+    return record_board_collection(
+        connection,
+        "greenhouse",
+        "example",
+        [posting(identifier, observed_at) for identifier in identifiers],
+        observed_at=observed_at,
+        close_after_missed_fetches=threshold,
+    )
+
+
+def state(connection: sqlite3.Connection, identifier: str) -> tuple[str, int, str | None]:
+    row = connection.execute(
+        "SELECT status, missed_fetches, closed_at FROM jobs WHERE url_canonical = ?",
+        (f"https://jobs.example/example/{identifier}",),
+    ).fetchone()
+    return row[0], row[1], row[2]
+
+
+def test_job_closes_after_consecutive_misses_and_reopens_when_listed(
+    connection: sqlite3.Connection,
+) -> None:
+    read(connection, 0, ["kept", "dropped"])
+    read(connection, 1, ["kept"])
+    summary = read(connection, 2, ["kept"])
+    assert (summary.jobs_seen, summary.jobs_missed, summary.jobs_closed) == (1, 1, 0)
+    assert state(connection, "dropped") == ("open", 2, None)
+    summary = read(connection, 3, ["kept"])
+    assert summary.jobs_closed == 1
+    assert state(connection, "dropped") == (
+        "closed",
+        3,
+        (START + timedelta(days=3)).isoformat(timespec="microseconds"),
+    )
+    assert state(connection, "kept") == ("open", 0, None)
+    assert read(connection, 4, ["kept"]).jobs_closed == 0
+    assert state(connection, "dropped")[:2] == ("closed", 4)
+    summary = read(connection, 5, ["kept", "dropped"])
+    assert summary.jobs_reopened == 1
+    assert state(connection, "dropped") == ("open", 0, None)
+    assert not connection.in_transaction
+
+
+def test_listing_again_before_threshold_resets_count(connection: sqlite3.Connection) -> None:
+    read(connection, 0, ["one"])
+    read(connection, 1, [])
+    read(connection, 2, [])
+    read(connection, 3, ["one"])
+    read(connection, 4, [])
+    read(connection, 5, [])
+    assert state(connection, "one") == ("open", 2, None)
+
+
+def test_empty_complete_read_counts_as_a_miss(connection: sqlite3.Connection) -> None:
+    read(connection, 0, ["one"])
+    summary = read(connection, 1, [], threshold=1)
+    assert (summary.received, summary.jobs_missed, summary.jobs_closed) == (0, 1, 1)
+    assert state(connection, "one")[0] == "closed"
+
+
+def test_replayed_or_older_read_is_refused_without_changes(
+    connection: sqlite3.Connection,
+) -> None:
+    read(connection, 0, ["one"])
+    read(connection, 2, [])
+    for day in (2, 1):
+        with pytest.raises(IngestionError, match="newer"):
+            read(connection, day, ["new"])
+    assert state(connection, "one") == ("open", 1, None)
+    assert connection.execute("SELECT count(*) FROM raw_postings").fetchone()[0] == 1
+    assert connection.execute("SELECT count(*) FROM board_observations").fetchone()[0] == 2
+
+
+def test_other_boards_and_pasted_jobs_are_untouched(connection: sqlite3.Connection) -> None:
+    other = START - timedelta(days=1)
+    ingest_postings(connection, [posting("foreign", other, board="other")])
+    pasted = RawPosting(
+        source="paste",
+        source_id="pasted-text",
+        url="https://jobs.example/pasted",
+        fetched_at=other,
+        title="ML Engineer",
+        company="Synthetic Company",
+        description_text="Python",
+        payload_json="{}",
+    )
+    ingest_postings(connection, [pasted])
+    read(connection, 0, [], threshold=1)
+    statuses = connection.execute("SELECT status, missed_fetches FROM jobs").fetchall()
+    assert [tuple(row) for row in statuses] == [("open", 0), ("open", 0)]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"source": "lever"},
+        {"board": "other"},
+        {"fetched_at": START + timedelta(seconds=1)},
+    ],
+)
+def test_postings_must_belong_to_the_observed_board(
+    connection: sqlite3.Connection, change: dict[str, Any]
+) -> None:
+    board = change.get("board", "example")
+    item = posting("one", change.get("fetched_at", START), board=board)
+    if "source" in change:
+        item = item.model_copy(update={"source": change["source"]})
+    with pytest.raises(IngestionError, match="belong"):
+        record_board_collection(connection, "greenhouse", "example", [item], observed_at=START)
+    assert connection.execute("SELECT count(*) FROM raw_postings").fetchone()[0] == 0
+    assert connection.execute("SELECT count(*) FROM board_observations").fetchone()[0] == 0
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {"source": "paste"},
+        {"board_token": "../bad"},
+        {"close_after_missed_fetches": 0},
+        {"close_after_missed_fetches": True},
+        {"observed_at": datetime(2026, 1, 1)},
+    ],
+)
+def test_invalid_observation_arguments_fail_before_writes(
+    connection: sqlite3.Connection, arguments: dict[str, Any]
+) -> None:
+    values: dict[str, Any] = {
+        "source": "greenhouse",
+        "board_token": "example",
+        "observed_at": START,
+        "close_after_missed_fetches": 3,
+    } | arguments
+    with pytest.raises(IngestionError):
+        record_board_collection(
+            connection,
+            values.pop("source"),
+            values.pop("board_token"),
+            [],
+            **values,
+        )
+    assert connection.execute("SELECT count(*) FROM board_observations").fetchone()[0] == 0
+
+
+def test_failed_directory_read_never_counts_as_a_miss(connection: sqlite3.Connection) -> None:
+    read(connection, 0, ["one"])
+
+    class FailedTransport:
+        def get(self, url: str) -> SourceResponse:
+            return SourceResponse(body=b"not JSON", final_url=url)
+
+    directory = BoardDirectory.model_validate_json(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "boards": [
+                    {
+                        "company": "Synthetic Company",
+                        "source": "greenhouse",
+                        "board_token": "example",
+                        "reference_url": "https://job-boards.greenhouse.io/example",
+                        "checked_date": "2026-01-01",
+                        "canada_relevance_evidence_url": "https://job-boards.greenhouse.io/example",
+                        "verification_status": "verified_board_reference",
+                    }
+                ],
+            }
+        )
+    )
+    for day in range(1, 5):
+        outcomes = collect_directory(
+            connection,
+            directory,
+            FailedTransport(),
+            close_after_missed_fetches=1,
+            now=lambda day=day: START + timedelta(days=day),
+        )
+        assert outcomes[0]["status"] == "FAILED"
+    assert state(connection, "one") == ("open", 0, None)
+
+
+def test_upgrade_preserves_existing_jobs_as_open(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    initial = tmp_path / "migrations"
+    initial.mkdir()
+    (initial / "001_initial.sql").write_text(
+        (database.MIGRATIONS_DIRECTORY / "001_initial.sql").read_text()
+    )
+    path = tmp_path / "upgrade.sqlite3"
+    with monkeypatch.context() as patch:
+        patch.setattr(database, "MIGRATIONS_DIRECTORY", initial)
+        with closing(connect_database(path)) as connection:
+            assert migrate_database(connection) == 1
+            ingest_postings(connection, [posting("one", START)])
+            connection.commit()
+    with closing(connect_database(path)) as connection:
+        assert migrate_database(connection) == 2
+        assert state(connection, "one") == ("open", 0, None)
+        assert connection.execute("SELECT count(*) FROM job_sources").fetchone()[0] == 1
+        assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
+        with pytest.raises(sqlite3.IntegrityError):
+            connection.execute("UPDATE jobs SET missed_fetches = -1")
+
+
+def test_configured_threshold_is_bounded() -> None:
+    assert Settings().sources.close_after_missed_fetches == 3
+    for value in (0, 101):
+        with pytest.raises(ValidationError):
+            Settings.model_validate({"sources": {"close_after_missed_fetches": value}})

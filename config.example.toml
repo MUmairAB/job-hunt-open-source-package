@@ -20,6 +20,11 @@ allow_cpu_fallback = false
 # Local endpoints alone cannot ensure offline operation: the future adapter must
 # also disable daemon-side cloud execution and reject redirects.
 
+[sources]
+# A complete board read that omits a stored job counts as one missed fetch.
+# Failed or partial reads never count. Listing the job again reopens it.
+close_after_missed_fetches = 3
+
 [voice]
 enabled = false
 language = "en"

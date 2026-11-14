@@ -1,14 +1,16 @@
 """Validate explicit board directories and report complete board outcomes."""
 
 import sqlite3
+from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal, Self
 from urllib.parse import parse_qs, urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from jobcopilot.ingest.lifecycle import DEFAULT_CLOSE_AFTER_MISSED_FETCHES, record_board_collection
 from jobcopilot.ingest.normalize import normalize_company_name
-from jobcopilot.ingest.repository import ingest_postings
 from jobcopilot.sources.fetch import BoardTransport, fetch_board
 from jobcopilot.sources.models import validate_reference_url
 
@@ -74,23 +76,47 @@ def load_directory(path: Path) -> BoardDirectory:
     return BoardDirectory.model_validate_json(path.read_text(encoding="utf-8"))
 
 
+def _fixed_clock(moment: datetime) -> Callable[[], datetime]:
+    """Give every posting from one board read the same observation time."""
+    return lambda: moment
+
+
 def collect_directory(
-    connection: sqlite3.Connection, directory: BoardDirectory, transport: BoardTransport
+    connection: sqlite3.Connection,
+    directory: BoardDirectory,
+    transport: BoardTransport,
+    *,
+    close_after_missed_fetches: int = DEFAULT_CLOSE_AFTER_MISSED_FETCHES,
+    now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> list[dict[str, str | int]]:
     """Store each complete board atomically and distinguish empty and failed reads.
 
-    A failed board cannot erase previously stored jobs or close vacancies. One
-    transport instance carries host spacing and budgets across the entire run.
-    Errors omit response bodies, URLs and exception messages.
+    A failed board cannot erase previously stored jobs or count as a missed fetch.
+    Successful and empty reads update missed-fetch counts and may close jobs.
+    One transport instance carries host spacing and budgets across the entire
+    run. Errors omit response bodies, URLs and exception messages.
     """
     directory = BoardDirectory.model_validate(directory)
     outcomes: list[dict[str, str | int]] = []
     for board in directory.boards:
+        observed_at = now()
         try:
             postings = fetch_board(
-                board.source, board.board_token, board.company, transport, lever_region=board.region
+                board.source,
+                board.board_token,
+                board.company,
+                transport,
+                lever_region=board.region,
+                now=_fixed_clock(observed_at),
             )
-            summary = ingest_postings(connection, postings)
+            summary = record_board_collection(
+                connection,
+                board.source,
+                board.board_token,
+                postings,
+                observed_at=observed_at,
+                close_after_missed_fetches=close_after_missed_fetches,
+            )
             outcomes.append(
                 {
                     "company": board.company,
@@ -100,6 +126,8 @@ def collect_directory(
                     "received": len(postings),
                     "raw_inserted": summary.raw_inserted,
                     "jobs_created": summary.jobs_created,
+                    "jobs_closed": summary.jobs_closed,
+                    "jobs_reopened": summary.jobs_reopened,
                 }
             )
         except (ValueError, OSError, sqlite3.Error):
@@ -112,6 +140,8 @@ def collect_directory(
                     "received": 0,
                     "raw_inserted": 0,
                     "jobs_created": 0,
+                    "jobs_closed": 0,
+                    "jobs_reopened": 0,
                 }
             )
     return outcomes

@@ -83,6 +83,10 @@ class ModelSettings(Configuration):
         return value
 
 
+class SourceSettings(Configuration):
+    close_after_missed_fetches: int = Field(default=3, ge=1, le=100)
+
+
 class VoiceSettings(Configuration):
     enabled: bool = False
     language: Literal["en"] = "en"
@@ -107,6 +111,7 @@ class Settings(Configuration):
     target: TargetSettings = Field(default_factory=TargetSettings)
     email: EmailSettings = Field(default_factory=EmailSettings)
     models: ModelSettings = Field(default_factory=ModelSettings)
+    sources: SourceSettings = Field(default_factory=SourceSettings)
     voice: VoiceSettings = Field(default_factory=VoiceSettings)
     application: ApplicationSettings = Field(default_factory=ApplicationSettings)
 
