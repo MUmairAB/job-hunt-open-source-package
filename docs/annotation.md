@@ -1,6 +1,8 @@
 # Extraction review packets
 
-`prepare_extraction_review(connection, count=60)` prepares a blind packet of stored job descriptions for independent owner annotation. It returns a JSON-compatible dictionary and does not modify or commit the database. It reads only jobs, companies, source links and raw source snapshots. Existing extracted fields, skill predictions, owner preference labels, model outputs and scores are excluded.
+`prepare_extraction_review(connection, count=60, job_ids=None)` prepares a blind packet of stored job descriptions for independent owner annotation. It returns a JSON-compatible dictionary and does not modify or commit the database. It reads only jobs, companies, source links and raw source snapshots. Existing extracted fields, skill predictions, owner preference labels, model outputs and scores are excluded.
+
+An optional `job_ids` collection restricts the source-backed cohort before any source description is selected or exported. IDs must be unique positive SQLite integers; missing or unbacked IDs fail explicitly. The requested count is filled only from that cohort. Filter metadata records whether IDs were supplied, the sorted requested IDs and the source-backed candidate count. IDs supplied by a caller establish a selection cohort, not job eligibility or human labels.
 
 Selection is deterministic: sort companies by their stored normalized name, sort jobs within each company by database ID, then take one job from each company in turn until the requested count is reached. Each job appears once. This balances representation across companies; it is not a random sample of the labour market. A count outside 1–1000 or too few source-backed jobs causes an error. A version-1 source envelope must pass its content-hash and identity checks, and its description must exactly match the current job text. For multiple matching snapshots, the most recent fetch timestamp and then largest snapshot ID win.
 
@@ -33,3 +35,10 @@ Record contradictory, ambiguous or conditional language under the relevant key i
 Keep company groups together when assigning development and test splits. Review cross-company duplicates and near-duplicates and merge their split constraints before approving the split; company grouping alone does not detect every duplicate. Declare grouping and ambiguity rules before measurement. A split remains unapproved while any such review is pending.
 
 Use development labels for prompt, schema, model or threshold choices. Hold final test labels out of those choices, teacher labelling and training. If test results influence a later choice, report the result as exploratory and establish a fresh holdout for a confirmatory claim. The packet remains `DRAFT_NOT_FOR_SCORING` until owner labels and split review are complete. This exporter never marks those steps complete or reports human accuracy, extraction F1 or inter-rater agreement.
+
+
+## Optional title-keyword cohort
+
+A separate private preparation can choose IDs by applying the case-insensitive title pattern `\b(machine learning|ML|AI|applied scientist|research scientist|data scientist|deep learning|computer vision|research engineer)\b` to stored job titles, then pass those IDs to the exporter. Record that exact pattern, case handling and matching-cohort count in the packet metadata. This is a title-keyword filter; it can include unrelated uses of an acronym and miss relevant roles with different titles. It makes no claim about junior/intermediate seniority, Canadian work eligibility, sponsorship or location. All seniorities and locations remain in scope until explicitly reviewed.
+
+Create this as a new private packet with exclusive file creation. Preserve any previously prepared broad packet and any owner edits. Keyword filtering neither fills label slots nor approves splits.

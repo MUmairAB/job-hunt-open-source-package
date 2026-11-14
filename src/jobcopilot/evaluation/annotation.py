@@ -4,6 +4,7 @@ import hashlib
 import json
 import sqlite3
 from collections import defaultdict, deque
+from collections.abc import Collection
 from dataclasses import dataclass
 
 from pydantic import ValidationError
@@ -96,7 +97,9 @@ def _snapshot(
         ) from None
 
 
-def prepare_extraction_review(connection: sqlite3.Connection, count: int = 60) -> dict[str, object]:
+def prepare_extraction_review(
+    connection: sqlite3.Connection, count: int = 60, *, job_ids: Collection[int] | None = None
+) -> dict[str, object]:
     """Export blank labels with deterministic company-balanced selection.
 
     Read source facts only. Never query extracted fields, predictions, labels,
@@ -104,17 +107,40 @@ def prepare_extraction_review(connection: sqlite3.Connection, count: int = 60) -
     """
     if type(count) is not int or not 1 <= count <= 1000:
         raise AnnotationPreparationError("Review count must be an integer between 1 and 1000")
+    cohort: list[int] | None = None
+    if job_ids is not None:
+        if (
+            not isinstance(job_ids, Collection)
+            or isinstance(job_ids, (str, bytes))
+            or any(type(value) is not int or not 1 <= value <= 2**63 - 1 for value in job_ids)
+            or len(set(job_ids)) != len(job_ids)
+        ):
+            raise AnnotationPreparationError("Job IDs must be unique positive SQLite integers")
+        cohort = sorted(job_ids)
+    query = (
+        "SELECT j.id, c.normalized_name, c.name, j.description_text, j.url_canonical, "
+        "r.id, r.source, r.source_id, r.url, r.fetched_at, r.payload_json, r.content_hash "
+        "FROM jobs AS j JOIN companies AS c ON c.id = j.company_id "
+        "JOIN job_sources AS s ON s.job_id = j.id "
+        "JOIN raw_postings AS r ON r.id = s.raw_posting_id "
+    )
+    rows = []
     try:
-        rows = connection.execute(
-            "SELECT j.id, c.normalized_name, c.name, j.description_text, j.url_canonical, "
-            "r.id, r.source, r.source_id, r.url, r.fetched_at, r.payload_json, r.content_hash "
-            "FROM jobs AS j JOIN companies AS c ON c.id = j.company_id "
-            "JOIN job_sources AS s ON s.job_id = j.id "
-            "JOIN raw_postings AS r ON r.id = s.raw_posting_id "
-            "ORDER BY c.normalized_name, j.id, r.fetched_at DESC, r.id DESC"
-        ).fetchall()
+        if cohort is None:
+            rows = connection.execute(query).fetchall()
+        else:
+            # Stay below SQLite's historical parameter limit without reading other jobs.
+            for start in range(0, len(cohort), 500):
+                batch = cohort[start : start + 500]
+                placeholders = ",".join("?" for _ in batch)
+                rows.extend(
+                    connection.execute(query + f"WHERE j.id IN ({placeholders})", batch).fetchall()
+                )
     except sqlite3.Error:
         raise AnnotationPreparationError("Source snapshot tables are unavailable") from None
+    # Reverse snapshot order within each job while preserving company/job ordering.
+    rows.sort(key=lambda row: (str(row[9]), int(row[5])), reverse=True)
+    rows.sort(key=lambda row: (str(row[1]), int(row[0])))
     candidates: dict[int, _Candidate] = {}
     seen_jobs: set[int] = set()
     for row in rows:
@@ -149,6 +175,8 @@ def prepare_extraction_review(connection: sqlite3.Connection, count: int = 60) -
         candidates[job_id] = _Candidate(
             job_id, company_key, company_name, raw_id, posting, content_hash
         )
+    if cohort is not None and seen_jobs != set(cohort):
+        raise AnnotationPreparationError("Requested job IDs must refer to source-backed jobs")
     if seen_jobs != set(candidates):
         raise AnnotationPreparationError("A current job has no matching immutable source snapshot")
     if len(candidates) < count:
@@ -193,7 +221,17 @@ def prepare_extraction_review(connection: sqlite3.Connection, count: int = 60) -
                 "split": "UNASSIGNED",
             }
         )
-    identity = json.dumps(items, ensure_ascii=False, sort_keys=True, allow_nan=False)
+    selection_filter: dict[str, object] = {
+        "mode": "explicit_job_ids" if cohort is not None else "all_source_backed_jobs",
+        "requested_job_ids": cohort,
+        "source_backed_candidate_count": len(candidates),
+    }
+    identity = json.dumps(
+        {"items": items, "selection_filter": selection_filter},
+        ensure_ascii=False,
+        sort_keys=True,
+        allow_nan=False,
+    )
     packet_hash = hashlib.sha256(identity.encode("utf-8")).hexdigest()
     return {
         "version": 1,
@@ -202,6 +240,7 @@ def prepare_extraction_review(connection: sqlite3.Connection, count: int = 60) -
         "status": "DRAFT_NOT_FOR_SCORING",
         "source_material": "stored_source_snapshots",
         "selection": "round_robin_normalized_company_then_job_id",
+        "selection_filter": selection_filter,
         "count": count,
         "company_count": len({candidate.company_key for candidate in selected}),
         "split_review_status": "NOT_REVIEWED",

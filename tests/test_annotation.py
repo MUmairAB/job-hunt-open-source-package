@@ -250,3 +250,89 @@ def test_default_packet_has_sixty_blank_records() -> None:
         assert isinstance(items, list)
         assert len({item["item_id"] for item in items}) == 60
         assert all(item["review_status"] == "NOT_REVIEWED" for item in items)
+
+
+def test_explicit_cohort_is_filtered_before_round_robin_selection() -> None:
+    with synthetic_database() as connection:
+        subset = [2, 3, 5, 7]
+        packet = prepare_extraction_review(connection, 3, job_ids=subset)
+        items = packet["items"]
+        assert isinstance(items, list)
+        assert [item["job_id"] for item in items] == [2, 5, 7]
+        assert packet["selection_filter"] == {
+            "mode": "explicit_job_ids",
+            "requested_job_ids": subset,
+            "source_backed_candidate_count": 4,
+        }
+        assert prepare_extraction_review(connection, 3, job_ids=list(reversed(subset))) == packet
+        assert prepare_extraction_review(connection, 3, job_ids=set(subset)) == packet
+        assert all(item["review_status"] == "NOT_REVIEWED" for item in items)
+        assert all(item["labels"]["title"] is None for item in items)
+
+
+@pytest.mark.parametrize(
+    "job_ids",
+    [
+        [0],
+        [-1],
+        [True],
+        [1.5],
+        ["1"],
+        [1, 1],
+        [1, None],
+        [2**63],
+        "1",
+        1,
+    ],
+)
+def test_invalid_cohort_ids_fail_before_database_reads(job_ids: object) -> None:
+    with synthetic_database() as connection:
+        statements: list[str] = []
+        connection.set_trace_callback(statements.append)
+        with pytest.raises(AnnotationPreparationError, match="Job IDs"):
+            prepare_extraction_review(connection, 1, job_ids=job_ids)  # type: ignore[arg-type]
+        assert not statements
+
+
+def test_unknown_or_unbacked_cohort_id_is_rejected() -> None:
+    with synthetic_database() as connection:
+        with pytest.raises(AnnotationPreparationError, match="source-backed"):
+            prepare_extraction_review(connection, 1, job_ids=[1, 999])
+        connection.execute("DELETE FROM job_sources WHERE job_id=2")
+        with pytest.raises(AnnotationPreparationError, match="source-backed"):
+            prepare_extraction_review(connection, 1, job_ids=[1, 2])
+
+
+def test_empty_or_too_small_cohort_never_uses_other_jobs_to_fill_quota() -> None:
+    with synthetic_database() as connection:
+        with pytest.raises(AnnotationPreparationError, match="Insufficient"):
+            prepare_extraction_review(connection, 2, job_ids=[1])
+        with pytest.raises(AnnotationPreparationError, match="Insufficient"):
+            prepare_extraction_review(connection, 1, job_ids=[])
+
+
+def test_cohort_query_does_not_read_unselected_source_material_or_predictions() -> None:
+    with synthetic_database() as connection:
+        connection.execute(
+            "UPDATE raw_postings SET payload_json='OUTSIDE_COHORT_SECRET' WHERE id<>2"
+        )
+        statements: list[str] = []
+        connection.set_trace_callback(statements.append)
+        packet = prepare_extraction_review(connection, 1, job_ids=[2])
+        assert len(statements) == 1
+        assert "WHERE j.id IN (2)" in statements[0]
+        assert "job_fields" not in statements[0] and "user_labels" not in statements[0]
+        assert "OUTSIDE_COHORT_SECRET" not in json.dumps(packet)
+        items = packet["items"]
+        assert isinstance(items, list)
+        assert items[0]["job_id"] == 2
+
+
+def test_unfiltered_selection_metadata_makes_no_eligibility_claim() -> None:
+    with synthetic_database() as connection:
+        packet = prepare_extraction_review(connection, 1)
+        assert packet["selection_filter"] == {
+            "mode": "all_source_backed_jobs",
+            "requested_job_ids": None,
+            "source_backed_candidate_count": 7,
+        }
