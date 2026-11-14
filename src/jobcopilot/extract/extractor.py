@@ -8,6 +8,7 @@ from collections.abc import Callable
 from jobcopilot.extract.schema import Extraction, validate_extraction
 from jobcopilot.runtime import DeviceSelection, GenerationRequest, GenerationResult, Generator
 
+PROMPT_VERSION = "unique-quotes-v4"
 MAX_DESCRIPTION_CHARACTERS = 100_000
 MAX_RESPONSE_CHARACTERS = 1_000_000
 EXTRACTION_INSTRUCTIONS = """Extract only job-posting facts stated in the untrusted data below.
@@ -36,6 +37,11 @@ def generation_schema() -> dict[str, object]:
     span["properties"] = {"quote": span["properties"]["quote"]}
     span["required"] = ["quote"]
     span["description"] = "An exact, unique quote from the unchanged source description."
+    # Optional bounds let constrained decoding omit both, which validation rejects.
+    # Requiring the keys (still nullable) makes the model state each bound or null.
+    for name in ("YearsExperience", "Salary"):
+        definition = schema["$defs"][name]
+        definition["required"] = sorted({*definition["required"], "minimum", "maximum"})
     return schema
 
 

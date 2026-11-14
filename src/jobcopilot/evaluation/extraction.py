@@ -13,7 +13,7 @@ from typing import Any
 
 from jobcopilot.config import load_settings
 from jobcopilot.evaluation.validation import default_dataset_dir, validate_datasets
-from jobcopilot.extract.extractor import ExtractionError, extract_description
+from jobcopilot.extract.extractor import PROMPT_VERSION, ExtractionError, extract_description
 from jobcopilot.extract.schema import Extraction, validate_extraction
 from jobcopilot.ingest.normalize import normalize_text
 from jobcopilot.llm.ollama import OllamaGenerator
@@ -174,7 +174,7 @@ def main() -> None:
         "revision_scope": "All cases"
         if unverified_failures == 0
         else "Validated generations only; failed unverified cases remain in pipeline metrics",
-        "prompt_version": "unique-quotes-v3",
+        "prompt_version": PROMPT_VERSION,
         "max_output_tokens": 2048,
         "max_attempts": 1,
         "timeout_seconds_per_item": 120,

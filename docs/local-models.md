@@ -98,3 +98,12 @@ counts them as missed skills and incorrect categories rather than dropping them.
 Skill F1 was 0.57 and remote-type, seniority and visa exact match were 0.40, 0.40
 and 0.10. These are synthetic development results, not human-labelled or holdout
 accuracy. See the [development run record](../eval/reports/extraction-qwen25-7b-development.json).
+
+All 12 failures had one cause: the model quoted the experience line but omitted
+both numeric bounds, which validation rejects, so the whole extraction was lost.
+Prompt version `unique-quotes-v4` makes the bound keys required (still nullable)
+in the generation schema; final validation is unchanged. On the same 20
+development postings, one item failed, skill F1 was 0.97 and remote-type,
+seniority and visa exact match were 0.95, 0.95 and 0.45. The fix was chosen from
+these same development items, so this shows the defect was removed, not
+generalization. See the [v4 run record](../eval/reports/extraction-qwen25-7b-development-v4.json).

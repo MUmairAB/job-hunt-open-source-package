@@ -254,3 +254,24 @@ def test_model_supplied_numeric_offsets_are_not_silently_repaired() -> None:
     )
     with pytest.raises(ExtractionError):
         extract_description("Python", generator, "local-model")
+
+
+def test_generation_schema_requires_explicit_numeric_bounds() -> None:
+    definitions = generation_schema()["$defs"]
+    assert isinstance(definitions, dict)
+    for name in ("YearsExperience", "Salary"):
+        assert {"minimum", "maximum", "span"} <= set(definitions[name]["required"])
+    description = "Experience: 2 years."
+    bounded = {"years_experience": {"minimum": 2, "maximum": 2, "span": {"quote": "2 years"}}}
+    extraction = extract_description(
+        description, FakeGenerator([result(json.dumps(bounded))]), "local-model"
+    )
+    assert extraction.years_experience is not None
+    assert extraction.years_experience.minimum == 2
+    unbounded = {
+        "years_experience": {"minimum": None, "maximum": None, "span": {"quote": "2 years"}}
+    }
+    with pytest.raises(ExtractionError):
+        extract_description(
+            description, FakeGenerator([result(json.dumps(unbounded))]), "local-model"
+        )

@@ -15,7 +15,7 @@ from jobcopilot.config import Settings, load_settings
 from jobcopilot.db import connect_database, migrate_database
 from jobcopilot.evaluation import validate_datasets
 from jobcopilot.evaluation.validation import DatasetError
-from jobcopilot.extract.extractor import extract_description
+from jobcopilot.extract.extractor import PROMPT_VERSION, extract_description
 from jobcopilot.extract.repository import persist_extraction
 from jobcopilot.ingest.lifecycle import record_board_collection
 from jobcopilot.ingest.repository import ingest_postings, search_jobs
@@ -296,7 +296,7 @@ def extract(
         digest = generator.validated_model_digest
         if digest is None:
             raise ValueError("Model revision was not verified")
-        version = f"unique-quotes-v3:{settings.models.model}:{digest}"
+        version = f"{PROMPT_VERSION}:{settings.models.model}:{digest}"
         with closing(connect_database(settings.database_path, must_exist=True)) as connection:
             stored = persist_extraction(connection, job_id, description, extracted, version)
     except (OSError, ValueError, sqlite3.Error):
