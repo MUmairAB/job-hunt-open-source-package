@@ -32,6 +32,10 @@ The [Canadian API portal](https://ca.jooble.org/api/about) offers registration f
 
 This is a read-only search POST, distinct from Jooble's employer/ATS APIs. The portal describes displaying search results on a website; the connection guide requires compliance with API Terms of Use. Full API-specific storage, redistribution and attribution conditions were not verified. Preserve source names and returned links, and resolve those conditions before activation. No usable Canadian key was verified. Keep fetching disabled until a key and its terms are available; retain pasted text. Redact the entire credential-bearing request path from logs and errors.
 
+## Aggregator resolution
+
+Resolution maps an aggregator result to the employer's own ATS posting. No aggregator source is active, so the resolution rate is not measurable: in the [14 November 2026 collection](../eval/reports/source-coverage.json), all 3,574 stored postings came directly from employer ATS boards (2,336 Greenhouse, 1,040 Ashby and 198 Lever) and none needed resolution. Report a rate only after an aggregator is activated under resolved terms, using resolved results divided by all aggregator results, with unresolved and refused results kept in the denominator.
+
 ## Proposed adapter boundary
 
 Adapters should return a common typed `RawPosting` with source, stable source ID, original posting URL, fetch time in UTC, raw JSON-compatible payload and content hash. Board/company identity and snippet-versus-full-text status must remain traceable. Missing fields remain unknown rather than inferred. A separate fetch result should distinguish successful empty results from disabled sources, missing credentials, permission failures, exhausted budgets and transient failures.
