@@ -1,0 +1,62 @@
+{
+  "architecture": "arm64",
+  "dataset_sha256": "3f70bac1f45c44be371438659cc4c529770dce40f0fa36bb1c09c42a2de126a4",
+  "human_review_status": "NOT_REVIEWED",
+  "implementation_sha256": "224bbc7c3d42549074c2d6a5fecaf0185d2a8205b5a7b3faafb6dfa5e56849c3",
+  "latency_scope": "Wall time including preflight/load/generation/validation; keep_alive=0",
+  "latency_seconds": {
+    "max": 18.673188499873504,
+    "median": 16.167988833622076,
+    "min": 14.279830542160198,
+    "total": 325.57974266819656
+  },
+  "limitations": [
+    "20 synthetic development templates; no human or holdout quality claim.",
+    "Salary, experience, title and location metrics are not measured here.",
+    "Prompt development used a separate tiny synthetic calibration example.",
+    "No NVIDIA or CPU-specific performance measurement."
+  ],
+  "max_attempts": 1,
+  "max_output_tokens": 2048,
+  "metrics": {
+    "categorical_exact_match": {
+      "remote_type": {
+        "accuracy": 0.4,
+        "correct": 8,
+        "total": 20
+      },
+      "seniority": {
+        "accuracy": 0.4,
+        "correct": 8,
+        "total": 20
+      },
+      "visa_sponsorship": {
+        "accuracy": 0.1,
+        "correct": 2,
+        "total": 20
+      }
+    },
+    "failed_items": 12,
+    "items": 20,
+    "skill_f1": 0.5714285714285715,
+    "skill_false_negative": 24,
+    "skill_false_positive": 0,
+    "skill_precision": 1.0,
+    "skill_recall": 0.4,
+    "skill_true_positive": 16
+  },
+  "model": "qwen2.5:7b-instruct-q4_K_M",
+  "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "observed_device": null,
+  "peak_memory_status": "NOT_MEASURED",
+  "platform": "Darwin",
+  "prompt_version": "unique-quotes-v3",
+  "provenance": "synthetic",
+  "python": "3.12.7",
+  "report_version": "1.0",
+  "revision_scope": "All cases",
+  "split": "development",
+  "timeout_seconds_per_item": 120,
+  "unverified_revision_failures": 0,
+  "validated_generation_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e"
+}

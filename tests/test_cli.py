@@ -39,7 +39,27 @@ def test_inspection_commands_do_not_create_data(
     assert status["application_mode"] == "manual"
     assert status["hardware_status"] == "NOT_PROBED"
     assert status["observed_device"] is None
+    assert status["model_inference_status"] == "NOT_CONFIGURED"
     assert not (tmp_path / "data").exists()
+
+
+@pytest.mark.parametrize(
+    "models,expected",
+    [
+        ('backend = "ollama"\n', "NOT_CONFIGURED"),
+        ('backend = "ollama"\nmodel = "synthetic:tag"\n', "NOT_PROBED"),
+        ('backend = "mlx"\nmodel = "synthetic-model"\n', "NOT_IMPLEMENTED"),
+    ],
+)
+def test_doctor_reports_inference_status_without_contacting_models(
+    tmp_path: Path, models: str, expected: str
+) -> None:
+    """Distinguish missing configuration from an unprobed or unimplemented backend."""
+    configuration = tmp_path / "config.toml"
+    configuration.write_text(f"[models]\n{models}", encoding="utf-8")
+    result = CliRunner().invoke(app, ["doctor", "--config", str(configuration)])
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.stdout)["model_inference_status"] == expected
 
 
 def test_initialize_configured_database_preserves_existing_evidence(tmp_path: Path) -> None:

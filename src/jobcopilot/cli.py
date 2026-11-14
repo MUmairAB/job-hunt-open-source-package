@@ -75,7 +75,13 @@ def doctor(config: ConfigOption = None) -> None:
                 "requested_device": settings.models.device.value,
                 "observed_device": None,
                 "hardware_status": "NOT_PROBED",
-                "model_inference_status": "NOT_IMPLEMENTED",
+                "model_inference_status": (
+                    "NOT_CONFIGURED"
+                    if settings.models.backend == "unconfigured" or settings.models.model is None
+                    else "NOT_PROBED"
+                    if settings.models.backend == "ollama"
+                    else "NOT_IMPLEMENTED"
+                ),
                 "application_mode": settings.application.mode,
                 "voice_enabled": settings.voice.enabled,
             },

@@ -1,0 +1,54 @@
+{
+  "architecture": "arm64",
+  "checked_date": "2026-11-13",
+  "development_observations": [
+    "Qwen3 4B instruct was refused before prompt transmission because supported thinking controls were not observable.",
+    "The first Qwen2.5 numeric-span variant returned empty facts for this example.",
+    "Adding the schema to that prompt exposed invalid model-supplied offsets.",
+    "The quote-only variant resolved the unique source quote in application code and passed structural validation."
+  ],
+  "elapsed_seconds": 11.996320666978136,
+  "implementation_sha256": {
+    "src/jobcopilot/extract/extractor.py": "8338e6e7260d51cf1b2f9415cbe8319d05b4d944dfd3487587390f4e261124be",
+    "src/jobcopilot/llm/ollama.py": "9a3c9bee6b3274cd565d54816531c49f326d2ab17fc60077a6ca37aca6e866a2"
+  },
+  "input": "Python is required.",
+  "input_provenance": "synthetic",
+  "limitations": [
+    "One tiny development calibration example; no pass rate, human gold or holdout claim.",
+    "Latency includes preflight, model loading, generation and validation with keep_alive=0.",
+    "No NVIDIA, CPU-specific, warm-latency or peak-memory measurement.",
+    "Local cloud-disable and installed-model guards were checked; no packet-capture audit was performed."
+  ],
+  "model": "qwen2.5:7b-instruct-q4_K_M",
+  "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "observed_device": null,
+  "peak_memory_status": "NOT_MEASURED",
+  "platform": "Darwin",
+  "prompt_version": "unique-quotes-v3",
+  "quality_status": "NOT_MEASURED",
+  "report_version": "1.0",
+  "runtime": "Ollama v0.40.16",
+  "runtime_archive_sha256": "a743717494315da7cd352982b805f6b992d4b4452ca117fd5fbf86c4ee46fca0",
+  "scope": "Synthetic development integration check; not an accuracy benchmark",
+  "validated_extraction": {
+    "locations": [],
+    "must_have_skills": [
+      {
+        "span": {
+          "end": 19,
+          "quote": "Python is required.",
+          "start": 0
+        },
+        "value": "Python"
+      }
+    ],
+    "nice_to_have_skills": [],
+    "remote_type": null,
+    "salary": null,
+    "seniority": null,
+    "title": null,
+    "visa_sponsorship": null,
+    "years_experience": null
+  }
+}

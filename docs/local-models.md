@@ -34,13 +34,13 @@ also describe server configuration and restarting after changes. Windows users
 should set the same environment values for the daemon process using the upstream
 platform instructions. Bind the service to loopback and keep its logs private.
 
-An initial candidate is
-[`qwen3:4b-instruct-2507-q4_K_M`](https://ollama.com/library/qwen3:4b-instruct-2507-q4_K_M):
-4.02 billion parameters, approximately 2.5 GB of quantized weights, and an Apache
+A working setup example is
+[`qwen2.5:7b-instruct-q4_K_M`](https://ollama.com/library/qwen2.5:7b-instruct-q4_K_M):
+7.62 billion parameters, approximately 4.7 GB of quantized weights, and an Apache
 2.0 model license on its registry page. Installation is a separate download:
 
 ```sh
-ollama pull qwen3:4b-instruct-2507-q4_K_M
+ollama pull qwen2.5:7b-instruct-q4_K_M
 ```
 
 The application never pulls models automatically. Ollama's code has its own
@@ -55,7 +55,7 @@ Configure an installed tag in private `data/config.toml`:
 [models]
 backend = "ollama"
 endpoint = "http://127.0.0.1:11434"
-model = "qwen3:4b-instruct-2507-q4_K_M"
+model = "qwen2.5:7b-instruct-q4_K_M"
 device = "auto"
 allow_cpu_fallback = true
 ```
@@ -69,7 +69,11 @@ contract; their actual placement and performance require separate measurements.
 ## Extraction boundary
 
 `extract_description` wraps the unchanged source as untrusted JSON data and
-requests the extraction schema. It bounds attempts, output tokens and total wall
+includes its output schema in the prompt as well as the generation constraint.
+The model supplies exact, unique quotes; application code computes Unicode
+offsets and then validates the full extraction schema. Missing or ambiguous
+quotes and model-supplied numeric offsets fail closed. It bounds attempts, output
+tokens and total wall
 time. The synchronous adapter must honor the remaining per-request deadline;
 late results are refused. Duplicate JSON keys, nonfinite numbers, malformed
 fields and incorrect Unicode spans fail validation. Exact quote equality proves
@@ -80,3 +84,17 @@ and refuses incomplete or token-limit-stopped output. An input that exceeds the
 daemon's context must fail rather than silently dropping source text. Real
 quality, latency and memory remain separate evaluation tasks. Never report
 synthetic schema tests as measured extraction accuracy.
+
+
+The initial Qwen3 4B instruct candidate was refused on the tested daemon because
+its metadata advertised thinking capability without reporting supported controls.
+The guard was retained. Qwen2.5 7B completed a synthetic quote-based integration
+check; this single development example does not establish extraction accuracy.
+See the [functional pilot record](../eval/reports/model-smoke.json) for its scope.
+
+The same model and prompt version then ran once on each of the 20 synthetic
+development postings. Twelve items produced no validated extraction; the scorer
+counts them as missed skills and incorrect categories rather than dropping them.
+Skill F1 was 0.57 and remote-type, seniority and visa exact match were 0.40, 0.40
+and 0.10. These are synthetic development results, not human-labelled or holdout
+accuracy. See the [development run record](../eval/reports/extraction-qwen25-7b-development.json).
