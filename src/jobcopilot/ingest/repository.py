@@ -132,6 +132,9 @@ def _ingest_one(connection: sqlite3.Connection, posting: RawPosting) -> tuple[in
             raise IngestionError("Equal-time snapshots contain conflicting job facts")
         chosen = facts if latest else previous_facts
         if (first_seen, last_seen) != (existing[2], existing[3]) or chosen != previous_facts:
+            if chosen[2] != existing[6]:
+                connection.execute("DELETE FROM job_fields WHERE job_id = ?", (job_id,))
+                connection.execute("DELETE FROM job_skills WHERE job_id = ?", (job_id,))
             connection.execute(
                 "UPDATE jobs SET title = ?, location = ?, description_text = ?, "
                 "first_seen = ?, last_seen = ? WHERE id = ?",

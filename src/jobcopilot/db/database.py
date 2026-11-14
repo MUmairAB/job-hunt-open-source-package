@@ -6,11 +6,15 @@ from pathlib import Path
 MIGRATIONS_DIRECTORY = Path(__file__).with_name("migrations")
 
 
-def connect_database(path: Path, *, read_only: bool = False) -> sqlite3.Connection:
+def connect_database(
+    path: Path, *, read_only: bool = False, must_exist: bool = False
+) -> sqlite3.Connection:
     """Open a database with foreign keys and named rows; the caller closes it."""
     connection = (
-        sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
-        if read_only
+        sqlite3.connect(
+            path.resolve().as_uri() + ("?mode=ro" if read_only else "?mode=rw"), uri=True
+        )
+        if read_only or must_exist
         else sqlite3.connect(path)
     )
     connection.row_factory = sqlite3.Row
