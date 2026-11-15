@@ -39,14 +39,19 @@ def reject_network(*arguments, **keywords):
 socket.socket = reject_network
 from jobcopilot import __version__
 from jobcopilot.config import load_settings
-from jobcopilot.db import connect_database, migrate_database
+from jobcopilot.db import connect_database, database, migrate_database
 from jobcopilot.evaluation import validate_datasets
 from jobcopilot.runtime import BackendCapabilities, Device, select_device
 
 assert load_settings().application.mode == 'manual'
 assert not Path('data').exists()
 with closing(connect_database(Path('smoke.sqlite3'))) as connection:
-    assert migrate_database(connection) == 1
+    # Every packaged migration must apply, including job lifecycle tracking.
+    packaged = sorted(database.MIGRATIONS_DIRECTORY.glob('[0-9]*_*.sql'))
+    assert len(packaged) >= 2
+    assert migrate_database(connection) == len(packaged)
+    tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master")}
+    assert 'board_observations' in tables
 assert validate_datasets()['model_quality_status'] == 'NOT_RUN'
 selection = select_device(Device.CPU, BackendCapabilities('smoke', (Device.CPU,)))
 assert selection.selected == Device.CPU
