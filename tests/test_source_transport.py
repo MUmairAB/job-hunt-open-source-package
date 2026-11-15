@@ -680,3 +680,54 @@ def test_truncated_board_read_leaves_lifecycle_counts_unchanged(tmp_path: Any) -
         row = connection.execute("SELECT status, missed_fetches FROM jobs").fetchone()
         assert tuple(row) == ("open", 0)
         assert connection.execute("SELECT count(*) FROM board_observations").fetchone()[0] == 1
+
+
+@pytest.mark.parametrize("padding", [b" ", b"\t"])
+def test_padded_chunked_header_is_refused_before_reading(padding: bytes) -> None:
+    raw = (
+        b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked" + padding + b"\r\n"
+        b"Connection: close\r\n\r\n[]"
+    )
+    response = wire_response(raw)
+    assert response.chunked is False
+    with pytest.raises(SourceTransportError, match="framing"):
+        Harness([response]).transport.get(URL)
+
+
+def test_padded_chunked_board_read_reports_failure(tmp_path: Any) -> None:
+    import json
+    from contextlib import closing
+    from datetime import UTC, datetime
+
+    from jobcopilot.db import connect_database, migrate_database
+    from jobcopilot.sources.directory import BoardDirectory, collect_directory
+
+    raw = b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked \r\nConnection: close\r\n\r\n[]"
+    directory = BoardDirectory.model_validate_json(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "boards": [
+                    {
+                        "company": "Synthetic Company",
+                        "source": "lever",
+                        "board_token": "synthetic",
+                        "reference_url": "https://jobs.lever.co/synthetic",
+                        "checked_date": "2026-01-01",
+                        "canada_relevance_evidence_url": "https://jobs.lever.co/synthetic",
+                        "verification_status": "verified_board_reference",
+                    }
+                ],
+            }
+        )
+    )
+    with closing(connect_database(tmp_path / "jobs.sqlite3")) as connection:
+        migrate_database(connection)
+        outcomes = collect_directory(
+            connection,
+            directory,
+            Harness([wire_response(raw)]).transport,
+            now=lambda: datetime(2026, 1, 2, tzinfo=UTC),
+        )
+        assert outcomes[0]["status"] == "FAILED"
+        assert connection.execute("SELECT count(*) FROM board_observations").fetchone()[0] == 0

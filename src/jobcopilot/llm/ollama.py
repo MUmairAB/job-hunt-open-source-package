@@ -197,8 +197,11 @@ class LoopbackJSONClient:
                 raise OllamaError("Encoded local model responses are unsupported")
             length = headers.get("content-length")
             transfer = headers.get("transfer-encoding")
+            # Mirror http.client exactly: it decodes chunks only for this unpadded value.
             if transfer is not None and (
-                length is not None or transfer.strip().lower() != "chunked"
+                length is not None
+                or transfer.lower() != "chunked"
+                or getattr(response, "chunked", True) is not True
             ):
                 raise OllamaError("Invalid local model response")
             if length is not None and (

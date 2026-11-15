@@ -393,6 +393,10 @@ def test_model_revision_changes_are_refused_and_not_reported_as_valid(index: int
         b'{"cloud":{"disabled":true}}',
         b"HTTP/1.1 200 OK\r\nContent-Length: 27\r\nTransfer-Encoding: chunked\r\n\r\n"
         b'1b\r\n{"cloud":{"disabled":true}}\r\n0\r\n\r\n',
+        b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked \r\nConnection: close\r\n\r\n"
+        b'{"cloud":{"disabled":true}}',
+        b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\t\r\nConnection: close\r\n\r\n"
+        b'{"cloud":{"disabled":true}}',
     ],
 )
 def test_client_refuses_incomplete_or_ambiguously_framed_wire_responses(
