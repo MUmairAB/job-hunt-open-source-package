@@ -1,0 +1,129 @@
+{
+  "dataset_version": "1.0",
+  "human_review_status": "NOT_REVIEWED",
+  "implementation_sha256": {
+    "identity.py": "45cfd3e5747b070d213deef9d422481ca0408055ecff45f579b6e4d82efaf8f2",
+    "matching.py": "79b5a37ab6fbb390793f90897f8ee7eb95358dac97fd10d3a3725f95f484a302",
+    "normalize.py": "886da33c036a546c47edec19000b8015970b1fe21f998ade30d287888d51223c",
+    "repository.py": "1a18b989b103a8d10e72e3cd26b473679c43982c511b18704c5a85b1bf15f62b"
+  },
+  "limitations": [
+    "Synthetic labels have not been reviewed by a human.",
+    "Only Greenhouse supplies employer requisitions, so requisition-only merges cannot occur between current sources.",
+    "Refused ingestion stores neither posting's job link; it counts as an error.",
+    "No description similarity or embeddings are used.",
+    "Latency, memory and live source behavior were not measured."
+  ],
+  "matcher": "identity-matching-v2",
+  "method": "ingestion-identity-v1",
+  "metrics": {
+    "confirmed_only": {
+      "f1": 0.6,
+      "false_negative": 8,
+      "false_positive": 0,
+      "invalid_predictions": 4,
+      "missing_predictions": 0,
+      "precision": 0.75,
+      "recall": 0.5,
+      "total": 40,
+      "true_negative": 16,
+      "true_positive": 12
+    },
+    "confirmed_or_review_candidate": {
+      "f1": 0.7692307692307692,
+      "false_negative": 0,
+      "false_positive": 4,
+      "invalid_predictions": 4,
+      "missing_predictions": 0,
+      "precision": 0.7142857142857143,
+      "recall": 0.8333333333333334,
+      "total": 40,
+      "true_negative": 12,
+      "true_positive": 20
+    }
+  },
+  "outcome_counts": {
+    "candidate": 12,
+    "confirmed": 12,
+    "refused": 4,
+    "separate": 12
+  },
+  "outcomes_by_scenario": [
+    {
+      "duplicate": true,
+      "outcome": "confirmed",
+      "pairs": 4,
+      "scenario": "company_punctuation"
+    },
+    {
+      "duplicate": false,
+      "outcome": "refused",
+      "pairs": 4,
+      "scenario": "conflicting_identity"
+    },
+    {
+      "duplicate": true,
+      "outcome": "candidate",
+      "pairs": 4,
+      "scenario": "cross_source"
+    },
+    {
+      "duplicate": false,
+      "outcome": "separate",
+      "pairs": 4,
+      "scenario": "different_company"
+    },
+    {
+      "duplicate": false,
+      "outcome": "separate",
+      "pairs": 4,
+      "scenario": "different_location"
+    },
+    {
+      "duplicate": false,
+      "outcome": "candidate",
+      "pairs": 4,
+      "scenario": "different_requisition"
+    },
+    {
+      "duplicate": false,
+      "outcome": "separate",
+      "pairs": 4,
+      "scenario": "different_role"
+    },
+    {
+      "duplicate": true,
+      "outcome": "confirmed",
+      "pairs": 4,
+      "scenario": "location_alias"
+    },
+    {
+      "duplicate": true,
+      "outcome": "confirmed",
+      "pairs": 4,
+      "scenario": "title_abbreviation"
+    },
+    {
+      "duplicate": true,
+      "outcome": "candidate",
+      "pairs": 4,
+      "scenario": "tracking_url"
+    }
+  ],
+  "pairs_evaluated": 40,
+  "primary_policy": "confirmed_only",
+  "protocol": {
+    "candidate": "a duplicate_candidates row links the two postings' jobs",
+    "confirmed": "both postings linked to the same job",
+    "database": "fresh in-memory database per pair, migrated to the current schema",
+    "left_record": "greenhouse posting with requisition_id in its payload, ingested first",
+    "refused": "ingestion raised IngestionError; counted as an invalid prediction",
+    "right_record": "lever posting without a requisition field, ingested second, 1 s later",
+    "unlinked": "a posting was stored without a job link; counted as an invalid prediction"
+  },
+  "provenance": "synthetic",
+  "quality_scope": "synthetic pairs through runtime ingestion; no real-world claim",
+  "report_version": "1.0",
+  "route": "jobcopilot.ingest.repository.ingest_postings",
+  "split": "test"
+}

@@ -84,9 +84,15 @@ Supported public sources are `greenhouse`, `lever` and `ashby`; Lever EU boards
 use `--lever-region eu`. Fetching uses bounded HTTPS requests to exact API hosts.
 Only a complete successful collection enters storage. Repeating imports preserves
 source snapshots and updates observations; older snapshots do not overwrite newer
-job facts. Normalization currently merges exact canonical URLs conservatively,
-with conflicting identities refused. Search uses literal text and opens storage
-read-only. It does not rank results or imply that a job matches the profile.
+job facts. A posting joins an existing job when it repeats a stored provider
+identity, shares its canonical URL, or has exactly one confirmed identity match
+among the same employer's jobs, such as an employer requisition code supplied by
+a different source. A canonical URL reused with a conflicting employer, provider
+identity or requisition is refused. A matching title and location from another
+source is never merged automatically; the pair is queued for review, and
+`uv run jhc duplicates` lists the queue without modifying storage. Description
+similarity is not used. Search uses literal text and opens storage read-only. It
+does not rank results or imply that a job matches the profile.
 
 Each complete board read, including an empty one, counts one missed fetch for
 every stored job from that board that it no longer lists. After

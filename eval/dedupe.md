@@ -23,3 +23,25 @@ The frozen method then ran once on the 40 test pairs. The primary policy confirm
 Version 1 confirmed every requisition match across employer-name variants. A code review after the first test run identified possible false merges. Version 2 narrows that rule; the review, not test scores, prompted the change. Both splits were rerun, and the reported counts did not change.
 
 Regenerate a report with `python -m jobcopilot.evaluation.matching_runner --split development`. Run the test split only with a frozen method, and treat any later change prompted by test results as exploratory.
+
+## Runtime ingestion route
+
+`ingestion-identity-v1` applies `identity-matching-v2` inside `ingest_postings`, the code that stores fetched and pasted postings. A posting joins an existing job when its provider identity is already stored, when it shares the job's canonical URL, or when exactly one of the same employer's jobs is a confirmed identity match. A shared canonical URL with a conflicting employer, provider identity or requisition refuses the batch, because each canonical URL can belong to only one job. Title-and-location matches and ambiguous confirmed matches create a separate job and a `duplicate_candidates` row for review; they are never merged automatically. `jhc duplicates` lists the queue read-only. No description similarity or embedding stage is implemented.
+
+Only Greenhouse supplies employer requisition codes, and two postings from the same source with different provider IDs are always kept apart. Between current sources, a requisition code therefore cannot confirm a duplicate on its own; that rule waits for a second requisition-bearing source.
+
+The replay protocol was committed before any measurement. Each pair is stored in a fresh in-memory database: the left record as a Greenhouse posting carrying its requisition, then the right record as a Lever posting, which has no requisition field. A pair counts as a confirmed duplicate when both postings join one job and as a candidate when the review queue links them. A refused batch is an invalid prediction and stays in the denominator.
+
+| Split | Policy | TP | FP | FN | TN | Refused | Precision | Recall | F1 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Development (60) | Confirmed only | 18 | 0 | 12 | 24 | 6 | 0.75 | 0.50 | 0.60 |
+| Development (60) | Confirmed or candidate | 30 | 6 | 0 | 18 | 6 | 0.71 | 0.83 | 0.77 |
+| Test (40) | Confirmed only | 12 | 0 | 8 | 16 | 4 | 0.75 | 0.50 | 0.60 |
+| Test (40) | Confirmed or candidate | 20 | 4 | 0 | 12 | 4 | 0.71 | 0.83 | 0.77 |
+
+Precision and recall include refused batches as errors. Same-URL pairs with legal-form, title or location variations are confirmed. Cross-source copies on another URL become review candidates. So do tracking-URL copies, because canonicalization keeps the `ref` parameter, which some career sites use as a job identifier. Pairs with different requisitions also become candidates, because the Lever side carries no requisition to veto them. Reused URLs with a conflicting employer are refused. No pair was merged in error. The test pairs had already been used for the standalone matcher above; this route was committed before its first test run and was not changed afterwards. The runtime scores are lower than the standalone ones because current sources supply requisitions on one side only ([development](reports/dedupe-ingestion-development.json), [test](reports/dedupe-ingestion-test.json)).
+
+Replaying the 3,574 postings stored on 14 November 2026 through this route, offline, produced 3,574 jobs from 51 employers with no merges, no review candidates and no refusals in 5.2 seconds on an Apple M3 Pro. Each employer's postings came from a single board, so this shows that the route made no unexpected merges on current data; it does not measure accuracy. Resolving a queued candidate into a merge is not implemented.
+
+Regenerate a runtime report with `python -m jobcopilot.evaluation.ingestion_dedupe --split development`.
+
