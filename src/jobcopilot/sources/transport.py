@@ -431,8 +431,14 @@ class SourceTransport:
             ttl = min(ttl, max(0.0, maximum_age - elapsed))
         return ttl
 
-    def get(self, url: str) -> SourceResponse:
-        """Return a bounded response after validating every outbound destination."""
+    def get(self, url: str, allowed_statuses: frozenset[int] = frozenset()) -> SourceResponse:
+        """Return a bounded response after validating every outbound destination.
+
+        Statuses in ``allowed_statuses`` (for example 404 for an optional resource)
+        are returned uncached instead of raising; redirects and retries apply first.
+        """
+        if any(type(status) is not int or not 400 <= status <= 499 for status in allowed_statuses):
+            raise SourceTransportError("Only client error statuses can be accepted")
         current, _, _ = self._validate_url(url)
         original = current
         cached = self._cache.get(current)
@@ -474,6 +480,8 @@ class SourceTransport:
                     raise SourceTransportError("Invalid source redirect") from None
                 redirects += 1
                 continue
+            if status in allowed_statuses:
+                return SourceResponse(body=body, final_url=current, status=status)
             if status != 200:
                 raise SourceTransportError("Source returned an unsuccessful status")
             result = SourceResponse(body=body, final_url=current, status=status)

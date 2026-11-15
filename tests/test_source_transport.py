@@ -742,3 +742,25 @@ def test_padded_chunked_board_read_reports_failure(tmp_path: Any) -> None:
         )
         assert outcomes[0]["status"] == "FAILED"
         assert connection.execute("SELECT count(*) FROM board_observations").fetchone()[0] == 0
+
+
+def test_allowed_client_statuses_are_returned_uncached_and_others_still_raise() -> None:
+    missing = b"HTTP/1.1 404 Not Found\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}"
+    harness = Harness(
+        [wire_response(missing), wire_response(missing), wire_response(missing)],
+        cache_ttl_seconds=60,
+    )
+    response = harness.transport.get(URL, allowed_statuses=frozenset({404}))
+    assert (response.status, response.body) == (404, b"{}")
+    assert harness.transport.get(URL, allowed_statuses=frozenset({404})).status == 404
+    assert len(harness.connect_calls) == 2
+    with pytest.raises(SourceTransportError, match="unsuccessful"):
+        harness.transport.get(URL)
+
+
+@pytest.mark.parametrize("statuses", [frozenset({200}), frozenset({500}), frozenset({True})])
+def test_only_client_error_statuses_can_be_allowed(statuses: frozenset[Any]) -> None:
+    harness = Harness([])
+    with pytest.raises(SourceTransportError, match="client error"):
+        harness.transport.get(URL, allowed_statuses=statuses)
+    assert harness.connect_calls == []
