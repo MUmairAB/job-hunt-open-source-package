@@ -217,13 +217,57 @@ def test_expired_budget_prevents_first_call() -> None:
     assert generator.requests == []
 
 
-@pytest.mark.parametrize("quote", ["absent", "Python", ""])
-def test_missing_or_ambiguous_quotes_fail_closed(quote: str) -> None:
+@pytest.mark.parametrize("quote", ["absent", "Python"])
+def test_unverifiable_quotes_remove_only_their_entry(quote: str) -> None:
+    source = "Python is required. Python is preferred. SQL is useful."
+    payload = {
+        "must_have_skills": [
+            {"value": "Python", "span": {"quote": quote}},
+            {"value": "SQL", "span": {"quote": "SQL is useful."}},
+        ],
+        "seniority": {"value": "senior", "span": {"quote": "Senior role"}},
+    }
+    rejected: list[str] = []
+    extracted = extract_description(
+        source,
+        FakeGenerator([result(json.dumps(payload))]),
+        "local-model",
+        rejected_evidence=rejected,
+    )
+    assert [item.value for item in extracted.must_have_skills] == ["SQL"]
+    assert extracted.seniority is None
+    assert sorted(rejected) == ["must_have_skills", "seniority"]
+
+
+@pytest.mark.parametrize(
+    "span", [{"quote": ""}, {"quote": "Python", "start": 0, "end": 6}, "Python"]
+)
+def test_malformed_evidence_or_supplied_offsets_fail_closed(span: object) -> None:
     generator = FakeGenerator(
-        [result(json.dumps({"must_have_skills": [{"value": "Python", "span": {"quote": quote}}]}))]
+        [result(json.dumps({"must_have_skills": [{"value": "Python", "span": span}]}))]
     )
     with pytest.raises(ExtractionError):
-        extract_description("Python is required. Python is preferred.", generator, "local-model")
+        extract_description("Python is required.", generator, "local-model")
+
+
+@pytest.mark.parametrize(
+    "source,expected",
+    [
+        ("Desired:\nExperience with Go.\nOther text.", "Experience with Go."),
+        ("Desired:\\nExperience with Go. Also Experience with Go.", None),
+    ],
+)
+def test_section_heading_is_stripped_only_for_a_unique_exact_remainder(
+    source: str, expected: str | None
+) -> None:
+    payload = {
+        "nice_to_have_skills": [{"value": "Go", "span": {"quote": "Desired: Experience with Go."}}]
+    }
+    extracted = extract_description(
+        source, FakeGenerator([result(json.dumps(payload))]), "local-model"
+    )
+    quotes = [item.span.quote for item in extracted.nice_to_have_skills if item.span]
+    assert quotes == ([expected] if expected else [])
 
 
 def test_unique_context_quote_resolves_exact_unicode_offsets() -> None:

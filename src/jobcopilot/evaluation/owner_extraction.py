@@ -156,6 +156,7 @@ def main(arguments: Sequence[str] | None = None) -> None:
         "model": settings.models.model,
         "model_digest": run.digest if run.unverified_failures == 0 else None,
         "unverified_revision_failures": run.unverified_failures,
+        "rejected_evidence_entries": run.rejected_evidence,
         "prompt_version": PROMPT_VERSION,
         "max_output_tokens": 2048,
         "max_attempts": 1,

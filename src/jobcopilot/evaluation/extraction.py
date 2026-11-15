@@ -126,6 +126,7 @@ class LiveRun:
     elapsed: list[float]
     digest: str | None
     unverified_failures: int
+    rejected_evidence: int = 0
 
 
 def run_live_extraction(
@@ -140,6 +141,7 @@ def run_live_extraction(
     elapsed: list[float] = []
     digest: str | None = None
     unverified_failures = 0
+    rejected: list[str] = []
     for index, reference in enumerate(references, start=1):
         started = time.perf_counter()
         try:
@@ -149,6 +151,7 @@ def run_live_extraction(
                 model,
                 timeout_seconds=120,
                 max_output_tokens=2048,
+                rejected_evidence=rejected,
             )
         except ExtractionError:
             predictions[reference.identifier] = None
@@ -165,7 +168,7 @@ def run_live_extraction(
         elapsed.append(time.perf_counter() - started)
         if progress:
             print(f"Completed {index}/{len(references)} items", flush=True)
-    return LiveRun(predictions, elapsed, digest, unverified_failures)
+    return LiveRun(predictions, elapsed, digest, unverified_failures, len(rejected))
 
 
 def main() -> None:

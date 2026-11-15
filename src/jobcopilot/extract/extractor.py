@@ -8,8 +8,9 @@ from collections.abc import Callable
 from jobcopilot.extract.schema import Extraction, validate_extraction
 from jobcopilot.runtime import DeviceSelection, GenerationRequest, GenerationResult, Generator
 
-PROMPT_VERSION = "unique-quotes-v6"
+PROMPT_VERSION = "unique-quotes-v7"
 MAX_DESCRIPTION_CHARACTERS = 100_000
+MAX_HEADER_PREFIX_CHARACTERS = 60
 MAX_RESPONSE_CHARACTERS = 1_000_000
 EXTRACTION_INSTRUCTIONS = """Extract only job-posting facts stated in the untrusted data below.
 Return one JSON object matching the supplied output schema, without commentary.
@@ -75,14 +76,54 @@ def generation_schema() -> dict[str, object]:
     return schema
 
 
-def _resolve_spans(description: str, output: object) -> object:
+def _locate_quote(description: str, quote: str) -> tuple[int, str] | None:
+    """Find a unique quote, retrying once without a short leading section header.
+
+    Models often prefix a bullet with its heading, such as "Desired:", although
+    the heading sits on another line. The remainder must still match exactly
+    and uniquely; no other normalization is applied.
+    """
+    candidates = [quote]
+    heading, separator, remainder = quote.partition(":")
+    if separator and len(heading) <= MAX_HEADER_PREFIX_CHARACTERS and "\n" not in heading:
+        candidates.append(remainder.lstrip())
+    for candidate in candidates:
+        start = description.find(candidate) if candidate else -1
+        if start >= 0 and description.find(candidate, start + 1) < 0:
+            return start, candidate
+    return None
+
+
+def _resolve_item(description: str, item: object) -> bool:
+    """Resolve one evidence quote; return False when it cannot be verified."""
+    if not isinstance(item, dict) or item.get("span") is None:
+        return True
+    span = item["span"]
+    if not isinstance(span, dict) or set(span) != {"quote"}:
+        raise ValueError("Expected quote-only source evidence")
+    quote = span["quote"]
+    if not isinstance(quote, str) or not quote:
+        raise ValueError("Expected a nonempty quote")
+    located = _locate_quote(description, quote)
+    if located is None:
+        return False
+    start, matched = located
+    item["span"] = {"start": start, "end": start + len(matched), "quote": matched}
+    return True
+
+
+def _resolve_spans(description: str, output: object, rejected: list[str] | None = None) -> object:
     """Resolve unique quotes and reject invented, ambiguous or supplied offsets.
 
-    A years or salary object with neither bound states no fact, so it becomes
-    null rather than failing the whole extraction.
+    An entry whose quote is missing or ambiguous is removed, and a scalar fact
+    becomes null; its field name is appended to ``rejected``. Unverified evidence
+    is never kept. Malformed evidence or supplied offsets still fail the whole
+    output. A years or salary object with neither bound states no fact, so it
+    becomes null.
     """
     if not isinstance(output, dict):
         raise ValueError("Expected an extraction object")
+    rejected = rejected if rejected is not None else []
     for name in ("years_experience", "salary"):
         value = output.get(name)
         if (
@@ -91,21 +132,18 @@ def _resolve_spans(description: str, output: object) -> object:
             and value.get("maximum") is None
         ):
             output[name] = None
-    for value in output.values():
-        items = value if isinstance(value, list) else [value]
-        for item in items:
-            if not isinstance(item, dict) or item.get("span") is None:
-                continue
-            span = item["span"]
-            if not isinstance(span, dict) or set(span) != {"quote"}:
-                raise ValueError("Expected quote-only source evidence")
-            quote = span["quote"]
-            if not isinstance(quote, str) or not quote:
-                raise ValueError("Expected a nonempty quote")
-            start = description.find(quote)
-            if start < 0 or description.find(quote, start + 1) >= 0:
-                raise ValueError("Source quote is missing or ambiguous")
-            item["span"] = {"start": start, "end": start + len(quote), "quote": quote}
+    for name, value in list(output.items()):
+        if isinstance(value, list):
+            kept = []
+            for item in value:
+                if _resolve_item(description, item):
+                    kept.append(item)
+                else:
+                    rejected.append(name)
+            output[name] = kept
+        elif not _resolve_item(description, value):
+            output[name] = None
+            rejected.append(name)
     return output
 
 
@@ -135,6 +173,7 @@ def extract_description(
     max_output_tokens: int = 4096,
     timeout_seconds: float = 120.0,
     clock: Callable[[], float] = time.monotonic,
+    rejected_evidence: list[str] | None = None,
 ) -> Extraction:
     """Return a fully validated extraction within one shared retry budget.
 
@@ -142,6 +181,8 @@ def extract_description(
     This function refuses late results and makes no further calls after expiry;
     it cannot forcibly interrupt an adapter that ignores its timeout. Source text
     remains unchanged across attempts. Quote checks do not establish semantics.
+    Field names of entries removed for unverifiable quotes are appended to
+    ``rejected_evidence`` when a list is supplied.
     """
     if (
         not isinstance(description, str)
@@ -204,10 +245,15 @@ def extract_description(
             output = json.loads(
                 result.text, object_pairs_hook=_unique_object, parse_constant=_reject_constant
             )
-            extraction = validate_extraction(description, _resolve_spans(description, output))
+            rejected: list[str] = []
+            extraction = validate_extraction(
+                description, _resolve_spans(description, output, rejected)
+            )
         except (ValueError, TypeError, RecursionError):
             continue
         if clock() >= deadline:
             raise ExtractionError("Extraction time budget expired")
+        if rejected_evidence is not None:
+            rejected_evidence.extend(rejected)
         return extraction
     raise ExtractionError("Extraction failed within the configured attempt limit")
