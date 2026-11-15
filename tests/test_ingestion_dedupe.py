@@ -314,3 +314,34 @@ def test_duplicates_command_lists_queued_pairs_read_only(tmp_path: Path) -> None
     result = runner.invoke(app, ["duplicates", "--config", str(empty / "config.toml")])
     assert result.exit_code == 2
     assert not (empty / "jobcopilot.sqlite3").exists()
+
+
+@pytest.mark.parametrize("command", [["duplicates"], ["skills", "list"]])
+def test_review_commands_ask_for_an_upgrade_on_older_storage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, command: list[str]
+) -> None:
+    from typer.testing import CliRunner
+
+    from jobcopilot.cli import app
+
+    earlier = tmp_path / "migrations"
+    earlier.mkdir()
+    initial = database.MIGRATIONS_DIRECTORY / "001_initial.sql"
+    (earlier / initial.name).write_text(initial.read_text())
+    storage = tmp_path / "jobcopilot.sqlite3"
+    with monkeypatch.context() as patch:
+        patch.setattr(database, "MIGRATIONS_DIRECTORY", earlier)
+        with closing(connect_database(storage)) as opened:
+            assert migrate_database(opened) == 1
+    config = tmp_path / "config.toml"
+    config.write_text('data_dir = "."\n', encoding="utf-8")
+    before = storage.read_bytes()
+    runner = CliRunner()
+    result = runner.invoke(app, [*command, "--config", str(config)])
+    assert result.exit_code == 2
+    assert "older schema" in result.output and "jhc init" in result.output
+    assert storage.read_bytes() == before
+    assert runner.invoke(app, ["init", "--config", str(config)]).exit_code == 0
+    result = runner.invoke(app, [*command, "--config", str(config)])
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.stdout) == []

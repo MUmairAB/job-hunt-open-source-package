@@ -40,6 +40,11 @@ def _load_migrations() -> list[tuple[int, str]]:
     return migrations
 
 
+def latest_schema_version() -> int:
+    """Return the schema version that the packaged migrations produce."""
+    return len(_load_migrations())
+
+
 def _execute_migration(connection: sqlite3.Connection, script: str) -> None:
     """Execute SQL statements without committing the surrounding transaction."""
     statement = ""

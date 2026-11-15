@@ -13,7 +13,12 @@ import typer
 
 from jobcopilot import __version__
 from jobcopilot.config import Settings, load_settings
-from jobcopilot.db import connect_database, migrate_database
+from jobcopilot.db import (
+    connect_database,
+    get_database_version,
+    latest_schema_version,
+    migrate_database,
+)
 from jobcopilot.evaluation import validate_datasets
 from jobcopilot.evaluation.extraction import build_synthetic_report
 from jobcopilot.evaluation.suite import (
@@ -201,6 +206,19 @@ def evaluate(
     typer.echo(json.dumps(report, indent=2, ensure_ascii=False))
 
 
+OUTDATED_STORAGE_MESSAGE = "Storage uses an older schema; run `jhc init` to upgrade it, then retry."
+
+
+class OutdatedStorageError(Exception):
+    """Signal readable storage whose schema predates the installed package."""
+
+
+def _require_current_schema(connection: sqlite3.Connection) -> None:
+    """Refuse read-only review on storage that needs migrating first."""
+    if get_database_version(connection) < latest_schema_version():
+        raise OutdatedStorageError
+
+
 def _store_postings(settings: Settings, postings: list[RawPosting]) -> None:
     """Persist a complete batch and report counts without echoing source payloads."""
     try:
@@ -315,7 +333,11 @@ def duplicates(
     settings = _read_configuration(config)
     try:
         with closing(connect_database(settings.database_path, read_only=True)) as connection:
+            _require_current_schema(connection)
             records = list_duplicate_candidates(connection, status, limit=limit)
+    except OutdatedStorageError:
+        typer.echo(OUTDATED_STORAGE_MESSAGE, err=True)
+        raise typer.Exit(code=2) from None
     except (OSError, sqlite3.Error, ValueError):
         typer.echo(
             "Cannot read duplicate candidates; initialize and import postings first.", err=True
@@ -429,7 +451,11 @@ def skills_list(
     settings = _read_configuration(config)
     try:
         with closing(connect_database(settings.database_path, read_only=True)) as connection:
+            _require_current_schema(connection)
             items = list_skills(connection, cast(Any, status), limit=limit)
+    except OutdatedStorageError:
+        typer.echo(OUTDATED_STORAGE_MESSAGE, err=True)
+        raise typer.Exit(code=2) from None
     except (OSError, sqlite3.Error, ValueError):
         typer.echo("Cannot read skills; initialize storage and extract postings first.", err=True)
         raise typer.Exit(code=2) from None
