@@ -32,11 +32,24 @@ a GPU. Dependency installation needs network access on the first run. Optional
 live and hardware checks are explicitly marked and excluded from ordinary tests.
 
 `jhc doctor` checks configuration and reports the host platform. It does not
-probe GPU runtimes or claim that a model can execute. `jhc eval` currently
-validates 30 synthetic questions, 20 labelled synthetic postings and 100 synthetic
-deduplication pairs. This fixture-only command reports quality as `NOT_RUN` and
-does not execute models or scoring baselines. See the
-[fixture rubric](eval/README.md) and [deduplication rubric](eval/dedupe.md).
+probe GPU runtimes or claim that a model can execute. `jhc eval` validates 30
+synthetic questions, 20 labelled synthetic postings and 100 synthetic
+deduplication pairs, then scores the model-free deduplication methods on the
+development pairs. It prints the results and writes nothing by default. In a
+source checkout, refresh the reports and the combined
+[evaluation summary](eval/reports/summary.md) with:
+
+```sh
+uv run jhc eval --reports-dir eval/reports --include-test
+```
+
+`--include-test` also scores the held-out synthetic test pairs; leave it off
+while changing a method. `--live --config data/config.toml` additionally runs
+the 20 synthetic postings through the configured local model and saves the
+report under the model and prompt version. Owner-labelled extraction runs use
+private data and are run separately; their aggregate report is included in the
+summary. See the [fixture rubric](eval/README.md) and
+[deduplication rubric](eval/dedupe.md).
 
 To create local storage, create the `data` directory, copy `config.example.toml`
 to `data/config.toml`, then run:

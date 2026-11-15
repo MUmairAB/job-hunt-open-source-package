@@ -1,0 +1,162 @@
+[
+  {
+    "area": "dedupe",
+    "evaluation": "exact canonical URL baseline",
+    "split": "development",
+    "method": "exact-canonical-url-v1",
+    "version": "dataset 1.0",
+    "result": "F1 0.57 (P 1.00, R 0.40)",
+    "status": "synthetic pairs; labels not human-reviewed",
+    "source": "computed now (dedupe-development.json)"
+  },
+  {
+    "area": "dedupe",
+    "evaluation": "runtime ingestion route, confirmed only",
+    "split": "development",
+    "method": "ingestion-identity-v1",
+    "version": "identity-matching-v2",
+    "result": "F1 0.60 (P 0.75, R 0.50); 6 errors",
+    "status": "synthetic pairs; labels not human-reviewed",
+    "source": "computed now (dedupe-ingestion-development.json)"
+  },
+  {
+    "area": "dedupe",
+    "evaluation": "runtime ingestion route, confirmed only",
+    "split": "test",
+    "method": "ingestion-identity-v1",
+    "version": "identity-matching-v2",
+    "result": "F1 0.60 (P 0.75, R 0.50); 4 errors",
+    "status": "synthetic pairs; labels not human-reviewed",
+    "source": "computed now (dedupe-ingestion-test.json)"
+  },
+  {
+    "area": "dedupe",
+    "evaluation": "runtime ingestion route, with review candidates",
+    "split": "development",
+    "method": "ingestion-identity-v1",
+    "version": "identity-matching-v2",
+    "result": "F1 0.77 (P 0.71, R 0.83); 6 errors",
+    "status": "synthetic pairs; labels not human-reviewed; secondary",
+    "source": "computed now (dedupe-ingestion-development.json)"
+  },
+  {
+    "area": "dedupe",
+    "evaluation": "runtime ingestion route, with review candidates",
+    "split": "test",
+    "method": "ingestion-identity-v1",
+    "version": "identity-matching-v2",
+    "result": "F1 0.77 (P 0.71, R 0.83); 4 errors",
+    "status": "synthetic pairs; labels not human-reviewed; secondary",
+    "source": "computed now (dedupe-ingestion-test.json)"
+  },
+  {
+    "area": "dedupe",
+    "evaluation": "standalone matcher, confirmed only",
+    "split": "development",
+    "method": "identity-matching-v2",
+    "version": "dataset 1.0",
+    "result": "F1 1.00 (P 1.00, R 1.00)",
+    "status": "synthetic pairs; labels not human-reviewed",
+    "source": "computed now (dedupe-matching-development.json)"
+  },
+  {
+    "area": "dedupe",
+    "evaluation": "standalone matcher, confirmed only",
+    "split": "test",
+    "method": "identity-matching-v2",
+    "version": "dataset 1.0",
+    "result": "F1 1.00 (P 1.00, R 1.00)",
+    "status": "synthetic pairs; labels not human-reviewed",
+    "source": "computed now (dedupe-matching-test.json)"
+  },
+  {
+    "area": "dedupe",
+    "evaluation": "standalone matcher, with review candidates",
+    "split": "development",
+    "method": "identity-matching-v2",
+    "version": "dataset 1.0",
+    "result": "F1 1.00 (P 1.00, R 1.00)",
+    "status": "synthetic pairs; labels not human-reviewed; secondary",
+    "source": "computed now (dedupe-matching-development.json)"
+  },
+  {
+    "area": "dedupe",
+    "evaluation": "standalone matcher, with review candidates",
+    "split": "test",
+    "method": "identity-matching-v2",
+    "version": "dataset 1.0",
+    "result": "F1 1.00 (P 1.00, R 1.00)",
+    "status": "synthetic pairs; labels not human-reviewed; secondary",
+    "source": "computed now (dedupe-matching-test.json)"
+  },
+  {
+    "area": "extraction",
+    "evaluation": "owner-labelled postings",
+    "split": "development (24)",
+    "method": "qwen2.5:14b-instruct-q4_K_M",
+    "version": "unique-quotes-v7",
+    "result": "skill F1 0.52 (P 0.50, R 0.55); remote 21/24, seniority 16/24, visa 23/24; 0 failed; median 83 s",
+    "status": "used for prompt and model selection",
+    "source": "saved report (extraction-owner-qwen25-14b-test.json)"
+  },
+  {
+    "area": "extraction",
+    "evaluation": "owner-labelled postings",
+    "split": "test (36)",
+    "method": "qwen2.5:14b-instruct-q4_K_M",
+    "version": "unique-quotes-v7",
+    "result": "skill F1 0.38 (P 0.36, R 0.41); remote 25/36, seniority 22/36, visa 36/36; 0 failed; median 73 s",
+    "status": "primary held-out result",
+    "source": "saved report (extraction-owner-qwen25-14b-test.json)"
+  },
+  {
+    "area": "extraction",
+    "evaluation": "synthetic postings",
+    "split": "development (20)",
+    "method": "qwen2.5:7b-instruct-q4_K_M",
+    "version": "unique-quotes-v4",
+    "result": "skill F1 0.97 (P 1.00, R 0.95); remote 19/20, seniority 19/20, visa 9/20; 1 failed; median 15 s",
+    "status": "synthetic; used during prompt development",
+    "source": "saved report (extraction-qwen25-7b-development-v4.json)"
+  },
+  {
+    "area": "extraction",
+    "evaluation": "synthetic postings",
+    "split": "development (20)",
+    "method": "qwen2.5:7b-instruct-q4_K_M",
+    "version": "unique-quotes-v3",
+    "result": "skill F1 0.57 (P 1.00, R 0.40); remote 8/20, seniority 8/20, visa 2/20; 12 failed; median 16 s",
+    "status": "synthetic; used during prompt development",
+    "source": "saved report (extraction-qwen25-7b-development.json)"
+  },
+  {
+    "area": "runtime",
+    "evaluation": "local model integration check",
+    "split": "2026-11-13",
+    "method": "qwen2.5:7b-instruct-q4_K_M",
+    "version": "unique-quotes-v3",
+    "result": "12 s for one synthetic example",
+    "status": "functional check; quality not measured",
+    "source": "saved report (model-smoke.json)"
+  },
+  {
+    "area": "sources",
+    "evaluation": "directory collection coverage",
+    "split": "2026-11-13",
+    "method": "public ATS boards",
+    "version": "1.0",
+    "result": "3574 postings from 51 employers; EMPTY 1, FAILED 8, SUCCESS 51",
+    "status": "coverage counts; no quality or eligibility claim",
+    "source": "saved report (source-coverage.json)"
+  },
+  {
+    "area": "sources",
+    "evaluation": "read, parse and store smoke check",
+    "split": "2026-11-13",
+    "method": "one board per adapter",
+    "version": "1.0",
+    "result": "350 postings from 3 employers",
+    "status": "functional check; no quality claim",
+    "source": "saved report (source-smoke.json)"
+  }
+]

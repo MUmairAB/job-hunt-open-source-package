@@ -1,6 +1,6 @@
 # Evaluation fixtures and measurement contracts
 
-The M0 fixtures contain 30 application-agent questions, synthetic relational records, and 20 synthetic job postings with authored extraction expectations. They test dataset integrity and future regression behavior. They are not owner-reviewed labels, a held-out benchmark, or evidence of runtime model accuracy. Model quality remains `NOT_RUN` until actual predictions are evaluated.
+The M0 fixtures contain 30 application-agent questions, synthetic relational records, and 20 synthetic job postings with authored extraction expectations. They test dataset integrity and future regression behavior. They are not owner-reviewed labels, a held-out benchmark, or evidence of runtime model accuracy. Measured model results are separate reports under `eval/reports/`.
 
 `datasets/records.json` supplies fictional companies, jobs, evidence, applications and connections. `questions.json` records expected tools, relational reference operations, deterministic answers and valid record citations. `postings.json` records immutable source text and extraction labels. All items have synthetic provenance, no human reviewer, and development split membership. Fixture URLs use reserved `.example` or `.invalid` domains.
 
@@ -31,4 +31,6 @@ The validator rejects duplicate IDs, invalid references, unsafe fixture URLs, in
 | Voice | 30 synthetic or redistribution-approved clips; WER, entity accuracy, task success versus reference text, latency, memory, silence/noise/cancel/permission and gate behavior. Mock adapters do not establish recognition accuracy. |
 | Hardware | Per-stage latency and peak memory with hardware, operating system, backend, model revision, quantization, context size, decoding, warm/cold cache state and repetitions recorded. Compare Apple Silicon and NVIDIA only with the same task and scoring contract. |
 
-No model, speech engine or GPU is required for fixture validation. Actual model predictions must be supplied separately by a future runner; reference labels must never masquerade as model predictions. Store per-model/version reports with full counts and failures under `eval/reports/`; keep private owner records under ignored `data/`.
+No model, speech engine or GPU is required for fixture validation. Reference labels must never masquerade as model predictions. Store per-model/version reports with full counts and failures under `eval/reports/`; keep private owner records under ignored `data/`.
+
+`jhc eval` validates the fixtures and runs the model-free deduplication evaluations on development pairs. With `--reports-dir`, it also reads saved reports from that directory and writes `summary.json` and `summary.md`: one row per evaluation, split, method or model, and version, each naming the report it came from. Saved reports are summarized, not re-run. `--include-test` adds the held-out synthetic test pairs, and `--live` runs the synthetic extraction postings through the configured local model. Model runs are never part of the default command or CI.
