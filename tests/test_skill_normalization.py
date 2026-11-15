@@ -281,3 +281,14 @@ def test_upgrade_versions_existing_job_skills(
         assert "job_skills_skill" in indexes
         with pytest.raises(sqlite3.IntegrityError):
             opened.execute("UPDATE skills SET review_status = 'maybe'")
+
+
+def test_folding_an_ambiguous_name_persists(connection: sqlite3.Connection) -> None:
+    ensure_seed_skills(connection)
+    resolved = resolve_skill(connection, "AWS (GCP)")
+    assert resolved is not None and resolved[1] is True
+    folded = alias_skill(connection, "AWS (GCP)", "AWS")
+    assert "aws (gcp)" in folded.aliases
+    again = resolve_skill(connection, "AWS (GCP)")
+    assert again == (folded.skill_id, False)
+    assert list_skills(connection) == []

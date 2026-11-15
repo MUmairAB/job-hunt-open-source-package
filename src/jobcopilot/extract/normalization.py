@@ -9,7 +9,7 @@ from uuid import uuid4
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from jobcopilot.extract.schema import Extraction
-from jobcopilot.extract.skills import skill_keys
+from jobcopilot.extract.skills import primary_skill_key, skill_keys
 from jobcopilot.ingest.normalize import normalize_text
 
 ReviewStatus = Literal["approved", "pending", "rejected"]
@@ -126,13 +126,25 @@ def ensure_seed_skills(connection: sqlite3.Connection) -> None:
         )
 
 
+def _alias_owner(connection: sqlite3.Connection, value: str) -> int | None:
+    """Return the skill owning the whole name's key, as set by review decisions."""
+    key = primary_skill_key(value)
+    if not any(character.isalnum() for character in key):
+        return None
+    row = connection.execute(
+        "SELECT skill_id FROM skill_aliases WHERE alias = ?", (key,)
+    ).fetchone()
+    return None if row is None else int(row[0])
+
+
 def resolve_skill(connection: sqlite3.Connection, value: str) -> tuple[int, bool] | None:
     """Return the skill for an extracted name and whether a pending skill was created.
 
-    An exact canonical name wins, then a single skill matching any comparison
-    key. A name with no match, or matching several skills, becomes a pending
-    skill for review; keys already owned by other skills stay with them. A name
-    without a letter or digit is not stored.
+    An exact canonical name wins, then the skill owning the whole name's key
+    (so a folded alias stays folded), then a single skill matching any key. A
+    name with no match, or matching several skills, becomes a pending skill for
+    review; keys already owned by other skills stay with them. A name without a
+    letter or digit is not stored.
     """
     keys = _word_keys(value)
     if not keys:
@@ -141,6 +153,9 @@ def resolve_skill(connection: sqlite3.Connection, value: str) -> tuple[int, bool
     exact = connection.execute("SELECT id FROM skills WHERE canonical_name = ?", (name,)).fetchone()
     if exact is not None:
         return int(exact[0]), False
+    owner = _alias_owner(connection, value)
+    if owner is not None:
+        return owner, False
     placeholders = ",".join("?" for _ in keys)
     matches = {
         int(row[0])
@@ -248,6 +263,9 @@ def find_skill(connection: sqlite3.Connection, name: str) -> int:
     ).fetchone()
     if exact is not None:
         return int(exact[0])
+    owner = _alias_owner(connection, name)
+    if owner is not None:
+        return owner
     keys = _word_keys(name)
     matches: set[int] = set()
     if keys:

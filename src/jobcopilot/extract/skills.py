@@ -71,6 +71,11 @@ def _clean(text: str) -> str:
     return SKILL_ALIASES.get(text, text)
 
 
+def primary_skill_key(value: str) -> str:
+    """Return the comparison key of the whole name, before splitting abbreviations."""
+    return _clean(normalize_text(value).casefold())
+
+
 def skill_keys(value: str) -> frozenset[str]:
     """Return comparison keys for one skill name.
 
