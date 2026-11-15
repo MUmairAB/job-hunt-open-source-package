@@ -7,9 +7,10 @@ MAX_REQUISITION_CHARACTERS = 100
 
 
 def _usable_requisition(value: object) -> str | None:
-    """Keep codes specific enough to identify one vacancy within an employer.
+    """Ignore codes too short or digit-free to be useful, such as placeholders.
 
-    Short or digit-free values (for example placeholders) are treated as missing.
+    A usable code is not necessarily vacancy-specific: employers reuse one
+    requisition for several postings, for example in different locations.
     """
     if not isinstance(value, str):
         return None

@@ -45,8 +45,8 @@ uv run jhc eval --reports-dir eval/reports --include-test
 
 `--include-test` also scores the held-out synthetic test pairs; leave it off
 while changing a method. `--live --config data/config.toml` additionally runs
-the 20 synthetic postings through the configured local model and saves the
-report under the model and prompt version. Owner-labelled extraction runs use
+the 20 synthetic postings through the configured local model; with
+`--reports-dir`, its report is saved under the model and prompt version. Owner-labelled extraction runs use
 private data and are run separately; their aggregate report is included in the
 summary. See the [fixture rubric](eval/README.md) and
 [deduplication rubric](eval/dedupe.md).
@@ -99,9 +99,11 @@ Only a complete successful collection enters storage. Repeating imports preserve
 source snapshots and updates observations; older snapshots do not overwrite newer
 job facts. A posting joins an existing job when it repeats a stored provider
 identity, shares its canonical URL, or has exactly one confirmed identity match
-among the same employer's jobs, such as an employer requisition code supplied by
-a different source. A canonical URL reused with a conflicting employer, provider
-identity or requisition is refused. A matching title and location from another
+among the same employer's jobs. A requisition code would confirm a match only if
+a second source supplied one; Greenhouse is currently the only source that does.
+A canonical URL reused with a conflicting employer, provider identity or
+requisition refuses that whole import, so no posting from that board read is
+stored. A matching title and location from another
 source is never merged automatically; the pair is queued for review, and
 `uv run jhc duplicates` lists the queue without modifying storage. Description
 similarity is not used. Search uses literal text and opens storage read-only. It
@@ -133,8 +135,8 @@ changes invalidate old fields, and stale in-flight results are refused. Output
 remains `NOT_REVIEWED` for semantic correctness until evaluated or reviewed.
 No model is downloaded by these commands.
 
-Extracted required and preferred skills are also stored as canonical skills for
-the same extractor version. A curated list of 77 common skills and their
+Extracted required and preferred skills with a verified source quote are also
+stored as canonical skills for the same extractor version. A curated list of 77 common skills and their
 aliases ships with the package; for example, "NLP" and "Natural Language
 Processing (NLP)" both resolve to Natural language processing. A name with no
 known alias is kept as a pending skill rather than dropped. Review the queue,
