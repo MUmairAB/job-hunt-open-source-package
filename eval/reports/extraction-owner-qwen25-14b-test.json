@@ -39,6 +39,38 @@
     "scored_items": 23,
     "unverified_revision_failures": 1
   },
+  "exploratory_test_run_3": {
+    "reason": "Test set already used; run to add secondary skill scores with the same frozen model and prompt.",
+    "reproduced_run_2_primary_metrics": true,
+    "secondary_definition": "alias_per_list matches common aliases, abbreviations and experience phrasing within the required and preferred lists; any_list variants ignore which list holds a skill. Alias rules were written from development errors only.",
+    "secondary_skill_metrics": {
+      "alias_any_list": {
+        "f1": 0.43276661514683157,
+        "false_negative": 162,
+        "false_positive": 205,
+        "precision": 0.4057971014492754,
+        "recall": 0.46357615894039733,
+        "true_positive": 140
+      },
+      "alias_per_list": {
+        "f1": 0.3888888888888889,
+        "false_negative": 176,
+        "false_positive": 220,
+        "precision": 0.36416184971098264,
+        "recall": 0.41721854304635764,
+        "true_positive": 126
+      },
+      "strict_any_list": {
+        "f1": 0.4265842349304482,
+        "false_negative": 164,
+        "false_positive": 207,
+        "precision": 0.4,
+        "recall": 0.45695364238410596,
+        "true_positive": 138
+      }
+    },
+    "status": "EXPLORATORY"
+  },
   "frozen_method": {
     "frozen_before_test": "Method fixed and committed before the first test run; no change was made between test runs.",
     "max_attempts": 1,

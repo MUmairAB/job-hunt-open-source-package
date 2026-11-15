@@ -134,3 +134,11 @@ labels are unknown. Labels come from a single annotator. Median time per posting
 was 73 seconds on an Apple M3 Pro with 18 GB of memory, with all layers on the
 GPU. See the [aggregate report](../eval/reports/extraction-owner-qwen25-14b-test.json);
 postings and labels remain private.
+
+A later exploratory run with the same frozen method reproduced the rerun's
+primary metrics exactly and added secondary skill scores. Matching common
+aliases and experience phrasing raised test skill F1 from 0.38 to 0.39;
+ignoring whether a skill was listed as required or preferred raised it to 0.43.
+On development the same changes raised F1 from 0.51 to 0.63, partly because the
+alias rules were written from development errors. Most remaining test errors
+are skills the owner did not label and different choices of skill granularity.
