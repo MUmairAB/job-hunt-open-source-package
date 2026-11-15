@@ -92,7 +92,7 @@ Each complete board read, including an empty one, counts one missed fetch for
 every stored job from that board that it no longer lists. After
 `close_after_missed_fetches` consecutive misses (default 3, set under
 `[sources]`), the job is marked closed. A failed or incomplete read never counts.
-A closed job that reappears is reopened. A board read older than or equal to the
+Misses are counted separately for each board, so a job listed on several boards closes only after every one of them has missed it that many consecutive times. A closed job that reappears on any board is reopened. A board read older than or equal to the
 board's previous recorded read is refused. Closing means the board stopped
 listing the job; it does not confirm that the vacancy was filled.
 

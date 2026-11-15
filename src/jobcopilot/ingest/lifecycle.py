@@ -58,6 +58,9 @@ def record_board_collection(
 
     Pass only the full result of a successful board read. An empty sequence
     means the board listed no postings and counts as a miss for its stored jobs.
+    Misses are counted per job and board; a job closes only when every board it
+    came from has missed it the configured number of consecutive times, and
+    jobs.missed_fetches holds the smallest per-board count.
     Failed or partial reads must not reach this function, so they never count.
     A job listed again reopens and its count resets. Each board read must be
     strictly newer than the previous recorded read of that board; replayed or
@@ -110,43 +113,64 @@ def record_board_collection(
             (source, board_token, region, timestamp, len(validated)),
         )
         rows = connection.execute(
-            "SELECT jobs.id, jobs.status, jobs.missed_fetches, raw_postings.source_id "
-            "FROM jobs JOIN job_sources ON job_sources.job_id = jobs.id "
+            "SELECT job_sources.job_id, raw_postings.source_id FROM job_sources "
             "JOIN raw_postings ON raw_postings.id = job_sources.raw_posting_id "
             "WHERE raw_postings.source = ?",
             (source,),
         ).fetchall()
-        board_jobs: dict[int, tuple[str, int]] = {}
+        board_jobs: set[int] = set()
         seen_jobs: set[int] = set()
-        for job_id, status, missed, source_id in rows:
+        for job_id, source_id in rows:
             if _board_token(source_id) != board_token:
                 continue
-            board_jobs[int(job_id)] = (str(status), int(missed))
+            board_jobs.add(int(job_id))
             if source_id in seen_source_ids:
                 seen_jobs.add(int(job_id))
         closed = reopened = 0
-        for job_id, (status, missed) in sorted(board_jobs.items()):
-            if job_id in seen_jobs:
-                if status != "open":
-                    reopened += 1
-                if status != "open" or missed != 0:
-                    connection.execute(
-                        "UPDATE jobs SET status = 'open', missed_fetches = 0, closed_at = NULL "
-                        "WHERE id = ?",
-                        (job_id,),
-                    )
-                continue
-            missed += 1
-            if status == "open" and missed >= close_after_missed_fetches:
+        for job_id in sorted(board_jobs):
+            # Each board keeps its own consecutive-miss count for the job.
+            state = connection.execute(
+                "SELECT missed_fetches FROM job_board_states "
+                "WHERE job_id = ? AND source = ? AND board_token = ?",
+                (job_id, source, board_token),
+            ).fetchone()
+            missed = 0 if job_id in seen_jobs else (int(state[0]) if state else 0) + 1
+            board_status = "closed" if missed >= close_after_missed_fetches else "open"
+            connection.execute(
+                "INSERT INTO job_board_states "
+                "(job_id, source, board_token, missed_fetches, status) VALUES (?, ?, ?, ?, ?) "
+                "ON CONFLICT (job_id, source, board_token) DO UPDATE SET "
+                "missed_fetches = excluded.missed_fetches, status = excluded.status",
+                (job_id, source, board_token, missed, board_status),
+            )
+            # A job stays open while any of its boards still lists it.
+            any_open, fewest_misses = connection.execute(
+                "SELECT MAX(status = 'open'), MIN(missed_fetches) FROM job_board_states "
+                "WHERE job_id = ?",
+                (job_id,),
+            ).fetchone()
+            previous = connection.execute(
+                "SELECT status FROM jobs WHERE id = ?", (job_id,)
+            ).fetchone()[0]
+            status = "open" if any_open else "closed"
+            if previous == "open" and status == "closed":
                 closed += 1
                 connection.execute(
                     "UPDATE jobs SET status = 'closed', missed_fetches = ?, closed_at = ? "
                     "WHERE id = ?",
-                    (missed, timestamp, job_id),
+                    (fewest_misses, timestamp, job_id),
+                )
+            elif status == "open":
+                if previous != "open":
+                    reopened += 1
+                connection.execute(
+                    "UPDATE jobs SET status = 'open', missed_fetches = ?, closed_at = NULL "
+                    "WHERE id = ?",
+                    (fewest_misses, job_id),
                 )
             else:
                 connection.execute(
-                    "UPDATE jobs SET missed_fetches = ? WHERE id = ?", (missed, job_id)
+                    "UPDATE jobs SET missed_fetches = ? WHERE id = ?", (fewest_misses, job_id)
                 )
         connection.execute(f"RELEASE SAVEPOINT {savepoint}")
     except BaseException:

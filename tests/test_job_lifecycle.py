@@ -242,12 +242,105 @@ def test_upgrade_preserves_existing_jobs_as_open(
             ingest_postings(connection, [posting("one", START)])
             connection.commit()
     with closing(connect_database(path)) as connection:
-        assert migrate_database(connection) == 2
+        assert migrate_database(connection) == 3
         assert state(connection, "one") == ("open", 0, None)
         assert connection.execute("SELECT count(*) FROM job_sources").fetchone()[0] == 1
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
         with pytest.raises(sqlite3.IntegrityError):
             connection.execute("UPDATE jobs SET missed_fetches = -1")
+
+
+def test_upgrade_from_job_level_counts_backfills_board_states(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    earlier = tmp_path / "migrations"
+    earlier.mkdir()
+    for name in ("001_initial.sql", "002_job_lifecycle.sql"):
+        (earlier / name).write_text((database.MIGRATIONS_DIRECTORY / name).read_text())
+    path = tmp_path / "upgrade.sqlite3"
+    with monkeypatch.context() as patch:
+        patch.setattr(database, "MIGRATIONS_DIRECTORY", earlier)
+        with closing(connect_database(path)) as connection:
+            assert migrate_database(connection) == 2
+            ingest_postings(connection, [posting("one", START)])
+            connection.execute("UPDATE jobs SET missed_fetches = 2")
+            connection.commit()
+    with closing(connect_database(path)) as connection:
+        assert migrate_database(connection) == 3
+        rows = connection.execute("SELECT * FROM job_board_states").fetchall()
+        assert [tuple(row) for row in rows] == [(1, "greenhouse", "example", 2, "open")]
+        summary = read(connection, 1, [])
+        assert summary.jobs_closed == 1
+
+
+def merged_job_postings(day: int, boards: tuple[str, ...]) -> dict[str, list[RawPosting]]:
+    url = "https://jobs.example/shared-role"
+    postings: dict[str, list[RawPosting]] = {"greenhouse": [], "lever": []}
+    for source in boards:
+        observed = board_time(day, source)
+        postings[source].append(
+            RawPosting(
+                source=source,  # type: ignore[arg-type]
+                source_id=json.dumps([source + "board", "role"]),
+                url=url,
+                fetched_at=observed,
+                title="ML Engineer",
+                company="Synthetic Company",
+                description_text="Python",
+                payload_json="{}",
+            )
+        )
+    return postings
+
+
+def board_time(day: int, source: str) -> datetime:
+    return START + timedelta(days=day, seconds=1 if source == "lever" else 0)
+
+
+def read_both(connection: sqlite3.Connection, day: int, listed: tuple[str, ...]) -> None:
+    postings = merged_job_postings(day, listed)
+    for source in ("greenhouse", "lever"):
+        record_board_collection(
+            connection,
+            source,
+            source + "board",
+            postings[source],
+            observed_at=board_time(day, source),
+            close_after_missed_fetches=3,
+        )
+
+
+def test_misses_from_different_boards_do_not_add_up(connection: sqlite3.Connection) -> None:
+    read_both(connection, 0, ("greenhouse", "lever"))
+    assert connection.execute("SELECT count(*) FROM jobs").fetchone()[0] == 1
+    read_both(connection, 1, ())
+    # Greenhouse now has two consecutive misses and Lever one: three in total.
+    record_board_collection(
+        connection,
+        "greenhouse",
+        "greenhouseboard",
+        [],
+        observed_at=board_time(2, "greenhouse"),
+        close_after_missed_fetches=3,
+    )
+    status, missed = connection.execute("SELECT status, missed_fetches FROM jobs").fetchone()
+    assert (status, missed) == ("open", 1)
+
+
+def test_job_stays_open_while_another_board_lists_it(connection: sqlite3.Connection) -> None:
+    read_both(connection, 0, ("greenhouse", "lever"))
+    for day in range(1, 6):
+        read_both(connection, day, ("lever",))
+    states = dict(
+        connection.execute("SELECT source, status FROM job_board_states ORDER BY source").fetchall()
+    )
+    assert states == {"greenhouse": "closed", "lever": "open"}
+    assert connection.execute("SELECT status FROM jobs").fetchone()[0] == "open"
+    for day in range(6, 9):
+        read_both(connection, day, ())
+    assert connection.execute("SELECT status FROM jobs").fetchone()[0] == "closed"
+    read_both(connection, 9, ("greenhouse",))
+    assert connection.execute("SELECT status FROM jobs").fetchone()[0] == "open"
 
 
 def test_configured_threshold_is_bounded() -> None:
