@@ -1,43 +1,96 @@
 {
+  "all_60_frozen_method": {
+    "categorical_exact_match": {
+      "remote_type": {
+        "correct": 46,
+        "total": 60
+      },
+      "seniority": {
+        "correct": 38,
+        "total": 60
+      },
+      "visa_sponsorship": {
+        "correct": 59,
+        "total": 60
+      }
+    },
+    "failed_items": 0,
+    "items": 60,
+    "note": "Pools the 24 development items used for prompt and model selection with the 36 held-out test items (test run 2). The test result is the unbiased estimate.",
+    "skill_f1": 0.43570057581573896,
+    "skill_false_negative": 261,
+    "skill_false_positive": 327,
+    "skill_precision": 0.40974729241877256,
+    "skill_recall": 0.4651639344262295,
+    "skill_true_positive": 227,
+    "status": "SECONDARY"
+  },
   "cohort": "60 stored postings whose titles matched an AI/ML keyword pattern; all seniorities and locations; not a Canada-eligibility or junior-only cohort.",
   "development_reference": {
-    "failed_items": 1,
+    "failed_items": 0,
     "latency_seconds": {
-      "max": 120.25224591698498,
-      "median": 80.15400570794009,
-      "min": 41.55594425019808,
-      "total": 1831.1322311279364
+      "max": 139.94073441717774,
+      "median": 82.6763811664423,
+      "min": 43.48782154195942,
+      "total": 1885.2332994185854
     },
     "metrics": {
       "categorical_exact_match": {
         "remote_type": {
-          "accuracy": 0.8260869565217391,
-          "correct": 19,
-          "total": 23
+          "accuracy": 0.875,
+          "correct": 21,
+          "total": 24
         },
         "seniority": {
-          "accuracy": 0.6086956521739131,
-          "correct": 14,
-          "total": 23
+          "accuracy": 0.6666666666666666,
+          "correct": 16,
+          "total": 24
         },
         "visa_sponsorship": {
-          "accuracy": 0.9130434782608695,
-          "correct": 21,
-          "total": 23
+          "accuracy": 0.9583333333333334,
+          "correct": 23,
+          "total": 24
         }
       },
-      "failed_items": 1,
-      "items": 23,
-      "skill_f1": 0.5121293800539083,
-      "skill_false_negative": 90,
-      "skill_false_positive": 91,
-      "skill_precision": 0.510752688172043,
-      "skill_recall": 0.5135135135135135,
-      "skill_true_positive": 95
+      "failed_items": 0,
+      "items": 24,
+      "skill_f1": 0.5228426395939086,
+      "skill_false_negative": 83,
+      "skill_false_positive": 105,
+      "skill_precision": 0.4951923076923077,
+      "skill_recall": 0.553763440860215,
+      "skill_true_positive": 103
     },
-    "rejected_evidence_entries": 11,
-    "scored_items": 23,
-    "unverified_revision_failures": 1
+    "note": "Frozen method on all 24 development items. 22 of the 23 items scored before freezing produced identical per-item results; the other had timed out under the earlier 120 s limit and completed under the frozen 180 s limit. Prompt and model were chosen on development items, so these results are optimistic.",
+    "rejected_evidence_entries": 13,
+    "scored_items": 24,
+    "secondary_skill_metrics": {
+      "alias_any_list": {
+        "f1": 0.6446700507614213,
+        "false_negative": 59,
+        "false_positive": 81,
+        "precision": 0.6105769230769231,
+        "recall": 0.6827956989247311,
+        "true_positive": 127
+      },
+      "alias_per_list": {
+        "f1": 0.5634517766497462,
+        "false_negative": 75,
+        "false_positive": 97,
+        "precision": 0.5336538461538461,
+        "recall": 0.5967741935483871,
+        "true_positive": 111
+      },
+      "strict_any_list": {
+        "f1": 0.6040609137055838,
+        "false_negative": 67,
+        "false_positive": 89,
+        "precision": 0.5721153846153846,
+        "recall": 0.6397849462365591,
+        "true_positive": 119
+      }
+    },
+    "unverified_revision_failures": 0
   },
   "exploratory_test_run_3": {
     "reason": "Test set already used; run to add secondary skill scores with the same frozen model and prompt.",
@@ -81,9 +134,9 @@
     "runtime": "Ollama v0.40.16, loopback, cloud disabled, context 12288, one model and one request at a time",
     "timeout_seconds_per_item": 180.0
   },
-  "label_status": "59 human-reviewed items (23 development, 36 test); one machine-proposed development item remains unreviewed and was excluded.",
+  "label_status": "60 human-reviewed items (24 development, 36 test). One development item's labels were machine-proposed and confirmed unchanged by the owner on 2026-11-15.",
   "limitations": [
-    "Prompt and model were chosen on the 23 development items, so development results are optimistic.",
+    "Prompt and model were chosen on the development items (23 reviewed at the time), so development and pooled results are optimistic.",
     "Skills match only after case and whitespace normalization; equivalent wording counts as an error.",
     "36 test items from 20 companies; rare categories (visa no, junior, intermediate, onsite) have one or two test items each.",
     "Visa accuracy is dominated by unknown labels (34 of 36 test items).",
@@ -100,7 +153,7 @@
   "primary_result": "test_run_2",
   "provenance": "owner_labelled_job_postings",
   "report_version": "1.0",
-  "split": "Company-grouped; rare labels placed in both splits by hand before any model scoring; owner approved 2026-11-14. Development 23 scored items (15 companies), test 36 items (20 companies).",
+  "split": "Company-grouped; rare labels placed in both splits by hand before any model scoring; owner approved 2026-11-14. Development 24 scored items (15 companies), test 36 items (20 companies).",
   "test_run_1": {
     "failed_items": 3,
     "latency_seconds": {

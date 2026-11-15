@@ -117,17 +117,20 @@ generalization. See the [v4 run record](../eval/reports/extraction-qwen25-7b-dev
 ## Owner-labelled evaluation
 
 A review packet holds 60 stored postings selected by an AI/ML title-keyword
-pattern. The owner reviewed 59 of them; one machine-proposed development item
-awaits owner review and is excluded from scoring. Postings were split by company
-into development (23 scored) and test (36) sets; rare labels were placed in both sets by hand before any model run.
-Prompt versions v5 to v7 and the choice of Qwen2.5 14B over 7B were made on the
-development set only. The method was then frozen and run on the test set.
+pattern, and the owner reviewed all of them. One development item's labels were
+machine-proposed and confirmed unchanged by the owner. Postings were split by
+company into development (24) and test (36) sets; rare labels were placed in
+both sets by hand before any model run. Prompt versions v5 to v7 and the choice
+of Qwen2.5 14B over 7B were made on development items only, while 23 of them
+were reviewed. The method was then frozen and run on the test set.
 
 The first test run had three timeouts while the machine was swapping heavily.
 A rerun with the same method was decided before its scores were read. In the
 rerun, no item failed; skill precision, recall and F1 were 0.36, 0.41 and 0.38;
 seniority, remote type and visa sponsorship matched the owner on 22, 25 and 36
-of 36 postings. Development F1 was 0.51, which reflects tuning on those items.
+of 36 postings. On all 24 development postings the frozen method gave skill F1
+0.52, which reflects tuning on those items. Pooling all 60 postings gives skill
+F1 0.44; the test result is the unbiased estimate.
 Skills count only when wording matches after case and whitespace
 normalization, so equivalent names such as "ML" and "Machine learning" count as
 errors. Rare categories have one or two test postings each, and 34 of 36 visa
@@ -140,6 +143,6 @@ A later exploratory run with the same frozen method reproduced the rerun's
 primary metrics exactly and added secondary skill scores. Matching common
 aliases and experience phrasing raised test skill F1 from 0.38 to 0.39;
 ignoring whether a skill was listed as required or preferred raised it to 0.43.
-On development the same changes raised F1 from 0.51 to 0.63, partly because the
+On development the same changes raised F1 from 0.52 to 0.64, partly because the
 alias rules were written from development errors. Most remaining test errors
 are skills the owner did not label and different choices of skill granularity.
