@@ -217,6 +217,22 @@ def _decide(record: MatchingRecord, links: Sequence[MatchingRecord]) -> Duplicat
     return DuplicateDecision("distinct", "insufficient_matching_evidence")
 
 
+def _queue_candidates(
+    connection: sqlite3.Connection, job_id: int, reasons: dict[int, str], timestamp: str
+) -> int:
+    """Record possible duplicates of one job for review; return rows added."""
+    added = 0
+    for other, reason in sorted(reasons.items()):
+        cursor = connection.execute(
+            "INSERT OR IGNORE INTO duplicate_candidates "
+            "(job_id, other_job_id, reason, method_version, detected_at) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (min(job_id, other), max(job_id, other), reason, INGESTION_DEDUPE_VERSION, timestamp),
+        )
+        added += cursor.rowcount
+    return added
+
+
 def _observe(
     connection: sqlite3.Connection,
     job_id: int,
@@ -377,23 +393,26 @@ def _ingest_one(
             assert cursor.lastrowid is not None
             job_id, reason, created = cursor.lastrowid, "new_job", 1
             changed = facts_changed = False
-            for other, candidate_reason in sorted(candidates.items()):
-                cursor = connection.execute(
-                    "INSERT OR IGNORE INTO duplicate_candidates "
-                    "(job_id, other_job_id, reason, method_version, detected_at) "
-                    "VALUES (?, ?, ?, ?, ?)",
-                    (
-                        min(job_id, other),
-                        max(job_id, other),
-                        candidate_reason,
-                        INGESTION_DEDUPE_VERSION,
-                        timestamp,
-                    ),
-                )
-                queued += cursor.rowcount
+            queued += _queue_candidates(connection, job_id, candidates, timestamp)
     updated = int(changed)
     if facts_changed:
         index.update_facts(match_key, job_id, *facts)
+        # A changed title or location can match a job it did not match before.
+        later = {
+            other: _decide(record, links)
+            for other, links in index.jobs_for(match_key).items()
+            if other != job_id
+        }
+        queued += _queue_candidates(
+            connection,
+            job_id,
+            {
+                other: item.reason
+                for other, item in later.items()
+                if item.status in {"candidate", "duplicate"}
+            },
+            timestamp,
+        )
     connection.execute(
         "INSERT OR IGNORE INTO job_sources (job_id, raw_posting_id, match_reason) VALUES (?, ?, ?)",
         (job_id, raw_id, reason),
@@ -418,8 +437,9 @@ def ingest_postings(
     provider or requisition conflict, which refuses the batch; or exactly one
     confirmed identity match among the same employer's jobs. Otherwise it
     becomes a new job, and title-and-location matches are queued in
-    duplicate_candidates for review, never merged. No description similarity
-    is used.
+    duplicate_candidates for review, never merged. When a later snapshot
+    changes an existing job's facts, matches are checked again and queued the
+    same way. No description similarity is used.
     """
     if connection.execute("PRAGMA foreign_keys").fetchone()[0] != 1:
         raise IngestionError("Enable foreign keys before ingestion")

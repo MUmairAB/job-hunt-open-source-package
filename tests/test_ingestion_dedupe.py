@@ -345,3 +345,20 @@ def test_review_commands_ask_for_an_upgrade_on_older_storage(
     result = runner.invoke(app, [*command, "--config", str(config)])
     assert result.exit_code == 0, result.output
     assert json.loads(result.stdout) == []
+
+
+def test_retitled_job_is_checked_again_for_candidates(connection: sqlite3.Connection) -> None:
+    ingest_postings(connection, [posting("lever", title="ML Engineer")])
+    summary = ingest_postings(
+        connection, [posting("greenhouse", title="Machine Learning Engineer", seconds=1)]
+    )
+    assert counts(summary) == (1, 0, 0)
+    retitled = ingest_postings(connection, [posting("greenhouse", title="ML Engineer", seconds=60)])
+    assert (retitled.jobs_updated, retitled.duplicate_candidates) == (1, 1)
+    assert candidates(connection) == [
+        (1, 2, "matching_title_and_location", "ingestion-identity-v1", "pending")
+    ]
+    unchanged = ingest_postings(
+        connection, [posting("greenhouse", title="ML Engineer", seconds=120)]
+    )
+    assert unchanged.duplicate_candidates == 0
