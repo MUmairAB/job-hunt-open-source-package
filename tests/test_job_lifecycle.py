@@ -448,3 +448,56 @@ def test_collection_refuses_an_open_caller_transaction(connection: sqlite3.Conne
     assert connection.in_transaction
     connection.commit()
     assert connection.execute("SELECT count(*) FROM companies").fetchone()[0] == 1
+
+
+def test_upgrade_does_not_copy_a_shared_counter_to_every_board(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    earlier = tmp_path / "migrations"
+    earlier.mkdir()
+    for name in ("001_initial.sql", "002_job_lifecycle.sql"):
+        (earlier / name).write_text((database.MIGRATIONS_DIRECTORY / name).read_text())
+    path = tmp_path / "upgrade.sqlite3"
+    with monkeypatch.context() as patch:
+        patch.setattr(database, "MIGRATIONS_DIRECTORY", earlier)
+        with closing(connect_database(path)) as connection:
+            assert migrate_database(connection) == 2
+            postings = merged_job_postings(0, ("greenhouse", "lever"))
+            ingest_postings(connection, postings["greenhouse"] + postings["lever"])
+            ingest_postings(connection, [posting("single", START)])
+            # State left by the old shared counter: one miss from each board.
+            connection.execute(
+                "UPDATE jobs SET missed_fetches = 2, status = 'closed', closed_at = 'x' "
+                "WHERE url_canonical = 'https://jobs.example/shared-role'"
+            )
+            connection.execute(
+                "UPDATE jobs SET missed_fetches = 2 WHERE url_canonical LIKE '%/single'"
+            )
+            connection.commit()
+    with closing(connect_database(path)) as connection:
+        assert migrate_database(connection) == 3
+        merged = connection.execute(
+            "SELECT status, missed_fetches, closed_at FROM jobs "
+            "WHERE url_canonical = 'https://jobs.example/shared-role'"
+        ).fetchone()
+        assert tuple(merged) == ("open", 0, None)
+        states = connection.execute(
+            "SELECT source, board_token, missed_fetches, status FROM job_board_states "
+            "ORDER BY source, board_token"
+        ).fetchall()
+        assert [tuple(row) for row in states] == [
+            ("greenhouse", "example", 2, "open"),
+            ("greenhouse", "greenhouseboard", 0, "open"),
+            ("lever", "leverboard", 0, "open"),
+        ]
+        for day in (1, 2):
+            read_both(connection, day, ())
+        status = connection.execute(
+            "SELECT status FROM jobs WHERE url_canonical = 'https://jobs.example/shared-role'"
+        ).fetchone()[0]
+        assert status == "open"
+        read_both(connection, 3, ())
+        status = connection.execute(
+            "SELECT status FROM jobs WHERE url_canonical = 'https://jobs.example/shared-role'"
+        ).fetchone()[0]
+        assert status == "closed"
