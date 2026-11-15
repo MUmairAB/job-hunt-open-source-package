@@ -1,0 +1,149 @@
+{
+  "accuracy": {
+    "lenient": 0.96,
+    "strict": 0.84
+  },
+  "by_case": {
+    "blank": {
+      "items": 1,
+      "lenient_correct": 1,
+      "strict_correct": 1
+    },
+    "case": {
+      "items": 1,
+      "lenient_correct": 1,
+      "strict_correct": 1
+    },
+    "descriptor": {
+      "items": 8,
+      "lenient_correct": 8,
+      "strict_correct": 0
+    },
+    "domain_dropped": {
+      "items": 1,
+      "lenient_correct": 1,
+      "strict_correct": 1
+    },
+    "exact": {
+      "items": 13,
+      "lenient_correct": 13,
+      "strict_correct": 13
+    },
+    "hard_negative": {
+      "items": 6,
+      "lenient_correct": 4,
+      "strict_correct": 6
+    },
+    "legal_suffix": {
+      "items": 8,
+      "lenient_correct": 8,
+      "strict_correct": 8
+    },
+    "not_in_directory": {
+      "items": 8,
+      "lenient_correct": 8,
+      "strict_correct": 8
+    },
+    "parenthetical": {
+      "items": 1,
+      "lenient_correct": 1,
+      "strict_correct": 1
+    },
+    "shortened": {
+      "items": 3,
+      "lenient_correct": 3,
+      "strict_correct": 3
+    }
+  },
+  "confidence_counts": {
+    "exact": 22,
+    "none": 13,
+    "possible": 10,
+    "variant": 5
+  },
+  "correct": {
+    "lenient": 48,
+    "strict": 42
+  },
+  "errors": [
+    {
+      "company_raw": "PointClickCare Technologies",
+      "confidence": "possible",
+      "expected": "PointClickCare",
+      "matched": "PointClickCare",
+      "row": 9
+    },
+    {
+      "company_raw": "Hootsuite Media Inc.",
+      "confidence": "possible",
+      "expected": "Hootsuite",
+      "matched": "Hootsuite",
+      "row": 11
+    },
+    {
+      "company_raw": "KOHO Financial",
+      "confidence": "possible",
+      "expected": "KOHO",
+      "matched": "KOHO",
+      "row": 12
+    },
+    {
+      "company_raw": "Robinhood Markets",
+      "confidence": "possible",
+      "expected": "Robinhood",
+      "matched": "Robinhood",
+      "row": 19
+    },
+    {
+      "company_raw": "Wave Financial",
+      "confidence": "possible",
+      "expected": "Wave",
+      "matched": "Wave",
+      "row": 24
+    },
+    {
+      "company_raw": "Tubi TV",
+      "confidence": "possible",
+      "expected": "Tubi",
+      "matched": "Tubi",
+      "row": 25
+    },
+    {
+      "company_raw": "Clutch Technologies",
+      "confidence": "possible",
+      "expected": "Clutch",
+      "matched": "Clutch",
+      "row": 28
+    },
+    {
+      "company_raw": "Gatik AI",
+      "confidence": "possible",
+      "expected": "Gatik",
+      "matched": "Gatik",
+      "row": 32
+    },
+    {
+      "company_raw": "Ada Health",
+      "confidence": "possible",
+      "expected": null,
+      "matched": "Ada",
+      "row": 43
+    },
+    {
+      "company_raw": "Linear Technology",
+      "confidence": "possible",
+      "expected": null,
+      "matched": "Linear",
+      "row": 44
+    }
+  ],
+  "items": 50,
+  "limitations": [
+    "Fictional connections; one developer wrote both the reference and the matcher.",
+    "Employer names come from a 60-employer directory; larger directories add ambiguity."
+  ],
+  "primary_policy": "strict",
+  "provenance": "synthetic",
+  "reference": "demo/persona/referral-reference.json, assigned with the connections",
+  "report_version": "1.0"
+}

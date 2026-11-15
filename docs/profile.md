@@ -34,6 +34,23 @@ GitHub import reads at most the 20 most recently pushed public repositories, usi
 
 The repository includes a fictional candidate, Avery Synthetic, in `demo/persona/`: a CV, a LinkedIn-style export with 50 fictional connections, saved GitHub responses, a portfolio page, notes, and a one-page brief used for ranking labels. `jhc eval` imports the persona into an empty database and compares the result with `demo/persona/evidence-reference.json`, a fixed list of 35 expected items and their skills; all 35 match. The reference was fixed before the importers existed. This checks the intended rules on one synthetic profile; it does not establish accuracy on arbitrary real CVs.
 
+## Referrals
+
+`jhc referrals find JOB_ID` lists imported LinkedIn connections who work at the job's employer. Machine-learning, AI and data-science roles come first, then recruiters and talent partners, then other engineers and developers, then everyone else. Ties go to the closer employer match, then to the more recent connection. Nothing is sent: the command only lists people, and the user decides whether to contact anyone.
+
+A connection's company field is compared with every employer in the local directory after removing punctuation, Latin accents and trailing legal forms such as "Inc.":
+
+| Result | Rule | Example | Listed |
+| --- | --- | --- | --- |
+| exact | Same name | "COHERE, Inc." for Cohere | Yes |
+| variant | The brand part of a directory name, or the name outside a parenthetical | "Cerebras" for Cerebras Systems; "Sentry (Functional Software)" for Sentry | Yes |
+| possible | A directory name followed only by descriptor words such as "Technologies", "Media" or "Financial", or a tie between employers | "Linear Technology" for Linear | Only with `--include-possible`, marked for confirmation |
+| none | Anything else | "Linear Algebra Club" | No |
+
+Each connection is matched against the whole directory, so a connection whose company field names another employer more closely is never listed for this one. `jhc referrals match` stores exact and variant matches on the connections; LinkedIn import runs it automatically, and running it again after the directory gains employers refreshes the stored matches. `find` always matches afresh.
+
+On the persona's 50 fictional connections, strict accuracy is 0.84 (42 of 50): no exact or variant match named the wrong employer, and the 8 misses are correct employers marked possible, such as "KOHO Financial" for KOHO. Counting possible matches as predictions gives 0.96 (48 of 50); the two errors are look-alike employers, "Ada Health" for Ada and "Linear Technology" for Linear. The same developer wrote the connections, their reference employers and the matching rules, so these figures show that the rules behave as intended on the cases they were written for. Real exports have more varied company fields, and larger directories produce more ties.
+
 ## Privacy
 
-Real evidence belongs under the ignored `data/` directory. Imports print only counts and file names. Nothing is uploaded except the GitHub and portfolio requests above.
+Real evidence belongs under the ignored `data/` directory. Imports print only counts and file names. Connections keep only a name, company, position and connection date; email addresses and profile URLs in the export are not stored. Nothing is uploaded except the GitHub and portfolio requests above.

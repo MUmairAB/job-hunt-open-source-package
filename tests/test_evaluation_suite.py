@@ -40,6 +40,7 @@ def test_offline_evaluations_score_test_pairs_only_on_request() -> None:
         "dedupe-ingestion-development.json",
         "dedupe-matching-development.json",
         "persona-evidence.json",
+        "referral-matching.json",
     ]
     assert development["persona-evidence.json"]["status"] == "PASS"
     both = run_offline_evaluations(include_test=True)

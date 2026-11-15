@@ -1,0 +1,57 @@
+{
+  "imported": {
+    "connections": 50,
+    "evidence": [
+      {
+        "created": 11,
+        "skill_links": 31,
+        "source": "cv",
+        "unchanged": 0,
+        "updated": 0,
+        "withdrawn": 0
+      },
+      {
+        "created": 15,
+        "skill_links": 20,
+        "source": "linkedin",
+        "unchanged": 0,
+        "updated": 0,
+        "withdrawn": 0
+      },
+      {
+        "created": 3,
+        "skill_links": 13,
+        "source": "github",
+        "unchanged": 0,
+        "updated": 0,
+        "withdrawn": 0
+      },
+      {
+        "created": 3,
+        "skill_links": 8,
+        "source": "portfolio",
+        "unchanged": 0,
+        "updated": 0,
+        "withdrawn": 0
+      },
+      {
+        "created": 3,
+        "skill_links": 4,
+        "source": "note",
+        "unchanged": 0,
+        "updated": 0,
+        "withdrawn": 0
+      }
+    ]
+  },
+  "matched_items": 35,
+  "missing": [],
+  "persona": "Avery Synthetic (fictional)",
+  "provenance": "synthetic",
+  "reference": "demo/persona/evidence-reference.json, fixed before the importers",
+  "reference_items": 35,
+  "report_version": "1.0",
+  "skill_mismatches": [],
+  "status": "PASS",
+  "unexpected": []
+}

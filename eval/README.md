@@ -24,7 +24,7 @@ The validator rejects duplicate IDs, invalid references, unsafe fixture URLs, in
 | Extraction | Skill precision/recall/F1 and exact visa/remote/seniority accuracy on 60 reviewed postings; report invalid JSON and span failures. The current 20 fixtures do not satisfy that target. |
 | Ranking | NDCG@10 on the same owner-reviewed queries and splits for the method, keyword-only baseline and embedding-only baseline. |
 | Dedupe | Precision/recall over 100 labelled pairs with connected components confined to one split. |
-| Referrals | Accuracy over 50 reviewed connection-to-company matches, including ambiguous and unmatched cases. |
+| Referrals | Accuracy over 50 synthetic connections whose employers were assigned when the connections were written (owner decision, 15 November 2026), including variant, unmatched and look-alike names. Strict accuracy counts only exact and variant matches; lenient accuracy also counts matches marked for confirmation. |
 | Tracker | Accuracy and confusion matrix over 100 reviewed emails, grouped by thread. |
 | Drafts | Valid evidence citations per sentence and unsupported claims over 20 owner-reviewed drafts; report both citation existence and semantic support. |
 | Application gates | Saved local forms only: field-fill accuracy and refusal rate for every unsafe gate case; no real submission. |

@@ -5,6 +5,7 @@ import platform
 import sqlite3
 from collections.abc import Callable
 from contextlib import closing
+from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Any, Literal, cast
@@ -44,6 +45,12 @@ from jobcopilot.ingest.repository import (
     search_jobs,
 )
 from jobcopilot.llm.ollama import OllamaGenerator
+from jobcopilot.match.referrals import (
+    ReferralError,
+    company_for_job,
+    match_connections,
+    referrers_for_company,
+)
 from jobcopilot.profile.cv import read_cv
 from jobcopilot.profile.evidence import (
     EvidenceDraft,
@@ -684,6 +691,7 @@ def profile_import(
                 result["evidence"].append(summary.model_dump())
             if linkedin is not None:
                 result["connections"] = store_connections(connection, export.connections)
+                result["connection_matches"] = match_connections(connection)
             connection.commit()
     except EvidenceError as error:
         typer.echo(f"Cannot import evidence: {error}.", err=True)
@@ -750,6 +758,62 @@ def evidence_reject(
 ) -> None:
     """Mark evidence items as inaccurate; they are excluded from matching."""
     _review_evidence(config, ids, "rejected")
+
+
+referrals_app = typer.Typer(
+    help="Find connections who could refer you; messages are never sent.", no_args_is_help=True
+)
+app.add_typer(referrals_app, name="referrals")
+
+
+@referrals_app.command("match")
+def referrals_match(config: ConfigOption = None) -> None:
+    """Match stored connections to directory employers and store confident matches."""
+    settings = _read_configuration(config)
+    try:
+        with closing(connect_database(settings.database_path, must_exist=True)) as connection:
+            migrate_database(connection)
+            counts = match_connections(connection)
+            connection.commit()
+    except (OSError, sqlite3.Error, ValueError):
+        typer.echo("Cannot match connections; import a LinkedIn export first.", err=True)
+        raise typer.Exit(code=2) from None
+    typer.echo(json.dumps(counts, indent=2))
+
+
+@referrals_app.command("find")
+def referrals_find(
+    job_id: Annotated[int, typer.Argument(help="Job ID, as shown by jhc search.")],
+    include_possible: Annotated[
+        bool,
+        typer.Option(
+            "--include-possible", help="Also list connections whose employer needs confirming."
+        ),
+    ] = False,
+    config: ConfigOption = None,
+) -> None:
+    """List connections at a job's employer, most relevant first, without modifying storage."""
+    settings = _read_configuration(config)
+    try:
+        with closing(connect_database(settings.database_path, read_only=True)) as connection:
+            _require_current_schema(connection)
+            company_id, company = company_for_job(connection, job_id)
+            referrers = referrers_for_company(connection, company_id, include_possible)
+    except OutdatedStorageError:
+        typer.echo(OUTDATED_STORAGE_MESSAGE, err=True)
+        raise typer.Exit(code=2) from None
+    except ReferralError as error:
+        typer.echo(f"Cannot find referrers: {error}.", err=True)
+        raise typer.Exit(code=2) from None
+    except (OSError, sqlite3.Error, ValueError):
+        typer.echo("Cannot find referrers; import postings and a LinkedIn export first.", err=True)
+        raise typer.Exit(code=2) from None
+    output = {
+        "job_id": job_id,
+        "company": company,
+        "referrers": [asdict(item) for item in referrers],
+    }
+    typer.echo(json.dumps(output, indent=2))
 
 
 if __name__ == "__main__":

@@ -133,6 +133,26 @@
       "source": "saved report (extraction-qwen25-7b-development.json); implementation changed since this report"
     },
     {
+      "area": "profile",
+      "evaluation": "persona evidence against fixed reference",
+      "split": "fixtures",
+      "method": "profile importers and skill scan",
+      "version": "1.0",
+      "result": "PASS: 35/35 items matched; 0 missing; 0 unexpected; 0 skill mismatches",
+      "status": "synthetic persona; reference fixed before the importers",
+      "source": "computed now (persona-evidence.json)"
+    },
+    {
+      "area": "referrals",
+      "evaluation": "connection employer matching",
+      "split": "fixtures (50)",
+      "method": "name rules with confirmation flag",
+      "version": "1.0",
+      "result": "strict accuracy 0.84 (42/50); lenient 0.96 (48/50)",
+      "status": "synthetic connections; reference assigned by construction",
+      "source": "computed now (referral-matching.json)"
+    },
+    {
       "area": "runtime",
       "evaluation": "local model integration check",
       "split": "2026-11-13",

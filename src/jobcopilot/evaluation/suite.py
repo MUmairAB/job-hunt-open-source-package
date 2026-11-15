@@ -14,6 +14,8 @@ from jobcopilot.evaluation.dedupe_runner import run_development_dedupe
 from jobcopilot.evaluation.ingestion_dedupe import run_ingestion_dedupe
 from jobcopilot.evaluation.matching_runner import run_matching_dedupe
 from jobcopilot.evaluation.persona_evidence import PERSONA_ROOT, run_persona_evidence
+from jobcopilot.evaluation.referrals import DIRECTORY as REFERRAL_DIRECTORY
+from jobcopilot.evaluation.referrals import run_referral_matching
 
 SUMMARY_FILES = frozenset({"summary.json", "summary.md"})
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
@@ -59,6 +61,8 @@ def run_offline_evaluations(
     if (PERSONA_ROOT / "evidence-reference.json").is_file():
         # Persona fixtures exist only in a source checkout, not in the installed wheel.
         reports["persona-evidence.json"] = run_persona_evidence()
+        if REFERRAL_DIRECTORY.is_file():
+            reports["referral-matching.json"] = run_referral_matching()
     return reports
 
 
@@ -263,6 +267,23 @@ def _other_rows(name: str, report: Mapping[str, Any], source: str) -> list[Summa
                     f"{len(report['skill_mismatches'])} skill mismatches"
                 ),
                 status="synthetic persona; reference fixed before the importers",
+                source=source,
+            )
+        ]
+    if name == "referral-matching.json":
+        accuracy, correct, items = report["accuracy"], report["correct"], report["items"]
+        return [
+            SummaryRow(
+                area="referrals",
+                evaluation="connection employer matching",
+                split=f"fixtures ({items})",
+                method="name rules with confirmation flag",
+                version=str(report["report_version"]),
+                result=(
+                    f"strict accuracy {accuracy['strict']:.2f} ({correct['strict']}/{items}); "
+                    f"lenient {accuracy['lenient']:.2f} ({correct['lenient']}/{items})"
+                ),
+                status="synthetic connections; reference assigned by construction",
                 source=source,
             )
         ]

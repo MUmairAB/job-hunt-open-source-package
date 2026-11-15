@@ -167,6 +167,14 @@ uv run jhc evidence list
 A fictional candidate, Avery Synthetic, lives in `demo/persona/` for tests and the
 demo; its evidence is checked against a fixed synthetic reference by `jhc eval`.
 
+List imported connections who work at a stored job's employer. Nothing is sent;
+see [referrals](docs/profile.md#referrals) for the matching rules and their
+measured accuracy:
+
+```sh
+uv run jhc referrals find 42
+```
+
 The [candidate company list](docs/company-seeds.md) contains 100 proposals for
 review. It does not establish available jobs or permission to collect postings.
 
