@@ -1,0 +1,152 @@
+{
+  "cohort": "60 stored postings whose titles matched an AI/ML keyword pattern; all seniorities and locations; not a Canada-eligibility or junior-only cohort.",
+  "development_reference": {
+    "failed_items": 1,
+    "latency_seconds": {
+      "max": 120.25224591698498,
+      "median": 80.15400570794009,
+      "min": 41.55594425019808,
+      "total": 1831.1322311279364
+    },
+    "metrics": {
+      "categorical_exact_match": {
+        "remote_type": {
+          "accuracy": 0.8260869565217391,
+          "correct": 19,
+          "total": 23
+        },
+        "seniority": {
+          "accuracy": 0.6086956521739131,
+          "correct": 14,
+          "total": 23
+        },
+        "visa_sponsorship": {
+          "accuracy": 0.9130434782608695,
+          "correct": 21,
+          "total": 23
+        }
+      },
+      "failed_items": 1,
+      "items": 23,
+      "skill_f1": 0.5121293800539083,
+      "skill_false_negative": 90,
+      "skill_false_positive": 91,
+      "skill_precision": 0.510752688172043,
+      "skill_recall": 0.5135135135135135,
+      "skill_true_positive": 95
+    },
+    "rejected_evidence_entries": 11,
+    "scored_items": 23,
+    "unverified_revision_failures": 1
+  },
+  "frozen_method": {
+    "frozen_before_test": "Method fixed and committed before the first test run; no change was made between test runs.",
+    "max_attempts": 1,
+    "max_output_tokens": 2048,
+    "model": "qwen2.5:14b-instruct-q4_K_M",
+    "model_digest": "7cdf5a0187d5c58cc5d369b255592f7841d1c4696d45a8c8a9489440385b22f6",
+    "prompt_version": "unique-quotes-v7",
+    "runtime": "Ollama v0.40.16, loopback, cloud disabled, context 12288, one model and one request at a time",
+    "timeout_seconds_per_item": 180.0
+  },
+  "label_status": "Owner-reviewed labels made with an annotation tool; one development item drafted by Claude Code was excluded pending owner confirmation.",
+  "limitations": [
+    "Prompt and model were chosen on the 23 development items, so development results are optimistic.",
+    "Skills match only after case and whitespace normalization; equivalent wording counts as an error.",
+    "36 test items from 20 companies; rare categories (visa no, junior, intermediate, onsite) have one or two test items each.",
+    "Visa accuracy is dominated by unknown labels (34 of 36 test items).",
+    "Labels come from one annotator; no inter-annotator agreement was measured."
+  ],
+  "metric_definition": "Skills match after Unicode, whitespace and case normalization only; failed items count as missed skills and incorrect categories.",
+  "platform": {
+    "architecture": "arm64",
+    "gpu_layers": "49/49 offloaded",
+    "hardware": "Apple M3 Pro, 18 GB unified memory",
+    "peak_memory_status": "NOT_MEASURED",
+    "system": "Darwin"
+  },
+  "primary_result": "test_run_2",
+  "provenance": "owner_labelled_job_postings",
+  "report_version": "1.0",
+  "split": "Company-grouped; rare labels placed in both splits by hand before any model scoring; owner approved 2026-11-14. Development 23 scored items (15 companies), test 36 items (20 companies).",
+  "test_run_1": {
+    "failed_items": 3,
+    "latency_seconds": {
+      "max": 184.08345033298247,
+      "median": 91.2983460839605,
+      "min": 42.7122670840472,
+      "total": 3439.8157581700943
+    },
+    "metrics": {
+      "categorical_exact_match": {
+        "remote_type": {
+          "accuracy": 0.6666666666666666,
+          "correct": 24,
+          "total": 36
+        },
+        "seniority": {
+          "accuracy": 0.5555555555555556,
+          "correct": 20,
+          "total": 36
+        },
+        "visa_sponsorship": {
+          "accuracy": 0.9166666666666666,
+          "correct": 33,
+          "total": 36
+        }
+      },
+      "failed_items": 3,
+      "items": 36,
+      "skill_f1": 0.35930047694753575,
+      "skill_false_negative": 189,
+      "skill_false_positive": 214,
+      "skill_precision": 0.345565749235474,
+      "skill_recall": 0.3741721854304636,
+      "skill_true_positive": 113
+    },
+    "note": "Three items hit the 180 s limit while the machine was swapping heavily; failed items count as missed skills and wrong categories.",
+    "rejected_evidence_entries": 13,
+    "scored_items": 36,
+    "unverified_revision_failures": 3
+  },
+  "test_run_2": {
+    "failed_items": 0,
+    "latency_seconds": {
+      "max": 151.92484587500803,
+      "median": 73.47343122959137,
+      "min": 41.65939350007102,
+      "total": 2879.22809054167
+    },
+    "metrics": {
+      "categorical_exact_match": {
+        "remote_type": {
+          "accuracy": 0.6944444444444444,
+          "correct": 25,
+          "total": 36
+        },
+        "seniority": {
+          "accuracy": 0.6111111111111112,
+          "correct": 22,
+          "total": 36
+        },
+        "visa_sponsorship": {
+          "accuracy": 1.0,
+          "correct": 36,
+          "total": 36
+        }
+      },
+      "failed_items": 0,
+      "items": 36,
+      "skill_f1": 0.38271604938271603,
+      "skill_false_negative": 178,
+      "skill_false_positive": 222,
+      "skill_precision": 0.3583815028901734,
+      "skill_recall": 0.4105960264900662,
+      "skill_true_positive": 124
+    },
+    "note": "Rerun decided before reading run 1 scores, because all run 1 failures were memory-pressure timeouts. Same frozen method and packet.",
+    "rejected_evidence_entries": 14,
+    "scored_items": 36,
+    "unverified_revision_failures": 0
+  }
+}

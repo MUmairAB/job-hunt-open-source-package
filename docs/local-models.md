@@ -112,3 +112,25 @@ development postings, one item failed, skill F1 was 0.97 and remote-type,
 seniority and visa exact match were 0.95, 0.95 and 0.45. The fix was chosen from
 these same development items, so this shows the defect was removed, not
 generalization. See the [v4 run record](../eval/reports/extraction-qwen25-7b-development-v4.json).
+
+
+## Owner-labelled evaluation
+
+The owner labelled 60 stored postings selected by an AI/ML title-keyword
+pattern. Postings were split by company into development (23 scored) and test
+(36) sets; rare labels were placed in both sets by hand before any model run.
+Prompt versions v5 to v7 and the choice of Qwen2.5 14B over 7B were made on the
+development set only. The method was then frozen and run on the test set.
+
+The first test run had three timeouts while the machine was swapping heavily.
+A rerun with the same method was decided before its scores were read. In the
+rerun, no item failed; skill precision, recall and F1 were 0.36, 0.41 and 0.38;
+seniority, remote type and visa sponsorship matched the owner on 22, 25 and 36
+of 36 postings. Development F1 was 0.51, which reflects tuning on those items.
+Skills count only when wording matches after case and whitespace
+normalization, so equivalent names such as "ML" and "Machine learning" count as
+errors. Rare categories have one or two test postings each, and 34 of 36 visa
+labels are unknown. Labels come from a single annotator. Median time per posting
+was 73 seconds on an Apple M3 Pro with 18 GB of memory, with all layers on the
+GPU. See the [aggregate report](../eval/reports/extraction-owner-qwen25-14b-test.json);
+postings and labels remain private.
