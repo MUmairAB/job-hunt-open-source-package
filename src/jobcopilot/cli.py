@@ -3,10 +3,11 @@
 import json
 import platform
 import sqlite3
+from collections.abc import Callable
 from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated, Literal, cast
+from typing import Annotated, Any, Literal, cast
 
 import typer
 
@@ -16,6 +17,12 @@ from jobcopilot.db import connect_database, migrate_database
 from jobcopilot.evaluation import validate_datasets
 from jobcopilot.evaluation.validation import DatasetError
 from jobcopilot.extract.extractor import PROMPT_VERSION, extract_description
+from jobcopilot.extract.normalization import (
+    SkillReviewError,
+    alias_skill,
+    list_skills,
+    set_skill_status,
+)
 from jobcopilot.extract.repository import persist_extraction
 from jobcopilot.ingest.lifecycle import record_board_collection
 from jobcopilot.ingest.repository import (
@@ -321,6 +328,7 @@ def extract(
             raise ValueError("Model revision was not verified")
         version = f"{PROMPT_VERSION}:{settings.models.model}:{digest}"
         with closing(connect_database(settings.database_path, must_exist=True)) as connection:
+            migrate_database(connection)
             stored = persist_extraction(connection, job_id, description, extracted, version)
     except (OSError, ValueError, sqlite3.Error):
         typer.echo(
@@ -340,6 +348,69 @@ def extract(
             indent=2,
         )
     )
+
+
+skills_app = typer.Typer(help="Review normalized job skills.", no_args_is_help=True)
+app.add_typer(skills_app, name="skills")
+
+
+@skills_app.command("list")
+def skills_list(
+    status: Annotated[str, typer.Option(help="pending, approved or rejected.")] = "pending",
+    limit: Annotated[int, typer.Option(min=1, max=1000)] = 100,
+    config: ConfigOption = None,
+) -> None:
+    """List skills by review status without modifying storage."""
+    settings = _read_configuration(config)
+    try:
+        with closing(connect_database(settings.database_path, read_only=True)) as connection:
+            items = list_skills(connection, cast(Any, status), limit=limit)
+    except (OSError, sqlite3.Error, ValueError):
+        typer.echo("Cannot read skills; initialize storage and extract postings first.", err=True)
+        raise typer.Exit(code=2) from None
+    typer.echo(json.dumps([item.model_dump(mode="json") for item in items], indent=2))
+
+
+def _review_skill(config: Path | None, action: Callable[[sqlite3.Connection], Any]) -> None:
+    """Apply one review action to existing storage and print the resulting skill."""
+    settings = _read_configuration(config)
+    try:
+        with closing(connect_database(settings.database_path, must_exist=True)) as connection:
+            migrate_database(connection)
+            item = action(connection)
+    except (OSError, sqlite3.Error, ValueError) as error:
+        detail = str(error) if isinstance(error, SkillReviewError) else "check local storage"
+        typer.echo(f"Cannot update skill review: {detail}.", err=True)
+        raise typer.Exit(code=2) from None
+    typer.echo(item.model_dump_json(indent=2))
+
+
+@skills_app.command("approve")
+def skills_approve(
+    name: Annotated[str, typer.Argument(help="Skill name or alias.")],
+    config: ConfigOption = None,
+) -> None:
+    """Approve a pending or rejected skill as a canonical skill."""
+    _review_skill(config, lambda connection: set_skill_status(connection, name, "approved"))
+
+
+@skills_app.command("reject")
+def skills_reject(
+    name: Annotated[str, typer.Argument(help="Skill name or alias.")],
+    config: ConfigOption = None,
+) -> None:
+    """Mark a skill as rejected; its links remain but are flagged."""
+    _review_skill(config, lambda connection: set_skill_status(connection, name, "rejected"))
+
+
+@skills_app.command("alias")
+def skills_alias(
+    name: Annotated[str, typer.Argument(help="Pending skill to fold into another skill.")],
+    to: Annotated[str, typer.Option("--to", help="Approved skill that keeps the links.")],
+    config: ConfigOption = None,
+) -> None:
+    """Fold a pending skill into an approved skill and keep its name as an alias."""
+    _review_skill(config, lambda connection: alias_skill(connection, name, to))
 
 
 if __name__ == "__main__":

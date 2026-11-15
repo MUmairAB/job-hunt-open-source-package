@@ -21,6 +21,8 @@ from jobcopilot.sources.transport import SourceResponse
 
 START = datetime(2026, 1, 1, tzinfo=UTC)
 
+LATEST_SCHEMA = len(list(database.MIGRATIONS_DIRECTORY.glob("[0-9]*_*.sql")))
+
 
 @pytest.fixture
 def connection(tmp_path: Path) -> Iterator[sqlite3.Connection]:
@@ -283,7 +285,7 @@ def test_upgrade_preserves_existing_jobs_as_open(
             legacy_ingest(connection, [posting("one", START)])
             connection.commit()
     with closing(connect_database(path)) as connection:
-        assert migrate_database(connection) == 4
+        assert migrate_database(connection) == LATEST_SCHEMA
         assert state(connection, "one") == ("open", 0, None)
         assert connection.execute("SELECT count(*) FROM job_sources").fetchone()[0] == 1
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
@@ -307,7 +309,7 @@ def test_upgrade_from_job_level_counts_backfills_board_states(
             connection.execute("UPDATE jobs SET missed_fetches = 2")
             connection.commit()
     with closing(connect_database(path)) as connection:
-        assert migrate_database(connection) == 4
+        assert migrate_database(connection) == LATEST_SCHEMA
         rows = connection.execute("SELECT * FROM job_board_states").fetchall()
         assert [tuple(row) for row in rows] == [(1, "greenhouse", "example", 2, "open")]
         summary = read(connection, 1, [])
@@ -516,7 +518,7 @@ def test_upgrade_does_not_copy_a_shared_counter_to_every_board(
             )
             connection.commit()
     with closing(connect_database(path)) as connection:
-        assert migrate_database(connection) == 4
+        assert migrate_database(connection) == LATEST_SCHEMA
         merged = connection.execute(
             "SELECT status, missed_fetches, closed_at FROM jobs "
             "WHERE url_canonical = 'https://jobs.example/shared-role'"

@@ -72,7 +72,7 @@ def test_initialize_configured_database_preserves_existing_evidence(tmp_path: Pa
     assert result.exit_code == 0, result.output
     database_path = tmp_path / "private" / "jobcopilot.sqlite3"
     with closing(connect_database(database_path)) as connection:
-        assert get_database_version(connection) == 4
+        assert get_database_version(connection) == 5
         connection.execute(
             "INSERT INTO evidence (id, source, text) VALUES (?, ?, ?)",
             ("EV-001", "note", "Synthetic example"),

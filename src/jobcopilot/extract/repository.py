@@ -4,6 +4,7 @@ import json
 import sqlite3
 from uuid import uuid4
 
+from jobcopilot.extract.normalization import persist_job_skills
 from jobcopilot.extract.schema import Extraction, validate_extraction
 
 
@@ -17,8 +18,10 @@ def persist_extraction(
     """Replace one version's fields atomically while refusing changed source text.
 
     Missing evidence remains unknown and creates no fabricated span. Existing
-    versions are retained until the job's source description changes. Stored
-    quote provenance does not establish semantic correctness.
+    versions are retained until the job's source description changes. Required
+    and preferred skills are also stored as normalized job_skills for the same
+    version; unknown names become pending skills for owner review. Stored quote
+    provenance does not establish semantic correctness.
     """
     if type(job_id) is not int or job_id <= 0:
         raise ValueError("Invalid job identity")
@@ -62,6 +65,7 @@ def persist_extraction(
                 for name, content, start, end in fields
             ],
         )
+        persist_job_skills(connection, job_id, checked, extractor_version)
         connection.execute(f"RELEASE SAVEPOINT {savepoint}")
     except BaseException:
         connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")

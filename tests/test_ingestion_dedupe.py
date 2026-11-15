@@ -17,6 +17,8 @@ from jobcopilot.sources.models import RawPosting
 
 START = datetime(2026, 1, 1, tzinfo=UTC)
 
+LATEST_SCHEMA = len(list(database.MIGRATIONS_DIRECTORY.glob("[0-9]*_*.sql")))
+
 
 @pytest.fixture
 def connection(tmp_path: Path) -> Iterator[sqlite3.Connection]:
@@ -272,7 +274,7 @@ def test_upgrade_to_duplicate_review_keeps_existing_links(
             opened.execute("INSERT INTO job_sources VALUES (1, 1)")
             opened.commit()
     with closing(connect_database(path)) as opened:
-        assert migrate_database(opened) == 4
+        assert migrate_database(opened) == LATEST_SCHEMA
         assert tuple(opened.execute("SELECT * FROM job_sources").fetchone()) == (1, 1, None)
         assert opened.execute("SELECT count(*) FROM duplicate_candidates").fetchone()[0] == 0
         with pytest.raises(sqlite3.IntegrityError):
