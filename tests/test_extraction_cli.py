@@ -111,3 +111,45 @@ def test_missing_job_never_constructs_a_generator(
     monkeypatch.setattr("jobcopilot.cli.OllamaGenerator", reject)
     result = CliRunner().invoke(app, ["extract", "999", "--config", str(config)])
     assert result.exit_code == 2
+
+
+def test_batch_extraction_reports_each_job_and_exits_one_on_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config = prepare(tmp_path)
+    requests: list[GenerationRequest] = []
+
+    class Generator:
+        validated_model_digest = "b" * 64
+
+        def __init__(self, settings: object) -> None:
+            pass
+
+        def generate(self, request: GenerationRequest) -> GenerationResult:
+            requests.append(request)
+            return GenerationResult(
+                json.dumps(
+                    {"must_have_skills": [{"value": "Python", "span": {"quote": "Python"}}]}
+                ),
+                request.model,
+                DeviceSelection(Device.AUTO, None),
+            )
+
+    monkeypatch.setattr("jobcopilot.cli.OllamaGenerator", Generator)
+    ids = tmp_path / "ids.txt"
+    ids.write_text("999\n", encoding="utf-8")
+    result = CliRunner().invoke(
+        app, ["extract", "1", "--from-file", str(ids), "--config", str(config)]
+    )
+    assert result.exit_code == 1
+    report = json.loads(result.stdout)
+    assert [(item["job_id"], item["status"]) for item in report["results"]] == [
+        (1, "stored"),
+        (999, "unknown_job"),
+    ]
+    assert report["model_digest"] == "b" * 64
+    assert requests[0].max_output_tokens == 2048
+    with closing(connect_database(tmp_path / "jobcopilot.sqlite3", read_only=True)) as connection:
+        assert connection.execute("SELECT count(*) FROM job_skills").fetchone()[0] == 1
+    duplicate = CliRunner().invoke(app, ["extract", "1", "1", "--config", str(config)])
+    assert duplicate.exit_code == 2

@@ -233,6 +233,8 @@ def evaluate(
     typer.echo(json.dumps(report, indent=2, ensure_ascii=False))
 
 
+# Matches the frozen, evaluated extraction method (prompt v7, 2048 output tokens).
+EVALUATED_MAX_OUTPUT_TOKENS = 2048
 OUTDATED_STORAGE_MESSAGE = "Storage uses an older schema; run `jhc init` to upgrade it, then retry."
 
 
@@ -410,58 +412,133 @@ def fetch_directory(
         raise typer.Exit(code=1)
 
 
+def _extract_and_store(
+    settings: Settings,
+    generator: OllamaGenerator,
+    job_id: int,
+    description: str,
+    attempts: int,
+    timeout: float,
+) -> tuple[int, Any, str]:
+    """Extract one description with the evaluated settings and store the result."""
+    assert settings.models.model is not None
+    extracted = extract_description(
+        description,
+        generator,
+        settings.models.model,
+        max_attempts=attempts,
+        max_output_tokens=EVALUATED_MAX_OUTPUT_TOKENS,
+        timeout_seconds=timeout,
+    )
+    digest = generator.validated_model_digest
+    if digest is None:
+        raise ValueError("Model revision was not verified")
+    version = f"{PROMPT_VERSION}:{settings.models.model}:{digest}"
+    with closing(connect_database(settings.database_path, must_exist=True)) as connection:
+        migrate_database(connection)
+        stored = persist_extraction(connection, job_id, description, extracted, version)
+    return stored, extracted, digest
+
+
 @app.command("extract")
 def extract(
-    job_id: Annotated[int, typer.Argument(min=1, help="Local job identity from search.")],
+    job_ids: Annotated[
+        list[int] | None, typer.Argument(min=1, help="Local job identities from search.")
+    ] = None,
+    from_file: Annotated[
+        Path | None, typer.Option("--from-file", help="File with one job ID per line.")
+    ] = None,
     attempts: Annotated[int, typer.Option(min=1, max=3)] = 1,
     timeout: Annotated[float, typer.Option(min=1, max=3600)] = 120,
     config: ConfigOption = None,
 ) -> None:
-    """Extract one local posting through a configured local-only model."""
+    """Extract postings through a configured local-only model.
+
+    With several jobs, each failure is reported and the rest continue; the
+    command exits 1 when any job failed.
+    """
     settings = _read_configuration(config)
+    message = "Cannot extract job; check local model setup, source freshness and output validity."
     try:
+        requested = list(job_ids or [])
+        if from_file is not None:
+            requested += [
+                int(line) for line in from_file.read_text(encoding="utf-8").split() if line
+            ]
+        if not requested or len(set(requested)) != len(requested) or min(requested) < 1:
+            raise ValueError("Provide unique positive job IDs")
         if settings.models.model is None:
             raise ValueError("Configure an installed model")
         with closing(connect_database(settings.database_path, read_only=True)) as connection:
-            row = connection.execute(
-                "SELECT description_text FROM jobs WHERE id = ?", (job_id,)
-            ).fetchone()
-            if row is None:
-                raise ValueError("Unknown job")
-            description = str(row[0])
-        generator = OllamaGenerator(settings.models)
-        extracted = extract_description(
-            description,
-            generator,
-            settings.models.model,
-            max_attempts=attempts,
-            timeout_seconds=timeout,
-        )
-        digest = generator.validated_model_digest
-        if digest is None:
-            raise ValueError("Model revision was not verified")
-        version = f"{PROMPT_VERSION}:{settings.models.model}:{digest}"
-        with closing(connect_database(settings.database_path, must_exist=True)) as connection:
-            migrate_database(connection)
-            stored = persist_extraction(connection, job_id, description, extracted, version)
+            descriptions = {
+                job_id: row[0]
+                for job_id in requested
+                if (
+                    row := connection.execute(
+                        "SELECT description_text FROM jobs WHERE id = ?", (job_id,)
+                    ).fetchone()
+                )
+                is not None
+            }
+        if len(requested) == 1 and not descriptions:
+            raise ValueError("Unknown job")
     except (OSError, ValueError, sqlite3.Error):
-        typer.echo(
-            "Cannot extract job; check local model setup, source freshness and output validity.",
-            err=True,
-        )
+        typer.echo(message, err=True)
         raise typer.Exit(code=2) from None
+    generator = OllamaGenerator(settings.models)
+    if len(requested) == 1:
+        job_id = requested[0]
+        try:
+            stored, extracted, digest = _extract_and_store(
+                settings, generator, job_id, str(descriptions[job_id]), attempts, timeout
+            )
+        except (OSError, ValueError, sqlite3.Error):
+            typer.echo(message, err=True)
+            raise typer.Exit(code=2) from None
+        typer.echo(
+            json.dumps(
+                {
+                    "job_id": job_id,
+                    "fields_stored": stored,
+                    "model_digest": digest,
+                    "extraction": extracted.model_dump(mode="json"),
+                    "semantic_review_status": "NOT_REVIEWED",
+                },
+                indent=2,
+            )
+        )
+        return
+    results = []
+    batch_digest: str | None = None
+    for position, job_id in enumerate(requested, start=1):
+        status, stored = "failed", 0
+        if job_id in descriptions:
+            try:
+                stored, _, batch_digest = _extract_and_store(
+                    settings, generator, job_id, str(descriptions[job_id]), attempts, timeout
+                )
+                status = "stored"
+            except (OSError, ValueError, sqlite3.Error):
+                status = "failed"
+        else:
+            status = "unknown_job"
+        results.append({"job_id": job_id, "status": status, "fields_stored": stored})
+        typer.echo(f"{position}/{len(requested)} job {job_id}: {status}", err=True)
+    failed = sum(item["status"] != "stored" for item in results)
     typer.echo(
         json.dumps(
             {
-                "job_id": job_id,
-                "fields_stored": stored,
-                "model_digest": digest,
-                "extraction": extracted.model_dump(mode="json"),
+                "results": results,
+                "stored": len(results) - failed,
+                "failed": failed,
+                "model_digest": batch_digest,
                 "semantic_review_status": "NOT_REVIEWED",
             },
             indent=2,
         )
     )
+    if failed:
+        raise typer.Exit(code=1)
 
 
 skills_app = typer.Typer(help="Review normalized job skills.", no_args_is_help=True)
