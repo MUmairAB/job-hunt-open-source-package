@@ -14,13 +14,13 @@ def test_initialize_and_repeat_migrations(tmp_path: Path) -> None:
     with closing(connect_database(tmp_path / "synthetic.sqlite3")) as connection:
         assert isinstance(connection.execute("SELECT 1").fetchone(), sqlite3.Row)
         assert get_database_version(connection) == 0
-        assert migrate_database(connection) == 6
+        assert migrate_database(connection) == 7
         connection.execute(
             "INSERT INTO evidence (id, source, text) VALUES (?, ?, ?)",
             ("EV-001", "note", "Built a synthetic example."),
         )
         connection.commit()
-        assert migrate_database(connection) == 6
+        assert migrate_database(connection) == 7
         assert connection.execute("SELECT id FROM evidence").fetchone()[0] == "EV-001"
         tables = {
             row[0]
@@ -65,7 +65,7 @@ def test_foreign_keys_and_checks(tmp_path: Path) -> None:
             connection.execute("INSERT INTO evidence_skills VALUES ('EV-404', 404)")
         with pytest.raises(sqlite3.IntegrityError):
             connection.execute(
-                "INSERT INTO evidence VALUES ('EV-invalid', 'note', 'Synthetic', NULL, NULL)"
+                "INSERT INTO evidence (id, source, text) VALUES ('EV-invalid', 'note', 'Synthetic')"
             )
         with pytest.raises(sqlite3.IntegrityError):
             connection.execute("INSERT INTO answer_bank VALUES ('example', 'answer', 2, 0)")

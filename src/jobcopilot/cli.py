@@ -44,12 +44,28 @@ from jobcopilot.ingest.repository import (
     search_jobs,
 )
 from jobcopilot.llm.ollama import OllamaGenerator
+from jobcopilot.profile.cv import read_cv
+from jobcopilot.profile.evidence import (
+    EvidenceDraft,
+    EvidenceError,
+    list_evidence,
+    set_evidence_status,
+    store_evidence,
+)
+from jobcopilot.profile.github import fetch_github, read_github_fixtures, repository_drafts
+from jobcopilot.profile.linkedin_export import read_linkedin_export, store_connections
+from jobcopilot.profile.notes import read_notes
+from jobcopilot.profile.portfolio import fetch_portfolio_page, portfolio_host, read_portfolio_file
 from jobcopilot.sources import RawPosting, import_pasted_text
 from jobcopilot.sources.boards import SourcePayloadError
 from jobcopilot.sources.directory import collect_directory, load_directory
 from jobcopilot.sources.fetch import BoardFetchError, fetch_board
 from jobcopilot.sources.models import SourceName
-from jobcopilot.sources.transport import SourceTransport, SourceTransportError
+from jobcopilot.sources.transport import (
+    SourceTransport,
+    SourceTransportError,
+    TransportPolicy,
+)
 
 app = typer.Typer(no_args_is_help=True, help="Local job-search tools.")
 ConfigOption = Annotated[Path | None, typer.Option("--config", help="Path to a local TOML config.")]
@@ -513,6 +529,150 @@ def skills_alias(
 ) -> None:
     """Fold a pending skill into an approved skill and keep its name as an alias."""
     _review_skill(config, lambda connection: alias_skill(connection, name, to))
+
+
+profile_app = typer.Typer(
+    help="Import candidate evidence from local files and permitted public sources.",
+    no_args_is_help=True,
+)
+app.add_typer(profile_app, name="profile")
+evidence_app = typer.Typer(help="Review imported evidence.", no_args_is_help=True)
+app.add_typer(evidence_app, name="evidence")
+
+
+@profile_app.command("import")
+def profile_import(
+    cv: Annotated[Path | None, typer.Option(help="CV as Markdown or plain text.")] = None,
+    linkedin: Annotated[
+        Path | None, typer.Option(help="Unzipped LinkedIn data export directory.")
+    ] = None,
+    github_user: Annotated[
+        str | None, typer.Option(help="GitHub username; reads public repositories.")
+    ] = None,
+    github_fixtures: Annotated[
+        Path | None, typer.Option(help="Directory of saved GitHub API responses.")
+    ] = None,
+    portfolio: Annotated[
+        list[str] | None, typer.Option(help="Portfolio page URL or saved HTML file; repeatable.")
+    ] = None,
+    notes: Annotated[Path | None, typer.Option(help="Directory of Markdown notes.")] = None,
+    config: ConfigOption = None,
+) -> None:
+    """Import evidence; each given source replaces its previous import."""
+    settings = _read_configuration(config)
+    if github_user and github_fixtures:
+        typer.echo("Choose either --github-user or --github-fixtures, not both.", err=True)
+        raise typer.Exit(code=2)
+    if not any((cv, linkedin, github_user, github_fixtures, portfolio, notes)):
+        typer.echo("Provide at least one evidence source.", err=True)
+        raise typer.Exit(code=2)
+    imported_at = datetime.now(UTC).isoformat(timespec="seconds")
+    result: dict[str, Any] = {"evidence": []}
+    try:
+        batches: list[tuple[Any, list[EvidenceDraft]]] = []
+        if cv is not None:
+            batches.append(("cv", read_cv(cv)))
+        if linkedin is not None:
+            export = read_linkedin_export(linkedin)
+            batches.append(("linkedin", export.drafts))
+            result["linkedin_files_used"] = export.files_used
+            result["linkedin_files_ignored"] = export.files_ignored
+        if github_fixtures is not None:
+            batches.append(("github", repository_drafts(read_github_fixtures(github_fixtures))))
+        if github_user is not None:
+            transport = SourceTransport(
+                TransportPolicy(allowed_hosts=frozenset({"api.github.com"}), max_requests=45)
+            )
+            batches.append(("github", repository_drafts(fetch_github(github_user, transport))))
+        if portfolio:
+            pages: list[EvidenceDraft] = []
+            for page in portfolio:
+                if page.startswith("https://"):
+                    host_transport = SourceTransport(
+                        TransportPolicy(
+                            allowed_hosts=frozenset({portfolio_host(page)}), max_requests=5
+                        )
+                    )
+                    pages.extend(fetch_portfolio_page(page, host_transport))
+                else:
+                    pages.extend(read_portfolio_file(Path(page)))
+            batches.append(("portfolio", pages))
+        if notes is not None:
+            batches.append(("note", read_notes(notes)))
+        settings.database_path.parent.mkdir(parents=True, exist_ok=True)
+        with closing(connect_database(settings.database_path)) as connection:
+            migrate_database(connection)
+            for source, drafts in batches:
+                summary = store_evidence(connection, source, drafts, imported_at)
+                result["evidence"].append(summary.model_dump())
+            if linkedin is not None:
+                result["connections"] = store_connections(connection, export.connections)
+            connection.commit()
+    except EvidenceError as error:
+        typer.echo(f"Cannot import evidence: {error}.", err=True)
+        raise typer.Exit(code=2) from None
+    except (OSError, sqlite3.Error, ValueError):
+        typer.echo("Cannot import evidence; check the paths, network access and storage.", err=True)
+        raise typer.Exit(code=2) from None
+    typer.echo(json.dumps(result, indent=2))
+
+
+@evidence_app.command("list")
+def evidence_list(
+    status: Annotated[
+        str | None, typer.Option(help="pending, confirmed, rejected or withdrawn.")
+    ] = None,
+    source: Annotated[
+        str | None, typer.Option(help="cv, github, portfolio, linkedin or note.")
+    ] = None,
+    config: ConfigOption = None,
+) -> None:
+    """List evidence with linked skills, without modifying storage."""
+    settings = _read_configuration(config)
+    try:
+        with closing(connect_database(settings.database_path, read_only=True)) as connection:
+            _require_current_schema(connection)
+            items = list_evidence(connection, cast(Any, status), cast(Any, source))
+    except OutdatedStorageError:
+        typer.echo(OUTDATED_STORAGE_MESSAGE, err=True)
+        raise typer.Exit(code=2) from None
+    except (OSError, sqlite3.Error, ValueError):
+        typer.echo("Cannot read evidence; import evidence first.", err=True)
+        raise typer.Exit(code=2) from None
+    typer.echo(json.dumps([item.model_dump(mode="json") for item in items], indent=2))
+
+
+def _review_evidence(config: Path | None, ids: list[str], status: str) -> None:
+    settings = _read_configuration(config)
+    try:
+        with closing(connect_database(settings.database_path, must_exist=True)) as connection:
+            migrate_database(connection)
+            items = set_evidence_status(connection, ids, cast(Any, status))
+    except EvidenceError as error:
+        typer.echo(f"Cannot update evidence review: {error}.", err=True)
+        raise typer.Exit(code=2) from None
+    except (OSError, sqlite3.Error, ValueError):
+        typer.echo("Cannot update evidence review; check local storage.", err=True)
+        raise typer.Exit(code=2) from None
+    typer.echo(json.dumps([item.model_dump(mode="json") for item in items], indent=2))
+
+
+@evidence_app.command("confirm")
+def evidence_confirm(
+    ids: Annotated[list[str], typer.Argument(help="Evidence IDs such as EV-001.")],
+    config: ConfigOption = None,
+) -> None:
+    """Confirm that evidence items are accurate."""
+    _review_evidence(config, ids, "confirmed")
+
+
+@evidence_app.command("reject")
+def evidence_reject(
+    ids: Annotated[list[str], typer.Argument(help="Evidence IDs such as EV-001.")],
+    config: ConfigOption = None,
+) -> None:
+    """Mark evidence items as inaccurate; they are excluded from matching."""
+    _review_evidence(config, ids, "rejected")
 
 
 if __name__ == "__main__":

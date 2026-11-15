@@ -13,6 +13,7 @@ from jobcopilot.evaluation.dedupe import Split
 from jobcopilot.evaluation.dedupe_runner import run_development_dedupe
 from jobcopilot.evaluation.ingestion_dedupe import run_ingestion_dedupe
 from jobcopilot.evaluation.matching_runner import run_matching_dedupe
+from jobcopilot.evaluation.persona_evidence import PERSONA_ROOT, run_persona_evidence
 
 SUMMARY_FILES = frozenset({"summary.json", "summary.md"})
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
@@ -55,6 +56,9 @@ def run_offline_evaluations(
     for split in splits:
         reports[f"dedupe-matching-{split}.json"] = run_matching_dedupe(split, dataset_path)
         reports[f"dedupe-ingestion-{split}.json"] = run_ingestion_dedupe(split, dataset_path)
+    if (PERSONA_ROOT / "evidence-reference.json").is_file():
+        # Persona fixtures exist only in a source checkout, not in the installed wheel.
+        reports["persona-evidence.json"] = run_persona_evidence()
     return reports
 
 
@@ -241,6 +245,24 @@ def _other_rows(name: str, report: Mapping[str, Any], source: str) -> list[Summa
                 version=str(report["report_version"]),
                 result=f"{report['stored_jobs']} postings from {report['companies']} employers",
                 status="functional check; no quality claim",
+                source=source,
+            )
+        ]
+    if name == "persona-evidence.json":
+        return [
+            SummaryRow(
+                area="profile",
+                evaluation="persona evidence against fixed reference",
+                split="fixtures",
+                method="profile importers and skill scan",
+                version=str(report["report_version"]),
+                result=(
+                    f"{report['status']}: {report['matched_items']}/{report['reference_items']} "
+                    f"items matched; {len(report['missing'])} missing; "
+                    f"{len(report['unexpected'])} unexpected; "
+                    f"{len(report['skill_mismatches'])} skill mismatches"
+                ),
+                status="synthetic persona; reference fixed before the importers",
                 source=source,
             )
         ]

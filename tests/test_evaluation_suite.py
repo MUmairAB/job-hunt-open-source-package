@@ -39,7 +39,9 @@ def test_offline_evaluations_score_test_pairs_only_on_request() -> None:
         "dedupe-development.json",
         "dedupe-ingestion-development.json",
         "dedupe-matching-development.json",
+        "persona-evidence.json",
     ]
+    assert development["persona-evidence.json"]["status"] == "PASS"
     both = run_offline_evaluations(include_test=True)
     assert {"dedupe-ingestion-test.json", "dedupe-matching-test.json"} <= set(both)
 
@@ -142,7 +144,9 @@ def test_eval_prints_without_writing_by_default(
     assert report["model_quality_status"] == "NOT_RUN"
     assert report["evaluated_splits"] == ["development"]
     assert report["written"] == []
-    assert {row["split"] for row in report["summary"]} == {"development"}
+    dedupe_splits = {row["split"] for row in report["summary"] if row["area"] == "dedupe"}
+    assert dedupe_splits == {"development"}
+    assert any(row["area"] == "profile" for row in report["summary"])
     assert list(tmp_path.iterdir()) == []
 
 
