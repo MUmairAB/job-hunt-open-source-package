@@ -16,7 +16,7 @@
     },
     "failed_items": 0,
     "items": 60,
-    "note": "Pools the 24 development items used for prompt and model selection with the 36 held-out test items (test run 2). The test result is the unbiased estimate.",
+    "note": "Pools all 24 development items with the 36 held-out test items (test run 2). Prompt and model were selected using the 23 development items reviewed at the time, so pooling includes tuning data. The test result is the primary held-out result for this cohort.",
     "skill_f1": 0.43570057581573896,
     "skill_false_negative": 261,
     "skill_false_positive": 327,
@@ -61,7 +61,7 @@
       "skill_recall": 0.553763440860215,
       "skill_true_positive": 103
     },
-    "note": "Frozen method on all 24 development items. 22 of the 23 items scored before freezing produced identical per-item results; the other had timed out under the earlier 120 s limit and completed under the frozen 180 s limit. Prompt and model were chosen on development items, so these results are optimistic.",
+    "note": "Frozen method on all 24 development items. 22 of the 23 previously scored items have identical recorded per-item differences; the other had timed out under the earlier 120 s limit and completed under the frozen 180 s limit. Prompt and model were chosen on the development items, so these results are optimistic.",
     "rejected_evidence_entries": 13,
     "scored_items": 24,
     "secondary_skill_metrics": {

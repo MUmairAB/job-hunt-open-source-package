@@ -130,7 +130,7 @@ rerun, no item failed; skill precision, recall and F1 were 0.36, 0.41 and 0.38;
 seniority, remote type and visa sponsorship matched the owner on 22, 25 and 36
 of 36 postings. On all 24 development postings the frozen method gave skill F1
 0.52, which reflects tuning on those items. Pooling all 60 postings gives skill
-F1 0.44; the test result is the unbiased estimate.
+F1 0.44; the test result is the primary held-out result for this cohort.
 Skills count only when wording matches after case and whitespace
 normalization, so equivalent names such as "ML" and "Machine learning" count as
 errors. Rare categories have one or two test postings each, and 34 of 36 visa
