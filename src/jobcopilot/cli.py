@@ -166,6 +166,7 @@ def evaluate(
         typer.echo(f"Evaluation fixtures are invalid: {error}", err=True)
         raise typer.Exit(code=2) from None
     written: list[str] = []
+    generated_on = datetime.now(UTC).date().isoformat()
     try:
         dedupe_path = dataset_dir / "dedupe.json" if dataset_dir is not None else None
         computed = run_offline_evaluations(include_test, dedupe_path)
@@ -186,9 +187,18 @@ def evaluate(
                 for name, value in computed.items()
             }
             outputs["summary.json"] = (
-                json.dumps([row.model_dump() for row in rows], indent=2, ensure_ascii=False) + "\n"
+                json.dumps(
+                    {
+                        "generated_on": generated_on,
+                        "package_version": __version__,
+                        "rows": [row.model_dump() for row in rows],
+                    },
+                    indent=2,
+                    ensure_ascii=False,
+                )
+                + "\n"
             )
-            outputs["summary.md"] = render_markdown(rows)
+            outputs["summary.md"] = render_markdown(rows, generated_on, __version__)
             for name, text in sorted(outputs.items()):
                 (reports_dir / name).write_text(text, encoding="utf-8")
                 written.append(name)
@@ -201,6 +211,7 @@ def evaluate(
     report["dedupe_quality_status"] = "MEASURED_SYNTHETIC"
     report["model_quality_status"] = "MEASURED_SYNTHETIC" if live else "NOT_RUN"
     report["evaluated_splits"] = ["development", "test"] if include_test else ["development"]
+    report["generated_on"] = generated_on
     report["summary"] = [row.model_dump() for row in rows]
     report["written"] = written
     typer.echo(json.dumps(report, indent=2, ensure_ascii=False))

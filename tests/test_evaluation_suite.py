@@ -73,9 +73,41 @@ def test_summary_marks_computed_unknown_and_malformed_reports() -> None:
     )
 
 
-def test_markdown_escapes_cell_separators() -> None:
+def test_markdown_escapes_cell_separators_and_records_generation() -> None:
     rows = summarize_reports({"bad|name.json": {}})
-    assert "bad\\|name.json" in render_markdown(rows)
+    text = render_markdown(rows, "2026-11-15", "0.1.0")
+    assert "bad\\|name.json" in text
+    assert "on 2026-11-15 (UTC) with package version 0.1.0" in text
+
+
+def test_saved_reports_are_flagged_when_recorded_code_changed() -> None:
+    import hashlib
+
+    from jobcopilot.evaluation.suite import PACKAGE_ROOT, implementation_changed
+
+    def current(relative: str) -> str:
+        return hashlib.sha256((PACKAGE_ROOT / relative).read_bytes()).hexdigest()
+
+    fresh = {"implementation_sha256": {"matching.py": current("ingest/matching.py")}}
+    old = {"implementation_sha256": {"matching.py": "0" * 64}}
+    assert not implementation_changed("dedupe-matching-development.json", fresh)
+    assert implementation_changed("dedupe-matching-development.json", old)
+    assert implementation_changed(
+        "extraction-synthetic-a.json", {"implementation_sha256": "0" * 64}
+    )
+    smoke = {"implementation_sha256": {"src/jobcopilot/llm/ollama.py": current("llm/ollama.py")}}
+    assert not implementation_changed("model-smoke.json", smoke)
+    assert not implementation_changed("mystery.json", {"implementation_sha256": {"x.py": "0"}})
+    saved = {
+        "dedupe-matching-development.json": run_offline_evaluations()[
+            "dedupe-matching-development.json"
+        ]
+        | old
+    }
+    rows = summarize_reports(saved)
+    assert all("implementation changed since this report" in row.source for row in rows)
+    rows = summarize_reports(saved, computed=frozenset(saved))
+    assert not any("implementation changed" in row.source for row in rows)
 
 
 def test_saved_report_loading_skips_summaries_and_rejects_malformed_json(
@@ -150,7 +182,10 @@ def test_eval_writes_results_and_summaries_to_a_reports_directory(
     summary = (reports / "summary.md").read_text(encoding="utf-8")
     assert "synthetic:14b" in summary and "synthetic:7b" in summary
     assert "saved report (extraction-synthetic-old.json)" in summary
-    assert len(json.loads((reports / "summary.json").read_text(encoding="utf-8"))) >= 10
+    written_summary = json.loads((reports / "summary.json").read_text(encoding="utf-8"))
+    assert written_summary["generated_on"] == report["generated_on"]
+    assert written_summary["package_version"]
+    assert len(written_summary["rows"]) >= 10
 
 
 def test_live_eval_without_a_configured_model_fails_cleanly(tmp_path: Path) -> None:
