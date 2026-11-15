@@ -134,6 +134,7 @@ def run_live_extraction(
     generator: OllamaGenerator,
     model: str,
     *,
+    timeout_seconds: float = 120,
     progress: bool = True,
 ) -> LiveRun:
     """Send only each reference's source text and refuse mixed model revisions."""
@@ -149,7 +150,7 @@ def run_live_extraction(
                 reference.text,
                 generator,
                 model,
-                timeout_seconds=120,
+                timeout_seconds=timeout_seconds,
                 max_output_tokens=2048,
                 rejected_evidence=rejected,
             )

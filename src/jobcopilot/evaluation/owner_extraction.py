@@ -140,6 +140,7 @@ def main(arguments: Sequence[str] | None = None) -> None:
     parser.add_argument("--packet", type=Path, required=True)
     parser.add_argument("--split", choices=("development", "test"), required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--timeout-seconds", type=float, default=120)
     options = parser.parse_args(arguments)
     if not options.live:
         parser.error("Real model evaluation requires --live")
@@ -147,7 +148,14 @@ def main(arguments: Sequence[str] | None = None) -> None:
     if settings.models.model is None:
         parser.error("Configure an installed local model")
     references, metadata = load_owner_references(options.packet, options.split)
-    run = run_live_extraction(references, OllamaGenerator(settings.models), settings.models.model)
+    if not 1 <= options.timeout_seconds <= 3600:
+        parser.error("Timeout must be between 1 and 3600 seconds")
+    run = run_live_extraction(
+        references,
+        OllamaGenerator(settings.models),
+        settings.models.model,
+        timeout_seconds=options.timeout_seconds,
+    )
     report: dict[str, Any] = {
         "report_version": "1.0",
         "provenance": "owner_labelled_job_postings",
@@ -160,7 +168,7 @@ def main(arguments: Sequence[str] | None = None) -> None:
         "prompt_version": PROMPT_VERSION,
         "max_output_tokens": 2048,
         "max_attempts": 1,
-        "timeout_seconds_per_item": 120,
+        "timeout_seconds_per_item": options.timeout_seconds,
         "platform": platform.system(),
         "architecture": platform.machine(),
         "python": platform.python_version(),
