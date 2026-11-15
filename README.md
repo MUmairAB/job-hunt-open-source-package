@@ -120,6 +120,27 @@ changes invalidate old fields, and stale in-flight results are refused. Output
 remains `NOT_REVIEWED` for semantic correctness until evaluated or reviewed.
 No model is downloaded by these commands.
 
+Extracted required and preferred skills are also stored as canonical skills for
+the same extractor version. A curated list of 77 common skills and their
+aliases ships with the package; for example, "NLP" and "Natural Language
+Processing (NLP)" both resolve to Natural language processing. A name with no
+known alias is kept as a pending skill rather than dropped. Review the queue,
+most frequently used first:
+
+```sh
+uv run jhc skills list
+uv run jhc skills approve "Prompt evaluation"
+uv run jhc skills alias "Pytorch framework" --to PyTorch
+uv run jhc skills reject "Customer mindset"
+```
+
+Approving makes a pending skill canonical. Aliasing folds a pending skill into
+an approved one, moving its job links and keeping its name as an alias.
+Rejected skills stay linked but are marked for later matching to ignore. In the
+frozen 14B runs on the 60 owner-labelled postings, 74 of 377 distinct predicted
+skill names matched the curated list, and the rest would create about 290
+pending skills, mostly single-use phrases.
+
 The [candidate company list](docs/company-seeds.md) contains 100 proposals for
 review. It does not establish available jobs or permission to collect postings.
 

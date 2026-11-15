@@ -53,6 +53,8 @@ with closing(connect_database(Path('smoke.sqlite3'))) as connection:
     tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master")}
     assert 'board_observations' in tables
 assert validate_datasets()['model_quality_status'] == 'NOT_RUN'
+from jobcopilot.extract.normalization import load_seed_skills
+assert len(load_seed_skills()) >= 70
 selection = select_device(Device.CPU, BackendCapabilities('smoke', (Device.CPU,)))
 assert selection.selected == Device.CPU
 assert 'torch' not in sys.modules and 'mlx' not in sys.modules
