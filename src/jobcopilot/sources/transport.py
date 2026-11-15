@@ -333,6 +333,7 @@ class SourceTransport:
                 if key in headers and key in {
                     "location",
                     "content-length",
+                    "transfer-encoding",
                     "retry-after",
                     "content-encoding",
                     "cache-control",
@@ -345,6 +346,11 @@ class SourceTransport:
             if headers.get("content-encoding", "identity").lower() != "identity":
                 raise SourceTransportError("Encoded source responses are not supported")
             length = headers.get("content-length")
+            transfer = headers.get("transfer-encoding")
+            if transfer is not None and (
+                length is not None or transfer.strip().lower() != "chunked"
+            ):
+                raise SourceTransportError("Ambiguous source response framing")
             if length is not None and (
                 not length.isascii()
                 or not length.isdigit()
@@ -354,6 +360,9 @@ class SourceTransport:
             body = response.read(self.policy.max_body_bytes + 1)
             if len(body) > self.policy.max_body_bytes:
                 raise SourceTransportError("Source response exceeds the body limit")
+            if length is not None and len(body) != int(length):
+                # A short fixed-length body must never look like a complete board.
+                raise _TransientFailure("Source response body was incomplete")
             return response.status, headers, body
         except SourceTransportError:
             raise

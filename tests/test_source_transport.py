@@ -42,7 +42,7 @@ class FakeResponse:
 
 
 class FakeConnection:
-    def __init__(self, response: FakeResponse | Exception) -> None:
+    def __init__(self, response: Any) -> None:
         self.response = response
         self.closed = False
         self.requests: list[tuple[str, str, dict[str, str]]] = []
@@ -52,8 +52,8 @@ class FakeConnection:
         if isinstance(self.response, Exception):
             raise self.response
 
-    def getresponse(self) -> FakeResponse:
-        assert isinstance(self.response, FakeResponse)
+    def getresponse(self) -> Any:
+        assert not isinstance(self.response, Exception)
         return self.response
 
     def close(self) -> None:
@@ -63,7 +63,7 @@ class FakeConnection:
 class Harness:
     def __init__(
         self,
-        responses: list[FakeResponse | Exception],
+        responses: list[Any],
         addresses: Sequence[str] = (PUBLIC_IP,),
         **policy: Any,
     ) -> None:
@@ -569,3 +569,114 @@ def test_response_handle_closes_even_when_headers_refuse_body() -> None:
         harness.transport.get(URL)
     assert response.closed
     assert harness.connections[0].closed
+
+
+class WireSocket:
+    """Feed raw HTTP bytes to the standard-library response parser."""
+
+    def __init__(self, data: bytes) -> None:
+        self.data = data
+
+    def makefile(self, mode: str) -> Any:
+        import io
+
+        return io.BytesIO(self.data)
+
+
+def wire_response(raw: bytes) -> Any:
+    import http.client
+
+    response = http.client.HTTPResponse(WireSocket(raw))  # type: ignore[arg-type]
+    response.begin()
+    return response
+
+
+TRUNCATED = b"HTTP/1.1 200 OK\r\nContent-Length: 100\r\nConnection: close\r\n\r\n[]"
+
+
+def test_short_fixed_length_body_is_retried_and_never_returned() -> None:
+    harness = Harness([wire_response(TRUNCATED) for _ in range(3)])
+    with pytest.raises(SourceTransportError, match="retries"):
+        harness.transport.get(URL)
+    assert len(harness.connect_calls) == 3
+
+
+def test_complete_fixed_length_and_chunked_bodies_are_accepted() -> None:
+    complete = b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\n[]"
+    chunked = (
+        b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n"
+        b"2\r\n[]\r\n0\r\n\r\n"
+    )
+    for raw in (complete, chunked):
+        assert Harness([wire_response(raw)]).transport.get(URL).body == b"[]"
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        [("Content-Length", "2"), ("Transfer-Encoding", "chunked")],
+        [("Transfer-Encoding", "gzip")],
+        [("Transfer-Encoding", "chunked"), ("Transfer-Encoding", "chunked")],
+    ],
+)
+def test_ambiguous_transfer_framing_is_refused(headers: list[tuple[str, str]]) -> None:
+    response = FakeResponse(body=b"[]")
+    response.getheaders = lambda: headers  # type: ignore[method-assign]
+    with pytest.raises(SourceTransportError, match="framing|headers"):
+        Harness([response]).transport.get(URL)
+
+
+def test_truncated_board_read_leaves_lifecycle_counts_unchanged(tmp_path: Any) -> None:
+    import json
+    from contextlib import closing
+    from datetime import UTC, datetime
+
+    from jobcopilot.db import connect_database, migrate_database
+    from jobcopilot.ingest.lifecycle import record_board_collection
+    from jobcopilot.sources.directory import BoardDirectory, collect_directory
+    from jobcopilot.sources.models import RawPosting
+
+    with closing(connect_database(tmp_path / "jobs.sqlite3")) as connection:
+        migrate_database(connection)
+        observed = datetime(2026, 1, 1, tzinfo=UTC)
+        posting = RawPosting(
+            source="lever",
+            source_id=json.dumps(["synthetic", "one"]),
+            url="https://jobs.lever.co/synthetic/one",
+            fetched_at=observed,
+            title="ML Engineer",
+            company="Synthetic Company",
+            description_text="Python",
+            payload_json="{}",
+        )
+        record_board_collection(connection, "lever", "synthetic", [posting], observed_at=observed)
+        directory = BoardDirectory.model_validate_json(
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "boards": [
+                        {
+                            "company": "Synthetic Company",
+                            "source": "lever",
+                            "board_token": "synthetic",
+                            "reference_url": "https://jobs.lever.co/synthetic",
+                            "checked_date": "2026-01-01",
+                            "canada_relevance_evidence_url": "https://jobs.lever.co/synthetic",
+                            "verification_status": "verified_board_reference",
+                        }
+                    ],
+                }
+            )
+        )
+        harness = Harness([wire_response(TRUNCATED) for _ in range(3)])
+        outcomes = collect_directory(
+            connection,
+            directory,
+            harness.transport,
+            close_after_missed_fetches=1,
+            now=lambda: datetime(2026, 1, 2, tzinfo=UTC),
+        )
+        assert outcomes[0]["status"] == "FAILED"
+        row = connection.execute("SELECT status, missed_fetches FROM jobs").fetchone()
+        assert tuple(row) == ("open", 0)
+        assert connection.execute("SELECT count(*) FROM board_observations").fetchone()[0] == 1

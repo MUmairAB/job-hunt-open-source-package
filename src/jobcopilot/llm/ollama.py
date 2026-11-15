@@ -186,12 +186,21 @@ class LoopbackJSONClient:
             headers: dict[str, str] = {}
             for name, value in response.getheaders():
                 key = name.lower()
-                if key in headers and key in {"content-length", "content-encoding"}:
+                if key in headers and key in {
+                    "content-length",
+                    "content-encoding",
+                    "transfer-encoding",
+                }:
                     raise OllamaError("Invalid local model response")
                 headers[key] = value
             if headers.get("content-encoding", "identity").lower() != "identity":
                 raise OllamaError("Encoded local model responses are unsupported")
             length = headers.get("content-length")
+            transfer = headers.get("transfer-encoding")
+            if transfer is not None and (
+                length is not None or transfer.strip().lower() != "chunked"
+            ):
+                raise OllamaError("Invalid local model response")
             if length is not None and (
                 not length.isascii()
                 or not length.isdigit()
@@ -202,6 +211,8 @@ class LoopbackJSONClient:
             data = response.read(_MAX_RESPONSE_BYTES + 1)
             if len(data) > _MAX_RESPONSE_BYTES:
                 raise OllamaError("Local model response exceeds the size limit")
+            if length is not None and len(data) != int(length):
+                raise OllamaError("Local model response was incomplete")
             value = json.loads(data, object_pairs_hook=_pairs, parse_constant=_invalid_constant)
             if not isinstance(value, dict):
                 raise OllamaError("Invalid local model response")

@@ -384,3 +384,33 @@ def test_model_revision_changes_are_refused_and_not_reported_as_valid(index: int
     assert generator.validated_model_digest is None
     if index == 4:
         assert all(call[1] != "/api/generate" for call in client.calls)
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        b"HTTP/1.1 200 OK\r\nContent-Length: 100\r\nConnection: close\r\n\r\n"
+        b'{"cloud":{"disabled":true}}',
+        b"HTTP/1.1 200 OK\r\nContent-Length: 27\r\nTransfer-Encoding: chunked\r\n\r\n"
+        b'1b\r\n{"cloud":{"disabled":true}}\r\n0\r\n\r\n',
+    ],
+)
+def test_client_refuses_incomplete_or_ambiguously_framed_wire_responses(
+    monkeypatch: pytest.MonkeyPatch, raw: bytes
+) -> None:
+    import http.client
+    import io
+
+    class WireSocket:
+        def makefile(self, mode: str) -> io.BytesIO:
+            return io.BytesIO(raw)
+
+    def respond(*args: object) -> http.client.HTTPResponse:
+        response = http.client.HTTPResponse(WireSocket())  # type: ignore[arg-type]
+        response.begin()
+        return response
+
+    monkeypatch.setattr(_LocalConnection, "request", lambda *args, **kwargs: None)
+    monkeypatch.setattr(_LocalConnection, "getresponse", respond)
+    with pytest.raises(OllamaError):
+        LoopbackJSONClient("http://127.0.0.1:11434").request("GET", "/api/status", None, 1)
