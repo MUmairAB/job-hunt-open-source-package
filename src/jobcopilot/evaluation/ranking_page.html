@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Persona ranking labels</title>
+<style>
+:root { --text: #1d1d1f; --muted: #5f6368; --surface: #f5f5f7; --line: #c7c7cc;
+  --background: #ffffff; --accent: #1f7a4d; --warn: #a33a2b; }
+@media (prefers-color-scheme: dark) {
+  :root { --text: #ececec; --muted: #a0a0a5; --surface: #1f1f22; --line: #48484e;
+    --background: #121214; --accent: #4cc38a; --warn: #f08b7d; } }
+body { margin: 0 auto; max-width: 900px; padding: 16px; background: var(--background);
+  color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+header, nav, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+header { justify-content: space-between; }
+h1 { margin: 12px 0 4px; font-size: 1.4rem; }
+.meta, #progress { color: var(--muted); }
+.description { white-space: pre-wrap; background: var(--surface); border-radius: 8px;
+  padding: 12px; max-height: 55vh; overflow: auto; }
+button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line);
+  background: transparent; color: var(--text); cursor: pointer; }
+button.chosen-interested { border-color: var(--accent); outline: 2px solid var(--accent); }
+button.chosen-not { border-color: var(--warn); outline: 2px solid var(--warn); }
+input { flex: 1 1 220px; font: inherit; padding: 8px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--background); color: var(--text); }
+a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header><strong>Labels for the fictional persona (see the brief)</strong><span id="progress"></span></header>
+<p class="meta"><span id="position"></span> · <span id="company"></span> · <span id="location"></span>
+ · <a id="url" target="_blank" rel="noopener noreferrer">open posting</a></p>
+<h1 id="title"></h1>
+<div class="actions">
+  <button id="interested">Interested (I)</button>
+  <button id="not">Not interested (N)</button>
+  <input id="reason" maxlength="200" placeholder="Reason (optional)">
+</div>
+<div class="description" id="description"></div>
+<nav>
+  <button id="previous">Previous (←)</button>
+  <button id="next">Next (→)</button>
+  <button id="unlabelled">Next unlabelled</button>
+  <button id="download">Download labels CSV</button>
+</nav>
+<script type="application/json" id="packet">__PACKET__</script>
+<script>
+(function () {
+  "use strict";
+  var packet = JSON.parse(document.getElementById("packet").textContent);
+  var key = "persona-ranking:" + packet.packet_id;
+  var labels = {};
+  try { labels = JSON.parse(window.localStorage.getItem(key) || "{}"); } catch (error) { labels = {}; }
+  var index = 0;
+  function save() {
+    try { window.localStorage.setItem(key, JSON.stringify(labels)); } catch (error) { /* labels stay in memory */ }
+  }
+  function text(id, value) { document.getElementById(id).textContent = value || ""; }
+  function render() {
+    var item = packet.items[index];
+    var entry = labels[item.item_id] || {};
+    text("position", (index + 1) + " of " + packet.items.length);
+    text("company", item.company);
+    text("location", item.location || "location not stated");
+    text("title", item.title);
+    text("description", item.description_text);
+    var link = document.getElementById("url");
+    link.href = /^https:\/\//.test(item.url) ? item.url : "#";
+    document.getElementById("reason").value = entry.reason || "";
+    document.getElementById("interested").className = entry.label === "interested" ? "chosen-interested" : "";
+    document.getElementById("not").className = entry.label === "not" ? "chosen-not" : "";
+    var done = packet.items.filter(function (each) { return labels[each.item_id] && labels[each.item_id].label; }).length;
+    text("progress", done + " labelled");
+    document.getElementById("description").scrollTop = 0;
+  }
+  function choose(label) {
+    var item = packet.items[index];
+    labels[item.item_id] = { label: label, reason: document.getElementById("reason").value.trim() };
+    save();
+    if (index < packet.items.length - 1) { index += 1; }
+    render();
+  }
+  function move(step) { index = Math.min(packet.items.length - 1, Math.max(0, index + step)); render(); }
+  document.getElementById("interested").onclick = function () { choose("interested"); };
+  document.getElementById("not").onclick = function () { choose("not"); };
+  document.getElementById("previous").onclick = function () { move(-1); };
+  document.getElementById("next").onclick = function () { move(1); };
+  document.getElementById("unlabelled").onclick = function () {
+    for (var offset = 1; offset <= packet.items.length; offset += 1) {
+      var candidate = (index + offset) % packet.items.length;
+      if (!(labels[packet.items[candidate].item_id] || {}).label) { index = candidate; break; }
+    }
+    render();
+  };
+  document.getElementById("reason").oninput = function () {
+    var item = packet.items[index];
+    if (labels[item.item_id]) { labels[item.item_id].reason = this.value.trim(); save(); }
+  };
+  function cell(value) { return '"' + String(value || "").replace(/"/g, '""') + '"'; }
+  document.getElementById("download").onclick = function () {
+    var lines = ["item_id,job_id,label,reason"];
+    packet.items.forEach(function (item) {
+      var entry = labels[item.item_id] || {};
+      lines.push([cell(item.item_id), cell(item.job_id), cell(entry.label), cell(entry.reason)].join(","));
+    });
+    var blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv" });
+    var link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "persona-ranking-labels.csv";
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
+  document.addEventListener("keydown", function (event) {
+    if (event.target && event.target.id === "reason") { return; }
+    if (event.key === "i" || event.key === "I") { choose("interested"); }
+    else if (event.key === "n" || event.key === "N") { choose("not"); }
+    else if (event.key === "ArrowLeft") { move(-1); }
+    else if (event.key === "ArrowRight") { move(1); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

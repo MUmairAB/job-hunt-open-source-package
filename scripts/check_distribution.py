@@ -55,6 +55,8 @@ with closing(connect_database(Path('smoke.sqlite3'))) as connection:
 assert validate_datasets()['model_quality_status'] == 'NOT_RUN'
 from jobcopilot.extract.normalization import load_seed_skills
 assert len(load_seed_skills()) >= 70
+from importlib import resources
+assert resources.files('jobcopilot.evaluation').joinpath('ranking_page.html').is_file()
 selection = select_device(Device.CPU, BackendCapabilities('smoke', (Device.CPU,)))
 assert selection.selected == Device.CPU
 assert 'torch' not in sys.modules and 'mlx' not in sys.modules
