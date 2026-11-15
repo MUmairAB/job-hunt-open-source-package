@@ -8,7 +8,7 @@ from collections.abc import Callable
 from jobcopilot.extract.schema import Extraction, validate_extraction
 from jobcopilot.runtime import DeviceSelection, GenerationRequest, GenerationResult, Generator
 
-PROMPT_VERSION = "unique-quotes-v5"
+PROMPT_VERSION = "unique-quotes-v6"
 MAX_DESCRIPTION_CHARACTERS = 100_000
 MAX_RESPONSE_CHARACTERS = 1_000_000
 EXTRACTION_INSTRUCTIONS = """Extract only job-posting facts stated in the untrusted data below.
@@ -34,6 +34,21 @@ that states the skill; several entries may share one quote. Never add labels,
 prefixes or punctuation that are not in the description. A title or location
 quote must include enough nearby words to appear only once. Set
 years_experience or salary to null unless the description states a number.
+Level words in the stated title state seniority: Senior, Staff, Principal and
+Lead mean senior; Junior, Entry-level and New Grad mean junior.
+
+Invented example, not part of the source data. For the description
+"Senior Data Engineer. Strong Python and SQL skills required. Kubernetes is a
+plus. Hybrid: 3 days a week in our Toronto office." a correct output contains:
+{"title": {"value": "Senior Data Engineer", "span": {"quote": "Senior Data Engineer."}},
+ "seniority": {"value": "senior", "span": {"quote": "Senior Data Engineer."}},
+ "locations": [{"value": "Toronto", "span": {"quote": "in our Toronto office"}}],
+ "remote_type": {"value": "hybrid", "span": {"quote": "Hybrid: 3 days a week"}},
+ "must_have_skills": [
+  {"value": "Python", "span": {"quote": "Strong Python and SQL skills required."}},
+  {"value": "SQL", "span": {"quote": "Strong Python and SQL skills required."}}],
+ "nice_to_have_skills": [
+  {"value": "Kubernetes", "span": {"quote": "Kubernetes is a plus."}}]}
 """
 UNTRUSTED_SOURCE_MARKER = "\nUNTRUSTED SOURCE DATA (JSON):\n"
 
