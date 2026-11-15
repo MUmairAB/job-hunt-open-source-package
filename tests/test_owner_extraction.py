@@ -172,3 +172,18 @@ def test_reviewed_labels_and_provenance_are_validated_before_scoring(
         entry["reviewed_at"] = "yesterday"
     with pytest.raises(OwnerPacketError):
         load_owner_references(write(tmp_path, [entry]), "development")
+
+
+@pytest.mark.parametrize("problem", ["empty", "missing_skills", "null_category", "no_value"])
+def test_blank_scored_slots_are_not_treated_as_unknown(tmp_path: Path, problem: str) -> None:
+    entry = item("a", "g1", "development", "Development Python text")
+    if problem == "empty":
+        entry["labels"] = {}
+    elif problem == "missing_skills":
+        del entry["labels"]["nice_to_have_skills"]
+    elif problem == "null_category":
+        entry["labels"]["visa_sponsorship"] = None
+    else:
+        entry["labels"]["seniority"] = {"span": None}
+    with pytest.raises(OwnerPacketError, match="every scored slot"):
+        load_owner_references(write(tmp_path, [entry]), "development")

@@ -25,6 +25,7 @@ from jobcopilot.llm.ollama import OllamaGenerator
 Split = Literal["development", "test"]
 SCORED_REVIEW_STATUS = "HUMAN_REVIEWED"
 CATEGORICAL_FIELDS = ("seniority", "remote_type", "visa_sponsorship")
+SKILL_FIELDS = ("must_have_skills", "nice_to_have_skills")
 
 
 class OwnerPacketError(ValueError):
@@ -42,6 +43,18 @@ def _reviewed_labels(item: dict[str, Any]) -> Extraction:
         or not isinstance(reviewed_at, str)
     ):
         raise OwnerPacketError("Reviewed items need human review provenance")
+    labels = item.get("labels")
+    # The runtime schema allows omitted facts; a reviewed label must state each
+    # scored judgment explicitly, so blanks never become evaluator "unknown"s.
+    if (
+        not isinstance(labels, dict)
+        or any(not isinstance(labels.get(field), list) for field in SKILL_FIELDS)
+        or any(
+            not isinstance(labels.get(field), dict) or "value" not in labels[field]
+            for field in CATEGORICAL_FIELDS
+        )
+    ):
+        raise OwnerPacketError("Reviewed labels must state every scored slot explicitly")
     try:
         date.fromisoformat(reviewed_at[:10])
         return validate_extraction(item["source_text"], item["labels"])
