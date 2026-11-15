@@ -24,6 +24,9 @@ def item(identifier: str, group: str, split: str, text: str, **changes: Any) -> 
         "source_text": text,
         "source_text_sha256": hashlib.sha256(text.encode()).hexdigest(),
         "review_status": "HUMAN_REVIEWED",
+        "annotation_provenance": "human_reviewed",
+        "reviewer_id": "owner",
+        "reviewed_at": "2026-11-14",
         "labels": {
             "must_have_skills": [
                 {"value": "Python", "span": {"start": start, "end": start + 6, "quote": "Python"}}
@@ -145,3 +148,27 @@ def test_secondary_scores_separate_alias_and_list_errors(tmp_path: Path) -> None
     assert values["b"] is None
     assert values["a"]["must_have_skills"] == ["NLP"]
     assert values["a"]["seniority"] == "unknown"
+
+
+@pytest.mark.parametrize(
+    "problem", ["offsets", "enum", "unsupported", "reviewer", "provenance", "date"]
+)
+def test_reviewed_labels_and_provenance_are_validated_before_scoring(
+    tmp_path: Path, problem: str
+) -> None:
+    entry = item("a", "g1", "development", "Development Python text")
+    labels = entry["labels"]
+    if problem == "offsets":
+        labels["must_have_skills"][0]["span"] = {"start": 999, "end": 1000, "quote": "x"}
+    elif problem == "enum":
+        labels["seniority"] = {"value": "not a valid seniority", "span": None}
+    elif problem == "unsupported":
+        labels["remote_type"] = {"value": "remote", "span": None}
+    elif problem == "reviewer":
+        entry["reviewer_id"] = None
+    elif problem == "provenance":
+        entry["annotation_provenance"] = "assistant_drafted"
+    else:
+        entry["reviewed_at"] = "yesterday"
+    with pytest.raises(OwnerPacketError):
+        load_owner_references(write(tmp_path, [entry]), "development")

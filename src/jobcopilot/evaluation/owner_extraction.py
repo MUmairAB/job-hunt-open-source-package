@@ -6,6 +6,7 @@ import json
 import platform
 import statistics
 from collections.abc import Sequence
+from datetime import date
 from pathlib import Path
 from typing import Any, Literal
 
@@ -16,7 +17,7 @@ from jobcopilot.evaluation.extraction import (
     score_extractions,
 )
 from jobcopilot.extract.extractor import PROMPT_VERSION
-from jobcopilot.extract.schema import Extraction
+from jobcopilot.extract.schema import Extraction, validate_extraction
 from jobcopilot.extract.skills import count_skill_matches, skill_keys, strict_skill_keys
 from jobcopilot.ingest.normalize import normalize_text
 from jobcopilot.llm.ollama import OllamaGenerator
@@ -30,17 +31,27 @@ class OwnerPacketError(ValueError):
     """Reject packets that are unapproved, altered or malformed."""
 
 
-def _value(label: object, field: str) -> str:
-    value = label.get("value") if isinstance(label, dict) else None
-    if not isinstance(value, str):
-        raise OwnerPacketError(f"Invalid {field} label")
-    return value
+def _reviewed_labels(item: dict[str, Any]) -> Extraction:
+    """Validate review provenance and every label span against the source text."""
+    reviewer = item.get("reviewer_id")
+    reviewed_at = item.get("reviewed_at")
+    if (
+        item.get("annotation_provenance") != "human_reviewed"
+        or not isinstance(reviewer, str)
+        or not reviewer.strip()
+        or not isinstance(reviewed_at, str)
+    ):
+        raise OwnerPacketError("Reviewed items need human review provenance")
+    try:
+        date.fromisoformat(reviewed_at[:10])
+        return validate_extraction(item["source_text"], item["labels"])
+    except (ValueError, TypeError, KeyError):
+        raise OwnerPacketError("Reviewed labels do not match the schema or source") from None
 
 
-def _skills(labels: object, field: str) -> tuple[str, ...]:
-    if not isinstance(labels, list):
-        raise OwnerPacketError(f"Invalid {field} labels")
-    return tuple(_value(label, field) for label in labels)
+def _category(labels: Extraction, field: str) -> str:
+    value = getattr(labels, field)
+    return value.value if value is not None else "unknown"
 
 
 def load_owner_references(
@@ -49,8 +60,10 @@ def load_owner_references(
     """Load reviewed items of one split from an approved owner packet.
 
     Only the requested split is converted. Items not marked human-reviewed are
-    excluded and counted. Each source text must match its recorded hash, so a
-    damaged or edited posting cannot be scored against labels made on another.
+    excluded and counted. Reviewed items must carry human review provenance and
+    labels that pass the extraction schema, including exact source spans. Each
+    source text must match its recorded hash, so a damaged or edited posting
+    cannot be scored against labels made on another.
     """
     if split not in {"development", "test"}:
         raise OwnerPacketError("Unknown split")
@@ -74,14 +87,14 @@ def load_owner_references(
         text = item["source_text"]
         if hashlib.sha256(text.encode("utf-8")).hexdigest() != item["source_text_sha256"]:
             raise OwnerPacketError("Source text does not match its recorded hash")
-        labels = item["labels"]
+        labels = _reviewed_labels(item)
         references.append(
             ExtractionReference(
                 item["item_id"],
                 text,
-                _skills(labels["must_have_skills"], "must_have_skills"),
-                _skills(labels["nice_to_have_skills"], "nice_to_have_skills"),
-                *(_value(labels[field], field) for field in CATEGORICAL_FIELDS),
+                tuple(label.value for label in labels.must_have_skills),
+                tuple(label.value for label in labels.nice_to_have_skills),
+                *(_category(labels, field) for field in CATEGORICAL_FIELDS),
             )
         )
     if not references:
