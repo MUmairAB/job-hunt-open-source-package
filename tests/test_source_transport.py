@@ -626,7 +626,18 @@ def test_ambiguous_transfer_framing_is_refused(headers: list[tuple[str, str]]) -
         Harness([response]).transport.get(URL)
 
 
-def test_truncated_board_read_leaves_lifecycle_counts_unchanged(tmp_path: Any) -> None:
+@pytest.mark.parametrize(
+    "raw",
+    [
+        TRUNCATED,
+        b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked \r\nConnection: close\r\n\r\n[]",
+        b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\t\r\nConnection: close\r\n\r\n[]",
+    ],
+    ids=["truncated", "chunked-space", "chunked-tab"],
+)
+def test_failed_framing_leaves_existing_lifecycle_counts_unchanged(
+    tmp_path: Any, raw: bytes
+) -> None:
     import json
     from contextlib import closing
     from datetime import UTC, datetime
@@ -668,7 +679,7 @@ def test_truncated_board_read_leaves_lifecycle_counts_unchanged(tmp_path: Any) -
                 }
             )
         )
-        harness = Harness([wire_response(TRUNCATED) for _ in range(3)])
+        harness = Harness([wire_response(raw) for _ in range(3)])
         outcomes = collect_directory(
             connection,
             directory,
