@@ -81,7 +81,7 @@
     "runtime": "Ollama v0.40.16, loopback, cloud disabled, context 12288, one model and one request at a time",
     "timeout_seconds_per_item": 180.0
   },
-  "label_status": "Owner-reviewed labels made with an annotation tool; one development item drafted by Claude Code was excluded pending owner confirmation.",
+  "label_status": "59 human-reviewed items (23 development, 36 test); one machine-proposed development item remains unreviewed and was excluded.",
   "limitations": [
     "Prompt and model were chosen on the 23 development items, so development results are optimistic.",
     "Skills match only after case and whitespace normalization; equivalent wording counts as an error.",

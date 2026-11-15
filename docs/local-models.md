@@ -116,9 +116,10 @@ generalization. See the [v4 run record](../eval/reports/extraction-qwen25-7b-dev
 
 ## Owner-labelled evaluation
 
-The owner labelled 60 stored postings selected by an AI/ML title-keyword
-pattern. Postings were split by company into development (23 scored) and test
-(36) sets; rare labels were placed in both sets by hand before any model run.
+A review packet holds 60 stored postings selected by an AI/ML title-keyword
+pattern. The owner reviewed 59 of them; one machine-proposed development item
+awaits owner review and is excluded from scoring. Postings were split by company
+into development (23 scored) and test (36) sets; rare labels were placed in both sets by hand before any model run.
 Prompt versions v5 to v7 and the choice of Qwen2.5 14B over 7B were made on the
 development set only. The method was then frozen and run on the test set.
 
