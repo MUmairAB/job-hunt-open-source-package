@@ -324,3 +324,34 @@ def test_failed_savepoint_rollback_does_not_leave_later_boards_uncommitted(
     assert outcomes[0]["status"] == "FAILED"
     assert not connection.in_transaction
     assert connection.execute("SELECT count(*) FROM companies").fetchone()[0] == 0
+
+
+def test_collection_refuses_an_open_caller_transaction(connection: sqlite3.Connection) -> None:
+    class NoTransport:
+        def get(self, url: str) -> SourceResponse:
+            raise AssertionError("Unexpected request")
+
+    directory = BoardDirectory.model_validate_json(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "boards": [
+                    {
+                        "company": "Synthetic Company",
+                        "source": "lever",
+                        "board_token": "example",
+                        "reference_url": "https://jobs.lever.co/example",
+                        "checked_date": "2026-01-01",
+                        "canada_relevance_evidence_url": "https://jobs.lever.co/example",
+                        "verification_status": "verified_board_reference",
+                    }
+                ],
+            }
+        )
+    )
+    connection.execute("INSERT INTO companies (name, normalized_name) VALUES ('kept', 'kept')")
+    with pytest.raises(ValueError, match="transaction"):
+        collect_directory(connection, directory, NoTransport())
+    assert connection.in_transaction
+    connection.commit()
+    assert connection.execute("SELECT count(*) FROM companies").fetchone()[0] == 1

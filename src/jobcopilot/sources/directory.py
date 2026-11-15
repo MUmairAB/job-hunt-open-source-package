@@ -94,10 +94,14 @@ def collect_directory(
 
     A failed board cannot erase previously stored jobs or count as a missed fetch.
     Successful and empty reads update missed-fetch counts and may close jobs.
+    The caller must not hold an open transaction; each board commits on its own.
     One transport instance carries host spacing and budgets across the entire
     run. Errors omit response bodies, URLs and exception messages.
     """
     directory = BoardDirectory.model_validate(directory)
+    if connection.in_transaction:
+        # Collection commits each board; it must not absorb or discard caller work.
+        raise ValueError("Finish the active transaction before collecting boards")
     outcomes: list[dict[str, str | int]] = []
     for board in directory.boards:
         observed_at = now()
@@ -134,7 +138,8 @@ def collect_directory(
             )
         except (ValueError, OSError, sqlite3.Error):
             if connection.in_transaction:
-                # A failed savepoint rollback must not leave later boards uncommitted.
+                # Only this collector's board work can be pending here, because
+                # collection refuses to start inside a caller transaction.
                 connection.rollback()
             outcomes.append(
                 {
