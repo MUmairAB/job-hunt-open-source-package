@@ -281,3 +281,34 @@ def test_upgrade_to_duplicate_review_keeps_existing_links(
             )
         with pytest.raises(sqlite3.IntegrityError):
             opened.execute("UPDATE job_sources SET match_reason = 'guess'")
+
+
+def test_duplicates_command_lists_queued_pairs_read_only(tmp_path: Path) -> None:
+    from typer.testing import CliRunner
+
+    from jobcopilot.cli import app
+
+    config = tmp_path / "config.toml"
+    config.write_text('data_dir = "."\n', encoding="utf-8")
+    with closing(connect_database(tmp_path / "jobcopilot.sqlite3")) as opened:
+        migrate_database(opened)
+        ingest_postings(opened, [posting(), posting("lever", seconds=1)])
+        opened.commit()
+    before = (tmp_path / "jobcopilot.sqlite3").read_bytes()
+    runner = CliRunner()
+    result = runner.invoke(app, ["duplicates", "--config", str(config)])
+    assert result.exit_code == 0, result.output
+    listed = json.loads(result.stdout)
+    assert [(item["job_id"], item["other_job_id"], item["reason"]) for item in listed] == [
+        (1, 2, "matching_title_and_location")
+    ]
+    assert listed[0]["other_job"]["url_canonical"] == "https://jobs.example/lever/1"
+    assert (tmp_path / "jobcopilot.sqlite3").read_bytes() == before
+    result = runner.invoke(app, ["duplicates", "--status", "maybe", "--config", str(config)])
+    assert result.exit_code == 2
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    (empty / "config.toml").write_text('data_dir = "."\n', encoding="utf-8")
+    result = runner.invoke(app, ["duplicates", "--config", str(empty / "config.toml")])
+    assert result.exit_code == 2
+    assert not (empty / "jobcopilot.sqlite3").exists()

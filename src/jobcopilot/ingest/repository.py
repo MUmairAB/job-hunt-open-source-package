@@ -474,3 +474,61 @@ def search_jobs(
         JobRecord.model_validate(dict(zip(JobRecord.model_fields, row, strict=True)))
         for row in rows
     ]
+
+
+class DuplicateCandidate(BaseModel):
+    model_config = ConfigDict(frozen=True, strict=True)
+
+    job_id: int
+    other_job_id: int
+    reason: str
+    method_version: str
+    status: str
+    detected_at: str
+    job: JobRecord
+    other_job: JobRecord
+
+
+def list_duplicate_candidates(
+    connection: sqlite3.Connection, status: str = "pending", limit: int = 50
+) -> list[DuplicateCandidate]:
+    """Read queued duplicate candidates with both jobs, oldest first."""
+    if status not in {"pending", "duplicate", "distinct"}:
+        raise ValueError("Unknown duplicate review status")
+    if type(limit) is not int or not 1 <= limit <= 1000:
+        raise ValueError("Candidate limit must be between 1 and 1000")
+    job_columns = (
+        "jobs.id, companies.name, jobs.title, jobs.location, jobs.url_canonical, "
+        "jobs.description_text, jobs.first_seen, jobs.last_seen, jobs.status"
+    )
+    rows = connection.execute(
+        "SELECT job_id, other_job_id, reason, method_version, status, detected_at "
+        "FROM duplicate_candidates WHERE status = ? "
+        "ORDER BY detected_at, job_id, other_job_id LIMIT ?",
+        (status, limit),
+    ).fetchall()
+    candidates = []
+    for row in rows:
+        pair = []
+        for job_id in (row[0], row[1]):
+            job = connection.execute(
+                f"SELECT {job_columns} FROM jobs "
+                "JOIN companies ON companies.id = jobs.company_id WHERE jobs.id = ?",
+                (job_id,),
+            ).fetchone()
+            pair.append(
+                JobRecord.model_validate(dict(zip(JobRecord.model_fields, job, strict=True)))
+            )
+        candidates.append(
+            DuplicateCandidate(
+                job_id=int(row[0]),
+                other_job_id=int(row[1]),
+                reason=str(row[2]),
+                method_version=str(row[3]),
+                status=str(row[4]),
+                detected_at=str(row[5]),
+                job=pair[0],
+                other_job=pair[1],
+            )
+        )
+    return candidates

@@ -18,7 +18,11 @@ from jobcopilot.evaluation.validation import DatasetError
 from jobcopilot.extract.extractor import PROMPT_VERSION, extract_description
 from jobcopilot.extract.repository import persist_extraction
 from jobcopilot.ingest.lifecycle import record_board_collection
-from jobcopilot.ingest.repository import ingest_postings, search_jobs
+from jobcopilot.ingest.repository import (
+    ingest_postings,
+    list_duplicate_candidates,
+    search_jobs,
+)
 from jobcopilot.llm.ollama import OllamaGenerator
 from jobcopilot.sources import RawPosting, import_pasted_text
 from jobcopilot.sources.boards import SourcePayloadError
@@ -225,6 +229,25 @@ def search(
             records = search_jobs(connection, query, limit=limit, offset=offset)
     except (OSError, sqlite3.Error, ValueError):
         typer.echo("Cannot search storage; initialize and import postings first.", err=True)
+        raise typer.Exit(code=2) from None
+    typer.echo(json.dumps([record.model_dump(mode="json") for record in records], indent=2))
+
+
+@app.command("duplicates")
+def duplicates(
+    status: Annotated[str, typer.Option(help="pending, duplicate or distinct.")] = "pending",
+    limit: Annotated[int, typer.Option(min=1, max=500)] = 50,
+    config: ConfigOption = None,
+) -> None:
+    """List possible duplicate jobs queued for review, without modifying storage."""
+    settings = _read_configuration(config)
+    try:
+        with closing(connect_database(settings.database_path, read_only=True)) as connection:
+            records = list_duplicate_candidates(connection, status, limit=limit)
+    except (OSError, sqlite3.Error, ValueError):
+        typer.echo(
+            "Cannot read duplicate candidates; initialize and import postings first.", err=True
+        )
         raise typer.Exit(code=2) from None
     typer.echo(json.dumps([record.model_dump(mode="json") for record in records], indent=2))
 
