@@ -271,7 +271,19 @@ def test_generation_schema_requires_explicit_numeric_bounds() -> None:
     unbounded = {
         "years_experience": {"minimum": None, "maximum": None, "span": {"quote": "2 years"}}
     }
-    with pytest.raises(ExtractionError):
-        extract_description(
-            description, FakeGenerator([result(json.dumps(unbounded))]), "local-model"
-        )
+    extraction = extract_description(
+        description, FakeGenerator([result(json.dumps(unbounded))]), "local-model"
+    )
+    assert extraction.years_experience is None
+
+
+def test_generation_schema_requires_evidence_for_free_text_values() -> None:
+    definitions = generation_schema()["$defs"]
+    assert isinstance(definitions, dict)
+    free_text = [d for d in definitions.values() if "value" in d.get("properties", {})]
+    for definition in free_text:
+        if "enum" in definition["properties"]["value"]:
+            assert "span" not in definition["required"]
+        else:
+            assert "span" in definition["required"]
+            assert definition["properties"]["span"] == {"$ref": "#/$defs/SourceSpan"}

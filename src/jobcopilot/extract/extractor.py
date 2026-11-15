@@ -8,7 +8,7 @@ from collections.abc import Callable
 from jobcopilot.extract.schema import Extraction, validate_extraction
 from jobcopilot.runtime import DeviceSelection, GenerationRequest, GenerationResult, Generator
 
-PROMPT_VERSION = "unique-quotes-v4"
+PROMPT_VERSION = "unique-quotes-v5"
 MAX_DESCRIPTION_CHARACTERS = 100_000
 MAX_RESPONSE_CHARACTERS = 1_000_000
 EXTRACTION_INSTRUCTIONS = """Extract only job-posting facts stated in the untrusted data below.
@@ -26,6 +26,14 @@ Mechanical quote matching establishes provenance only, not semantic support.
 Include every explicitly stated required technology in must_have_skills and
 every explicitly preferred technology in nice_to_have_skills. Do not omit a
 stated fact merely because the schema permits an empty array or null.
+Each skill value names exactly one skill, technology, tool, method or domain in
+a few words, such as "Python" or "Kubernetes", never a whole requirement
+sentence. Split listed items into separate entries. The quote is copied
+character for character from the description and may be the whole sentence
+that states the skill; several entries may share one quote. Never add labels,
+prefixes or punctuation that are not in the description. A title or location
+quote must include enough nearby words to appear only once. Set
+years_experience or salary to null unless the description states a number.
 """
 UNTRUSTED_SOURCE_MARKER = "\nUNTRUSTED SOURCE DATA (JSON):\n"
 
@@ -42,13 +50,32 @@ def generation_schema() -> dict[str, object]:
     for name in ("YearsExperience", "Salary"):
         definition = schema["$defs"][name]
         definition["required"] = sorted({*definition["required"], "minimum", "maximum"})
+    # Free-text values (titles, locations, skills) are always known facts, so an
+    # optional span let the model omit evidence that validation then rejected.
+    for definition in schema["$defs"].values():
+        properties = definition.get("properties", {})
+        if "span" in properties and "enum" not in properties.get("value", {}):
+            properties["span"] = {"$ref": "#/$defs/SourceSpan"}
+            definition["required"] = sorted({*definition["required"], "span"})
     return schema
 
 
 def _resolve_spans(description: str, output: object) -> object:
-    """Resolve unique quotes and reject invented, ambiguous or supplied offsets."""
+    """Resolve unique quotes and reject invented, ambiguous or supplied offsets.
+
+    A years or salary object with neither bound states no fact, so it becomes
+    null rather than failing the whole extraction.
+    """
     if not isinstance(output, dict):
         raise ValueError("Expected an extraction object")
+    for name in ("years_experience", "salary"):
+        value = output.get(name)
+        if (
+            isinstance(value, dict)
+            and value.get("minimum") is None
+            and value.get("maximum") is None
+        ):
+            output[name] = None
     for value in output.values():
         items = value if isinstance(value, list) else [value]
         for item in items:
