@@ -156,6 +156,17 @@ frozen 14B runs on the 60 owner-labelled postings, 74 of 377 distinct predicted
 skill names matched the curated list, and the rest would create about 290
 pending skills, mostly single-use phrases.
 
+Import candidate evidence from local files and permitted public sources, then
+review it. See [candidate evidence](docs/profile.md) for the rules and limits:
+
+```sh
+uv run jhc profile import --cv data/profile/cv.md --linkedin data/linkedin --notes data/notes
+uv run jhc evidence list
+```
+
+A fictional candidate, Avery Synthetic, lives in `demo/persona/` for tests and the
+demo; its evidence is checked against a fixed synthetic reference by `jhc eval`.
+
 The [candidate company list](docs/company-seeds.md) contains 100 proposals for
 review. It does not establish available jobs or permission to collect postings.
 

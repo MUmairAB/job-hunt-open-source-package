@@ -1,0 +1,39 @@
+# Candidate evidence
+
+The matcher, gap report and drafting features only use claims that cite an evidence item. Evidence comes from five local or permitted sources, each imported with `jhc profile import`.
+
+| Source | Input | What becomes evidence |
+| --- | --- | --- |
+| CV | Markdown or plain-text file | Each list entry under a section heading, with the heading chain as context. PDF and Word files must be converted to text first. |
+| LinkedIn | Unzipped official data export | Profile summary, each position, each listed skill and each education entry. Files are recognized by their column headers, so file names may vary. Connections are stored separately for referral matching. LinkedIn itself is never contacted. |
+| GitHub | Username, or a directory of saved API responses | One item per non-fork repository with a description or README prose, including its languages and topics. |
+| Portfolio | HTTPS page URLs, or saved HTML files | Paragraphs and list items of at least 40 characters inside the page's main content; navigation, headers, footers, scripts and styles are ignored. |
+| Notes | Directory of Markdown files | Each list entry, or each paragraph when a note has no list. |
+
+```sh
+uv run jhc profile import --cv data/profile/cv.md --linkedin data/linkedin --notes data/notes
+uv run jhc profile import --github-user your-username --portfolio https://portfolio.example/
+uv run jhc evidence list --status pending
+uv run jhc evidence confirm EV-001 EV-002
+uv run jhc evidence reject EV-003
+```
+
+## Identity and review
+
+Every item has a stable ID such as `EV-001`. Importing a source again keeps the IDs of unchanged items. Items with a natural identity (a repository, a LinkedIn position, a listed skill) keep their ID when their text changes, and return to pending review. An item that disappears from its source becomes `withdrawn` instead of being deleted, so earlier citations stay traceable; withdrawn items cannot be confirmed. Review statuses are `pending`, `confirmed`, `rejected` and `withdrawn`.
+
+## Skills
+
+Each item is linked to the skills it states, using the shipped skill list (77 curated skills and their aliases) plus skills approved through `jhc skills`. Matching follows casing rules so ordinary words do not count: short lowercase aliases match their uppercase form ("ML", "NLP", "RAG"); short names, acronyms and everyday words such as React, Spark, Go and R match only as written; "CV" is never read as computer vision. Skills outside that vocabulary are not linked from evidence.
+
+## Network use
+
+GitHub import reads at most the 20 most recently pushed public repositories, using one listing request plus a languages and a README request per repository, all to `api.github.com` without authentication. GitHub documents a limit of 60 unauthenticated requests per hour and returns 403 or 429 when it is exhausted; the import then stops with an error ([REST API documentation](https://docs.github.com/en/rest/repos/repos), checked 15 November 2026). A missing README is not an error. Portfolio pages are fetched only from the exact hosts given, over HTTPS; local, private and LinkedIn or Indeed addresses are refused. Both use the bounded source transport described in [source transport](source-transport.md).
+
+## Fictional persona and acceptance check
+
+The repository includes a fictional candidate, Avery Synthetic, in `demo/persona/`: a CV, a LinkedIn-style export with 50 fictional connections, saved GitHub responses, a portfolio page, notes, and a one-page brief used for ranking labels. `jhc eval` imports the persona into an empty database and compares the result with `demo/persona/evidence-reference.json`, a fixed list of 35 expected items and their skills; all 35 match. The reference was fixed before the importers existed. This checks the intended rules on one synthetic profile; it does not establish accuracy on arbitrary real CVs.
+
+## Privacy
+
+Real evidence belongs under the ignored `data/` directory. Imports print only counts and file names. Nothing is uploaded except the GitHub and portfolio requests above.
