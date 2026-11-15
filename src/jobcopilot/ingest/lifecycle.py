@@ -25,6 +25,8 @@ class BoardCollectionSummary(BaseModel):
     jobs_created: int
     jobs_updated: int
     unnormalized: int
+    identity_merges: int
+    duplicate_candidates: int
     jobs_seen: int
     jobs_missed: int
     jobs_closed: int
@@ -183,6 +185,8 @@ def record_board_collection(
         jobs_created=ingestion.jobs_created,
         jobs_updated=ingestion.jobs_updated,
         unnormalized=ingestion.unnormalized,
+        identity_merges=ingestion.identity_merges,
+        duplicate_candidates=ingestion.duplicate_candidates,
         jobs_seen=len(seen_jobs),
         jobs_missed=len(board_jobs) - len(seen_jobs),
         jobs_closed=closed,

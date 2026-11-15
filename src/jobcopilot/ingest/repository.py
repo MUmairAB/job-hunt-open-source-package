@@ -1,15 +1,37 @@
-"""Persist source snapshots and exact-URL job identities atomically."""
+"""Persist source snapshots and conservative job identities atomically."""
 
 import json
 import sqlite3
 from collections.abc import Sequence
+from dataclasses import dataclass, replace
 from datetime import UTC
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from jobcopilot.ingest.normalize import canonicalize_url, normalize_company_name, normalize_text
+from jobcopilot.ingest.matching import DuplicateDecision, MatchingRecord, decide_duplicate
+from jobcopilot.ingest.normalize import (
+    canonicalize_url,
+    company_match_key,
+    normalize_company_name,
+    normalize_text,
+)
+from jobcopilot.sources.identity import employer_requisition_id
 from jobcopilot.sources.models import RawPosting
+
+INGESTION_DEDUPE_VERSION = "ingestion-identity-v1"
+CONFLICT_REASONS = frozenset(
+    {"company_identity_conflict", "provider_identity_conflict", "employer_requisition_conflict"}
+)
+CONFLICT_MESSAGES = {
+    "company_identity_conflict": "Canonical URL has conflicting company identity",
+    "provider_identity_conflict": "Canonical URL has conflicting provider requisition identity",
+    "employer_requisition_conflict": "Canonical URL has conflicting employer requisition identity",
+}
+MATCH_REASONS = {
+    "matching_canonical_url": "canonical_url",
+    "matching_employer_requisition": "employer_requisition",
+}
 
 
 class IngestionError(ValueError):
@@ -24,6 +46,8 @@ class IngestionSummary(BaseModel):
     jobs_created: int
     jobs_updated: int
     unnormalized: int
+    identity_merges: int = 0
+    duplicate_candidates: int = 0
 
 
 class JobRecord(BaseModel):
@@ -53,7 +77,184 @@ def _validate_posting(posting: RawPosting) -> RawPosting:
         raise IngestionError("Invalid source posting") from None
 
 
-def _ingest_one(connection: sqlite3.Connection, posting: RawPosting) -> tuple[int, int, int, int]:
+def _matching_record(
+    company: str,
+    title: str,
+    location: str | None,
+    url: str | None,
+    description: str,
+    source: str,
+    source_id: str,
+    original_payload_json: str,
+) -> MatchingRecord:
+    """Describe one source link with the facts the duplicate matcher compares.
+
+    Pasted text has a content-derived ID, not a provider identity, so it never
+    vetoes or confirms a match as one.
+    """
+    try:
+        return MatchingRecord(
+            company=company,
+            title=title,
+            location=location or None,
+            url=url or None,
+            description=description,
+            source=source,
+            provider_id=None if source == "paste" else source_id,
+            employer_requisition_id=employer_requisition_id(source, original_payload_json),
+        )
+    except ValueError:
+        raise IngestionError("Posting identity facts are invalid") from None
+
+
+_LINK_QUERY = (
+    "SELECT jobs.id, companies.name, jobs.title, jobs.location, jobs.description_text, "
+    "raw_postings.source, raw_postings.source_id, raw_postings.url, raw_postings.payload_json "
+    "FROM jobs JOIN companies ON companies.id = jobs.company_id "
+    "JOIN job_sources ON job_sources.job_id = jobs.id "
+    "JOIN raw_postings ON raw_postings.id = job_sources.raw_posting_id "
+)
+
+
+def _link_records(rows: Sequence[Sequence[object]]) -> dict[int, list[MatchingRecord]]:
+    """Keep the latest snapshot of each linked source identity per job."""
+    latest: dict[tuple[int, str, str], Sequence[object]] = {}
+    for row in rows:
+        latest[(int(str(row[0])), str(row[5]), str(row[6]))] = row
+    records: dict[int, list[MatchingRecord]] = {}
+    for (job_id, source, source_id), row in latest.items():
+        envelope = json.loads(str(row[8]))
+        records.setdefault(job_id, []).append(
+            _matching_record(
+                str(row[1]),
+                str(row[2]),
+                None if row[3] is None else str(row[3]),
+                str(row[7]),
+                str(row[4]),
+                source,
+                source_id,
+                str(envelope.get("original_payload_json", "{}")),
+            )
+        )
+    return records
+
+
+@dataclass
+class _JobIndex:
+    """Load each employer's existing jobs once per batch and track new links."""
+
+    connection: sqlite3.Connection
+
+    def __post_init__(self) -> None:
+        self.companies: dict[str, list[int]] | None = None
+        self.jobs: dict[str, dict[int, list[MatchingRecord]]] = {}
+
+    def company_ids(self, match_key: str) -> list[int]:
+        if self.companies is None:
+            self.companies = {}
+            for company_id, name in self.connection.execute("SELECT id, name FROM companies"):
+                self.companies.setdefault(company_match_key(str(name)), []).append(int(company_id))
+        return self.companies.get(match_key, [])
+
+    def add_company(self, match_key: str, company_id: int) -> None:
+        ids = self.company_ids(match_key)
+        if company_id not in ids:
+            assert self.companies is not None
+            self.companies.setdefault(match_key, []).append(company_id)
+
+    def jobs_for(self, match_key: str) -> dict[int, list[MatchingRecord]]:
+        if match_key not in self.jobs:
+            company_ids = self.company_ids(match_key)
+            rows: list[Sequence[object]] = []
+            for start in range(0, len(company_ids), 500):
+                batch = company_ids[start : start + 500]
+                placeholders = ",".join("?" for _ in batch)
+                rows.extend(
+                    self.connection.execute(
+                        _LINK_QUERY + f"WHERE jobs.company_id IN ({placeholders}) "
+                        "ORDER BY raw_postings.fetched_at, raw_postings.id",
+                        batch,
+                    ).fetchall()
+                )
+            self.jobs[match_key] = _link_records(rows)
+        return self.jobs[match_key]
+
+    def add_link(self, match_key: str, job_id: int, record: MatchingRecord) -> None:
+        links = self.jobs_for(match_key).setdefault(job_id, [])
+        identity = (record.source, record.provider_id)
+        if record.provider_id is not None:
+            links[:] = [link for link in links if (link.source, link.provider_id) != identity]
+        links.append(record)
+
+    def update_facts(
+        self, match_key: str, job_id: int, title: str, location: str | None, description: str
+    ) -> None:
+        links = self.jobs_for(match_key).get(job_id, [])
+        links[:] = [
+            replace(link, title=title, location=location or None, description=description)
+            for link in links
+        ]
+
+
+def _job_links(connection: sqlite3.Connection, job_id: int) -> list[MatchingRecord]:
+    rows = connection.execute(
+        _LINK_QUERY + "WHERE jobs.id = ? ORDER BY raw_postings.fetched_at, raw_postings.id",
+        (job_id,),
+    ).fetchall()
+    return _link_records(rows).get(job_id, [])
+
+
+def _decide(record: MatchingRecord, links: Sequence[MatchingRecord]) -> DuplicateDecision:
+    """Combine link decisions: any conflict vetoes, then confirmation, then review."""
+    outcomes = [decide_duplicate(record, link) for link in links]
+    for outcome in outcomes:
+        if outcome.status == "distinct" and outcome.reason in CONFLICT_REASONS:
+            return outcome
+    for status in ("duplicate", "candidate"):
+        for outcome in outcomes:
+            if outcome.status == status:
+                return outcome
+    return DuplicateDecision("distinct", "insufficient_matching_evidence")
+
+
+def _observe(
+    connection: sqlite3.Connection,
+    job_id: int,
+    timestamp: str,
+    facts: tuple[str, str | None, str] | None,
+) -> tuple[bool, bool]:
+    """Advance seen times and, for the job's own URL, keep the latest facts.
+
+    Return whether the job changed and whether its facts changed.
+    """
+    existing = connection.execute(
+        "SELECT first_seen, last_seen, title, location, description_text FROM jobs WHERE id = ?",
+        (job_id,),
+    ).fetchone()
+    first_seen, last_seen = min(existing[0], timestamp), max(existing[1], timestamp)
+    previous_facts = (existing[2], existing[3], existing[4])
+    chosen = previous_facts
+    if facts is not None:
+        if timestamp == existing[1] and facts != previous_facts:
+            raise IngestionError("Equal-time snapshots contain conflicting job facts")
+        if timestamp > existing[1]:
+            chosen = facts
+    if (first_seen, last_seen) == (existing[0], existing[1]) and chosen == previous_facts:
+        return False, False
+    if chosen[2] != existing[4]:
+        connection.execute("DELETE FROM job_fields WHERE job_id = ?", (job_id,))
+        connection.execute("DELETE FROM job_skills WHERE job_id = ?", (job_id,))
+    connection.execute(
+        "UPDATE jobs SET title = ?, location = ?, description_text = ?, "
+        "first_seen = ?, last_seen = ? WHERE id = ?",
+        (*chosen, first_seen, last_seen, job_id),
+    )
+    return True, chosen != previous_facts
+
+
+def _ingest_one(
+    connection: sqlite3.Connection, posting: RawPosting, index: _JobIndex
+) -> tuple[int, int, int, int, int, int]:
     timestamp = posting.fetched_at.astimezone(UTC).isoformat()
     # Keep source payload and import context together; neither is overwritten on retry.
     snapshot = {
@@ -92,76 +293,113 @@ def _ingest_one(connection: sqlite3.Connection, posting: RawPosting) -> tuple[in
     title = normalize_text(posting.title or "")
     if not company or not title or posting.url is None:
         # Schema 001 requires a raw URL; empty string denotes URL-free input only.
-        return inserted, 0, 0, 1
+        return inserted, 0, 0, 1, 0, 0
     url = canonicalize_url(posting.url)
     company_key = normalize_company_name(company)
+    match_key = company_match_key(company)
     location = normalize_text(posting.location) if posting.location is not None else None
-    prior = connection.execute(
-        "SELECT DISTINCT jobs.url_canonical FROM jobs "
-        "JOIN job_sources ON job_sources.job_id = jobs.id "
+    facts = (title, location, posting.description_text)
+    record = _matching_record(
+        company,
+        title,
+        location,
+        posting.url,
+        posting.description_text,
+        posting.source,
+        posting.source_id,
+        posting.payload_json,
+    )
+    created = updated = merged = queued = 0
+    linked = connection.execute(
+        "SELECT DISTINCT job_sources.job_id, raw_postings.url FROM job_sources "
         "JOIN raw_postings ON raw_postings.id = job_sources.raw_posting_id "
         "WHERE raw_postings.source = ? AND raw_postings.source_id = ?",
         (posting.source, posting.source_id),
     ).fetchall()
-    if any(row[0] != url for row in prior):
-        raise IngestionError("Source identity changed its canonical job URL")
-    existing = connection.execute(
-        "SELECT jobs.id, companies.normalized_name, jobs.first_seen, jobs.last_seen, "
-        "jobs.title, jobs.location, jobs.description_text FROM jobs "
-        "JOIN companies ON companies.id = jobs.company_id WHERE jobs.url_canonical = ?",
-        (url,),
+    by_url = connection.execute(
+        "SELECT id, url_canonical FROM jobs WHERE url_canonical = ?", (url,)
     ).fetchone()
-    created = updated = 0
-    if existing is not None:
-        job_id = int(existing[0])
-        if existing[1] != company_key:
-            raise IngestionError("Canonical URL has conflicting company identity")
-        identities = connection.execute(
-            "SELECT DISTINCT raw_postings.source_id FROM raw_postings "
-            "JOIN job_sources ON job_sources.raw_posting_id = raw_postings.id "
-            "WHERE job_sources.job_id = ? AND raw_postings.source = ?",
-            (job_id, posting.source),
-        ).fetchall()
-        if any(row[0] != posting.source_id for row in identities):
-            raise IngestionError("Canonical URL has conflicting provider requisition identity")
-        first_seen, last_seen = min(existing[2], timestamp), max(existing[3], timestamp)
-        latest = timestamp > existing[3]
-        facts = (title, location, posting.description_text)
-        previous_facts = (existing[4], existing[5], existing[6])
-        if timestamp == existing[3] and facts != previous_facts:
-            raise IngestionError("Equal-time snapshots contain conflicting job facts")
-        chosen = facts if latest else previous_facts
-        if (first_seen, last_seen) != (existing[2], existing[3]) or chosen != previous_facts:
-            if chosen[2] != existing[6]:
-                connection.execute("DELETE FROM job_fields WHERE job_id = ?", (job_id,))
-                connection.execute("DELETE FROM job_skills WHERE job_id = ?", (job_id,))
-            connection.execute(
-                "UPDATE jobs SET title = ?, location = ?, description_text = ?, "
-                "first_seen = ?, last_seen = ? WHERE id = ?",
-                (*chosen, first_seen, last_seen, job_id),
-            )
-            updated = 1
+    if linked:
+        # A known provider identity keeps its job; its URL must not change.
+        if len({int(row[0]) for row in linked}) != 1:
+            raise IngestionError("Source identity is linked to several jobs")
+        if any(row[1] and canonicalize_url(str(row[1])) != url for row in linked):
+            raise IngestionError("Source identity changed its canonical job URL")
+        job_id, reason = int(linked[0][0]), "provider_identity"
+        own_url, linked_company = connection.execute(
+            "SELECT jobs.url_canonical, companies.name FROM jobs "
+            "JOIN companies ON companies.id = jobs.company_id WHERE jobs.id = ?",
+            (job_id,),
+        ).fetchone()
+        if company_match_key(str(linked_company)) != match_key:
+            raise IngestionError("Source identity has conflicting company identity")
+        changed, facts_changed = _observe(
+            connection, job_id, timestamp, facts if own_url == url else None
+        )
+    elif by_url is not None:
+        job_id, reason = int(by_url[0]), "canonical_url"
+        decision = _decide(record, _job_links(connection, job_id))
+        if decision.status == "distinct" and decision.reason in CONFLICT_REASONS:
+            raise IngestionError(CONFLICT_MESSAGES[decision.reason])
+        changed, facts_changed = _observe(connection, job_id, timestamp, facts)
     else:
-        connection.execute(
-            "INSERT OR IGNORE INTO companies (name, normalized_name) VALUES (?, ?)",
-            (company, company_key),
-        )
-        company_id = connection.execute(
-            "SELECT id FROM companies WHERE normalized_name = ?", (company_key,)
-        ).fetchone()[0]
-        cursor = connection.execute(
-            "INSERT INTO jobs (company_id, title, location, url_canonical, description_text, "
-            "first_seen, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (company_id, title, location, url, posting.description_text, timestamp, timestamp),
-        )
-        assert cursor.lastrowid is not None
-        job_id = cursor.lastrowid
-        created = 1
+        decisions = {
+            job_id: _decide(record, links) for job_id, links in index.jobs_for(match_key).items()
+        }
+        confirmed = sorted(job for job, item in decisions.items() if item.status == "duplicate")
+        if len(confirmed) == 1:
+            # A confirmed identity on another URL links here without replacing facts.
+            job_id = confirmed[0]
+            reason = MATCH_REASONS[decisions[job_id].reason]
+            merged = 1
+            changed, facts_changed = _observe(connection, job_id, timestamp, None)
+        else:
+            candidates = {
+                job: item.reason for job, item in decisions.items() if item.status == "candidate"
+            }
+            # Several confirmed matches are ambiguous; none is merged automatically.
+            candidates.update({job: "ambiguous_identity_match" for job in confirmed})
+            connection.execute(
+                "INSERT OR IGNORE INTO companies (name, normalized_name) VALUES (?, ?)",
+                (company, company_key),
+            )
+            company_id = int(
+                connection.execute(
+                    "SELECT id FROM companies WHERE normalized_name = ?", (company_key,)
+                ).fetchone()[0]
+            )
+            index.add_company(match_key, company_id)
+            cursor = connection.execute(
+                "INSERT INTO jobs (company_id, title, location, url_canonical, "
+                "description_text, first_seen, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (company_id, title, location, url, posting.description_text, timestamp, timestamp),
+            )
+            assert cursor.lastrowid is not None
+            job_id, reason, created = cursor.lastrowid, "new_job", 1
+            changed = facts_changed = False
+            for other, candidate_reason in sorted(candidates.items()):
+                cursor = connection.execute(
+                    "INSERT OR IGNORE INTO duplicate_candidates "
+                    "(job_id, other_job_id, reason, method_version, detected_at) "
+                    "VALUES (?, ?, ?, ?, ?)",
+                    (
+                        min(job_id, other),
+                        max(job_id, other),
+                        candidate_reason,
+                        INGESTION_DEDUPE_VERSION,
+                        timestamp,
+                    ),
+                )
+                queued += cursor.rowcount
+    updated = int(changed)
+    if facts_changed:
+        index.update_facts(match_key, job_id, *facts)
     connection.execute(
-        "INSERT OR IGNORE INTO job_sources (job_id, raw_posting_id) VALUES (?, ?)",
-        (job_id, raw_id),
+        "INSERT OR IGNORE INTO job_sources (job_id, raw_posting_id, match_reason) VALUES (?, ?, ?)",
+        (job_id, raw_id, reason),
     )
-    return inserted, created, updated, 0
+    index.add_link(match_key, job_id, record)
+    return inserted, created, updated, 0, merged, queued
 
 
 def ingest_postings(
@@ -170,22 +408,30 @@ def ingest_postings(
     """Persist a batch atomically without migrating or committing caller work.
 
     Store a version-1 JSON envelope in raw_postings.payload_json containing the
-    exact original_payload_json string and all
-    RawPosting context fields with a UTC fetched_at. The original content hash
-    identifies snapshots; retry observations never overwrite an existing envelope.
-    Retain every distinct content snapshot. Missing title/company/URL remains raw
-    only. Exact canonical URL is the sole dedupe rule; no text similarity is used.
+    exact original_payload_json string and all RawPosting context fields with a
+    UTC fetched_at. The original content hash identifies snapshots; retry
+    observations never overwrite an existing envelope. Missing title/company/URL
+    remains raw only.
+
+    Each posting joins a job by, in order: its already-linked provider identity;
+    the same canonical URL, unless the duplicate matcher finds a company,
+    provider or requisition conflict, which refuses the batch; or exactly one
+    confirmed identity match among the same employer's jobs. Otherwise it
+    becomes a new job, and title-and-location matches are queued in
+    duplicate_candidates for review, never merged. No description similarity
+    is used.
     """
     if connection.execute("PRAGMA foreign_keys").fetchone()[0] != 1:
         raise IngestionError("Enable foreign keys before ingestion")
     validated = [_validate_posting(posting) for posting in postings]
     savepoint = f"ingest_{uuid4().hex}"
     connection.execute(f"SAVEPOINT {savepoint}")
-    counts = [0, 0, 0, 0]
+    counts = [0, 0, 0, 0, 0, 0]
+    index = _JobIndex(connection)
     try:
         for posting in validated:
-            for index, count in enumerate(_ingest_one(connection, posting)):
-                counts[index] += count
+            for position, count in enumerate(_ingest_one(connection, posting, index)):
+                counts[position] += count
         connection.execute(f"RELEASE SAVEPOINT {savepoint}")
     except BaseException:
         connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
@@ -197,6 +443,8 @@ def ingest_postings(
         jobs_created=counts[1],
         jobs_updated=counts[2],
         unnormalized=counts[3],
+        identity_merges=counts[4],
+        duplicate_candidates=counts[5],
     )
 
 

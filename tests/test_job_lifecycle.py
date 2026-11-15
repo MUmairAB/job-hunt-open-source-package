@@ -43,6 +43,47 @@ def posting(identifier: str, observed_at: datetime, board: str = "example") -> R
     )
 
 
+def legacy_ingest(connection: sqlite3.Connection, postings: list[RawPosting]) -> None:
+    """Write rows as pre-004 ingestion did: exact canonical URL identity only."""
+    from jobcopilot.ingest.normalize import canonicalize_url, normalize_company_name
+
+    for item in postings:
+        assert item.company and item.title and item.url
+        timestamp = item.fetched_at.astimezone(UTC).isoformat()
+        envelope = json.dumps({"version": 1, "original_payload_json": item.payload_json})
+        raw_id = connection.execute(
+            "INSERT INTO raw_postings (source, source_id, url, fetched_at, payload_json, "
+            "content_hash) VALUES (?, ?, ?, ?, ?, ?)",
+            (item.source, item.source_id, item.url, timestamp, envelope, item.content_hash),
+        ).lastrowid
+        connection.execute(
+            "INSERT OR IGNORE INTO companies (name, normalized_name) VALUES (?, ?)",
+            (item.company, normalize_company_name(item.company)),
+        )
+        company_id = connection.execute(
+            "SELECT id FROM companies WHERE normalized_name = ?",
+            (normalize_company_name(item.company),),
+        ).fetchone()[0]
+        url = canonicalize_url(item.url)
+        connection.execute(
+            "INSERT OR IGNORE INTO jobs (company_id, title, location, url_canonical, "
+            "description_text, first_seen, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (
+                company_id,
+                item.title,
+                item.location,
+                url,
+                item.description_text,
+                timestamp,
+                timestamp,
+            ),
+        )
+        job_id = connection.execute(
+            "SELECT id FROM jobs WHERE url_canonical = ?", (url,)
+        ).fetchone()[0]
+        connection.execute("INSERT INTO job_sources VALUES (?, ?)", (job_id, raw_id))
+
+
 def read(
     connection: sqlite3.Connection, day: int, identifiers: list[str], threshold: int = 3
 ) -> Any:
@@ -239,10 +280,10 @@ def test_upgrade_preserves_existing_jobs_as_open(
         patch.setattr(database, "MIGRATIONS_DIRECTORY", initial)
         with closing(connect_database(path)) as connection:
             assert migrate_database(connection) == 1
-            ingest_postings(connection, [posting("one", START)])
+            legacy_ingest(connection, [posting("one", START)])
             connection.commit()
     with closing(connect_database(path)) as connection:
-        assert migrate_database(connection) == 3
+        assert migrate_database(connection) == 4
         assert state(connection, "one") == ("open", 0, None)
         assert connection.execute("SELECT count(*) FROM job_sources").fetchone()[0] == 1
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
@@ -262,11 +303,11 @@ def test_upgrade_from_job_level_counts_backfills_board_states(
         patch.setattr(database, "MIGRATIONS_DIRECTORY", earlier)
         with closing(connect_database(path)) as connection:
             assert migrate_database(connection) == 2
-            ingest_postings(connection, [posting("one", START)])
+            legacy_ingest(connection, [posting("one", START)])
             connection.execute("UPDATE jobs SET missed_fetches = 2")
             connection.commit()
     with closing(connect_database(path)) as connection:
-        assert migrate_database(connection) == 3
+        assert migrate_database(connection) == 4
         rows = connection.execute("SELECT * FROM job_board_states").fetchall()
         assert [tuple(row) for row in rows] == [(1, "greenhouse", "example", 2, "open")]
         summary = read(connection, 1, [])
@@ -463,8 +504,8 @@ def test_upgrade_does_not_copy_a_shared_counter_to_every_board(
         with closing(connect_database(path)) as connection:
             assert migrate_database(connection) == 2
             postings = merged_job_postings(0, ("greenhouse", "lever"))
-            ingest_postings(connection, postings["greenhouse"] + postings["lever"])
-            ingest_postings(connection, [posting("single", START)])
+            legacy_ingest(connection, postings["greenhouse"] + postings["lever"])
+            legacy_ingest(connection, [posting("single", START)])
             # State left by the old shared counter: one miss from each board.
             connection.execute(
                 "UPDATE jobs SET missed_fetches = 2, status = 'closed', closed_at = 'x' "
@@ -475,7 +516,7 @@ def test_upgrade_does_not_copy_a_shared_counter_to_every_board(
             )
             connection.commit()
     with closing(connect_database(path)) as connection:
-        assert migrate_database(connection) == 3
+        assert migrate_database(connection) == 4
         merged = connection.execute(
             "SELECT status, missed_fetches, closed_at FROM jobs "
             "WHERE url_canonical = 'https://jobs.example/shared-role'"
