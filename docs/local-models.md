@@ -71,8 +71,13 @@ contract; their actual placement and performance require separate measurements.
 `extract_description` wraps the unchanged source as untrusted JSON data and
 includes its output schema in the prompt as well as the generation constraint.
 The model supplies exact, unique quotes; application code computes Unicode
-offsets and then validates the full extraction schema. Missing or ambiguous
-quotes and model-supplied numeric offsets fail closed. It bounds attempts, output
+offsets and then validates the full extraction schema. An entry whose quote is
+missing or ambiguous is removed, and a scalar fact with such a quote becomes
+null; callers can collect the removed field names. Unverified evidence is never
+kept. Before giving up on a quote, the application retries once without a short
+leading section heading such as "Desired:"; the remainder must still match
+exactly and uniquely. Malformed evidence and model-supplied numeric offsets fail
+the whole extraction. It bounds attempts, output
 tokens and total wall
 time. The synchronous adapter must honor the remaining per-request deadline;
 late results are refused. Duplicate JSON keys, nonfinite numbers, malformed
