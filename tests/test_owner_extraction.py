@@ -99,5 +99,17 @@ def test_development_differences_name_missed_and_extra_values(tmp_path: Path) ->
     )
     row = describe_items(references, {"a": prediction})[0]
     assert row["must_have_skills"] == {"missed": ["Python"], "extra": ["SQL"]}
+    upper = validate_extraction(
+        text,
+        {
+            "must_have_skills": [
+                {"value": "PYTHON", "span": {"start": 0, "end": 6, "quote": "Python"}}
+            ]
+        },
+    )
+    assert describe_items(references, {"a": upper})[0]["must_have_skills"] == {
+        "missed": [],
+        "extra": [],
+    }
     assert row["remote_type"] == {"owner": "unknown", "model": "remote"}
     assert describe_items(references, {"a": None})[0] == {"item_id": "a", "failed": True}

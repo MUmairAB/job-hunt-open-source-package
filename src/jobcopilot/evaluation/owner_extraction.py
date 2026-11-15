@@ -17,6 +17,7 @@ from jobcopilot.evaluation.extraction import (
 )
 from jobcopilot.extract.extractor import PROMPT_VERSION
 from jobcopilot.extract.schema import Extraction
+from jobcopilot.ingest.normalize import normalize_text
 from jobcopilot.llm.ollama import OllamaGenerator
 
 Split = Literal["development", "test"]
@@ -97,6 +98,10 @@ def load_owner_references(
     return references, metadata
 
 
+def _key(value: str) -> str:
+    return normalize_text(value).casefold()
+
+
 def describe_items(
     references: Sequence[ExtractionReference], predictions: dict[str, object]
 ) -> list[dict[str, Any]]:
@@ -110,10 +115,12 @@ def describe_items(
                 ("must_have_skills", reference.required),
                 ("nice_to_have_skills", reference.preferred),
             ):
-                actual = {item.value for item in getattr(prediction, field)}
+                # Compare with the scorer's normalization so listed errors match metrics.
+                actual = {_key(item.value): item.value for item in getattr(prediction, field)}
+                expected = {_key(value): value for value in truth}
                 row[field] = {
-                    "missed": sorted(set(truth) - actual),
-                    "extra": sorted(actual - set(truth)),
+                    "missed": sorted(expected[key] for key in expected.keys() - actual.keys()),
+                    "extra": sorted(actual[key] for key in actual.keys() - expected.keys()),
                 }
             for field in CATEGORICAL_FIELDS:
                 value = getattr(prediction, field)
