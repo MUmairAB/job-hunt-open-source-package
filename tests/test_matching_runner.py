@@ -40,8 +40,11 @@ def test_labels_change_scores_but_never_decisions(tmp_path: Path) -> None:
     changed = run_matching_dedupe("development", flipped)
     for policy, score in original["metrics"].items():
         other = changed["metrics"][policy]
-        assert score["true_positive"] == other["false_negative"]
-        assert score["true_negative"] == other["false_positive"]
+        # Flipping labels swaps positives with false positives and negatives with misses.
+        assert score["true_positive"] == other["false_positive"]
+        assert score["false_positive"] == other["true_positive"]
+        assert score["true_negative"] == other["false_negative"]
+        assert score["false_negative"] == other["true_negative"]
 
     def totals(report: dict[str, Any]) -> Counter[str]:
         counts: Counter[str] = Counter()
