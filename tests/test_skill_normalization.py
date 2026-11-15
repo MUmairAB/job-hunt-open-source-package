@@ -29,6 +29,7 @@ from jobcopilot.extract.skills import SKILL_ALIASES
 from jobcopilot.ingest.repository import ingest_postings
 from jobcopilot.sources import import_pasted_text
 
+LATEST_SCHEMA = len(list(database.MIGRATIONS_DIRECTORY.glob("[0-9]*_*.sql")))
 TEXT = "Python and NLP required. Natural Language Processing (NLP) helps. Prompt evaluation."
 
 
@@ -265,7 +266,7 @@ def test_upgrade_versions_existing_job_skills(
             opened.execute("INSERT INTO job_skills VALUES (1, 1, 'must', 0, 6)")
             opened.commit()
     with closing(connect_database(storage)) as opened:
-        assert migrate_database(opened) == 5
+        assert migrate_database(opened) == LATEST_SCHEMA
         assert tuple(opened.execute("SELECT * FROM job_skills").fetchone()) == (
             1,
             1,
@@ -276,5 +277,7 @@ def test_upgrade_versions_existing_job_skills(
         )
         assert opened.execute("SELECT review_status FROM skills").fetchone()[0] == "approved"
         assert opened.execute("PRAGMA foreign_key_check").fetchall() == []
+        indexes = {row[1] for row in opened.execute("PRAGMA index_list(job_skills)")}
+        assert "job_skills_skill" in indexes
         with pytest.raises(sqlite3.IntegrityError):
             opened.execute("UPDATE skills SET review_status = 'maybe'")

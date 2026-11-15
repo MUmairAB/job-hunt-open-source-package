@@ -14,13 +14,13 @@ def test_initialize_and_repeat_migrations(tmp_path: Path) -> None:
     with closing(connect_database(tmp_path / "synthetic.sqlite3")) as connection:
         assert isinstance(connection.execute("SELECT 1").fetchone(), sqlite3.Row)
         assert get_database_version(connection) == 0
-        assert migrate_database(connection) == 5
+        assert migrate_database(connection) == 6
         connection.execute(
             "INSERT INTO evidence (id, source, text) VALUES (?, ?, ?)",
             ("EV-001", "note", "Built a synthetic example."),
         )
         connection.commit()
-        assert migrate_database(connection) == 5
+        assert migrate_database(connection) == 6
         assert connection.execute("SELECT id FROM evidence").fetchone()[0] == "EV-001"
         tables = {
             row[0]
@@ -53,6 +53,8 @@ def test_initialize_and_repeat_migrations(tmp_path: Path) -> None:
             "duplicate_candidates",
         }
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
+        indexes = {row[1] for row in connection.execute("PRAGMA index_list(job_skills)")}
+        assert "job_skills_skill" in indexes
 
 
 def test_foreign_keys_and_checks(tmp_path: Path) -> None:
