@@ -15,6 +15,14 @@ from jobcopilot import __version__
 from jobcopilot.config import Settings, load_settings
 from jobcopilot.db import connect_database, migrate_database
 from jobcopilot.evaluation import validate_datasets
+from jobcopilot.evaluation.extraction import build_synthetic_report
+from jobcopilot.evaluation.suite import (
+    load_saved_reports,
+    render_markdown,
+    report_name,
+    run_offline_evaluations,
+    summarize_reports,
+)
 from jobcopilot.evaluation.validation import DatasetError
 from jobcopilot.extract.extractor import PROMPT_VERSION, extract_description
 from jobcopilot.extract.normalization import (
@@ -126,14 +134,71 @@ def evaluate(
         Path | None,
         typer.Option("--dataset-dir", help="Directory containing evaluation fixture JSON files."),
     ] = None,
+    reports_dir: Annotated[
+        Path | None,
+        typer.Option(
+            "--reports-dir",
+            help="Read saved reports from, and write new results and summaries to, this directory.",
+        ),
+    ] = None,
+    include_test: Annotated[
+        bool, typer.Option("--include-test", help="Also score held-out synthetic test pairs.")
+    ] = False,
+    live: Annotated[
+        bool,
+        typer.Option("--live", help="Also run synthetic extraction with the configured model."),
+    ] = False,
+    config: ConfigOption = None,
 ) -> None:
-    """Validate synthetic fixtures; model quality is not measured by this command."""
+    """Validate fixtures, run offline evaluations and summarize saved results.
+
+    Development splits run by default; test pairs and model calls are opt-in.
+    Files are written only when --reports-dir is given.
+    """
     try:
         report = validate_datasets(dataset_dir)
     except DatasetError as error:
         typer.echo(f"Evaluation fixtures are invalid: {error}", err=True)
         raise typer.Exit(code=2) from None
-    typer.echo(json.dumps(report, indent=2))
+    written: list[str] = []
+    try:
+        dedupe_path = dataset_dir / "dedupe.json" if dataset_dir is not None else None
+        computed = run_offline_evaluations(include_test, dedupe_path)
+        if live:
+            settings = _read_configuration(config)
+            extraction = build_synthetic_report(settings.models, progress=False)
+            computed[report_name(extraction["model"], extraction["prompt_version"])] = extraction
+        saved = (
+            load_saved_reports(reports_dir)
+            if reports_dir is not None and reports_dir.is_dir()
+            else {}
+        )
+        rows = summarize_reports(saved | computed, frozenset(computed))
+        if reports_dir is not None:
+            reports_dir.mkdir(parents=True, exist_ok=True)
+            outputs = {
+                name: json.dumps(value, indent=2, sort_keys=True) + "\n"
+                for name, value in computed.items()
+            }
+            outputs["summary.json"] = (
+                json.dumps([row.model_dump() for row in rows], indent=2, ensure_ascii=False) + "\n"
+            )
+            outputs["summary.md"] = render_markdown(rows)
+            for name, text in sorted(outputs.items()):
+                (reports_dir / name).write_text(text, encoding="utf-8")
+                written.append(name)
+    except (OSError, ValueError, RuntimeError):
+        typer.echo(
+            "Cannot run evaluations; check saved reports, local storage and model setup.",
+            err=True,
+        )
+        raise typer.Exit(code=2) from None
+    report["dedupe_quality_status"] = "MEASURED_SYNTHETIC"
+    report["model_quality_status"] = "MEASURED_SYNTHETIC" if live else "NOT_RUN"
+    report["evaluated_splits"] = ["development", "test"] if include_test else ["development"]
+    report["summary"] = [row.model_dump() for row in rows]
+    report["written"] = written
+    typer.echo(json.dumps(report, indent=2, ensure_ascii=False))
 
 
 def _store_postings(settings: Settings, postings: list[RawPosting]) -> None:

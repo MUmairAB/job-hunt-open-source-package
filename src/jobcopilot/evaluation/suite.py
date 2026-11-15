@@ -1,0 +1,280 @@
+"""Run offline evaluations and summarize saved results by model and version."""
+
+import json
+import re
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict
+
+from jobcopilot.evaluation.dedupe import Split
+from jobcopilot.evaluation.dedupe_runner import run_development_dedupe
+from jobcopilot.evaluation.ingestion_dedupe import run_ingestion_dedupe
+from jobcopilot.evaluation.matching_runner import run_matching_dedupe
+
+SUMMARY_FILES = frozenset({"summary.json", "summary.md"})
+
+
+class SummaryRow(BaseModel):
+    """Describe one evaluation result with its scope and where it came from."""
+
+    model_config = ConfigDict(frozen=True, strict=True)
+
+    area: str
+    evaluation: str
+    split: str
+    method: str
+    version: str
+    result: str
+    status: str
+    source: str
+
+
+def run_offline_evaluations(
+    include_test: bool = False, dataset_path: Path | None = None
+) -> dict[str, dict[str, Any]]:
+    """Run deterministic model-free evaluations, development splits by default.
+
+    Held-out test pairs are scored only when requested, so routine runs do not
+    expose test results while methods change.
+    """
+    splits: tuple[Split, ...] = ("development", "test") if include_test else ("development",)
+    reports: dict[str, dict[str, Any]] = {
+        "dedupe-development.json": run_development_dedupe(dataset_path)
+    }
+    for split in splits:
+        reports[f"dedupe-matching-{split}.json"] = run_matching_dedupe(split, dataset_path)
+        reports[f"dedupe-ingestion-{split}.json"] = run_ingestion_dedupe(split, dataset_path)
+    return reports
+
+
+def load_saved_reports(directory: Path) -> dict[str, dict[str, Any]]:
+    """Read JSON reports from one directory, skipping generated summaries."""
+    reports: dict[str, dict[str, Any]] = {}
+    for path in sorted(directory.glob("*.json")):
+        if path.name in SUMMARY_FILES:
+            continue
+        try:
+            value = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError):
+            raise ValueError(f"Saved report is unreadable: {path.name}") from None
+        if not isinstance(value, dict):
+            raise ValueError(f"Saved report is not a JSON object: {path.name}")
+        reports[path.name] = value
+    return reports
+
+
+def report_name(model: str, prompt_version: str) -> str:
+    """Name a synthetic extraction report by model and prompt version."""
+    slug = re.sub(r"[^A-Za-z0-9.]+", "-", f"{model}-{prompt_version}").strip("-").lower()
+    return f"extraction-synthetic-{slug}.json"
+
+
+def _score(metrics: Mapping[str, Any]) -> str:
+    text = f"F1 {metrics['f1']:.2f} (P {metrics['precision']:.2f}, R {metrics['recall']:.2f})"
+    errors = metrics.get("invalid_predictions", 0) + metrics.get("missing_predictions", 0)
+    return text + (f"; {errors} errors" if errors else "")
+
+
+def _extraction(metrics: Mapping[str, Any], latency: Mapping[str, Any] | None) -> str:
+    categories = metrics.get("categorical_exact_match", {})
+    parts = [
+        f"skill F1 {metrics['skill_f1']:.2f} "
+        f"(P {metrics['skill_precision']:.2f}, R {metrics['skill_recall']:.2f})",
+        ", ".join(
+            f"{name.split('_')[0]} {value['correct']}/{value['total']}"
+            for name, value in categories.items()
+        ),
+        f"{metrics.get('failed_items', 0)} failed",
+    ]
+    if latency:
+        parts.append(f"median {latency['median']:.0f} s")
+    return "; ".join(part for part in parts if part)
+
+
+def _dedupe_rows(name: str, report: Mapping[str, Any], source: str) -> list[SummaryRow]:
+    status = "synthetic pairs; labels not human-reviewed"
+    if name == "dedupe-development.json":
+        return [
+            SummaryRow(
+                area="dedupe",
+                evaluation="exact canonical URL baseline",
+                split="development",
+                method=str(report["baseline"]),
+                version=f"dataset {report['dataset_version']}",
+                result=_score(report["metrics"]),
+                status=status,
+                source=source,
+            )
+        ]
+    route = "runtime ingestion route" if "ingestion" in name else "standalone matcher"
+    rows = []
+    for policy, score in report["metrics"].items():
+        label = "confirmed only" if policy == "confirmed_only" else "with review candidates"
+        rows.append(
+            SummaryRow(
+                area="dedupe",
+                evaluation=f"{route}, {label}",
+                split=str(report["split"]),
+                method=str(report["method"]),
+                version=str(report.get("matcher", f"dataset {report['dataset_version']}")),
+                result=_score(score),
+                status=status + ("" if policy == report["primary_policy"] else "; secondary"),
+                source=source,
+            )
+        )
+    return rows
+
+
+def _owner_rows(report: Mapping[str, Any], source: str) -> list[SummaryRow]:
+    method = report["frozen_method"]
+    rows = []
+    for key, evaluation, split, status in (
+        (report["primary_result"], "owner-labelled postings", "test", "primary held-out result"),
+        (
+            "development_reference",
+            "owner-labelled postings",
+            "development",
+            "used for prompt and model selection",
+        ),
+    ):
+        part = report[key]
+        rows.append(
+            SummaryRow(
+                area="extraction",
+                evaluation=evaluation,
+                split=f"{split} ({part['scored_items']})",
+                method=str(method["model"]),
+                version=str(method["prompt_version"]),
+                result=_extraction(part["metrics"], part.get("latency_seconds")),
+                status=status,
+                source=source,
+            )
+        )
+    return rows
+
+
+def _synthetic_rows(report: Mapping[str, Any], source: str) -> list[SummaryRow]:
+    return [
+        SummaryRow(
+            area="extraction",
+            evaluation="synthetic postings",
+            split=f"{report.get('split', 'development')} ({report['metrics']['items']})",
+            method=str(report["model"]),
+            version=str(report["prompt_version"]),
+            result=_extraction(report["metrics"], report.get("latency_seconds")),
+            status="synthetic; used during prompt development",
+            source=source,
+        )
+    ]
+
+
+def _other_rows(name: str, report: Mapping[str, Any], source: str) -> list[SummaryRow]:
+    if name == "source-coverage.json":
+        result = (
+            f"{report['stored_jobs']} postings from {report['stored_companies']} employers; "
+            + ", ".join(f"{key} {value}" for key, value in report["outcome_counts"].items())
+        )
+        return [
+            SummaryRow(
+                area="sources",
+                evaluation="directory collection coverage",
+                split=str(report["checked_date"]),
+                method="public ATS boards",
+                version=str(report["report_version"]),
+                result=result,
+                status="coverage counts; no quality or eligibility claim",
+                source=source,
+            )
+        ]
+    if name == "source-smoke.json":
+        return [
+            SummaryRow(
+                area="sources",
+                evaluation="read, parse and store smoke check",
+                split=str(report["checked_date"]),
+                method="one board per adapter",
+                version=str(report["report_version"]),
+                result=f"{report['stored_jobs']} postings from {report['companies']} employers",
+                status="functional check; no quality claim",
+                source=source,
+            )
+        ]
+    if name == "model-smoke.json":
+        return [
+            SummaryRow(
+                area="runtime",
+                evaluation="local model integration check",
+                split=str(report["checked_date"]),
+                method=str(report["model"]),
+                version=str(report["prompt_version"]),
+                result=f"{report['elapsed_seconds']:.0f} s for one synthetic example",
+                status="functional check; quality not measured",
+                source=source,
+            )
+        ]
+    return [
+        SummaryRow(
+            area="other",
+            evaluation=name,
+            split="",
+            method="",
+            version="",
+            result="",
+            status="unrecognized report",
+            source=source,
+        )
+    ]
+
+
+def summarize_reports(
+    reports: Mapping[str, Mapping[str, Any]], computed: frozenset[str] = frozenset()
+) -> list[SummaryRow]:
+    """Turn known report shapes into one row per evaluation, model and version."""
+    rows: list[SummaryRow] = []
+    for name in sorted(reports):
+        report = reports[name]
+        source = f"computed now ({name})" if name in computed else f"saved report ({name})"
+        try:
+            if name.startswith("dedupe-"):
+                rows.extend(_dedupe_rows(name, report, source))
+            elif name.startswith("extraction-owner-"):
+                rows.extend(_owner_rows(report, source))
+            elif name.startswith("extraction-") and report.get("provenance") == "synthetic":
+                rows.extend(_synthetic_rows(report, source))
+            else:
+                rows.extend(_other_rows(name, report, source))
+        except (AttributeError, KeyError, TypeError, ValueError):
+            rows.append(
+                SummaryRow(
+                    area="other",
+                    evaluation=name,
+                    split="",
+                    method="",
+                    version="",
+                    result="",
+                    status="report shape not recognized",
+                    source=source,
+                )
+            )
+    return sorted(rows, key=lambda row: (row.area, row.evaluation, row.split, row.method))
+
+
+def render_markdown(rows: list[SummaryRow]) -> str:
+    """Render summary rows as a Markdown table with escaped cell text."""
+    header = ["Area", "Evaluation", "Split", "Method or model", "Version", "Result", "Status"]
+    lines = [
+        "# Evaluation summary",
+        "",
+        "Generated by `jhc eval`. Each row names its source report; saved reports are "
+        "summarized, not re-run.",
+        "",
+        "| " + " | ".join(header) + " |",
+        "| " + " | ".join("---" for _ in header) + " |",
+    ]
+    for row in rows:
+        cells = [row.area, row.evaluation, row.split, row.method, row.version, row.result]
+        cells.append(f"{row.status}; {row.source}")
+        lines.append("| " + " | ".join(cell.replace("|", "\\|") for cell in cells) + " |")
+    return "\n".join(lines) + "\n"

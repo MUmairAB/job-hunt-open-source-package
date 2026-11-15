@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from jobcopilot.config import load_settings
+from jobcopilot.config import ModelSettings, load_settings
 from jobcopilot.evaluation.validation import default_dataset_dir, validate_datasets
 from jobcopilot.extract.extractor import PROMPT_VERSION, ExtractionError, extract_description
 from jobcopilot.extract.schema import Extraction, validate_extraction
@@ -172,6 +172,60 @@ def run_live_extraction(
     return LiveRun(predictions, elapsed, digest, unverified_failures, len(rejected))
 
 
+def build_synthetic_report(
+    models: ModelSettings, *, timeout_seconds: float = 120, progress: bool = True
+) -> dict[str, Any]:
+    """Run the 20 synthetic development postings through a configured local model."""
+    if models.model is None:
+        raise ValueError("Configure an installed local model")
+    generator = OllamaGenerator(models)
+    references = load_synthetic_development()
+    run = run_live_extraction(
+        references, generator, models.model, timeout_seconds=timeout_seconds, progress=progress
+    )
+    return {
+        "report_version": "1.0",
+        "provenance": "synthetic",
+        "split": "development",
+        "human_review_status": "NOT_REVIEWED",
+        "model": models.model,
+        "model_digest": run.digest if run.unverified_failures == 0 else None,
+        "validated_generation_digest": run.digest,
+        "unverified_revision_failures": run.unverified_failures,
+        "revision_scope": "All cases"
+        if run.unverified_failures == 0
+        else "Validated generations only; failed unverified cases remain in pipeline metrics",
+        "prompt_version": PROMPT_VERSION,
+        "max_output_tokens": 2048,
+        "max_attempts": 1,
+        "timeout_seconds_per_item": timeout_seconds,
+        "platform": platform.system(),
+        "architecture": platform.machine(),
+        "python": platform.python_version(),
+        "observed_device": None,
+        "peak_memory_status": "NOT_MEASURED",
+        "metrics": score_extractions(references, run.predictions),
+        "rejected_evidence_entries": run.rejected_evidence,
+        "latency_seconds": {
+            "min": min(run.elapsed),
+            "median": statistics.median(run.elapsed),
+            "max": max(run.elapsed),
+            "total": sum(run.elapsed),
+        },
+        "latency_scope": "Wall time including preflight/load/generation/validation; keep_alive=0",
+        "dataset_sha256": hashlib.sha256(
+            (default_dataset_dir() / "postings.json").read_bytes()
+        ).hexdigest(),
+        "implementation_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "limitations": [
+            "20 synthetic development templates; no human or holdout quality claim.",
+            "Salary, experience, title and location metrics are not measured here.",
+            "Prompt versions were developed on these items and on owner development postings.",
+            "No NVIDIA or CPU-specific performance measurement.",
+        ],
+    }
+
+
 def main() -> None:
     """Run a local development pilot only when explicitly enabled."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -186,55 +240,7 @@ def main() -> None:
     settings = load_settings(arguments.config)
     if settings.models.model is None:
         parser.error("Configure an installed local model")
-    generator = OllamaGenerator(settings.models)
-    references = load_synthetic_development()
-    run = run_live_extraction(references, generator, settings.models.model)
-    predictions, elapsed, digest, unverified_failures = (
-        run.predictions,
-        run.elapsed,
-        run.digest,
-        run.unverified_failures,
-    )
-    report = {
-        "report_version": "1.0",
-        "provenance": "synthetic",
-        "split": "development",
-        "human_review_status": "NOT_REVIEWED",
-        "model": settings.models.model,
-        "model_digest": digest if unverified_failures == 0 else None,
-        "validated_generation_digest": digest,
-        "unverified_revision_failures": unverified_failures,
-        "revision_scope": "All cases"
-        if unverified_failures == 0
-        else "Validated generations only; failed unverified cases remain in pipeline metrics",
-        "prompt_version": PROMPT_VERSION,
-        "max_output_tokens": 2048,
-        "max_attempts": 1,
-        "timeout_seconds_per_item": 120,
-        "platform": platform.system(),
-        "architecture": platform.machine(),
-        "python": platform.python_version(),
-        "observed_device": None,
-        "peak_memory_status": "NOT_MEASURED",
-        "metrics": score_extractions(references, predictions),
-        "latency_seconds": {
-            "min": min(elapsed),
-            "median": statistics.median(elapsed),
-            "max": max(elapsed),
-            "total": sum(elapsed),
-        },
-        "latency_scope": "Wall time including preflight/load/generation/validation; keep_alive=0",
-        "dataset_sha256": hashlib.sha256(
-            (default_dataset_dir() / "postings.json").read_bytes()
-        ).hexdigest(),
-        "implementation_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-        "limitations": [
-            "20 synthetic development templates; no human or holdout quality claim.",
-            "Salary, experience, title and location metrics are not measured here.",
-            "Prompt development used a separate tiny synthetic calibration example.",
-            "No NVIDIA or CPU-specific performance measurement.",
-        ],
-    }
+    report = build_synthetic_report(settings.models)
     arguments.output.parent.mkdir(parents=True, exist_ok=True)
     arguments.output.write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
