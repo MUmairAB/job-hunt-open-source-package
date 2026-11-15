@@ -17,6 +17,7 @@ from jobcopilot.evaluation.extraction import (
 )
 from jobcopilot.extract.extractor import PROMPT_VERSION
 from jobcopilot.extract.schema import Extraction
+from jobcopilot.extract.skills import count_skill_matches, skill_keys, strict_skill_keys
 from jobcopilot.ingest.normalize import normalize_text
 from jobcopilot.llm.ollama import OllamaGenerator
 
@@ -132,6 +133,77 @@ def describe_items(
     return rows
 
 
+def _rates(true_positive: int, false_positive: int, false_negative: int) -> dict[str, Any]:
+    predicted, expected = true_positive + false_positive, true_positive + false_negative
+    precision = true_positive / predicted if predicted else 0.0
+    recall = true_positive / expected if expected else 0.0
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    return {
+        "true_positive": true_positive,
+        "false_positive": false_positive,
+        "false_negative": false_negative,
+        "precision": precision,
+        "recall": recall,
+        "f1": f1,
+    }
+
+
+def score_skill_variants(
+    references: Sequence[ExtractionReference], predictions: dict[str, object]
+) -> dict[str, Any]:
+    """Report secondary skill scores; failed items still count as all missed.
+
+    ``alias_per_list`` keeps required and preferred lists separate but matches
+    common aliases, abbreviations and experience phrasing. The ``any_list``
+    variants ignore which list a skill was placed in.
+    """
+    totals = {name: [0, 0, 0] for name in ("alias_per_list", "strict_any_list", "alias_any_list")}
+    for reference in references:
+        prediction = predictions.get(reference.identifier)
+        required = preferred = []
+        if isinstance(prediction, Extraction):
+            required = [item.value for item in prediction.must_have_skills]
+            preferred = [item.value for item in prediction.nice_to_have_skills]
+        pairs = (
+            ("alias_per_list", reference.required, required, skill_keys),
+            ("alias_per_list", reference.preferred, preferred, skill_keys),
+            (
+                "strict_any_list",
+                reference.required + reference.preferred,
+                required + preferred,
+                strict_skill_keys,
+            ),
+            (
+                "alias_any_list",
+                reference.required + reference.preferred,
+                required + preferred,
+                skill_keys,
+            ),
+        )
+        for name, truth, actual, keys in pairs:
+            for index, count in enumerate(count_skill_matches(truth, actual, keys)):
+                totals[name][index] += count
+    return {name: _rates(*counts) for name, counts in totals.items()}
+
+
+def prediction_values(predictions: dict[str, object]) -> dict[str, Any]:
+    """Keep predicted values, without quotes, for later private rescoring."""
+    values: dict[str, Any] = {}
+    for identifier, prediction in predictions.items():
+        if not isinstance(prediction, Extraction):
+            values[identifier] = None
+            continue
+        values[identifier] = {
+            "must_have_skills": [item.value for item in prediction.must_have_skills],
+            "nice_to_have_skills": [item.value for item in prediction.nice_to_have_skills],
+            **{
+                field: (value.value if (value := getattr(prediction, field)) else "unknown")
+                for field in CATEGORICAL_FIELDS
+            },
+        }
+    return values
+
+
 def main(arguments: Sequence[str] | None = None) -> None:
     """Run one live split evaluation and write a private report."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -175,6 +247,8 @@ def main(arguments: Sequence[str] | None = None) -> None:
         "observed_device": None,
         "peak_memory_status": "NOT_MEASURED",
         "metrics": score_extractions(references, run.predictions),
+        "secondary_skill_metrics": score_skill_variants(references, run.predictions),
+        "predictions": prediction_values(run.predictions),
         "metric_definition": (
             "Skills match after Unicode, whitespace and case normalization only; failed "
             "items count as missed skills and incorrect categories."
@@ -190,6 +264,7 @@ def main(arguments: Sequence[str] | None = None) -> None:
             for name, module in (
                 ("owner_extraction.py", __file__),
                 ("extraction.py", Path(__file__).with_name("extraction.py")),
+                ("skills.py", Path(__file__).parents[1] / "extract" / "skills.py"),
             )
         },
     }

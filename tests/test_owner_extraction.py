@@ -113,3 +113,35 @@ def test_development_differences_name_missed_and_extra_values(tmp_path: Path) ->
     }
     assert row["remote_type"] == {"owner": "unknown", "model": "remote"}
     assert describe_items(references, {"a": None})[0] == {"item_id": "a", "failed": True}
+
+
+def test_secondary_scores_separate_alias_and_list_errors(tmp_path: Path) -> None:
+    from jobcopilot.evaluation.extraction import ExtractionReference
+    from jobcopilot.evaluation.owner_extraction import prediction_values, score_skill_variants
+
+    text = "Experience with Go. NLP is a plus."
+    reference = ExtractionReference("a", text, ("Go",), ("NLP",), "unknown", "unknown", "unknown")
+    failed = ExtractionReference("b", text, ("Go",), (), "unknown", "unknown", "unknown")
+    prediction = validate_extraction(
+        text,
+        {
+            "must_have_skills": [
+                {"value": "NLP", "span": {"start": 20, "end": 23, "quote": "NLP"}},
+            ],
+            "nice_to_have_skills": [
+                {
+                    "value": "Experience with Go",
+                    "span": {"start": 0, "end": 18, "quote": "Experience with Go"},
+                },
+            ],
+        },
+    )
+    scores = score_skill_variants([reference, failed], {"a": prediction, "b": None})
+    assert scores["alias_per_list"]["true_positive"] == 0
+    assert scores["strict_any_list"]["true_positive"] == 1
+    assert scores["alias_any_list"]["true_positive"] == 2
+    assert scores["alias_any_list"]["false_negative"] == 1
+    values = prediction_values({"a": prediction, "b": None})
+    assert values["b"] is None
+    assert values["a"]["must_have_skills"] == ["NLP"]
+    assert values["a"]["seniority"] == "unknown"
