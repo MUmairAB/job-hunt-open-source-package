@@ -1,0 +1,73 @@
+[
+  {
+    "name": "fraud-detection-pipeline",
+    "description": "End-to-end fraud detection example with XGBoost, MLflow tracking and Airflow retraining on synthetic data.",
+    "language": "Python",
+    "topics": [
+      "xgboost",
+      "mlflow",
+      "airflow",
+      "fraud-detection"
+    ],
+    "fork": false,
+    "archived": false,
+    "pushed_at": "2025-09-14T18:20:00Z",
+    "html_url": "https://github.example.invalid/avery-synthetic/fraud-detection-pipeline",
+    "full_name": "avery-synthetic/fraud-detection-pipeline"
+  },
+  {
+    "name": "policy-qa-rag",
+    "description": "Retrieval-augmented generation (RAG) service with LangChain and FastAPI that cites its sources.",
+    "language": "Python",
+    "topics": [
+      "rag",
+      "langchain",
+      "llm",
+      "fastapi"
+    ],
+    "fork": false,
+    "archived": false,
+    "pushed_at": "2025-11-02T09:05:00Z",
+    "html_url": "https://github.example.invalid/avery-synthetic/policy-qa-rag",
+    "full_name": "avery-synthetic/policy-qa-rag"
+  },
+  {
+    "name": "clinical-text-classifier",
+    "description": "Fine-tunes transformer models with PyTorch and Hugging Face for text classification on a public dataset.",
+    "language": "Python",
+    "topics": [
+      "nlp",
+      "pytorch",
+      "huggingface"
+    ],
+    "fork": false,
+    "archived": true,
+    "pushed_at": "2022-08-30T12:00:00Z",
+    "html_url": "https://github.example.invalid/avery-synthetic/clinical-text-classifier",
+    "full_name": "avery-synthetic/clinical-text-classifier"
+  },
+  {
+    "name": "dotfiles",
+    "description": null,
+    "language": "Shell",
+    "topics": [],
+    "fork": false,
+    "archived": false,
+    "pushed_at": "2025-01-05T08:00:00Z",
+    "html_url": "https://github.example.invalid/avery-synthetic/dotfiles",
+    "full_name": "avery-synthetic/dotfiles"
+  },
+  {
+    "name": "awesome-mlops",
+    "description": "A curated list of MLOps tools.",
+    "language": null,
+    "topics": [
+      "mlops"
+    ],
+    "fork": true,
+    "archived": false,
+    "pushed_at": "2024-03-01T08:00:00Z",
+    "html_url": "https://github.example.invalid/avery-synthetic/awesome-mlops",
+    "full_name": "avery-synthetic/awesome-mlops"
+  }
+]

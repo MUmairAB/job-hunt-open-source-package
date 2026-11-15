@@ -1,0 +1,290 @@
+{
+  "version": 1,
+  "provenance": "synthetic",
+  "construction": "Fixed from the synthetic persona files before the importers existed. Text items are matched exactly; GitHub items by repository full name. Skills use canonical names from the shipped skill list.",
+  "items": [
+    {
+      "source": "cv",
+      "text": "Built a card-fraud detection model with XGBoost and PyTorch that reduced false positives by 18% on a held-out month.",
+      "skills": [
+        "PyTorch",
+        "XGBoost"
+      ]
+    },
+    {
+      "source": "cv",
+      "text": "Served credit-risk models through a FastAPI service packaged with Docker and deployed on AWS.",
+      "skills": [
+        "AWS",
+        "Docker",
+        "FastAPI"
+      ]
+    },
+    {
+      "source": "cv",
+      "text": "Tracked experiments and model versions in MLflow and scheduled weekly retraining in Airflow.",
+      "skills": [
+        "Airflow",
+        "MLflow"
+      ]
+    },
+    {
+      "source": "cv",
+      "text": "Wrote SQL feature pipelines over card transactions and documented them for the analytics team.",
+      "skills": [
+        "SQL"
+      ]
+    },
+    {
+      "source": "cv",
+      "text": "Fine-tuned transformer models with Hugging Face for clinical-note classification, a natural language processing task.",
+      "skills": [
+        "Hugging Face",
+        "Natural language processing"
+      ]
+    },
+    {
+      "source": "cv",
+      "text": "Co-authored a workshop paper on label-efficient text classification.",
+      "skills": []
+    },
+    {
+      "source": "cv",
+      "text": "Built a retrieval-augmented generation (RAG) app with LangChain that answers questions over public policy documents.",
+      "skills": [
+        "LangChain",
+        "Retrieval-augmented generation"
+      ]
+    },
+    {
+      "source": "cv",
+      "text": "MSc in Computer Science, machine learning stream, Lakeshore University (fictional), 2022.",
+      "skills": [
+        "Machine learning"
+      ]
+    },
+    {
+      "source": "cv",
+      "text": "BSc in Computer Science, Lakeshore University (fictional), 2020.",
+      "skills": []
+    },
+    {
+      "source": "cv",
+      "text": "Strong: Python, SQL, PyTorch, scikit-learn, XGBoost, pandas, NLP, large language models, RAG, Docker, FastAPI, MLflow.",
+      "skills": [
+        "Docker",
+        "FastAPI",
+        "Large language models",
+        "MLflow",
+        "Natural language processing",
+        "PyTorch",
+        "Python",
+        "Retrieval-augmented generation",
+        "SQL",
+        "XGBoost",
+        "pandas",
+        "scikit-learn"
+      ]
+    },
+    {
+      "source": "cv",
+      "text": "Working knowledge: AWS, SageMaker, Airflow, Spark, Git, CI/CD.",
+      "skills": [
+        "AWS",
+        "Airflow",
+        "CI/CD",
+        "Git",
+        "SageMaker",
+        "Spark"
+      ]
+    },
+    {
+      "source": "linkedin",
+      "text": "Fictional ML engineer who builds fraud and credit-risk models and LLM applications. Exists only for demonstrations.",
+      "skills": [
+        "Large language models",
+        "Machine learning"
+      ]
+    },
+    {
+      "source": "linkedin",
+      "text": "Machine Learning Engineer at Maple Ledger Analytics (fictional): Builds fraud and credit-risk models with XGBoost and PyTorch and serves them with FastAPI on AWS.",
+      "skills": [
+        "AWS",
+        "FastAPI",
+        "Machine learning",
+        "PyTorch",
+        "XGBoost"
+      ]
+    },
+    {
+      "source": "linkedin",
+      "text": "Graduate Research Assistant at Lakeshore University (fictional): Natural language processing research with transformer models and Hugging Face.",
+      "skills": [
+        "Hugging Face",
+        "Natural language processing"
+      ]
+    },
+    {
+      "source": "linkedin",
+      "text": "Lists Python as a skill on LinkedIn.",
+      "skills": [
+        "Python"
+      ]
+    },
+    {
+      "source": "linkedin",
+      "text": "Lists SQL as a skill on LinkedIn.",
+      "skills": [
+        "SQL"
+      ]
+    },
+    {
+      "source": "linkedin",
+      "text": "Lists PyTorch as a skill on LinkedIn.",
+      "skills": [
+        "PyTorch"
+      ]
+    },
+    {
+      "source": "linkedin",
+      "text": "Lists Machine Learning as a skill on LinkedIn.",
+      "skills": [
+        "Machine learning"
+      ]
+    },
+    {
+      "source": "linkedin",
+      "text": "Lists Natural Language Processing (NLP) as a skill on LinkedIn.",
+      "skills": [
+        "Natural language processing"
+      ]
+    },
+    {
+      "source": "linkedin",
+      "text": "Lists Docker as a skill on LinkedIn.",
+      "skills": [
+        "Docker"
+      ]
+    },
+    {
+      "source": "linkedin",
+      "text": "Lists Amazon Web Services (AWS) as a skill on LinkedIn.",
+      "skills": [
+        "AWS"
+      ]
+    },
+    {
+      "source": "linkedin",
+      "text": "Lists MLflow as a skill on LinkedIn.",
+      "skills": [
+        "MLflow"
+      ]
+    },
+    {
+      "source": "linkedin",
+      "text": "Lists FastAPI as a skill on LinkedIn.",
+      "skills": [
+        "FastAPI"
+      ]
+    },
+    {
+      "source": "linkedin",
+      "text": "Lists Apache Airflow as a skill on LinkedIn.",
+      "skills": [
+        "Airflow"
+      ]
+    },
+    {
+      "source": "linkedin",
+      "text": "Master of Science in Computer Science, Lakeshore University (fictional), 2020 to 2022. Machine learning stream.",
+      "skills": [
+        "Machine learning"
+      ]
+    },
+    {
+      "source": "linkedin",
+      "text": "Bachelor of Science in Computer Science, Lakeshore University (fictional), 2016 to 2020.",
+      "skills": []
+    },
+    {
+      "source": "portfolio",
+      "text": "Fictional machine learning engineer in Toronto. This page exists only for demonstrations.",
+      "skills": [
+        "Machine learning"
+      ]
+    },
+    {
+      "source": "portfolio",
+      "text": "A retrieval-augmented generation (RAG) service built with LangChain and FastAPI, packaged with Docker, that cites the policy passages behind each answer.",
+      "skills": [
+        "Docker",
+        "FastAPI",
+        "LangChain",
+        "Retrieval-augmented generation"
+      ]
+    },
+    {
+      "source": "portfolio",
+      "text": "An end-to-end example pipeline that trains XGBoost models on synthetic transactions, logs runs to MLflow and retrains on a schedule with Airflow.",
+      "skills": [
+        "Airflow",
+        "MLflow",
+        "XGBoost"
+      ]
+    },
+    {
+      "source": "note",
+      "text": "Led the offline evaluation for the 2024 fraud model release, comparing XGBoost against the previous logistic regression baseline on three held-out months.",
+      "skills": [
+        "XGBoost"
+      ]
+    },
+    {
+      "source": "note",
+      "text": "Added data-drift checks to the Airflow retraining job so a failed check blocks promotion of a new model.",
+      "skills": [
+        "Airflow"
+      ]
+    },
+    {
+      "source": "note",
+      "text": "Mentored two co-op students on writing tested pandas data pipelines and reviewing each other's pull requests in Git.",
+      "skills": [
+        "Git",
+        "pandas"
+      ]
+    },
+    {
+      "source": "github",
+      "repository": "avery-synthetic/fraud-detection-pipeline",
+      "skills": [
+        "Airflow",
+        "MLflow",
+        "Python",
+        "XGBoost"
+      ]
+    },
+    {
+      "source": "github",
+      "repository": "avery-synthetic/policy-qa-rag",
+      "skills": [
+        "Docker",
+        "FastAPI",
+        "LangChain",
+        "Python",
+        "Retrieval-augmented generation"
+      ]
+    },
+    {
+      "source": "github",
+      "repository": "avery-synthetic/clinical-text-classifier",
+      "skills": [
+        "Hugging Face",
+        "Natural language processing",
+        "PyTorch",
+        "Python"
+      ]
+    }
+  ]
+}

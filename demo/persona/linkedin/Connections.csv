@@ -1,0 +1,54 @@
+Notes:
+"Synthetic connection export for demonstrations. Every person and profile link is fictional."
+
+First Name,Last Name,URL,Email Address,Company,Position,Connected On
+Jordan,Martin,https://linkedin.example.invalid/in/synthetic-01,,Cohere,Applied Scientist,02 Feb 2023
+Taylor,Chen,https://linkedin.example.invalid/in/synthetic-02,,Cohere Inc.,Product Manager,03 Mar 2024
+Morgan,Wong,https://linkedin.example.invalid/in/synthetic-03,,1password,Senior Data Scientist,04 Apr 2025
+Casey,Nguyen,https://linkedin.example.invalid/in/synthetic-04,,Wealthsimple Inc,Data Analyst,05 May 2022
+Riley,Singh,https://linkedin.example.invalid/in/synthetic-05,,GitLab Inc.,Software Engineer,06 Jun 2023
+Jamie,Gagnon,https://linkedin.example.invalid/in/synthetic-06,,"Datadog, Inc.","Engineering Manager, ML Platform",07 Jul 2024
+Quinn,Patel,https://linkedin.example.invalid/in/synthetic-07,,Twilio,Staff Software Engineer,08 Aug 2025
+Rowan,Roy,https://linkedin.example.invalid/in/synthetic-08,,AutoTrader,Talent Acquisition Partner,09 Sep 2022
+Sasha,Tremblay,https://linkedin.example.invalid/in/synthetic-09,,PointClickCare Technologies,Technical Recruiter,10 Oct 2023
+Alex,Lee,https://linkedin.example.invalid/in/synthetic-10,,Geotab Inc.,Machine Learning Engineer,11 Nov 2024
+Jordan,Martin,https://linkedin.example.invalid/in/synthetic-11,,Hootsuite Media Inc.,Applied Scientist,12 Dec 2025
+Taylor,Chen,https://linkedin.example.invalid/in/synthetic-12,,KOHO Financial,Product Manager,13 Jan 2022
+Morgan,Wong,https://linkedin.example.invalid/in/synthetic-13,,Tenstorrent Inc,Senior Data Scientist,14 Feb 2023
+Casey,Nguyen,https://linkedin.example.invalid/in/synthetic-14,,Cerebras,Data Analyst,15 Mar 2024
+Riley,Singh,https://linkedin.example.invalid/in/synthetic-15,,Greenhouse,Software Engineer,16 Apr 2025
+Jamie,Gagnon,https://linkedin.example.invalid/in/synthetic-16,,Long View,"Engineering Manager, ML Platform",17 May 2022
+Quinn,Patel,https://linkedin.example.invalid/in/synthetic-17,,Visier Inc.,Staff Software Engineer,18 Jun 2023
+Rowan,Roy,https://linkedin.example.invalid/in/synthetic-18,,Vanta,Talent Acquisition Partner,19 Jul 2024
+Sasha,Tremblay,https://linkedin.example.invalid/in/synthetic-19,,Robinhood Markets,Technical Recruiter,20 Aug 2025
+Alex,Lee,https://linkedin.example.invalid/in/synthetic-20,,Sentry (Functional Software),Machine Learning Engineer,21 Sep 2022
+Jordan,Martin,https://linkedin.example.invalid/in/synthetic-21,,Jobber,Applied Scientist,22 Oct 2023
+Taylor,Chen,https://linkedin.example.invalid/in/synthetic-22,,Fullscript,Product Manager,23 Nov 2024
+Morgan,Wong,https://linkedin.example.invalid/in/synthetic-23,,League Inc.,Senior Data Scientist,24 Dec 2025
+Casey,Nguyen,https://linkedin.example.invalid/in/synthetic-24,,Wave Financial,Data Analyst,25 Jan 2022
+Riley,Singh,https://linkedin.example.invalid/in/synthetic-25,,Tubi TV,Software Engineer,26 Feb 2023
+Jamie,Gagnon,https://linkedin.example.invalid/in/synthetic-26,,Zapier,"Engineering Manager, ML Platform",27 Mar 2024
+Quinn,Patel,https://linkedin.example.invalid/in/synthetic-27,,Achievers,Staff Software Engineer,01 Apr 2025
+Rowan,Roy,https://linkedin.example.invalid/in/synthetic-28,,Clutch Technologies,Talent Acquisition Partner,02 May 2022
+Sasha,Tremblay,https://linkedin.example.invalid/in/synthetic-29,,Mejuri,Technical Recruiter,03 Jun 2023
+Alex,Lee,https://linkedin.example.invalid/in/synthetic-30,,Ramp,Machine Learning Engineer,04 Jul 2024
+Jordan,Martin,https://linkedin.example.invalid/in/synthetic-31,,Render,Applied Scientist,05 Aug 2025
+Taylor,Chen,https://linkedin.example.invalid/in/synthetic-32,,Gatik AI,Product Manager,06 Sep 2022
+Morgan,Wong,https://linkedin.example.invalid/in/synthetic-33,,Caylent,Senior Data Scientist,07 Oct 2023
+Casey,Nguyen,https://linkedin.example.invalid/in/synthetic-34,,Tailscale,Data Analyst,08 Nov 2024
+Riley,Singh,https://linkedin.example.invalid/in/synthetic-35,,Datadog,Software Engineer,09 Dec 2025
+Jamie,Gagnon,https://linkedin.example.invalid/in/synthetic-36,,Shopify,"Engineering Manager, ML Platform",10 Jan 2022
+Quinn,Patel,https://linkedin.example.invalid/in/synthetic-37,,RBC,Staff Software Engineer,11 Feb 2023
+Rowan,Roy,https://linkedin.example.invalid/in/synthetic-38,,TD Bank Group,Talent Acquisition Partner,12 Mar 2024
+Sasha,Tremblay,https://linkedin.example.invalid/in/synthetic-39,,University of Toronto,Technical Recruiter,13 Apr 2025
+Alex,Lee,https://linkedin.example.invalid/in/synthetic-40,,Self-employed,Machine Learning Engineer,14 May 2022
+Jordan,Martin,https://linkedin.example.invalid/in/synthetic-41,,,Applied Scientist,15 Jun 2023
+Taylor,Chen,https://linkedin.example.invalid/in/synthetic-42,,Jane Street,Product Manager,16 Jul 2024
+Morgan,Wong,https://linkedin.example.invalid/in/synthetic-43,,Ada Health,Senior Data Scientist,17 Aug 2025
+Casey,Nguyen,https://linkedin.example.invalid/in/synthetic-44,,Linear Technology,Data Analyst,18 Sep 2022
+Riley,Singh,https://linkedin.example.invalid/in/synthetic-45,,Wave Optics,Software Engineer,19 Oct 2023
+Jamie,Gagnon,https://linkedin.example.invalid/in/synthetic-46,,Newton School,"Engineering Manager, ML Platform",20 Nov 2024
+Quinn,Patel,https://linkedin.example.invalid/in/synthetic-47,,Alan Turing Institute,Staff Software Engineer,21 Dec 2025
+Rowan,Roy,https://linkedin.example.invalid/in/synthetic-48,,Apple,Talent Acquisition Partner,22 Jan 2022
+Sasha,Tremblay,https://linkedin.example.invalid/in/synthetic-49,,Scotiabank,Technical Recruiter,23 Feb 2023
+Alex,Lee,https://linkedin.example.invalid/in/synthetic-50,,Vector Institute,Machine Learning Engineer,24 Mar 2024

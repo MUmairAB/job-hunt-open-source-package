@@ -1,0 +1,307 @@
+{
+  "version": 1,
+  "provenance": "synthetic",
+  "construction": "Expected employers were assigned when the fictional connections were written; employer names come from the stored job directory.",
+  "items": [
+    {
+      "row": 1,
+      "company_raw": "Cohere",
+      "expected_company": "Cohere",
+      "case": "exact"
+    },
+    {
+      "row": 2,
+      "company_raw": "Cohere Inc.",
+      "expected_company": "Cohere",
+      "case": "legal_suffix"
+    },
+    {
+      "row": 3,
+      "company_raw": "1password",
+      "expected_company": "1Password",
+      "case": "case"
+    },
+    {
+      "row": 4,
+      "company_raw": "Wealthsimple Inc",
+      "expected_company": "Wealthsimple",
+      "case": "legal_suffix"
+    },
+    {
+      "row": 5,
+      "company_raw": "GitLab Inc.",
+      "expected_company": "GitLab",
+      "case": "legal_suffix"
+    },
+    {
+      "row": 6,
+      "company_raw": "Datadog, Inc.",
+      "expected_company": "Datadog",
+      "case": "legal_suffix"
+    },
+    {
+      "row": 7,
+      "company_raw": "Twilio",
+      "expected_company": "Twilio",
+      "case": "exact"
+    },
+    {
+      "row": 8,
+      "company_raw": "AutoTrader",
+      "expected_company": "AutoTrader.ca",
+      "case": "domain_dropped"
+    },
+    {
+      "row": 9,
+      "company_raw": "PointClickCare Technologies",
+      "expected_company": "PointClickCare",
+      "case": "descriptor"
+    },
+    {
+      "row": 10,
+      "company_raw": "Geotab Inc.",
+      "expected_company": "Geotab",
+      "case": "legal_suffix"
+    },
+    {
+      "row": 11,
+      "company_raw": "Hootsuite Media Inc.",
+      "expected_company": "Hootsuite",
+      "case": "descriptor"
+    },
+    {
+      "row": 12,
+      "company_raw": "KOHO Financial",
+      "expected_company": "KOHO",
+      "case": "descriptor"
+    },
+    {
+      "row": 13,
+      "company_raw": "Tenstorrent Inc",
+      "expected_company": "Tenstorrent",
+      "case": "legal_suffix"
+    },
+    {
+      "row": 14,
+      "company_raw": "Cerebras",
+      "expected_company": "Cerebras Systems",
+      "case": "shortened"
+    },
+    {
+      "row": 15,
+      "company_raw": "Greenhouse",
+      "expected_company": "Greenhouse Software",
+      "case": "shortened"
+    },
+    {
+      "row": 16,
+      "company_raw": "Long View",
+      "expected_company": "Long View Systems",
+      "case": "shortened"
+    },
+    {
+      "row": 17,
+      "company_raw": "Visier Inc.",
+      "expected_company": "Visier",
+      "case": "legal_suffix"
+    },
+    {
+      "row": 18,
+      "company_raw": "Vanta",
+      "expected_company": "Vanta",
+      "case": "exact"
+    },
+    {
+      "row": 19,
+      "company_raw": "Robinhood Markets",
+      "expected_company": "Robinhood",
+      "case": "descriptor"
+    },
+    {
+      "row": 20,
+      "company_raw": "Sentry (Functional Software)",
+      "expected_company": "Sentry",
+      "case": "parenthetical"
+    },
+    {
+      "row": 21,
+      "company_raw": "Jobber",
+      "expected_company": "Jobber",
+      "case": "exact"
+    },
+    {
+      "row": 22,
+      "company_raw": "Fullscript",
+      "expected_company": "Fullscript",
+      "case": "exact"
+    },
+    {
+      "row": 23,
+      "company_raw": "League Inc.",
+      "expected_company": "League",
+      "case": "legal_suffix"
+    },
+    {
+      "row": 24,
+      "company_raw": "Wave Financial",
+      "expected_company": "Wave",
+      "case": "descriptor"
+    },
+    {
+      "row": 25,
+      "company_raw": "Tubi TV",
+      "expected_company": "Tubi",
+      "case": "descriptor"
+    },
+    {
+      "row": 26,
+      "company_raw": "Zapier",
+      "expected_company": "Zapier",
+      "case": "exact"
+    },
+    {
+      "row": 27,
+      "company_raw": "Achievers",
+      "expected_company": "Achievers",
+      "case": "exact"
+    },
+    {
+      "row": 28,
+      "company_raw": "Clutch Technologies",
+      "expected_company": "Clutch",
+      "case": "descriptor"
+    },
+    {
+      "row": 29,
+      "company_raw": "Mejuri",
+      "expected_company": "Mejuri",
+      "case": "exact"
+    },
+    {
+      "row": 30,
+      "company_raw": "Ramp",
+      "expected_company": "Ramp",
+      "case": "exact"
+    },
+    {
+      "row": 31,
+      "company_raw": "Render",
+      "expected_company": "Render",
+      "case": "exact"
+    },
+    {
+      "row": 32,
+      "company_raw": "Gatik AI",
+      "expected_company": "Gatik",
+      "case": "descriptor"
+    },
+    {
+      "row": 33,
+      "company_raw": "Caylent",
+      "expected_company": "Caylent",
+      "case": "exact"
+    },
+    {
+      "row": 34,
+      "company_raw": "Tailscale",
+      "expected_company": "Tailscale",
+      "case": "exact"
+    },
+    {
+      "row": 35,
+      "company_raw": "Datadog",
+      "expected_company": "Datadog",
+      "case": "exact"
+    },
+    {
+      "row": 36,
+      "company_raw": "Shopify",
+      "expected_company": null,
+      "case": "not_in_directory"
+    },
+    {
+      "row": 37,
+      "company_raw": "RBC",
+      "expected_company": null,
+      "case": "not_in_directory"
+    },
+    {
+      "row": 38,
+      "company_raw": "TD Bank Group",
+      "expected_company": null,
+      "case": "not_in_directory"
+    },
+    {
+      "row": 39,
+      "company_raw": "University of Toronto",
+      "expected_company": null,
+      "case": "not_in_directory"
+    },
+    {
+      "row": 40,
+      "company_raw": "Self-employed",
+      "expected_company": null,
+      "case": "not_in_directory"
+    },
+    {
+      "row": 41,
+      "company_raw": "",
+      "expected_company": null,
+      "case": "blank"
+    },
+    {
+      "row": 42,
+      "company_raw": "Jane Street",
+      "expected_company": null,
+      "case": "hard_negative"
+    },
+    {
+      "row": 43,
+      "company_raw": "Ada Health",
+      "expected_company": null,
+      "case": "hard_negative"
+    },
+    {
+      "row": 44,
+      "company_raw": "Linear Technology",
+      "expected_company": null,
+      "case": "hard_negative"
+    },
+    {
+      "row": 45,
+      "company_raw": "Wave Optics",
+      "expected_company": null,
+      "case": "hard_negative"
+    },
+    {
+      "row": 46,
+      "company_raw": "Newton School",
+      "expected_company": null,
+      "case": "hard_negative"
+    },
+    {
+      "row": 47,
+      "company_raw": "Alan Turing Institute",
+      "expected_company": null,
+      "case": "hard_negative"
+    },
+    {
+      "row": 48,
+      "company_raw": "Apple",
+      "expected_company": null,
+      "case": "not_in_directory"
+    },
+    {
+      "row": 49,
+      "company_raw": "Scotiabank",
+      "expected_company": null,
+      "case": "not_in_directory"
+    },
+    {
+      "row": 50,
+      "company_raw": "Vector Institute",
+      "expected_company": null,
+      "case": "not_in_directory"
+    }
+  ]
+}
