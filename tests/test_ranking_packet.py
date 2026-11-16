@@ -145,6 +145,30 @@ def test_complete_labels_import_with_reviewer_provenance(
     assert packet["items"][0]["label"] is None
 
 
+def test_machine_labels_keep_human_review_absent(
+    storage: tuple[Path, sqlite3.Connection], tmp_path: Path
+) -> None:
+    packet = build_packet(select_ranking_jobs(storage[1], 20), brief(tmp_path))
+    rows = labelled_rows(packet)
+    for row in rows:
+        row["packet_id"] = packet["packet_id"]
+    labelled = import_labels(
+        packet, rows, "local-reference-model", "2026-11-15", "machine_proposed"
+    )
+    assert labelled["status"] == "LABELLED_MACHINE_PROPOSED"
+    assert labelled["review_status"] == "NOT_REVIEWED"
+    assert labelled["annotation_provenance"] == "machine_proposed_for_fictional_persona"
+    assert labelled["reviewer_id"] is None and labelled["reviewed_at"] is None
+    assert labelled["annotator_id"] == "local-reference-model"
+    assert labelled["annotated_at"] == "2026-11-15"
+    assert all(item["label"] in {"interested", "not"} for item in labelled["items"])
+    rows[0]["packet_id"] = "another-packet"
+    with pytest.raises(RankingPacketError, match="different packet"):
+        import_labels(packet, rows, "local-reference-model", "2026-11-15", "machine_proposed")
+    with pytest.raises(RankingPacketError, match="provenance"):
+        import_labels(packet, labelled_rows(packet), "owner", "2026-11-15", "unknown")
+
+
 @pytest.mark.parametrize("problem", ["unknown", "duplicate", "job", "label", "missing", "reviewer"])
 def test_invalid_label_files_are_refused(
     storage: tuple[Path, sqlite3.Connection], tmp_path: Path, problem: str
@@ -168,8 +192,9 @@ def test_invalid_label_files_are_refused(
         import_labels(packet, rows, reviewer, "2026-11-15")
 
 
+@pytest.mark.parametrize("provenance", ["human_reviewed", "machine_proposed"])
 def test_command_exports_once_and_imports_a_csv(
-    storage: tuple[Path, sqlite3.Connection], tmp_path: Path
+    storage: tuple[Path, sqlite3.Connection], tmp_path: Path, provenance: str
 ) -> None:
     database, _ = storage
     out = tmp_path / "packet"
@@ -216,12 +241,15 @@ def test_command_exports_once_and_imports_a_csv(
             str(labels),
             "--reviewer-id",
             "owner",
+            "--annotation-provenance",
+            provenance,
             "--out",
             str(out / "labelled.json"),
         ]
     )
     labelled = json.loads((out / "labelled.json").read_text(encoding="utf-8"))
-    assert labelled["review_status"] == "HUMAN_REVIEWED"
+    expected_status = "HUMAN_REVIEWED" if provenance == "human_reviewed" else "NOT_REVIEWED"
+    assert labelled["review_status"] == expected_status
     with pytest.raises(FileExistsError):
         main(
             [

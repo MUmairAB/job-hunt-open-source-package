@@ -1,4 +1,4 @@
-"""Prepare blind persona ranking packets and import the owner's labels."""
+"""Prepare blind persona ranking packets and import labels with explicit provenance."""
 
 import argparse
 import csv
@@ -165,14 +165,22 @@ def render_labelling_page(packet: dict[str, Any]) -> str:
 
 
 def import_labels(
-    packet: dict[str, Any], rows: Sequence[dict[str, str]], reviewer_id: str, reviewed_at: str
+    packet: dict[str, Any],
+    rows: Sequence[dict[str, str]],
+    reviewer_id: str,
+    reviewed_at: str,
+    annotation_provenance: str = "human_reviewed",
 ) -> dict[str, Any]:
     """Validate a complete label file against the packet and return a labelled copy."""
+    if annotation_provenance not in {"human_reviewed", "machine_proposed"}:
+        raise RankingPacketError("Choose human_reviewed or machine_proposed label provenance")
     if not reviewer_id.strip():
         raise RankingPacketError("Provide a pseudonymous reviewer ID")
     items = {item["item_id"]: item for item in packet["items"]}
     seen: dict[str, tuple[str, str]] = {}
     for row in rows:
+        if row.get("packet_id") and row["packet_id"].strip() != packet["packet_id"]:
+            raise RankingPacketError("Label file names a different packet")
         item_id = (row.get("item_id") or "").strip()
         label = (row.get("label") or "").strip()
         if item_id not in items:
@@ -191,13 +199,24 @@ def import_labels(
     for item in labelled["items"]:
         item["label"], reason = seen[item["item_id"]]
         item["reason"] = reason or None
-    labelled.update(
-        status="OWNER_LABELLED_SPLIT_NOT_REVIEWED",
-        review_status="HUMAN_REVIEWED",
-        annotation_provenance="human_reviewed_for_fictional_persona",
-        reviewer_id=reviewer_id.strip(),
-        reviewed_at=reviewed_at,
-    )
+    if annotation_provenance == "human_reviewed":
+        labelled.update(
+            status="OWNER_LABELLED_SPLIT_NOT_REVIEWED",
+            review_status="HUMAN_REVIEWED",
+            annotation_provenance="human_reviewed_for_fictional_persona",
+            reviewer_id=reviewer_id.strip(),
+            reviewed_at=reviewed_at,
+        )
+    else:
+        labelled.update(
+            status="LABELLED_MACHINE_PROPOSED",
+            review_status="NOT_REVIEWED",
+            annotation_provenance="machine_proposed_for_fictional_persona",
+            annotator_id=reviewer_id.strip(),
+            annotated_at=reviewed_at,
+            reviewer_id=None,
+            reviewed_at=None,
+        )
     return labelled
 
 
@@ -221,6 +240,11 @@ def main(arguments: Sequence[str] | None = None) -> None:
     imported.add_argument("--packet", type=Path, required=True)
     imported.add_argument("--labels", type=Path, required=True)
     imported.add_argument("--reviewer-id", required=True)
+    imported.add_argument(
+        "--annotation-provenance",
+        choices=("human_reviewed", "machine_proposed"),
+        default="human_reviewed",
+    )
     imported.add_argument("--out", type=Path, required=True)
     options = parser.parse_args(arguments)
     if options.command == "export":
@@ -237,7 +261,11 @@ def main(arguments: Sequence[str] | None = None) -> None:
     with options.labels.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
     labelled = import_labels(
-        packet, rows, options.reviewer_id, datetime.now(UTC).date().isoformat()
+        packet,
+        rows,
+        options.reviewer_id,
+        datetime.now(UTC).date().isoformat(),
+        options.annotation_provenance,
     )
     _write_new(options.out, json.dumps(labelled, ensure_ascii=False, indent=2) + "\n")
     counts = {label: sum(item["label"] == label for item in labelled["items"]) for label in LABELS}
