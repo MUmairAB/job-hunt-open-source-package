@@ -154,6 +154,7 @@ class LoopbackJSONClient:
                 ("GET", "/api/tags"),
                 ("POST", "/api/show"),
                 ("POST", "/api/generate"),
+                ("POST", "/api/embed"),
             }
             or isinstance(timeout_seconds, bool)
             or not math.isfinite(timeout_seconds)
