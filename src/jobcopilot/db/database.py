@@ -66,6 +66,7 @@ def migrate_database(connection: sqlite3.Connection) -> int:
     migrations = _load_migrations()
     try:
         connection.execute("BEGIN IMMEDIATE")
+        connection.execute("PRAGMA defer_foreign_keys = ON")
         current_version = get_database_version(connection)
         if current_version > len(migrations):
             raise ValueError("Database schema is newer than the available migrations")
@@ -73,6 +74,12 @@ def migrate_database(connection: sqlite3.Connection) -> int:
             if version > current_version:
                 _execute_migration(connection, script)
                 connection.execute(f"PRAGMA user_version = {version}")
+        if connection.execute("PRAGMA foreign_key_check").fetchone() is not None:
+            raise sqlite3.IntegrityError("Migration left invalid foreign key references")
+        # Rebuilding a parent table can leave deferred DROP counters after its
+        # replacement restores every reference. Validate the final database above
+        # under the same write lock before clearing those counters for commit.
+        connection.execute("PRAGMA defer_foreign_keys = OFF")
         connection.commit()
     except BaseException:
         connection.rollback()

@@ -160,3 +160,98 @@ def test_refuse_missing_migrations(
         assert get_database_version(connection) == 0
         assert connection.execute("SELECT name FROM sqlite_master").fetchall() == []
         assert not connection.in_transaction
+
+
+def _populate_version_seven(connection: sqlite3.Connection) -> None:
+    connection.execute(
+        "INSERT INTO companies(id, name, normalized_name) VALUES(1, 'Example', 'example')"
+    )
+    connection.execute(
+        "INSERT INTO jobs(id, company_id, title, url_canonical, description_text, first_seen, "
+        "last_seen) VALUES(11, 1, 'Engineer', 'https://example.test/11', 'Synthetic', 'now', 'now')"
+    )
+    connection.execute(
+        "INSERT INTO applications(id, job_id, mode, status, applied_at, channel) "
+        "VALUES(21, 11, 'manual', 'applied', 'now', 'synthetic')"
+    )
+    connection.execute(
+        'INSERT INTO emails(id, message_id, "from", subject, date, body_text) '
+        "VALUES(31, 'synthetic-31', 'example@example.test', 'Confirmation', 'now', 'Synthetic')"
+    )
+    connection.execute(
+        "INSERT INTO application_events(id, application_id, type, email_id, occurred_at) "
+        "VALUES(41, 21, 'received', 31, 'now')"
+    )
+    connection.execute(
+        "INSERT INTO submissions(id, application_id, mode, form_snapshot_path, screenshot_path, "
+        "answers_json, submitted_at) VALUES(51, 21, 'manual', 'synthetic.html', "
+        "'synthetic.png', '{}', 'now')"
+    )
+    connection.commit()
+
+
+@pytest.mark.parametrize("invalid_final_reference", [False, True])
+def test_tracker_upgrade_preserves_populated_applications_or_rolls_back(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, invalid_final_reference: bool
+) -> None:
+    """Rebuild referenced applications atomically without weakening normal writes."""
+    migration_directory = tmp_path / "migrations"
+    migration_directory.mkdir()
+    packaged = database.MIGRATIONS_DIRECTORY
+    for migration in sorted(packaged.glob("00[1-7]_*.sql")):
+        (migration_directory / migration.name).write_text(migration.read_text())
+    monkeypatch.setattr(database, "MIGRATIONS_DIRECTORY", migration_directory)
+    with closing(connect_database(tmp_path / "synthetic.sqlite3")) as connection:
+        assert migrate_database(connection) == 7
+        _populate_version_seven(connection)
+        original_schema = [
+            tuple(row)
+            for row in connection.execute(
+                "SELECT type, name, tbl_name, sql FROM sqlite_master ORDER BY type, name"
+            )
+        ]
+        original_rows = {
+            table: [tuple(row) for row in connection.execute(f"SELECT * FROM {table} ORDER BY id")]
+            for table in ("applications", "application_events", "submissions", "emails")
+        }
+        migration = (packaged / "008_application_tracker.sql").read_text()
+        if invalid_final_reference:
+            migration += "\nUPDATE submissions SET application_id = 999;"
+        (migration_directory / "008_application_tracker.sql").write_text(migration)
+        if invalid_final_reference:
+            with pytest.raises(sqlite3.IntegrityError, match="invalid foreign key"):
+                migrate_database(connection)
+            assert get_database_version(connection) == 7
+            assert [
+                tuple(row)
+                for row in connection.execute(
+                    "SELECT type, name, tbl_name, sql FROM sqlite_master ORDER BY type, name"
+                )
+            ] == original_schema
+            for table, rows in original_rows.items():
+                assert [
+                    tuple(row) for row in connection.execute(f"SELECT * FROM {table} ORDER BY id")
+                ] == rows
+        else:
+            assert migrate_database(connection) == 8
+            assert tuple(
+                connection.execute(
+                    "SELECT id, job_id, mode, status, applied_at, channel FROM applications"
+                ).fetchone()
+            ) == (21, 11, "manual", "applied", "now", "synthetic")
+            for table in ("application_events", "submissions"):
+                assert [
+                    tuple(row) for row in connection.execute(f"SELECT * FROM {table} ORDER BY id")
+                ] == original_rows[table]
+        assert not connection.in_transaction
+        assert connection.execute("PRAGMA foreign_keys").fetchone()[0] == 1
+        assert connection.execute("PRAGMA defer_foreign_keys").fetchone()[0] == 0
+        assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
+        with pytest.raises(sqlite3.IntegrityError):
+            connection.execute("UPDATE submissions SET application_id = 999")
+        connection.rollback()
+        if invalid_final_reference:
+            (migration_directory / "008_application_tracker.sql").write_text(
+                (packaged / "008_application_tracker.sql").read_text()
+            )
+            assert migrate_database(connection) == 8
