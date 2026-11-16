@@ -43,6 +43,7 @@ include = [
   "/docs/**",
   "/config/**",
   "/scripts/**",
+  "/demo/persona/**",
   "/pyproject.toml",
   "/uv.lock",
   "/README.md",

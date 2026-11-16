@@ -18,6 +18,7 @@ SOURCE_ROOTS = {
     "docs",
     "config",
     "scripts",
+    "demo",
     "pyproject.toml",
     "uv.lock",
     "README.md",
@@ -26,6 +27,29 @@ SOURCE_ROOTS = {
     ".python-version",
     ".gitignore",
     "PKG-INFO",
+}
+PERSONA_FIXTURES = {
+    "demo/persona/brief.md",
+    "demo/persona/cv.md",
+    "demo/persona/evidence-reference.json",
+    "demo/persona/referral-reference.json",
+    "demo/persona/target.toml",
+    "demo/persona/github/repos.json",
+    "demo/persona/github/readmes/clinical-text-classifier.md",
+    "demo/persona/github/readmes/fraud-detection-pipeline.md",
+    "demo/persona/github/readmes/policy-qa-rag.md",
+    "demo/persona/github/languages/clinical-text-classifier.json",
+    "demo/persona/github/languages/fraud-detection-pipeline.json",
+    "demo/persona/github/languages/policy-qa-rag.json",
+    "demo/persona/linkedin/Connections.csv",
+    "demo/persona/linkedin/Education.csv",
+    "demo/persona/linkedin/Positions.csv",
+    "demo/persona/linkedin/Profile.csv",
+    "demo/persona/linkedin/Skills.csv",
+    "demo/persona/portfolio/index.html",
+    "demo/persona/notes/fraud-model-launch.md",
+    "demo/persona/notes/mentoring.md",
+    "demo/persona/mail/persona.mbox",
 }
 SMOKE_CODE = """
 from contextlib import closing
@@ -71,6 +95,7 @@ print('Isolated wheel smoke check passed:', __version__)
 def check_source(source: Path) -> None:
     """Reject files outside the declared source release roots."""
     expected_prefix = source.name.removesuffix(".tar.gz")
+    found_persona: set[str] = set()
     with tarfile.open(source) as archive:
         for member in archive.getmembers():
             parts = PurePosixPath(member.name).parts
@@ -83,6 +108,14 @@ def check_source(source: Path) -> None:
                 or not member.isfile()
             ):
                 raise ValueError(f"Unexpected source archive member: {member.name}")
+            relative = PurePosixPath(*parts[1:]).as_posix()
+            if parts[1] == "demo":
+                if relative not in PERSONA_FIXTURES:
+                    raise ValueError(f"Unexpected demo fixture: {member.name}")
+                found_persona.add(relative)
+    missing = PERSONA_FIXTURES - found_persona
+    if missing:
+        raise ValueError(f"Missing synthetic persona fixtures: {', '.join(sorted(missing))}")
 
 
 def check_wheel(wheel: Path) -> None:
