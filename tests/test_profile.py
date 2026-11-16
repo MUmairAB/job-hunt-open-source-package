@@ -26,6 +26,7 @@ from jobcopilot.profile.evidence import (
 from jobcopilot.profile.github import (
     GitHubRepository,
     fetch_github,
+    read_github_fixtures,
     readme_summary,
     repository_drafts,
 )
@@ -578,3 +579,52 @@ def test_failed_profile_import_changes_nothing(tmp_path: Path) -> None:
     assert result.exit_code == 2
     with closing(connect_database(tmp_path / "jobcopilot.sqlite3")) as opened:
         assert opened.execute("SELECT COUNT(*) FROM evidence").fetchone()[0] == 0
+
+
+@pytest.mark.parametrize(
+    "name", ["../../outside", "/outside", "..", "safe/other", r"safe\other", "wrong"]
+)
+def test_github_fixture_names_cannot_escape_or_disagree(tmp_path: Path, name: str) -> None:
+    root = tmp_path / "fixtures"
+    root.mkdir()
+    (root / "repos.json").write_text(
+        json.dumps(
+            [
+                {
+                    "name": name,
+                    "full_name": "synthetic/safe-repo",
+                    "html_url": "https://example.invalid",
+                }
+            ]
+        )
+    )
+    with pytest.raises(EvidenceError, match="malformed"):
+        read_github_fixtures(root)
+
+
+@pytest.mark.parametrize(
+    "folder,suffix,content",
+    [("readmes", "md", "Synthetic outside text."), ("languages", "json", '{"Python": 1}')],
+)
+def test_github_fixtures_reject_symlinks_outside_root(
+    tmp_path: Path, folder: str, suffix: str, content: str
+) -> None:
+    root = tmp_path / "fixtures"
+    root.mkdir()
+    (root / folder).mkdir()
+    (root / "repos.json").write_text(
+        json.dumps(
+            [
+                {
+                    "name": "safe-repo",
+                    "full_name": "synthetic/safe-repo",
+                    "html_url": "https://example.invalid",
+                }
+            ]
+        )
+    )
+    outside = tmp_path / ("outside." + suffix)
+    outside.write_text(content)
+    (root / folder / ("safe-repo." + suffix)).symlink_to(outside)
+    with pytest.raises(EvidenceError, match="inside"):
+        read_github_fixtures(root)

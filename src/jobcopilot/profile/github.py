@@ -143,16 +143,34 @@ def read_github_fixtures(directory: Path) -> list[GitHubRepository]:
     if not isinstance(payloads, list):
         raise EvidenceError("GitHub repos.json must hold a list")
     repositories = []
+    root = directory.resolve()
     for payload in payloads:
-        name = str(payload.get("name", "")) if isinstance(payload, dict) else ""
-        readme_path = directory / "readmes" / f"{name}.md"
-        languages_path = directory / "languages" / f"{name}.json"
-        readme = readme_path.read_text(encoding="utf-8") if readme_path.is_file() else None
-        languages = (
-            json.loads(languages_path.read_text(encoding="utf-8"))
-            if languages_path.is_file()
-            else {}
-        )
+        if not isinstance(payload, dict):
+            raise EvidenceError("GitHub repository data is malformed")
+        name = payload.get("name")
+        full_name = payload.get("full_name")
+        if (
+            not isinstance(name, str)
+            or not re.fullmatch(r"[A-Za-z0-9._-]{1,100}", name)
+            or name in {".", ".."}
+            or not isinstance(full_name, str)
+            or not FULL_NAME.fullmatch(full_name)
+            or full_name.rsplit("/", 1)[1] != name
+        ):
+            raise EvidenceError("GitHub repository data is malformed")
+        try:
+            readme_path = (root / "readmes" / f"{name}.md").resolve()
+            languages_path = (root / "languages" / f"{name}.json").resolve()
+            if not readme_path.is_relative_to(root) or not languages_path.is_relative_to(root):
+                raise EvidenceError("GitHub fixture paths must stay inside the fixture directory")
+            readme = readme_path.read_text(encoding="utf-8") if readme_path.is_file() else None
+            languages = (
+                json.loads(languages_path.read_text(encoding="utf-8"))
+                if languages_path.is_file()
+                else {}
+            )
+        except (OSError, RuntimeError, UnicodeDecodeError, json.JSONDecodeError):
+            raise EvidenceError("GitHub fixture content is unreadable or malformed") from None
         repositories.append(_repository(payload, readme, languages))
     return repositories
 
