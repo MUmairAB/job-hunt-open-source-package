@@ -10,7 +10,11 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
-dependencies = ["pydantic>=2.10,<3", "typer>=0.15,<1"]
+dependencies = [
+    "networkx>=3.4,<4",
+    "pydantic>=2.10,<3",
+    "typer>=0.15,<1",
+]
 
 [project.scripts]
 jhc = "jobcopilot.cli:app"
@@ -22,6 +26,7 @@ dev = [
   "pytest>=8.3,<10",
   "pytest-socket>=0.7,<1",
   "ruff>=0.9,<1",
+  "types-networkx>=3.6,<4",
 ]
 
 [tool.hatch.build.targets.wheel]
