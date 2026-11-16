@@ -41,10 +41,15 @@ def test_offline_evaluations_score_test_pairs_only_on_request() -> None:
         "dedupe-matching-development.json",
         "persona-evidence.json",
         "referral-matching.json",
+        "tracker-rules-development.json",
     ]
     assert development["persona-evidence.json"]["status"] == "PASS"
     both = run_offline_evaluations(include_test=True)
-    assert {"dedupe-ingestion-test.json", "dedupe-matching-test.json"} <= set(both)
+    assert {
+        "dedupe-ingestion-test.json",
+        "dedupe-matching-test.json",
+        "tracker-rules-test.json",
+    } <= set(both)
 
 
 def test_summary_covers_saved_reports_by_model_and_version() -> None:

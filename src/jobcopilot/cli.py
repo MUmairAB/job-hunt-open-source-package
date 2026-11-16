@@ -6,7 +6,7 @@ import sqlite3
 from collections.abc import Callable
 from contextlib import closing
 from dataclasses import asdict
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Annotated, Any, Literal, NoReturn, cast
 
@@ -80,6 +80,11 @@ from jobcopilot.sources.transport import (
     SourceTransportError,
     TransportPolicy,
 )
+from jobcopilot.tracker.mbox import MailboxError, read_mbox
+from jobcopilot.tracker.model import rules_then_model
+from jobcopilot.tracker.rules import classify as classify_email
+from jobcopilot.tracker.store import Application, follow_ups, import_messages, list_applications
+from jobcopilot.tracker.store import Classifier as EmailClassifier
 
 app = typer.Typer(no_args_is_help=True, help="Local job-search tools.")
 ConfigOption = Annotated[Path | None, typer.Option("--config", help="Path to a local TOML config.")]
@@ -997,6 +1002,106 @@ def referrals_draft(
         typer.echo(f"Evidence {citation.evidence_id}: {', '.join(citation.skills)}")
     for warning in draft.warnings:
         typer.echo(f"Note: {warning}")
+
+
+track_app = typer.Typer(
+    help="Track applications from a local mailbox export; nothing is sent.", no_args_is_help=True
+)
+app.add_typer(track_app, name="track")
+
+
+@track_app.command("import")
+def track_import(
+    mbox: Annotated[Path, typer.Option(help="Local mbox file, such as a Google Takeout export.")],
+    use_model: Annotated[
+        bool,
+        typer.Option(
+            "--use-model", help="Ask the configured local model when rules cannot decide."
+        ),
+    ] = False,
+    config: ConfigOption = None,
+) -> None:
+    """Store job-related email and record application events; repeat imports add nothing."""
+    settings = _read_configuration(config)
+    classifier: EmailClassifier = classify_email
+    if use_model:
+        if settings.models.model is None:
+            typer.echo("Set [models] model to use a local model for undecided email.", err=True)
+            raise typer.Exit(code=2)
+        try:
+            classifier = rules_then_model(OllamaGenerator(settings.models), settings.models.model)
+        except OllamaError:
+            typer.echo("Cannot use the local model; check its settings.", err=True)
+            raise typer.Exit(code=2) from None
+    imported_at = datetime.now(UTC).isoformat(timespec="seconds")
+    try:
+        settings.database_path.parent.mkdir(parents=True, exist_ok=True)
+        with closing(connect_database(settings.database_path)) as connection:
+            migrate_database(connection)
+            summary = import_messages(connection, read_mbox(mbox), imported_at, classifier)
+            connection.commit()
+    except MailboxError as error:
+        typer.echo(f"Cannot import mail: {error}.", err=True)
+        raise typer.Exit(code=2) from None
+    except (OSError, sqlite3.Error, ValueError):
+        typer.echo(
+            "Cannot import mail; check the mbox file, the local model and storage.", err=True
+        )
+        raise typer.Exit(code=2) from None
+    typer.echo(json.dumps(asdict(summary), indent=2))
+
+
+def _read_tracker(config: Path | None) -> tuple[Settings, list[Application]]:
+    settings = _read_configuration(config)
+    try:
+        with closing(connect_database(settings.database_path, read_only=True)) as connection:
+            _require_current_schema(connection)
+            return settings, list_applications(connection)
+    except OutdatedStorageError:
+        typer.echo(OUTDATED_STORAGE_MESSAGE, err=True)
+        raise typer.Exit(code=2) from None
+    except (OSError, sqlite3.Error):
+        typer.echo("Cannot read applications; import a mailbox first.", err=True)
+        raise typer.Exit(code=2) from None
+
+
+@track_app.command("list")
+def track_list(config: ConfigOption = None) -> None:
+    """List tracked applications, most recent activity first, without modifying storage."""
+    _, applications = _read_tracker(config)
+    typer.echo(json.dumps([asdict(item) for item in applications], indent=2))
+
+
+@track_app.command("reminders")
+def track_reminders(
+    days: Annotated[
+        int | None, typer.Option(min=1, max=365, help="Days of silence; default from config.")
+    ] = None,
+    today: Annotated[
+        str | None, typer.Option(help="Date to count from, YYYY-MM-DD; default today.")
+    ] = None,
+    config: ConfigOption = None,
+) -> None:
+    """List open applications with no news for a while, to follow up yourself."""
+    settings = _read_configuration(config)
+    try:
+        moment = date.fromisoformat(today) if today else datetime.now(UTC).date()
+    except ValueError:
+        typer.echo("Give --today as YYYY-MM-DD.", err=True)
+        raise typer.Exit(code=2) from None
+    limit = days or settings.tracker.follow_up_days
+    try:
+        with closing(connect_database(settings.database_path, read_only=True)) as connection:
+            _require_current_schema(connection)
+            due = follow_ups(connection, moment, limit)
+    except OutdatedStorageError:
+        typer.echo(OUTDATED_STORAGE_MESSAGE, err=True)
+        raise typer.Exit(code=2) from None
+    except (OSError, sqlite3.Error):
+        typer.echo("Cannot read applications; import a mailbox first.", err=True)
+        raise typer.Exit(code=2) from None
+    output = [asdict(item) | {"days_silent": silent} for item, silent in due]
+    typer.echo(json.dumps({"follow_up_days": limit, "due": output}, indent=2))
 
 
 if __name__ == "__main__":

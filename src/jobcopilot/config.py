@@ -118,6 +118,10 @@ class SourceSettings(Configuration):
     close_after_missed_fetches: int = Field(default=3, ge=1, le=100)
 
 
+class TrackerSettings(Configuration):
+    follow_up_days: int = Field(default=14, ge=1, le=365)
+
+
 class VoiceSettings(Configuration):
     enabled: bool = False
     language: Literal["en"] = "en"
@@ -144,6 +148,7 @@ class Settings(Configuration):
     email: EmailSettings = Field(default_factory=EmailSettings)
     models: ModelSettings = Field(default_factory=ModelSettings)
     sources: SourceSettings = Field(default_factory=SourceSettings)
+    tracker: TrackerSettings = Field(default_factory=TrackerSettings)
     voice: VoiceSettings = Field(default_factory=VoiceSettings)
     application: ApplicationSettings = Field(default_factory=ApplicationSettings)
 

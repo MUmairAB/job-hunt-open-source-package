@@ -16,6 +16,7 @@ from jobcopilot.evaluation.matching_runner import run_matching_dedupe
 from jobcopilot.evaluation.persona_evidence import PERSONA_ROOT, run_persona_evidence
 from jobcopilot.evaluation.referrals import DIRECTORY as REFERRAL_DIRECTORY
 from jobcopilot.evaluation.referrals import run_referral_matching
+from jobcopilot.evaluation.tracker import run_tracker_evaluation
 
 SUMMARY_FILES = frozenset({"summary.json", "summary.md"})
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
@@ -58,6 +59,7 @@ def run_offline_evaluations(
     for split in splits:
         reports[f"dedupe-matching-{split}.json"] = run_matching_dedupe(split, dataset_path)
         reports[f"dedupe-ingestion-{split}.json"] = run_ingestion_dedupe(split, dataset_path)
+        reports[f"tracker-rules-{split}.json"] = run_tracker_evaluation(split)
     if (PERSONA_ROOT / "evidence-reference.json").is_file():
         # Persona fixtures exist only in a source checkout, not in the installed wheel.
         reports["persona-evidence.json"] = run_persona_evidence()
@@ -314,6 +316,28 @@ def _other_rows(name: str, report: Mapping[str, Any], source: str) -> list[Summa
     ]
 
 
+def _tracker_row(report: Mapping[str, Any], source: str) -> SummaryRow:
+    """Summarize email labels, job links and rebuilt applications for one split."""
+    rebuilt = report["applications_without_stored_jobs"]
+    return SummaryRow(
+        area="tracker",
+        evaluation="email labels and job links",
+        split=f"{report['split']} ({report['items']})",
+        method=str(report["method"]),
+        version=str(report["report_version"]),
+        result=(
+            f"accuracy {report['accuracy']:.2f} ({report['correct']}/{report['items']}); "
+            f"job links {report['linked_correctly']}; applications rebuilt "
+            f"{rebuilt['reconstructed_exactly']}/{rebuilt['gold_applications']}"
+        ),
+        status=(
+            "synthetic mailbox; machine-proposed labels, not human-reviewed"
+            + ("; used to develop the rules" if report["split"] == "development" else "")
+        ),
+        source=source,
+    )
+
+
 def _ranking_rows(report: Mapping[str, Any], source: str) -> list[SummaryRow]:
     """Summarize the matcher and both baselines on one split of the persona labels."""
     split = str(report["split"])
@@ -375,6 +399,8 @@ def summarize_reports(
                 rows.extend(_owner_rows(report, source))
             elif name.startswith("ranking-persona-"):
                 rows.extend(_ranking_rows(report, source))
+            elif name.startswith("tracker-"):
+                rows.append(_tracker_row(report, source))
             elif name.startswith("extraction-") and report.get("provenance") == "synthetic":
                 rows.extend(_synthetic_rows(report, source))
             else:

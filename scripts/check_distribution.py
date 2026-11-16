@@ -59,6 +59,8 @@ from importlib import resources
 assert resources.files('jobcopilot.evaluation').joinpath('ranking_page.html').is_file()
 from jobcopilot.graph.skills import load_relations
 assert len(load_relations()) >= 40
+from jobcopilot.evaluation.tracker import load_mailbox
+assert len(load_mailbox()['emails']) == 100
 selection = select_device(Device.CPU, BackendCapabilities('smoke', (Device.CPU,)))
 assert selection.selected == Device.CPU
 assert 'torch' not in sys.modules and 'mlx' not in sys.modules
