@@ -4,36 +4,39 @@ Each dataset email is rendered as a real message (with Message-ID,
 In-Reply-To and References headers) and read back through the mbox parser,
 so threading follows the same path as an imported mailbox. Labels and job
 keys are evaluator-only. Development emails may guide rule changes; the test
-split is scored only with a frozen classifier.
+split is scored only with a frozen classifier. Reports describe implementation
+validation, not a fresh confirmatory result after a split has been used.
+Both stored-job linking and no-job reconstruction use the runtime importer;
+identical message/context classifier requests are reused across these passes.
 """
 
+import hashlib
 import json
 import mailbox
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from contextlib import closing
+from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from email.message import EmailMessage
 from email.utils import format_datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from jobcopilot.db import connect_database, migrate_database
 from jobcopilot.evaluation.validation import default_dataset_dir
-from jobcopilot.tracker.link import JobRef, link_message
+from jobcopilot.tracker.link import JobRef
 from jobcopilot.tracker.mbox import MailMessage, parse_message
 from jobcopilot.tracker.rules import (
     LABELS,
     Classification,
     Label,
     classify,
-    context_keys,
-    is_job_related,
 )
 from jobcopilot.tracker.store import import_messages
 
 DATASET_NAME = "email-tracker.json"
-REPORT_VERSION = "1.0"
+REPORT_VERSION = "2.0"
 Classifier = Callable[[MailMessage, frozenset[str]], Classification | None]
 
 
@@ -95,6 +98,8 @@ def _raw_messages(data: Mapping[str, Any]) -> list[tuple[Mapping[str, Any], byte
         chain: list[str] = []
         parent = email.get("in_reply_to")
         while parent:
+            if parent == email["message_id"] or parent in chain:
+                raise TrackerDatasetError("Reply references must not contain cycles")
             chain.insert(0, parent)
             parent = by_id[parent].get("in_reply_to") if parent in by_id else None
         rendered.append((email, render(email, chain)))
@@ -126,74 +131,152 @@ def messages(data: Mapping[str, Any]) -> list[tuple[Mapping[str, Any], MailMessa
     return sorted(parsed, key=lambda pair: (pair[1].date, pair[1].message_id))
 
 
+@dataclass
+class _ClassifierCache:
+    classifier: Classifier
+    cache: dict[tuple[MailMessage, frozenset[str]], Classification | None] = field(
+        default_factory=dict
+    )
+    failures: set[tuple[MailMessage, frozenset[str]]] = field(default_factory=set)
+    calls: int = 0
+    hits: int = 0
+
+    def __call__(self, message: MailMessage, known: frozenset[str]) -> Classification | None:
+        # Context affects classification, so only identical requests may share a decision.
+        key = (message, known)
+        if key in self.cache:
+            self.hits += 1
+            return self.cache[key]
+        self.calls += 1
+        try:
+            decision = self.classifier(message, known)
+            if decision is not None and (
+                not isinstance(decision, Classification)
+                or decision.label not in LABELS
+                or not isinstance(decision.rule, str)
+            ):
+                raise ValueError("Invalid classifier decision")
+        except (ValueError, TypeError, OSError):
+            self.failures.add(key)
+            decision = None
+        self.cache[key] = decision
+        return decision
+
+
+@dataclass
+class _StoredRun:
+    predictions: list[tuple[Label, str, str | None]]
+    placed: dict[str, int]
+    summary: dict[str, Any]
+
+
+def _import_predictions(
+    pairs: Sequence[tuple[Mapping[str, Any], MailMessage]],
+    jobs: Sequence[JobRef],
+    classifier: _ClassifierCache,
+) -> _StoredRun:
+    """Collect actual stored labels, application membership and final job links."""
+    decisions: dict[str, str] = {}
+
+    def capture(message: MailMessage, known: frozenset[str]) -> Classification | None:
+        decision = classifier(message, known)
+        decisions[message.message_id] = (
+            "error"
+            if (message, known) in classifier.failures
+            else decision.rule
+            if decision is not None
+            else "undecided"
+        )
+        return decision
+
+    with closing(connect_database(Path(":memory:"))) as connection:
+        migrate_database(connection)
+        job_keys: dict[int, str] = {}
+        companies: dict[str, int] = {}
+        for index, job in enumerate(jobs, start=1):
+            if job.company not in companies:
+                cursor = connection.execute(
+                    "INSERT INTO companies (name, normalized_name) VALUES (?, ?)",
+                    (job.company, job.company),
+                )
+                companies[job.company] = int(cursor.lastrowid or 0)
+            connection.execute(
+                "INSERT INTO jobs (id, company_id, title, url_canonical, description_text, "
+                "first_seen, last_seen) VALUES (?, ?, ?, ?, '', 'evaluation', 'evaluation')",
+                (index, companies[job.company], job.title, f"https://evaluation.invalid/{index}"),
+            )
+            job_keys[index] = job.key
+        summary = import_messages(
+            connection, [message for _, message in pairs], "evaluation", capture
+        )
+        stored = {
+            str(row[0]): (str(row[1]), row[2], row[3])
+            for row in connection.execute(
+                "SELECT emails.message_id, emails.class, application_events.application_id, "
+                "applications.job_id FROM emails LEFT JOIN application_events "
+                "ON application_events.email_id = emails.id LEFT JOIN applications "
+                "ON applications.id = application_events.application_id"
+            )
+        }
+    predictions: list[tuple[Label, str, str | None]] = []
+    placed: dict[str, int] = {}
+    for _, message in pairs:
+        row = stored.get(message.message_id)
+        if row is None:
+            predictions.append(("other", "not job-related", None))
+            continue
+        label, application_id, job_id = row
+        if application_id is not None:
+            placed[message.message_id] = int(application_id)
+        predictions.append(
+            (cast(Label, label), decisions[message.message_id], job_keys.get(job_id))
+        )
+    return _StoredRun(predictions, placed, asdict(summary))
+
+
 def predict(
     pairs: Sequence[tuple[Mapping[str, Any], MailMessage]],
     jobs: Sequence[JobRef],
     classifier: Classifier = classify,
 ) -> list[tuple[Label, str, str | None]]:
-    """Classify and link each message; undecided messages become other.
+    """Return predictions from the runtime importer, including unresolved thread links."""
+    return _import_predictions(pairs, jobs, _ClassifierCache(classifier)).predictions
 
-    An unlinked application email inherits the job of an earlier email in
-    its thread.
-    """
-    thread_jobs: dict[str, str] = {}
-    known: set[str] = set()
-    results: list[tuple[Label, str, str | None]] = []
-    for _, message in pairs:
-        if not is_job_related(message, frozenset(known)):
-            results.append(("other", "not job-related", None))
-            continue
-        decision = classifier(message, frozenset(known))
-        if decision is None or decision.label != "other":
-            # Only application email marks its thread and employer domain as job-related.
-            known |= context_keys(message)
-        label: Label = decision.label if decision is not None else "other"
-        rule = decision.rule if decision is not None else "undecided"
-        job: str | None = None
-        if label != "other":
-            linked = link_message(message, jobs)
-            job = linked.key if linked is not None else thread_jobs.get(message.thread_key)
-            if job is not None:
-                thread_jobs.setdefault(message.thread_key, job)
-        results.append((label, rule, job))
-    return results
+
+def _reconstruction(
+    pairs: Sequence[tuple[Mapping[str, Any], MailMessage]], placed: Mapping[str, int]
+) -> dict[str, Any]:
+    gold: dict[str, set[str]] = {}
+    actual: dict[int, set[str]] = {}
+    for email, _ in pairs:
+        if email["job_key"] is not None:
+            gold.setdefault(email["job_key"], set()).add(email["message_id"])
+    for message_id, application_id in placed.items():
+        actual.setdefault(application_id, set()).add(message_id)
+    exact = sum(members in actual.values() for members in gold.values())
+    return {
+        "gold_applications": len(gold),
+        "reconstructed_exactly": exact,
+        "tracked_applications": len(actual),
+    }
 
 
 def reconstruct_applications(
     pairs: Sequence[tuple[Mapping[str, Any], MailMessage]], classifier: Classifier = classify
 ) -> dict[str, Any]:
-    """Import the messages into empty storage with no stored jobs and compare applications.
+    """Require every gold message in one application with no extra event members."""
+    stored = _import_predictions(pairs, [], _ClassifierCache(classifier))
+    return _reconstruction(pairs, stored.placed)
 
-    A gold application is reconstructed exactly when all its emails stored as
-    application email share one tracked application and nothing else does.
-    """
-    with closing(connect_database(Path(":memory:"))) as connection:
-        migrate_database(connection)
-        import_messages(connection, [message for _, message in pairs], "evaluation", classifier)
-        placed = {
-            str(row[0]): int(row[1])
-            for row in connection.execute(
-                "SELECT emails.message_id, application_events.application_id FROM emails "
-                "JOIN application_events ON application_events.email_id = emails.id"
-            )
-        }
-    gold: dict[str, set[int]] = {}
-    members: dict[int, set[str]] = {}
-    for email, _ in pairs:
-        if email["job_key"] is None or email["message_id"] not in placed:
-            continue
-        application = placed[email["message_id"]]
-        gold.setdefault(email["job_key"], set()).add(application)
-        members.setdefault(application, set()).add(email["job_key"])
-    exact = sum(
-        len(applications) == 1 and members[next(iter(applications))] == {job}
-        for job, applications in gold.items()
-    )
-    applications = {email["job_key"] for email, _ in pairs if email["job_key"] is not None}
+
+def _implementation_hashes() -> dict[str, str]:
+    source = Path(__file__).resolve()
+    paths = [source, *sorted((source.parent.parent / "tracker").glob("*.py"))]
     return {
-        "gold_applications": len(applications),
-        "reconstructed_exactly": exact,
-        "tracked_applications": len(members),
+        path.relative_to(source.parent.parent).as_posix(): hashlib.sha256(
+            path.read_bytes()
+        ).hexdigest()
+        for path in paths
     }
 
 
@@ -210,21 +293,24 @@ def run_tracker_evaluation(
     threads = {thread["thread_id"]: thread for thread in data["threads"]}
     jobs = [JobRef(job["job_key"], job["company"], job["title"]) for job in data["jobs"]]
     pairs = [pair for pair in messages(data) if threads[pair[0]["thread_id"]]["split"] == split]
-    predictions = predict(pairs, jobs, classifier)
-    confusion = {gold: dict.fromkeys(LABELS, 0) for gold in LABELS}
+    cached = _ClassifierCache(classifier)
+    stored = _import_predictions(pairs, jobs, cached)
+    predictions = stored.predictions
+    reconstructed = _import_predictions(pairs, [], cached)
+    confusion = {gold: dict.fromkeys((*LABELS, "error"), 0) for gold in LABELS}
     correct = linked = link_total = undecided = kept = applications = 0
     errors = []
     for (email, _), (label, rule, job) in zip(pairs, predictions, strict=True):
         gold = email["label"]
-        confusion[gold][label] += 1
-        correct += gold == label
+        confusion[gold]["error" if rule == "error" else label] += 1
+        correct += gold == label and rule != "error"
         undecided += rule == "undecided"
         if gold != "other":
             applications += 1
             kept += rule != "not job-related"
             link_total += 1
             linked += job == email["job_key"]
-        if gold != label or (gold != "other" and job != email["job_key"]):
+        if rule == "error" or gold != label or (gold != "other" and job != email["job_key"]):
             errors.append(
                 {
                     "message_id": email["message_id"],
@@ -248,6 +334,15 @@ def run_tracker_evaluation(
     return {
         "report_version": REPORT_VERSION,
         "evaluation": "email tracker on the synthetic persona mailbox",
+        "evaluation_scope": "implementation_validation",
+        "dataset_sha256": hashlib.sha256(
+            (dataset or default_dataset_dir() / DATASET_NAME).read_bytes()
+        ).hexdigest(),
+        "implementation_sha256": _implementation_hashes(),
+        "prediction_failures": sum(rule == "error" for _, rule, _ in predictions),
+        "runtime_import": stored.summary,
+        "classifier_calls": cached.calls,
+        "classifier_cache_hits": cached.hits,
         "provenance": "synthetic",
         "review_status": data.get("review_status"),
         "split": split,
@@ -259,7 +354,7 @@ def run_tracker_evaluation(
         "prefilter_kept_application_email": f"{kept}/{applications}",
         "link_accuracy": round(linked / link_total, 4) if link_total else 0.0,
         "linked_correctly": f"{linked}/{link_total}",
-        "applications_without_stored_jobs": reconstruct_applications(pairs, classifier),
+        "applications_without_stored_jobs": _reconstruction(pairs, reconstructed.placed),
         "per_label": per_label,
         "confusion": confusion,
         "label_counts": dict(Counter(email["label"] for email, _ in pairs)),
