@@ -107,5 +107,16 @@
   "report_version": "1.0",
   "review_status": "NOT_REVIEWED",
   "split": "test",
-  "undecided_counted_as_other": 0
+  "undecided_counted_as_other": 0,
+  "implementation_sha256": {
+    "src/jobcopilot/tracker/mbox.py": "f67cef14c0d3553feda1d4bdb7c0b04732a19866e2c37b64dd9cf37d90ddfb22",
+    "src/jobcopilot/tracker/rules.py": "15d93a9f56c1e698e37b7ccf038c5d4d80a8c6a9f400f61a2eb40007f1004879",
+    "src/jobcopilot/tracker/link.py": "d54e010a81c386dfcc76e48c831a86247c707e579c6b54c47ec3fddd63a3c51d",
+    "src/jobcopilot/tracker/store.py": "f6e757ceaaa4d9d6322db91be620c115d7c6e6e5a70965a35020679cd9b4a1be",
+    "src/jobcopilot/tracker/model.py": "4efac33ee9fb1ab2ac1193f1f1c1c161a0764c9af3f70ee4b1e4c67fd4dfcb6c",
+    "src/jobcopilot/evaluation/tracker.py": "f44bff6bf12e0bac4343ba605c0763cfcf22d0988d1049cb5c7ae7c493bc2a65"
+  },
+  "dataset_sha256": "f726c78df91975cfd5d8d1dfe54f60e1ff47d5e72e8e93dc0ba9d3b51c2b0e5c",
+  "annotation_provenance": "machine_proposed",
+  "evaluation_scope": "historical_frozen_method"
 }

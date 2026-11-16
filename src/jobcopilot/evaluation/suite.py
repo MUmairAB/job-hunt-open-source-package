@@ -27,6 +27,17 @@ DEDUPE_FILES = {
     "normalize.py": "ingest/normalize.py",
     "identity.py": "sources/identity.py",
 }
+TRACKER_FILES = frozenset(
+    {
+        "evaluation/tracker.py",
+        "tracker/__init__.py",
+        "tracker/link.py",
+        "tracker/mbox.py",
+        "tracker/model.py",
+        "tracker/rules.py",
+        "tracker/store.py",
+    }
+)
 
 
 class SummaryRow(BaseModel):
@@ -105,6 +116,8 @@ def _recorded_files(name: str, report: Mapping[str, Any]) -> dict[str, str]:
             files[key.removeprefix("src/jobcopilot/")] = value
         elif name.startswith("dedupe-") and key in DEDUPE_FILES:
             files[DEDUPE_FILES[key]] = value
+        elif name.startswith("tracker-") and key in TRACKER_FILES:
+            files[key] = value
     return files
 
 
@@ -319,6 +332,11 @@ def _other_rows(name: str, report: Mapping[str, Any], source: str) -> list[Summa
 def _tracker_row(report: Mapping[str, Any], source: str) -> SummaryRow:
     """Summarize email labels, job links and rebuilt applications for one split."""
     rebuilt = report["applications_without_stored_jobs"]
+    grouping = (
+        "historical grouping count"
+        if report.get("report_version") == "1.0"
+        else "applications fully rebuilt"
+    )
     return SummaryRow(
         area="tracker",
         evaluation="email labels and job links",
@@ -327,12 +345,17 @@ def _tracker_row(report: Mapping[str, Any], source: str) -> SummaryRow:
         version=str(report["report_version"]),
         result=(
             f"accuracy {report['accuracy']:.2f} ({report['correct']}/{report['items']}); "
-            f"job links {report['linked_correctly']}; applications rebuilt "
+            f"job links {report['linked_correctly']}; {grouping} "
             f"{rebuilt['reconstructed_exactly']}/{rebuilt['gold_applications']}"
         ),
         status=(
             "synthetic mailbox; machine-proposed labels, not human-reviewed"
             + ("; used to develop the rules" if report["split"] == "development" else "")
+            + (
+                "; exploratory on a previously used test split"
+                if report.get("evaluation_scope") == "exploratory_on_previously_used_test"
+                else ""
+            )
         ),
         source=source,
     )
@@ -342,16 +365,24 @@ def _ranking_rows(report: Mapping[str, Any], source: str) -> list[SummaryRow]:
     """Summarize the matcher and both baselines on one split of the persona labels."""
     split = str(report["split"])
     labels = report["labels"]
+    machine_labels = labels.get("provenance") == "machine_proposed_for_fictional_persona"
+    provenance = (
+        "machine-proposed labels for a fictional persona; no human review"
+        if machine_labels
+        else "owner labels for a fictional persona"
+        if labels.get("provenance") == "human_reviewed_for_fictional_persona"
+        else "persona labels; provenance not recorded"
+    )
     if split == "development":
         selected = report["selected"]
         model = str(selected["embedding_model"])
         weights = selected["weights"]
-        status = "owner labels for a fictional persona; used to select model and weights"
+        status = provenance + "; used to select model and weights"
     else:
         selected = report["frozen"]
         model = str(selected["embedding_model"])
         weights = selected["weights"]
-        status = "owner labels for a fictional persona; held out and scored once"
+        status = provenance + "; held out and scored once"
     shown = f"{weights['coverage']:g}/{weights['profile']:g}/{weights['role']:g}"
     methods = (
         ("method", "matcher", f"filters + coverage/profile/role {shown}, {model}"),

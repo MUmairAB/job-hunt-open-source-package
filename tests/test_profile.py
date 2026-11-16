@@ -49,7 +49,7 @@ def connection(tmp_path: Path) -> Iterator[sqlite3.Connection]:
         yield opened
 
 
-def test_persona_evidence_matches_its_hand_written_reference() -> None:
+def test_persona_evidence_matches_its_fixed_reference() -> None:
     report = run_persona_evidence()
     assert report["status"] == "PASS"
     assert report["matched_items"] == report["reference_items"] == 35

@@ -37,9 +37,17 @@ The test split is scored once with the committed rules. Reported for each method
 
 The test split was scored once, on 15 November 2026, with the rules frozen in the commit "Label, link and store job-search email with jhc track" ([rules](reports/tracker-rules-test.json), [rules with the model](reports/tracker-rules-model-test.json)).
 
-| Method | Label accuracy | Undecided | Job links | Applications rebuilt without stored jobs |
+| Historical method | Label accuracy | Undecided | Standalone job links | Historical grouping count |
 | --- | --- | --- | --- | --- |
 | Rules | 0.82 (40 of 49) | 8, counted as other | 33 of 38 | 12 of 15 |
 | Rules with Qwen2.5 7B for undecided email | 0.90 (44 of 49) | 0 | 37 of 38 | 12 of 15 |
 
 With the model, rejections were all found (10 of 10) and offers were exact (2 of 2); received reached 12 of 13, assessment 4 of 5 and interview 6 of 8. Without the model, the 8 undecided emails included 3 rejections, which the model then labelled correctly. The rules labelled every development email correctly but 82% of test emails, so the development figures overstate their accuracy on new mail. The labels are machine-proposed and unreviewed, and one synthetic mailbox cannot represent real inboxes. These results are not evidence about real mailboxes; reviewing the labels, or labelling a sample of a real mailbox locally, would give a stronger measure.
+
+## Runtime evaluation, version 2
+
+The original evaluator linked jobs separately from runtime storage, and its application grouping check considered only emails that had been placed. A grouping count could therefore pass while missing messages. Those historical counts are retained above for traceability and are not full reconstruction accuracy.
+
+Version 2 imports the messages through the actual tracker with stored jobs, then repeats without stored jobs. It requires every reference message to occupy one application with no extra event members. Missing, rejected and ambiguous links stay in the denominator; invalid classifier outputs count as failures. Identical message/context classifier requests are cached between the two passes. Reports record source and dataset hashes.
+
+The [current runtime result](reports/tracker-rules-runtime-test.json) is **exploratory on the previously used test split**: 40/49 labels correct (0.8163), 23/38 job links correct, and 5/15 applications fully rebuilt without stored jobs. One link remained unresolved with stored jobs; there were no classifier failures. The model-assisted path was not rerun with this evaluator. The stricter linking policy prioritizes avoiding unsupported attachments and leaves more messages unlinked. These results show a substantial remaining limitation in application reconstruction; they are not directly comparable to the original grouping count.

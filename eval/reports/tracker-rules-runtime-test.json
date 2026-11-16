@@ -1,0 +1,149 @@
+{
+  "accuracy": 0.8163,
+  "applications_without_stored_jobs": {
+    "gold_applications": 15,
+    "reconstructed_exactly": 5,
+    "tracked_applications": 24
+  },
+  "classifier_cache_hits": 44,
+  "classifier_calls": 44,
+  "confusion": {
+    "assessment": {
+      "assessment": 4,
+      "error": 0,
+      "interview": 1,
+      "offer": 0,
+      "other": 0,
+      "received": 0,
+      "rejection": 0
+    },
+    "interview": {
+      "assessment": 0,
+      "error": 0,
+      "interview": 5,
+      "offer": 0,
+      "other": 1,
+      "received": 1,
+      "rejection": 1
+    },
+    "offer": {
+      "assessment": 0,
+      "error": 0,
+      "interview": 0,
+      "offer": 2,
+      "other": 0,
+      "received": 0,
+      "rejection": 0
+    },
+    "other": {
+      "assessment": 0,
+      "error": 0,
+      "interview": 1,
+      "offer": 0,
+      "other": 10,
+      "received": 0,
+      "rejection": 0
+    },
+    "received": {
+      "assessment": 0,
+      "error": 0,
+      "interview": 0,
+      "offer": 0,
+      "other": 1,
+      "received": 12,
+      "rejection": 0
+    },
+    "rejection": {
+      "assessment": 0,
+      "error": 0,
+      "interview": 0,
+      "offer": 0,
+      "other": 3,
+      "received": 0,
+      "rejection": 7
+    }
+  },
+  "correct": 40,
+  "dataset_sha256": "f726c78df91975cfd5d8d1dfe54f60e1ff47d5e72e8e93dc0ba9d3b51c2b0e5c",
+  "errors": 18,
+  "evaluation": "email tracker on the synthetic persona mailbox",
+  "evaluation_scope": "exploratory_on_previously_used_test",
+  "implementation_sha256": {
+    "evaluation/tracker.py": "749080807724a20b9678f552b5cec1c4d9a6cb77606fa9c0a644da92f267194a",
+    "tracker/__init__.py": "ea661fe952dda20ec69e900e2f4e8155fb2b30a031fd001acf6d06cf35717e69",
+    "tracker/link.py": "41a8297714216da41ba7f10c3235b921f0e1dcb6da353262d32cd90b898ac7a9",
+    "tracker/mbox.py": "f67cef14c0d3553feda1d4bdb7c0b04732a19866e2c37b64dd9cf37d90ddfb22",
+    "tracker/model.py": "4efac33ee9fb1ab2ac1193f1f1c1c161a0764c9af3f70ee4b1e4c67fd4dfcb6c",
+    "tracker/rules.py": "38162148b9b9cd95c833c04ff11b30511fd442fd350bc59f64bfad6eb1161d8e",
+    "tracker/store.py": "30c95e17ffa8264f2e51af5f135b9e8d8643d21f8b07ca124bc5441e0b863ef9"
+  },
+  "items": 49,
+  "label_counts": {
+    "assessment": 5,
+    "interview": 8,
+    "offer": 2,
+    "other": 11,
+    "received": 13,
+    "rejection": 10
+  },
+  "link_accuracy": 0.6053,
+  "linked_correctly": "23/38",
+  "method": "rules-v1, runtime linking v2",
+  "per_label": {
+    "assessment": {
+      "precision": 1.0,
+      "recall": 0.8,
+      "support": 5
+    },
+    "interview": {
+      "precision": 0.7143,
+      "recall": 0.625,
+      "support": 8
+    },
+    "offer": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "support": 2
+    },
+    "other": {
+      "precision": 0.6667,
+      "recall": 0.9091,
+      "support": 11
+    },
+    "received": {
+      "precision": 0.9231,
+      "recall": 0.9231,
+      "support": 13
+    },
+    "rejection": {
+      "precision": 0.875,
+      "recall": 0.7,
+      "support": 10
+    }
+  },
+  "prediction_failures": 0,
+  "prefilter_kept_application_email": "38/38",
+  "provenance": "synthetic",
+  "report_version": "2.0",
+  "review_status": "NOT_REVIEWED",
+  "runtime_import": {
+    "applications_created": 23,
+    "duplicates": 0,
+    "labels": {
+      "assessment": 4,
+      "interview": 7,
+      "offer": 2,
+      "other": 10,
+      "received": 13,
+      "rejection": 8
+    },
+    "linked_to_jobs": 21,
+    "not_job_related": 5,
+    "read": 49,
+    "skipped_undated": 0,
+    "stored": 44,
+    "unresolved_links": 1
+  },
+  "split": "test",
+  "undecided_counted_as_other": 8
+}

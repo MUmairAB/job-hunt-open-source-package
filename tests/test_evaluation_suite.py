@@ -106,6 +106,13 @@ def test_saved_reports_are_flagged_when_recorded_code_changed() -> None:
     smoke = {"implementation_sha256": {"src/jobcopilot/llm/ollama.py": current("llm/ollama.py")}}
     assert not implementation_changed("model-smoke.json", smoke)
     assert not implementation_changed("mystery.json", {"implementation_sha256": {"x.py": "0"}})
+    assert implementation_changed(
+        "tracker-rules-test.json", {"implementation_sha256": {"tracker/link.py": "0" * 64}}
+    )
+    assert not implementation_changed(
+        "tracker-rules-test.json",
+        {"implementation_sha256": {"tracker/link.py": current("tracker/link.py")}},
+    )
     saved = {
         "dedupe-matching-development.json": run_offline_evaluations()[
             "dedupe-matching-development.json"
@@ -233,3 +240,11 @@ def test_ranking_reports_give_matcher_and_baseline_rows() -> None:
     del test_report["selected"]
     held_out = summarize_reports({"ranking-persona-test.json": test_report})
     assert all("held out and scored once" in row.status for row in held_out)
+    test_report["labels"] = dict(
+        report["labels"], provenance="machine_proposed_for_fictional_persona"
+    )
+    machine_rows = summarize_reports({"ranking-persona-test.json": test_report})
+    assert all(
+        "machine-proposed" in row.status and "no human review" in row.status for row in machine_rows
+    )
+    assert not any("owner labels" in row.status for row in machine_rows)

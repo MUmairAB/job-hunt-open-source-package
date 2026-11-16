@@ -30,7 +30,7 @@
       "version": "identity-matching-v2",
       "result": "F1 0.60 (P 0.75, R 0.50); 4 errors",
       "status": "synthetic pairs; labels not human-reviewed",
-      "source": "computed now (dedupe-ingestion-test.json)"
+      "source": "saved report (dedupe-ingestion-test.json)"
     },
     {
       "area": "dedupe",
@@ -50,7 +50,7 @@
       "version": "identity-matching-v2",
       "result": "F1 0.77 (P 0.71, R 0.83); 4 errors",
       "status": "synthetic pairs; labels not human-reviewed; secondary",
-      "source": "computed now (dedupe-ingestion-test.json)"
+      "source": "saved report (dedupe-ingestion-test.json)"
     },
     {
       "area": "dedupe",
@@ -70,7 +70,7 @@
       "version": "dataset 1.0",
       "result": "F1 1.00 (P 1.00, R 1.00)",
       "status": "synthetic pairs; labels not human-reviewed",
-      "source": "computed now (dedupe-matching-test.json)"
+      "source": "saved report (dedupe-matching-test.json)"
     },
     {
       "area": "dedupe",
@@ -90,7 +90,7 @@
       "version": "dataset 1.0",
       "result": "F1 1.00 (P 1.00, R 1.00)",
       "status": "synthetic pairs; labels not human-reviewed; secondary",
-      "source": "computed now (dedupe-matching-test.json)"
+      "source": "saved report (dedupe-matching-test.json)"
     },
     {
       "area": "extraction",
@@ -143,6 +143,66 @@
       "source": "computed now (persona-evidence.json)"
     },
     {
+      "area": "ranking",
+      "evaluation": "persona postings, embedding-only baseline",
+      "split": "development (75; 1 interested)",
+      "method": "nomic-embed-text:v1.5",
+      "version": "1.0",
+      "result": "NDCG@10 0.00; AP 0.09; P@10 0.00",
+      "status": "machine-proposed labels for a fictional persona; no human review; used to select model and weights",
+      "source": "saved report (ranking-persona-development.json)"
+    },
+    {
+      "area": "ranking",
+      "evaluation": "persona postings, embedding-only baseline",
+      "split": "test (75; 6 interested)",
+      "method": "nomic-embed-text:v1.5",
+      "version": "1.0",
+      "result": "NDCG@10 0.51; AP 0.36; P@10 0.30",
+      "status": "machine-proposed labels for a fictional persona; no human review; held out and scored once",
+      "source": "saved report (ranking-persona-test.json)"
+    },
+    {
+      "area": "ranking",
+      "evaluation": "persona postings, keyword-only baseline",
+      "split": "development (75; 1 interested)",
+      "method": "TF-IDF",
+      "version": "1.0",
+      "result": "NDCG@10 0.63; AP 0.50; P@10 0.10",
+      "status": "machine-proposed labels for a fictional persona; no human review; used to select model and weights",
+      "source": "saved report (ranking-persona-development.json)"
+    },
+    {
+      "area": "ranking",
+      "evaluation": "persona postings, keyword-only baseline",
+      "split": "test (75; 6 interested)",
+      "method": "TF-IDF",
+      "version": "1.0",
+      "result": "NDCG@10 0.55; AP 0.43; P@10 0.30",
+      "status": "machine-proposed labels for a fictional persona; no human review; held out and scored once",
+      "source": "saved report (ranking-persona-test.json)"
+    },
+    {
+      "area": "ranking",
+      "evaluation": "persona postings, matcher",
+      "split": "development (75; 1 interested)",
+      "method": "filters + coverage/profile/role 1/1/1, nomic-embed-text:v1.5",
+      "version": "1.0",
+      "result": "NDCG@10 1.00; AP 1.00; P@10 0.10",
+      "status": "machine-proposed labels for a fictional persona; no human review; used to select model and weights",
+      "source": "saved report (ranking-persona-development.json)"
+    },
+    {
+      "area": "ranking",
+      "evaluation": "persona postings, matcher",
+      "split": "test (75; 6 interested)",
+      "method": "filters + coverage/profile/role 1/1/1, nomic-embed-text:v1.5",
+      "version": "1.0",
+      "result": "NDCG@10 0.67; AP 0.55; P@10 0.40",
+      "status": "machine-proposed labels for a fictional persona; no human review; held out and scored once",
+      "source": "saved report (ranking-persona-test.json)"
+    },
+    {
       "area": "referrals",
       "evaluation": "connection employer matching",
       "split": "fixtures (50)",
@@ -187,8 +247,8 @@
       "evaluation": "email labels and job links",
       "split": "development (51)",
       "method": "rules-v1",
-      "version": "1.0",
-      "result": "accuracy 1.00 (51/51); job links 40/40; applications rebuilt 15/15",
+      "version": "2.0",
+      "result": "accuracy 1.00 (51/51); job links 28/40; applications fully rebuilt 4/15",
       "status": "synthetic mailbox; machine-proposed labels, not human-reviewed; used to develop the rules",
       "source": "computed now (tracker-rules-development.json)"
     },
@@ -198,9 +258,9 @@
       "split": "test (49)",
       "method": "rules-v1",
       "version": "1.0",
-      "result": "accuracy 0.82 (40/49); job links 33/38; applications rebuilt 12/15",
+      "result": "accuracy 0.82 (40/49); job links 33/38; historical grouping count 12/15",
       "status": "synthetic mailbox; machine-proposed labels, not human-reviewed",
-      "source": "computed now (tracker-rules-test.json)"
+      "source": "saved report (tracker-rules-test.json); implementation changed since this report"
     },
     {
       "area": "tracker",
@@ -208,9 +268,19 @@
       "split": "test (49)",
       "method": "rules-v1 + qwen2.5:7b-instruct-q4_K_M (tracker-labels-v1)",
       "version": "1.0",
-      "result": "accuracy 0.90 (44/49); job links 37/38; applications rebuilt 12/15",
+      "result": "accuracy 0.90 (44/49); job links 37/38; historical grouping count 12/15",
       "status": "synthetic mailbox; machine-proposed labels, not human-reviewed",
-      "source": "saved report (tracker-rules-model-test.json)"
+      "source": "saved report (tracker-rules-model-test.json); implementation changed since this report"
+    },
+    {
+      "area": "tracker",
+      "evaluation": "email labels and job links",
+      "split": "test (49)",
+      "method": "rules-v1, runtime linking v2",
+      "version": "2.0",
+      "result": "accuracy 0.82 (40/49); job links 23/38; applications fully rebuilt 5/15",
+      "status": "synthetic mailbox; machine-proposed labels, not human-reviewed; exploratory on a previously used test split",
+      "source": "saved report (tracker-rules-runtime-test.json)"
     }
   ]
 }

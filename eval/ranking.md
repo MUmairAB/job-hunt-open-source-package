@@ -57,4 +57,19 @@ The primary metric is NDCG@10 with binary gains (interested is 1) and a log2 dis
 
 ## Results
 
-No results yet.
+The method was frozen in `ranking-method.json` before the test run. Development selected `nomic-embed-text:v1.5` and equal coverage/profile/role weights from the declared grid. Development has 75 postings and only **one** interested label; its NDCG@10 of 1.00 reflects selection on that single judgment. Of 2,000 development bootstrap samples, 753 contained no interested posting and were skipped.
+
+The test was scored once on 75 postings from 26 employers, including **6 interested labels**, with no method changes afterward. All labels remain machine-proposed and unreviewed.
+
+| Method | Test NDCG@10 | Average precision | Precision@10 |
+| --- | --- | --- | --- |
+| Frozen matcher | 0.6717 | 0.5549 | 0.40 |
+| Keyword-only baseline | 0.5548 | 0.4320 | 0.30 |
+| Embedding-only baseline | 0.5059 | 0.3612 | 0.30 |
+| Filters only | 0.3552 | 0.2714 | 0.30 |
+| Keywords with filters | 0.7247 | 0.6176 | 0.40 |
+| Embeddings with filters | 0.5500 | 0.5092 | 0.30 |
+
+The keyword-with-filters ablation scored higher than the frozen matcher. The matcher's paired 95% bootstrap intervals versus both unfiltered baselines include zero: [-0.4807, 0.5548] against keywords and [-0.2372, 0.6096] against embeddings. Ten of 2,000 test resamples had no interested posting. These sparse, single-persona results do not establish superiority, human-preference accuracy or performance on another candidate. Latency, peak memory and observed embedding device were not measured in this comparison.
+
+The [development report](reports/ranking-persona-development.json) and [test report](reports/ranking-persona-test.json) contain input, code and model fingerprints, selection details, ablations and uncertainty estimates. The test split is now used; further tuning needs a fresh holdout for a new confirmatory claim.

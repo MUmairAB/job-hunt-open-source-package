@@ -2,12 +2,15 @@
   "accuracy": 1.0,
   "applications_without_stored_jobs": {
     "gold_applications": 15,
-    "reconstructed_exactly": 15,
-    "tracked_applications": 15
+    "reconstructed_exactly": 4,
+    "tracked_applications": 27
   },
+  "classifier_cache_hits": 44,
+  "classifier_calls": 44,
   "confusion": {
     "assessment": {
       "assessment": 5,
+      "error": 0,
       "interview": 0,
       "offer": 0,
       "other": 0,
@@ -16,6 +19,7 @@
     },
     "interview": {
       "assessment": 0,
+      "error": 0,
       "interview": 8,
       "offer": 0,
       "other": 0,
@@ -24,6 +28,7 @@
     },
     "offer": {
       "assessment": 0,
+      "error": 0,
       "interview": 0,
       "offer": 2,
       "other": 0,
@@ -32,6 +37,7 @@
     },
     "other": {
       "assessment": 0,
+      "error": 0,
       "interview": 0,
       "offer": 0,
       "other": 11,
@@ -40,6 +46,7 @@
     },
     "received": {
       "assessment": 0,
+      "error": 0,
       "interview": 0,
       "offer": 0,
       "other": 0,
@@ -48,6 +55,7 @@
     },
     "rejection": {
       "assessment": 0,
+      "error": 0,
       "interview": 0,
       "offer": 0,
       "other": 0,
@@ -56,8 +64,116 @@
     }
   },
   "correct": 51,
-  "errors": [],
+  "dataset_sha256": "f726c78df91975cfd5d8d1dfe54f60e1ff47d5e72e8e93dc0ba9d3b51c2b0e5c",
+  "errors": [
+    {
+      "gold": "received",
+      "gold_job": "J02",
+      "message_id": "<e255ca62.f0d6629c1e0a@mail.example.invalid>",
+      "predicted": "received",
+      "predicted_job": null,
+      "rule": "received"
+    },
+    {
+      "gold": "rejection",
+      "gold_job": "J05",
+      "message_id": "<0f337972.1b8da05a7f9a@mail.example.invalid>",
+      "predicted": "rejection",
+      "predicted_job": null,
+      "rule": "rejection"
+    },
+    {
+      "gold": "interview",
+      "gold_job": "J10",
+      "message_id": "<25265b7c.d48a59e1058d@mail.example.invalid>",
+      "predicted": "interview",
+      "predicted_job": null,
+      "rule": "interview"
+    },
+    {
+      "gold": "rejection",
+      "gold_job": "J03",
+      "message_id": "<59fc6e24.4067e8b14d6a@mail.example.invalid>",
+      "predicted": "rejection",
+      "predicted_job": null,
+      "rule": "rejection"
+    },
+    {
+      "gold": "interview",
+      "gold_job": "J15",
+      "message_id": "<7651d099.f11486919578@mail.example.invalid>",
+      "predicted": "interview",
+      "predicted_job": null,
+      "rule": "interview"
+    },
+    {
+      "gold": "rejection",
+      "gold_job": "J08",
+      "message_id": "<735f320c.1ece1d007ba4@mail.example.invalid>",
+      "predicted": "rejection",
+      "predicted_job": null,
+      "rule": "rejection"
+    },
+    {
+      "gold": "rejection",
+      "gold_job": "J10",
+      "message_id": "<ee1bdb43.ed6f787394db@mail.example.invalid>",
+      "predicted": "rejection",
+      "predicted_job": null,
+      "rule": "rejection"
+    },
+    {
+      "gold": "received",
+      "gold_job": "J26",
+      "message_id": "<29ece760.5ef92940bc3e@mail.example.invalid>",
+      "predicted": "received",
+      "predicted_job": null,
+      "rule": "received"
+    },
+    {
+      "gold": "rejection",
+      "gold_job": "J22",
+      "message_id": "<117c7e62.f0100ea5716d@mail.example.invalid>",
+      "predicted": "rejection",
+      "predicted_job": null,
+      "rule": "rejection"
+    },
+    {
+      "gold": "rejection",
+      "gold_job": "J19",
+      "message_id": "<df94b951.59b5917916e1@mail.example.invalid>",
+      "predicted": "rejection",
+      "predicted_job": null,
+      "rule": "rejection"
+    },
+    {
+      "gold": "rejection",
+      "gold_job": "J26",
+      "message_id": "<db9c471f.e28fe82f13e0@mail.example.invalid>",
+      "predicted": "rejection",
+      "predicted_job": null,
+      "rule": "rejection"
+    },
+    {
+      "gold": "rejection",
+      "gold_job": "J28",
+      "message_id": "<f9778448.4f2146f5d5f3@mail.example.invalid>",
+      "predicted": "rejection",
+      "predicted_job": null,
+      "rule": "rejection"
+    }
+  ],
   "evaluation": "email tracker on the synthetic persona mailbox",
+  "evaluation_scope": "implementation_validation",
+  "implementation_sha256": {
+    "evaluation/tracker.py": "749080807724a20b9678f552b5cec1c4d9a6cb77606fa9c0a644da92f267194a",
+    "tracker/__init__.py": "ea661fe952dda20ec69e900e2f4e8155fb2b30a031fd001acf6d06cf35717e69",
+    "tracker/link.py": "41a8297714216da41ba7f10c3235b921f0e1dcb6da353262d32cd90b898ac7a9",
+    "tracker/mbox.py": "f67cef14c0d3553feda1d4bdb7c0b04732a19866e2c37b64dd9cf37d90ddfb22",
+    "tracker/model.py": "4efac33ee9fb1ab2ac1193f1f1c1c161a0764c9af3f70ee4b1e4c67fd4dfcb6c",
+    "tracker/rules.py": "38162148b9b9cd95c833c04ff11b30511fd442fd350bc59f64bfad6eb1161d8e",
+    "tracker/store.py": "30c95e17ffa8264f2e51af5f135b9e8d8643d21f8b07ca124bc5441e0b863ef9"
+  },
   "items": 51,
   "label_counts": {
     "assessment": 5,
@@ -67,8 +183,8 @@
     "received": 15,
     "rejection": 10
   },
-  "link_accuracy": 1.0,
-  "linked_correctly": "40/40",
+  "link_accuracy": 0.7,
+  "linked_correctly": "28/40",
   "method": "rules-v1",
   "per_label": {
     "assessment": {
@@ -102,10 +218,29 @@
       "support": 10
     }
   },
+  "prediction_failures": 0,
   "prefilter_kept_application_email": "40/40",
   "provenance": "synthetic",
-  "report_version": "1.0",
+  "report_version": "2.0",
   "review_status": "NOT_REVIEWED",
+  "runtime_import": {
+    "applications_created": 23,
+    "duplicates": 0,
+    "labels": {
+      "assessment": 5,
+      "interview": 8,
+      "offer": 2,
+      "other": 4,
+      "received": 15,
+      "rejection": 10
+    },
+    "linked_to_jobs": 28,
+    "not_job_related": 7,
+    "read": 51,
+    "skipped_undated": 0,
+    "stored": 44,
+    "unresolved_links": 3
+  },
   "split": "development",
   "undecided_counted_as_other": 0
 }

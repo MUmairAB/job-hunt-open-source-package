@@ -1,0 +1,189 @@
+{
+  "bootstrap": {
+    "ndcg@10_95_percent_interval": {
+      "embedding_only": [
+        0.0,
+        0.8772
+      ],
+      "embedding_with_filters": [
+        0.151,
+        0.9325
+      ],
+      "filters_only": [
+        0.0,
+        0.7041
+      ],
+      "keyword_only": [
+        0.0,
+        0.9558
+      ],
+      "keyword_with_filters": [
+        0.2463,
+        1.0
+      ],
+      "method": [
+        0.2021,
+        0.9447
+      ]
+    },
+    "paired_differences": [
+      {
+        "baseline": "keyword_only",
+        "difference_95_percent_interval": [
+          -0.4807,
+          0.5548
+        ],
+        "method": "method",
+        "share_method_better": 0.6638
+      },
+      {
+        "baseline": "embedding_only",
+        "difference_95_percent_interval": [
+          -0.2372,
+          0.6096
+        ],
+        "method": "method",
+        "share_method_better": 0.7995
+      }
+    ],
+    "samples": 2000,
+    "skipped_without_interested": 10,
+    "unit": "employer"
+  },
+  "embedding_models": [
+    {
+      "context": 2048,
+      "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+      "family": "nomic-bert",
+      "name": "nomic-embed-text:v1.5",
+      "profile_truncated": false,
+      "truncated_jobs": 4
+    }
+  ],
+  "evaluation": "persona job ranking",
+  "filters": {
+    "interested_failing": 3,
+    "not_interested_passing": 3,
+    "passing": 6
+  },
+  "frozen": {
+    "annotation_provenance": "machine_proposed_for_fictional_persona",
+    "embedding_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+    "embedding_model": "nomic-embed-text:v1.5",
+    "extractor_version": "unique-quotes-v7:qwen2.5:14b-instruct-q4_K_M:7cdf5a0187d5c58cc5d369b255592f7841d1c4696d45a8c8a9489440385b22f6",
+    "frozen_from": "development report",
+    "implementation_sha256": {
+      "src/jobcopilot/config.py": "119e05051a39b6211164f7a58d154407cd539c617554e53d8b6f130d72a4fc04",
+      "src/jobcopilot/evaluation/ranking.py": "d2e3550762d3547a626f23cbfd7269f621ddb0312aecf52c353edea2eeb5924c",
+      "src/jobcopilot/extract/normalization.py": "cfd39ba44e640e556eb91b2c198e45042c061473a908d91a340ea19d78e37e7b",
+      "src/jobcopilot/extract/skill_seeds.json": "f4b625eddcd948f0fca82cc06850d0817ac70b5125ee742f988c76f9c09c690e",
+      "src/jobcopilot/graph/skill_relations.json": "96f1f9ea53d5bf01e36c22e3a0b17ed550bf366477e81c1b17febac0d1eb63b9",
+      "src/jobcopilot/graph/skills.py": "4f3a0b15105354ba86776a35587cf592991409b2ca6be4b2e19ff10a26d0b22b",
+      "src/jobcopilot/ingest/normalize.py": "886da33c036a546c47edec19000b8015970b1fe21f998ade30d287888d51223c",
+      "src/jobcopilot/llm/embeddings.py": "241f02fc411daf5ac5c35e0e02ee506f70437937d56d28f78669d201d417d178",
+      "src/jobcopilot/match/baselines.py": "3ab3fd94b5c72419b1996500e4cad69bb346d073ca75a6d1527832d624f5cb23",
+      "src/jobcopilot/match/facts.py": "d018af40c65c5cca89c78349bbc55f6572c8fa776facf1febefbb92408ff771a",
+      "src/jobcopilot/match/filters.py": "463c2ca7ca47d0bea4394f344e3e6490561bcd0faa026a62b0045ad8a2613154",
+      "src/jobcopilot/match/locations.py": "445e7a0f34730c694623608795b4c8246fc1c5e7ee0e391bd4f0b1ba21120f71",
+      "src/jobcopilot/match/scorer.py": "4e3dd2157239528fc2ffc47554cc7ffa84458d3563c35ba6b245ea0b231d81a3",
+      "src/jobcopilot/match/similarity.py": "1c9b385fdd49441a0683c7c97af5a7a58a2ebac79b7156b3605b5a425b8c646b",
+      "src/jobcopilot/profile/skill_scan.py": "8e31a7a48e03c64a5bb1d8b3c49ce032cf7cf84b722fc40a461513c90f4083af"
+    },
+    "input_sha256": "2f915033dc69cd3a0f27e182a8c9b570bdf75979f635156cf7cdbc0b807615cc",
+    "nice_to_have_weight": 0.5,
+    "packet_id": "persona-ranking-sha256:a4d1c405b7493eb02d47f6256514943148636bff9946c6d7262b4bf0c8d28d85",
+    "related_skill_credit": 0.5,
+    "split_sha256": "dd829d24cb0e7bacf4ad02a76b9fef5df0b03c80949187663ffb5df94c083217",
+    "target_settings_sha256": "7ee7eba5f1d80a85b15332e440f3878403a305e9deba89d3a7c05564c1b1522c",
+    "weights": {
+      "coverage": 1.0,
+      "profile": 1.0,
+      "role": 1.0
+    }
+  },
+  "implementation_sha256": {
+    "src/jobcopilot/config.py": "119e05051a39b6211164f7a58d154407cd539c617554e53d8b6f130d72a4fc04",
+    "src/jobcopilot/evaluation/ranking.py": "d2e3550762d3547a626f23cbfd7269f621ddb0312aecf52c353edea2eeb5924c",
+    "src/jobcopilot/extract/normalization.py": "cfd39ba44e640e556eb91b2c198e45042c061473a908d91a340ea19d78e37e7b",
+    "src/jobcopilot/extract/skill_seeds.json": "f4b625eddcd948f0fca82cc06850d0817ac70b5125ee742f988c76f9c09c690e",
+    "src/jobcopilot/graph/skill_relations.json": "96f1f9ea53d5bf01e36c22e3a0b17ed550bf366477e81c1b17febac0d1eb63b9",
+    "src/jobcopilot/graph/skills.py": "4f3a0b15105354ba86776a35587cf592991409b2ca6be4b2e19ff10a26d0b22b",
+    "src/jobcopilot/ingest/normalize.py": "886da33c036a546c47edec19000b8015970b1fe21f998ade30d287888d51223c",
+    "src/jobcopilot/llm/embeddings.py": "241f02fc411daf5ac5c35e0e02ee506f70437937d56d28f78669d201d417d178",
+    "src/jobcopilot/match/baselines.py": "3ab3fd94b5c72419b1996500e4cad69bb346d073ca75a6d1527832d624f5cb23",
+    "src/jobcopilot/match/facts.py": "d018af40c65c5cca89c78349bbc55f6572c8fa776facf1febefbb92408ff771a",
+    "src/jobcopilot/match/filters.py": "463c2ca7ca47d0bea4394f344e3e6490561bcd0faa026a62b0045ad8a2613154",
+    "src/jobcopilot/match/locations.py": "445e7a0f34730c694623608795b4c8246fc1c5e7ee0e391bd4f0b1ba21120f71",
+    "src/jobcopilot/match/scorer.py": "4e3dd2157239528fc2ffc47554cc7ffa84458d3563c35ba6b245ea0b231d81a3",
+    "src/jobcopilot/match/similarity.py": "1c9b385fdd49441a0683c7c97af5a7a58a2ebac79b7156b3605b5a425b8c646b",
+    "src/jobcopilot/profile/skill_scan.py": "8e31a7a48e03c64a5bb1d8b3c49ce032cf7cf84b722fc40a461513c90f4083af"
+  },
+  "inputs": {
+    "extracted_jobs": 70,
+    "extractor_version": "unique-quotes-v7:qwen2.5:14b-instruct-q4_K_M:7cdf5a0187d5c58cc5d369b255592f7841d1c4696d45a8c8a9489440385b22f6",
+    "input_sha256": "2f915033dc69cd3a0f27e182a8c9b570bdf75979f635156cf7cdbc0b807615cc",
+    "persona_evidence": "every stored persona item matched the reference, none was rejected or withdrawn, and pending items were confirmed in a temporary copy",
+    "requirements_from_scan": 33,
+    "target_settings_sha256": "7ee7eba5f1d80a85b15332e440f3878403a305e9deba89d3a7c05564c1b1522c"
+  },
+  "labels": {
+    "companies": 26,
+    "interested": 6,
+    "items": 75,
+    "minimum_interested_per_split": 1,
+    "provenance": "machine_proposed_for_fictional_persona",
+    "review_status": "NOT_REVIEWED",
+    "reviewed_at": null,
+    "reviewer_id": null
+  },
+  "limitations": [
+    "Machine-proposed labels for a fictional persona have not been human reviewed; these scores measure agreement with the proposing model, not human preferences.",
+    "The machine-reference protocol permits sparse positives (at least one per split). NDCG@10 and model/weight selection can depend on a few judgments; inspect the positive counts and bootstrap resamples without positives.",
+    "The persona's target settings were written from the same brief, so the hard filters apply the preferences the labeller applied; the evaluation measures how well the pipeline reads them from real postings.",
+    "About 75 postings per split from 51 employers; one query (the persona) per split.",
+    "Requirements come from the frozen Qwen2.5 14B extraction, whose skill F1 against owner labels was 0.38 on held-out postings."
+  ],
+  "methods": {
+    "embedding_only": {
+      "average_precision": 0.3612,
+      "interested_in_top_10": 3,
+      "ndcg@10": 0.5059,
+      "precision@10": 0.3
+    },
+    "embedding_with_filters": {
+      "average_precision": 0.5092,
+      "interested_in_top_10": 3,
+      "ndcg@10": 0.55,
+      "precision@10": 0.3
+    },
+    "filters_only": {
+      "average_precision": 0.2714,
+      "interested_in_top_10": 3,
+      "ndcg@10": 0.3552,
+      "precision@10": 0.3
+    },
+    "keyword_only": {
+      "average_precision": 0.432,
+      "interested_in_top_10": 3,
+      "ndcg@10": 0.5548,
+      "precision@10": 0.3
+    },
+    "keyword_with_filters": {
+      "average_precision": 0.6176,
+      "interested_in_top_10": 4,
+      "ndcg@10": 0.7247,
+      "precision@10": 0.4
+    },
+    "method": {
+      "average_precision": 0.5549,
+      "interested_in_top_10": 4,
+      "ndcg@10": 0.6717,
+      "precision@10": 0.4
+    }
+  },
+  "metric": "NDCG@10 with binary gains (interested = 1) and log2 discount; ties keep job ID order. Average precision and precision@10 are secondary.",
+  "packet_id": "persona-ranking-sha256:a4d1c405b7493eb02d47f6256514943148636bff9946c6d7262b4bf0c8d28d85",
+  "report_version": "1.0",
+  "split": "test",
+  "split_sha256": "dd829d24cb0e7bacf4ad02a76b9fef5df0b03c80949187663ffb5df94c083217"
+}
