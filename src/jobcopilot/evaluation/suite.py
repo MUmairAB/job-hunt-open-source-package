@@ -314,6 +314,47 @@ def _other_rows(name: str, report: Mapping[str, Any], source: str) -> list[Summa
     ]
 
 
+def _ranking_rows(report: Mapping[str, Any], source: str) -> list[SummaryRow]:
+    """Summarize the matcher and both baselines on one split of the persona labels."""
+    split = str(report["split"])
+    labels = report["labels"]
+    if split == "development":
+        selected = report["selected"]
+        model = str(selected["embedding_model"])
+        weights = selected["weights"]
+        status = "owner labels for a fictional persona; used to select model and weights"
+    else:
+        selected = report["frozen"]
+        model = str(selected["embedding_model"])
+        weights = selected["weights"]
+        status = "owner labels for a fictional persona; held out and scored once"
+    shown = f"{weights['coverage']:g}/{weights['profile']:g}/{weights['role']:g}"
+    methods = (
+        ("method", "matcher", f"filters + coverage/profile/role {shown}, {model}"),
+        ("keyword_only", "keyword-only baseline", "TF-IDF"),
+        ("embedding_only", "embedding-only baseline", model),
+    )
+    rows = []
+    for key, evaluation, method in methods:
+        scores = report["methods"][key]
+        rows.append(
+            SummaryRow(
+                area="ranking",
+                evaluation=f"persona postings, {evaluation}",
+                split=f"{split} ({labels['items']}; {labels['interested']} interested)",
+                method=method,
+                version=str(report["report_version"]),
+                result=(
+                    f"NDCG@10 {scores['ndcg@10']:.2f}; AP {scores['average_precision']:.2f}; "
+                    f"P@10 {scores['precision@10']:.2f}"
+                ),
+                status=status,
+                source=source,
+            )
+        )
+    return rows
+
+
 def summarize_reports(
     reports: Mapping[str, Mapping[str, Any]], computed: frozenset[str] = frozenset()
 ) -> list[SummaryRow]:
@@ -332,6 +373,8 @@ def summarize_reports(
                 rows.extend(_dedupe_rows(name, report, source))
             elif name.startswith("extraction-owner-"):
                 rows.extend(_owner_rows(report, source))
+            elif name.startswith("ranking-persona-"):
+                rows.extend(_ranking_rows(report, source))
             elif name.startswith("extraction-") and report.get("provenance") == "synthetic":
                 rows.extend(_synthetic_rows(report, source))
             else:

@@ -199,3 +199,32 @@ def test_live_eval_without_a_configured_model_fails_cleanly(tmp_path: Path) -> N
     result = CliRunner().invoke(app, ["eval", "--live", "--config", str(config)])
     assert result.exit_code == 2
     assert "Cannot run evaluations" in result.output
+
+
+def test_ranking_reports_give_matcher_and_baseline_rows() -> None:
+    scores = {"ndcg@10": 0.5, "average_precision": 0.4, "precision@10": 0.3}
+    report = {
+        "split": "development",
+        "report_version": "1.0",
+        "labels": {"items": 75, "interested": 12},
+        "selected": {
+            "embedding_model": "synthetic-embed",
+            "weights": {"coverage": 1.0, "profile": 0.5, "role": 0.0},
+        },
+        "methods": {"method": scores, "keyword_only": scores, "embedding_only": scores},
+    }
+    rows = summarize_reports({"ranking-persona-development.json": report})
+    by_evaluation = {row.evaluation: row for row in rows}
+    assert set(by_evaluation) == {
+        "persona postings, matcher",
+        "persona postings, keyword-only baseline",
+        "persona postings, embedding-only baseline",
+    }
+    matcher = by_evaluation["persona postings, matcher"]
+    assert matcher.method == "filters + coverage/profile/role 1/0.5/0, synthetic-embed"
+    assert matcher.result == "NDCG@10 0.50; AP 0.40; P@10 0.30"
+    assert matcher.split == "development (75; 12 interested)"
+    test_report = dict(report, split="test", frozen=report["selected"])
+    del test_report["selected"]
+    held_out = summarize_reports({"ranking-persona-test.json": test_report})
+    assert all("held out and scored once" in row.status for row in held_out)
