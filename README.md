@@ -167,12 +167,18 @@ uv run jhc evidence list
 A fictional candidate, Avery Synthetic, lives in `demo/persona/` for tests and the
 demo; its evidence is checked against a fixed synthetic reference by `jhc eval`.
 
-List imported connections who work at a stored job's employer. Nothing is sent;
-see [referrals](docs/profile.md#referrals) for the matching rules and their
-measured accuracy:
+Rank stored jobs against confirmed evidence and your target settings, see which
+skills wanted jobs ask for, and list connections who work at a job's employer.
+Each match cites the evidence behind it; referral requests are drafted for you to
+send yourself. See [matching, gaps and referrals](docs/matching.md) for the
+settings, the hard filters and the score, and [referrals](docs/profile.md#referrals)
+for connection matching and its measured accuracy:
 
 ```sh
+uv run jhc match --limit 20
+uv run jhc gaps
 uv run jhc referrals find 42
+uv run jhc referrals draft 42 7
 ```
 
 The [candidate company list](docs/company-seeds.md) contains 100 proposals for

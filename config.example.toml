@@ -3,10 +3,22 @@
 # database_path defaults to data_dir/jobcopilot.sqlite3.
 
 [target]
-# Search preferences remain adjustable.
+# Search preferences; matching applies them as hard filters (docs/matching.md).
 markets = ["Canada", "Remote open to Canada"]
 roles = ["AI Engineer", "ML Engineer", "Applied Scientist"]
 seniority = ["junior", "intermediate"]
+work_countries = ["Canada"]
+commute_cities = []
+remote = true
+relocate = false
+# max_years_required = 4
+
+[match]
+coverage_weight = 1.0
+profile_weight = 1.0
+role_weight = 1.0
+nice_to_have_weight = 0.5
+related_skill_credit = 0.5
 
 [email]
 method = "mbox"
@@ -16,7 +28,8 @@ backend = "unconfigured"
 endpoint = "http://127.0.0.1:11434"
 device = "auto" # cpu, cuda, mps (PyTorch), metal (native/served), auto
 allow_cpu_fallback = false
-# Set installed local model identifiers after evaluation.
+# Set installed local model identifiers after evaluation, for example
+# embedding_model = "nomic-embed-text:v1.5" for matching similarities.
 # Local endpoints alone cannot ensure offline operation: the future adapter must
 # also disable daemon-side cloud execution and reject redirects.
 
