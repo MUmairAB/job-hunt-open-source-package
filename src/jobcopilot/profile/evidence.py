@@ -89,7 +89,8 @@ def store_evidence(
     An item keeps its ID while its source reference is unchanged. Changed text
     returns it to pending review. Items missing from this import become
     withdrawn rather than deleted, so earlier citations remain traceable.
-    Linked skills are recomputed from the text on every import.
+    Usable skill links are recomputed from the text on every import. Existing
+    unapproved associations remain as provenance while the text is unchanged.
     """
     if source not in SOURCES:
         raise EvidenceError("Unknown evidence source")
@@ -153,13 +154,24 @@ def store_evidence(
                     updated += 1
                 else:
                     unchanged += 1
-            connection.execute("DELETE FROM evidence_skills WHERE evidence_id = ?", (evidence_id,))
+            if row is not None and row[2] == draft.text:
+                # Keep reviewed-out associations as provenance while refreshing usable links.
+                connection.execute(
+                    "DELETE FROM evidence_skills WHERE evidence_id = ? AND skill_id IN "
+                    "(SELECT id FROM skills WHERE review_status = 'approved')",
+                    (evidence_id,),
+                )
+            else:
+                connection.execute(
+                    "DELETE FROM evidence_skills WHERE evidence_id = ?", (evidence_id,)
+                )
             names = sorted(detect_skills(draft.text, patterns))
             if names:
                 placeholders = ",".join("?" for _ in names)
                 cursor = connection.execute(
                     "INSERT OR IGNORE INTO evidence_skills (evidence_id, skill_id) "
-                    f"SELECT ?, id FROM skills WHERE canonical_name IN ({placeholders})",
+                    f"SELECT ?, id FROM skills WHERE canonical_name IN ({placeholders}) "
+                    "AND review_status = 'approved'",
                     (evidence_id, *names),
                 )
                 links += cursor.rowcount
@@ -200,7 +212,8 @@ def _items(connection: sqlite3.Connection, where: str, values: Sequence[str]) ->
             for name in connection.execute(
                 "SELECT skills.canonical_name FROM evidence_skills "
                 "JOIN skills ON skills.id = evidence_skills.skill_id "
-                "WHERE evidence_skills.evidence_id = ? ORDER BY skills.canonical_name",
+                "WHERE evidence_skills.evidence_id = ? AND skills.review_status = 'approved' "
+                "ORDER BY skills.canonical_name",
                 (row[0],),
             )
         )

@@ -61,14 +61,20 @@ def build_patterns(
     """
     if write_seeds:
         ensure_seed_skills(connection)
+    approved = {
+        str(name)
+        for (name,) in connection.execute(
+            "SELECT canonical_name FROM skills WHERE review_status = 'approved'"
+        )
+    }
     forms: list[tuple[str, str, bool]] = []
     for seed in load_seed_skills():
+        if seed.name not in approved:
+            continue
         forms.append((seed.name, seed.name, False))
         forms.extend((seed.name, alias, True) for alias in seed.aliases)
     seed_names = {seed.name for seed in load_seed_skills()}
-    for (name,) in connection.execute(
-        "SELECT canonical_name FROM skills WHERE review_status = 'approved'"
-    ):
+    for name in sorted(approved):
         if name not in seed_names:
             forms.append((str(name), str(name), False))
     patterns = []

@@ -30,7 +30,7 @@
       "version": "identity-matching-v2",
       "result": "F1 0.60 (P 0.75, R 0.50); 4 errors",
       "status": "synthetic pairs; labels not human-reviewed",
-      "source": "saved report (dedupe-ingestion-test.json)"
+      "source": "saved report (dedupe-ingestion-test.json); implementation changed since this report"
     },
     {
       "area": "dedupe",
@@ -50,7 +50,7 @@
       "version": "identity-matching-v2",
       "result": "F1 0.77 (P 0.71, R 0.83); 4 errors",
       "status": "synthetic pairs; labels not human-reviewed; secondary",
-      "source": "saved report (dedupe-ingestion-test.json)"
+      "source": "saved report (dedupe-ingestion-test.json); implementation changed since this report"
     },
     {
       "area": "dedupe",
@@ -150,7 +150,7 @@
       "version": "1.0",
       "result": "NDCG@10 0.00; AP 0.09; P@10 0.00",
       "status": "machine-proposed labels for a fictional persona; no human review; used to select model and weights",
-      "source": "saved report (ranking-persona-development.json)"
+      "source": "saved report (ranking-persona-development.json); implementation changed since this report"
     },
     {
       "area": "ranking",
@@ -160,7 +160,7 @@
       "version": "1.0",
       "result": "NDCG@10 0.51; AP 0.36; P@10 0.30",
       "status": "machine-proposed labels for a fictional persona; no human review; held out and scored once",
-      "source": "saved report (ranking-persona-test.json)"
+      "source": "saved report (ranking-persona-test.json); implementation changed since this report"
     },
     {
       "area": "ranking",
@@ -170,7 +170,7 @@
       "version": "1.0",
       "result": "NDCG@10 0.63; AP 0.50; P@10 0.10",
       "status": "machine-proposed labels for a fictional persona; no human review; used to select model and weights",
-      "source": "saved report (ranking-persona-development.json)"
+      "source": "saved report (ranking-persona-development.json); implementation changed since this report"
     },
     {
       "area": "ranking",
@@ -180,7 +180,7 @@
       "version": "1.0",
       "result": "NDCG@10 0.55; AP 0.43; P@10 0.30",
       "status": "machine-proposed labels for a fictional persona; no human review; held out and scored once",
-      "source": "saved report (ranking-persona-test.json)"
+      "source": "saved report (ranking-persona-test.json); implementation changed since this report"
     },
     {
       "area": "ranking",
@@ -190,7 +190,7 @@
       "version": "1.0",
       "result": "NDCG@10 1.00; AP 1.00; P@10 0.10",
       "status": "machine-proposed labels for a fictional persona; no human review; used to select model and weights",
-      "source": "saved report (ranking-persona-development.json)"
+      "source": "saved report (ranking-persona-development.json); implementation changed since this report"
     },
     {
       "area": "ranking",
@@ -200,7 +200,7 @@
       "version": "1.0",
       "result": "NDCG@10 0.67; AP 0.55; P@10 0.40",
       "status": "machine-proposed labels for a fictional persona; no human review; held out and scored once",
-      "source": "saved report (ranking-persona-test.json)"
+      "source": "saved report (ranking-persona-test.json); implementation changed since this report"
     },
     {
       "area": "referrals",

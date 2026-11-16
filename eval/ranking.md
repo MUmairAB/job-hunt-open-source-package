@@ -59,7 +59,7 @@ The primary metric is NDCG@10 with binary gains (interested is 1) and a log2 dis
 
 The method was frozen in `ranking-method.json` before the test run. Development selected `nomic-embed-text:v1.5` and equal coverage/profile/role weights from the declared grid. Development has 75 postings and only **one** interested label; its NDCG@10 of 1.00 reflects selection on that single judgment. Of 2,000 development bootstrap samples, 753 contained no interested posting and were skipped.
 
-The test was scored once on 75 postings from 26 employers, including **6 interested labels**, with no method changes afterward. All labels remain machine-proposed and unreviewed.
+The frozen method was scored once on 75 postings from 26 employers, including **6 interested labels**. All labels remain machine-proposed and unreviewed. These reports describe the recorded implementation fingerprint; later skill-review handling changes are flagged in the summary and have not been rescored on this used test split.
 
 | Method | Test NDCG@10 | Average precision | Precision@10 |
 | --- | --- | --- | --- |

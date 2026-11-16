@@ -5,6 +5,7 @@ Nodes are ("job", id), ("company", id), ("skill", id), ("evidence", id) and
 must or nice level) and is POSTED_BY a company; evidence DEMONSTRATES a
 skill; a skill is RELATED_TO a curated neighbour, in both directions; a
 connection WORKS_AT a company when the employer match is exact or a variant.
+Unapproved skill nodes retain their status but have no usable skill edges.
 """
 
 import json
@@ -39,7 +40,8 @@ def build_graph(connection: sqlite3.Connection, jobs: Sequence[JobFacts] = ()) -
         "SELECT id, canonical_name, review_status FROM skills ORDER BY id"
     ):
         graph.add_node(("skill", int(skill_id)), name=str(name), status=str(status))
-        names[str(name)] = int(skill_id)
+        if status == "approved":
+            names[str(name)] = int(skill_id)
     for evidence_id, source, status in connection.execute(
         "SELECT id, source, review_status FROM evidence ORDER BY id"
     ):
@@ -47,7 +49,10 @@ def build_graph(connection: sqlite3.Connection, jobs: Sequence[JobFacts] = ()) -
     for evidence_id, skill_id in connection.execute(
         "SELECT evidence_id, skill_id FROM evidence_skills ORDER BY evidence_id, skill_id"
     ):
-        graph.add_edge(("evidence", str(evidence_id)), ("skill", int(skill_id)), key="DEMONSTRATES")
+        if _approved_skill(graph, ("skill", int(skill_id))):
+            graph.add_edge(
+                ("evidence", str(evidence_id)), ("skill", int(skill_id)), key="DEMONSTRATES"
+            )
     for left, right in load_relations():
         if left in names and right in names:
             graph.add_edge(("skill", names[left]), ("skill", names[right]), key="RELATED_TO")
@@ -68,10 +73,17 @@ def build_graph(connection: sqlite3.Connection, jobs: Sequence[JobFacts] = ()) -
         graph.add_node(node, title=job.title, requirement_source=job.requirement_source)
         graph.add_edge(node, ("company", job.company_id), key="POSTED_BY")
         for requirement in job.requirements:
+            if not _approved_skill(graph, ("skill", requirement.skill_id)):
+                continue
             graph.add_edge(
                 node, ("skill", requirement.skill_id), key="REQUIRES", level=requirement.level
             )
     return graph
+
+
+def _approved_skill(graph: SkillGraph, node: Node) -> bool:
+    """Require an approved vocabulary entry before using any skill association."""
+    return node in graph and graph.nodes[node].get("status") == "approved"
 
 
 def skill_name(graph: SkillGraph, skill_id: int) -> str:
@@ -83,7 +95,7 @@ def evidence_for(
 ) -> list[str]:
     """List evidence IDs that demonstrate a skill, in ID order."""
     node = ("skill", skill_id)
-    if node not in graph:
+    if not _approved_skill(graph, node):
         return []
     found = {
         str(source[1])
@@ -96,10 +108,12 @@ def evidence_for(
 def related_skills(graph: SkillGraph, skill_id: int) -> list[int]:
     """List curated neighbours of a skill, ordered by name."""
     node = ("skill", skill_id)
-    if node not in graph:
+    if not _approved_skill(graph, node):
         return []
     neighbours = {
-        int(target[1]) for _, target, key in graph.out_edges(node, keys=True) if key == "RELATED_TO"
+        int(target[1])
+        for _, target, key in graph.out_edges(node, keys=True)
+        if key == "RELATED_TO" and _approved_skill(graph, target)
     }
     return sorted(neighbours, key=lambda other: skill_name(graph, other))
 
@@ -110,7 +124,11 @@ def demonstrated_skills(
     """Map each skill with qualifying evidence to its evidence IDs."""
     found: dict[int, set[str]] = {}
     for source, target, key in graph.edges(keys=True):
-        if key == "DEMONSTRATES" and graph.nodes[source]["status"] in statuses:
+        if (
+            key == "DEMONSTRATES"
+            and _approved_skill(graph, target)
+            and graph.nodes[source]["status"] in statuses
+        ):
             found.setdefault(int(target[1]), set()).add(str(source[1]))
     return {
         skill_id: sorted(ids, key=lambda value: (len(value), value))
