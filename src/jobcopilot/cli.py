@@ -83,7 +83,13 @@ from jobcopilot.sources.transport import (
 from jobcopilot.tracker.mbox import MailboxError, read_mbox
 from jobcopilot.tracker.model import rules_then_model
 from jobcopilot.tracker.rules import classify as classify_email
-from jobcopilot.tracker.store import Application, follow_ups, import_messages, list_applications
+from jobcopilot.tracker.store import (
+    Application,
+    follow_ups,
+    import_messages,
+    list_applications,
+    list_unresolved_messages,
+)
 from jobcopilot.tracker.store import Classifier as EmailClassifier
 
 app = typer.Typer(no_args_is_help=True, help="Local job-search tools.")
@@ -1102,6 +1108,23 @@ def track_reminders(
         raise typer.Exit(code=2) from None
     output = [asdict(item) | {"days_silent": silent} for item, silent in due]
     typer.echo(json.dumps({"follow_up_days": limit, "due": output}, indent=2))
+
+
+@track_app.command("unresolved")
+def track_unresolved(config: ConfigOption = None) -> None:
+    """List application email awaiting a clear link without changing application status."""
+    settings = _read_configuration(config)
+    try:
+        with closing(connect_database(settings.database_path, read_only=True)) as connection:
+            _require_current_schema(connection)
+            messages = list_unresolved_messages(connection)
+    except OutdatedStorageError:
+        typer.echo(OUTDATED_STORAGE_MESSAGE, err=True)
+        raise typer.Exit(code=2) from None
+    except (OSError, sqlite3.Error):
+        typer.echo("Cannot read application email; import a mailbox first.", err=True)
+        raise typer.Exit(code=2) from None
+    typer.echo(json.dumps(messages, indent=2))
 
 
 if __name__ == "__main__":

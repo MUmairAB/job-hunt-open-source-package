@@ -20,8 +20,14 @@ from jobcopilot.runtime import GenerationResult
 from jobcopilot.tracker.link import JobRef, link_message
 from jobcopilot.tracker.mbox import MailMessage, read_mbox
 from jobcopilot.tracker.model import rules_then_model
-from jobcopilot.tracker.rules import classify, is_job_related
-from jobcopilot.tracker.store import follow_ups, guess_company, import_messages
+from jobcopilot.tracker.rules import classify, context_keys, is_job_related
+from jobcopilot.tracker.store import (
+    follow_ups,
+    guess_company,
+    import_messages,
+    list_applications,
+    list_unresolved_messages,
+)
 
 BASE = MailMessage(
     message_id="<1@x.invalid>",
@@ -87,7 +93,9 @@ def test_rules(subject: str, body: str, label: str) -> None:
 def test_job_relation_and_undecided_email() -> None:
     personal = mail("dinner sat?", "Bring chili oil.", "friend@mailbox.test")
     assert not is_job_related(personal)
-    assert is_job_related(personal, frozenset({"@mailbox.test"}))
+    assert not is_job_related(personal, frozenset({"@mailbox.test"}))
+    assert is_job_related(personal, frozenset({"sender:friend@mailbox.test"}))
+    assert is_job_related(personal, frozenset({personal.thread_key}))
     assert classify(personal) is not None and classify(personal).label == "other"  # type: ignore[union-attr]
     assert (
         classify(mail("Hello", "Following up on our role discussion and your application.")) is None
@@ -131,7 +139,7 @@ def test_linking_uses_employer_and_longest_title() -> None:
     domain = replace(
         mail("Update", "Thanks for applying."), sender_address="hr@mapleledger.example"
     )
-    assert link_message(domain, jobs) == jobs[3]
+    assert link_message(domain, jobs) is None
 
 
 def test_company_guesses() -> None:
@@ -162,7 +170,10 @@ def test_import_is_idempotent_and_lists_follow_ups(tmp_path: Path) -> None:
         assert first.read == 100 and first.stored + first.not_job_related == 100
         assert again.stored == 0 and again.duplicates == first.stored
         events = connection.execute("SELECT COUNT(*) FROM application_events").fetchone()[0]
-        assert events == sum(count for label, count in first.labels.items() if label != "other")
+        unresolved = len(list_unresolved_messages(connection))
+        assert events + unresolved == sum(
+            count for label, count in first.labels.items() if label != "other"
+        )
         due = follow_ups(connection, date(2026, 12, 31), 14)
         assert due and all(item.status not in {"rejection", "offer"} for item, _ in due)
         assert follow_ups(connection, date(2026, 9, 1), 14) == []
@@ -213,3 +224,148 @@ def test_track_commands(tmp_path: Path) -> None:
         app, ["track", "import", "--mbox", str(box), "--use-model", "--config", str(config)]
     )
     assert model.exit_code == 2 and "Set [models] model" in model.output
+
+
+def test_explicit_other_role_does_not_link_sole_company_job() -> None:
+    jobs = [JobRef("1", "Acorn Systems", "ML Engineer")]
+    message = mail("Acorn Systems application", "Your application for the Accountant role.")
+    assert link_message(message, jobs) is None
+
+
+@pytest.mark.parametrize(
+    "domain", ["gmail.com", "yahoo.co.uk", "arbitrary-provider.example", "employer.example"]
+)
+def test_shared_mail_domains_do_not_learn_unrelated_senders(domain: str) -> None:
+    acknowledgement = replace(
+        mail("Application received", "Thanks for applying.", "recruiter@" + domain),
+        thread_key="job-thread",
+    )
+    dinner = replace(mail("Dinner", "Bring a salad.", "friend@" + domain), thread_key="dinner")
+    known = frozenset(context_keys(acknowledgement))
+    assert not is_job_related(dinner, known)
+    assert not is_job_related(dinner, frozenset({"@" + domain}))
+    assert is_job_related(replace(dinner, sender_address="recruiter@" + domain), known)
+    assert is_job_related(replace(dinner, thread_key="job-thread"), known)
+
+
+@pytest.mark.parametrize("domain", ["yahoo.co.uk", "arbitrary-provider.example"])
+def test_shared_domain_context_is_safe_across_imports(tmp_path: Path, domain: str) -> None:
+    acknowledgement = replace(
+        mail("Application received", "Thanks for applying.", "recruiter@" + domain),
+        message_id="ack",
+        thread_key="job-thread",
+    )
+    dinner = replace(
+        mail("Dinner", "Bring a salad.", "friend@" + domain),
+        message_id="dinner",
+        thread_key="dinner",
+    )
+    with closing(connect_database(tmp_path / "context.sqlite3")) as connection:
+        migrate_database(connection)
+        assert import_messages(connection, [acknowledgement], "now").stored == 1
+
+        def forbidden_classifier(message: MailMessage, known: frozenset[str]) -> None:
+            raise AssertionError("Unrelated email must not reach the classifier")
+
+        result = import_messages(connection, [dinner], "later", classifier=forbidden_classifier)
+        assert result.stored == 0 and result.not_job_related == 1
+        assert connection.execute("SELECT COUNT(*) FROM emails").fetchone()[0] == 1
+
+
+def test_ambiguous_thread_email_waits_for_review(tmp_path: Path) -> None:
+    with closing(connect_database(tmp_path / "thread.sqlite3")) as connection:
+        migrate_database(connection)
+        company = connection.execute(
+            "INSERT INTO companies(name, normalized_name) VALUES ('Acorn Systems', 'acorn systems')"
+        ).lastrowid
+        for title in ("ML Engineer", "Accountant"):
+            connection.execute(
+                "INSERT INTO jobs(company_id, title, url_canonical, description_text, first_seen, "
+                "last_seen, status) VALUES (?, ?, ?, 'Synthetic job', 'now', 'now', 'open')",
+                (company, title, "https://example.invalid/" + title.replace(" ", "-")),
+            )
+        messages = [
+            replace(
+                mail("Acorn Systems application", f"Thanks for applying for the {title} role."),
+                message_id=str(index),
+                thread_key="shared-thread",
+            )
+            for index, title in enumerate(("ML Engineer", "Accountant"))
+        ]
+        rejected = replace(
+            mail("Acorn Systems application", "Unfortunately, we will not be moving forward."),
+            message_id="rejected",
+            thread_key="shared-thread",
+            date="2026-10-02T12:00:00+00:00",
+        )
+        first = import_messages(connection, messages, "now")
+        assert first.applications_created == 2
+        summary = import_messages(connection, [rejected], "later")
+        assert summary.unresolved_links == 1 and summary.applications_created == 0
+        assert [item.status for item in list_applications(connection)] == ["received", "received"]
+        assert len(list_unresolved_messages(connection)) == 1
+        assert import_messages(connection, [rejected], "again").duplicates == 1
+        assert connection.execute("SELECT COUNT(*) FROM application_events").fetchone()[0] == 2
+
+
+def test_conflicting_title_does_not_mutate_sole_thread_application(tmp_path: Path) -> None:
+    acknowledgement = replace(
+        mail("Acorn Systems", "Thanks for applying for the ML Engineer role."),
+        message_id="ack",
+        thread_key="single-thread",
+    )
+    rejection = replace(
+        mail(
+            "Acorn Systems", "Unfortunately, your application for the Accountant role was rejected."
+        ),
+        message_id="reject",
+        thread_key="single-thread",
+        date="2026-10-02T12:00:00+00:00",
+    )
+    with closing(connect_database(tmp_path / "conflict.sqlite3")) as connection:
+        migrate_database(connection)
+        import_messages(connection, [acknowledgement], "now")
+        result = import_messages(connection, [rejection], "later")
+        assert result.unresolved_links == 1
+        assert len(list_applications(connection)) == 1
+        assert list_applications(connection)[0].status == "received"
+
+
+@pytest.mark.parametrize(
+    "stored,explicit",
+    [
+        ("Data Scientist (Remote)", "Accountant (Remote)"),
+        ("Data Scientist (Toronto)", "Accountant (Toronto)"),
+        ("Data Scientist (Hybrid)", "Accountant (Hybrid)"),
+        ("Machine Learning Engineer", "Senior Machine Learning Engineer"),
+    ],
+)
+def test_link_requires_full_explicit_role(stored: str, explicit: str) -> None:
+    message = mail("Acorn Systems application", f"Your application for the {explicit} role.")
+    assert link_message(message, [JobRef("1", "Acorn Systems", stored)]) is None
+
+
+def test_translation_alias_can_match_an_explicit_role() -> None:
+    job = JobRef("1", "Acorn Systems", "Ingénieur·e en IA (AI Engineer)")
+    message = mail("Acorn Systems application", "Thanks for applying for AI Engineer role.")
+    assert link_message(message, [job]) == job
+
+
+def test_common_explicit_role_conflict_does_not_join_thread(tmp_path: Path) -> None:
+    acknowledgement = replace(
+        mail("Acorn Systems", "Thanks for applying for Machine Learning Engineer role."),
+        message_id="ack",
+        thread_key="role-thread",
+    )
+    rejection = replace(
+        mail("Acorn Systems", "Unfortunately, your application for Senior ML Engineer role ended."),
+        message_id="reject",
+        thread_key="role-thread",
+        date="2026-10-02T12:00:00+00:00",
+    )
+    with closing(connect_database(tmp_path / "roles.sqlite3")) as connection:
+        migrate_database(connection)
+        import_messages(connection, [acknowledgement], "now")
+        result = import_messages(connection, [rejection], "later")
+        assert result.unresolved_links == 1
+        assert list_applications(connection)[0].status == "received"

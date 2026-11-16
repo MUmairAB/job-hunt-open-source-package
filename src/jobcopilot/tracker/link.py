@@ -3,8 +3,8 @@
 The employer must be named in the sender, subject or body, or be the sender's
 domain. Among that employer's jobs, the longest title stated in the email
 wins; a parenthetical in a title also counts on its own, so a French title
-with an English gloss matches either form. An employer with one job needs no
-title. Anything else is left unlinked, for the thread or the user to decide.
+with an English gloss matches either form. A compatible title is required.
+Anything else is left unlinked, for the thread or the user to decide.
 """
 
 import re
@@ -15,6 +15,17 @@ from dataclasses import dataclass
 from jobcopilot.ingest.normalize import company_match_key
 from jobcopilot.tracker.mbox import MailMessage
 
+ROLE_WORDS = re.compile(
+    r"\b(engineer|scientist|analyst|developer|accountant|manager|designer|specialist"
+    r"|architect|researcher|consultant|technician|ingenieur|ingenieure)\b"
+)
+TITLE_PATTERNS = (
+    re.compile(r"^indeed application: (.+)$", re.IGNORECASE),
+    re.compile(r"application received: (.+)$", re.IGNORECASE),
+    re.compile(
+        r"\bfor (?:the )?((?:(?!\bfor\b)[^.\n]){2,100}?) (?:position|role|opening)\b", re.IGNORECASE
+    ),
+)
 ABBREVIATIONS = {"ml": "machine learning", "ai": "artificial intelligence", "sr": "senior"}
 
 
@@ -34,8 +45,22 @@ def _words(text: str) -> str:
 
 def _title_forms(title: str) -> list[str]:
     forms = [title, re.sub(r"\([^)]*\)", " ", title)]
-    forms += re.findall(r"\(([^)]*)\)", title)
+    forms += [item for item in re.findall(r"\(([^)]*)\)", title) if ROLE_WORDS.search(_words(item))]
     return [form for form in (_words(item) for item in forms) if form.strip()]
+
+
+def stated_title(message: MailMessage) -> str | None:
+    """Extract a role explicitly named by the email."""
+    for pattern in TITLE_PATTERNS:
+        found = pattern.search(message.subject) or pattern.search(message.body_text[:2000])
+        if found:
+            return " ".join(found.group(1).split())[:160]
+    return None
+
+
+def compatible_titles(left: str, right: str) -> bool:
+    """Require a complete normalized role, allowing translated role aliases."""
+    return bool(set(_title_forms(left)) & set(_title_forms(right)))
 
 
 def _company_found(company: str, text: str, domain: str) -> bool:
@@ -60,6 +85,10 @@ def link_message(message: MailMessage, jobs: Sequence[JobRef]) -> JobRef | None:
         return None
     (company,) = companies
     candidates = [job for job in jobs if job.company == company]
+    explicit = stated_title(message)
+    if explicit is not None:
+        compatible = [job for job in candidates if compatible_titles(explicit, job.title)]
+        return compatible[0] if len(compatible) == 1 else None
     stated = [
         (max(len(form) for form in _title_forms(job.title) if form in text), job)
         for job in candidates
@@ -70,4 +99,4 @@ def link_message(message: MailMessage, jobs: Sequence[JobRef]) -> JobRef | None:
         if len(stated) == 1 or stated[0][0] > stated[1][0]:
             return stated[0][1]
         return None
-    return candidates[0] if len(candidates) == 1 else None
+    return None

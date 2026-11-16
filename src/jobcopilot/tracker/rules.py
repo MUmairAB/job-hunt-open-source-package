@@ -133,24 +133,29 @@ def _domain(address: str) -> str:
     return address.rpartition("@")[2].casefold()
 
 
+def sender_context_keys(thread_key: str, sender: str) -> set[str]:
+    """Relate later email only by exact sender or thread."""
+    return {thread_key, "sender:" + sender.casefold()}
+
+
 def context_keys(message: MailMessage) -> set[str]:
-    """Return the thread and sender-domain keys that later email can be related through."""
-    return {message.thread_key, "@" + _domain(message.sender_address)}
+    """Return thread and exact-sender context keys."""
+    return sender_context_keys(message.thread_key, message.sender_address)
 
 
 def is_job_related(message: MailMessage, known: frozenset[str] = frozenset()) -> bool:
-    """Keep email from application platforms, from a known thread or employer, or about jobs.
+    """Keep email from application platforms, known threads or senders, or about jobs.
 
-    `known` holds context keys of earlier job-related email: replies and later
-    messages from an employer's own domain stay with them. An email is about
-    jobs when its subject uses a job word, or its opening uses two job words.
+    `known` holds thread and exact-sender keys of earlier job-related email.
+    Domains alone never establish a relation. An email is about jobs when its
+    subject uses a job word, or its opening uses two job words.
     """
     domain = _domain(message.sender_address)
     if any(domain == item or domain.endswith("." + item) for item in PLATFORM_DOMAINS):
         return True
     if message.thread_key in known or JOB_WORDS.search(_plain(message.subject)):
         return True
-    if "@" + domain in known:
+    if sender_context_keys(message.thread_key, message.sender_address) & known:
         return True
     opening = _plain(message.body_text[:1500])
     return len(JOB_WORDS.findall(opening)) >= 2

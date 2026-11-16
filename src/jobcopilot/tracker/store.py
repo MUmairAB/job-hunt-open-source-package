@@ -1,11 +1,12 @@
 """Store job-related email, link it to applications, and list follow-ups.
 
 Only email that passes the job-related filter is stored. Each stored
-application email becomes one application event; importing the same mailbox
+application email with a clear link becomes one application event; importing the same mailbox
 again adds nothing. An application email is linked to a stored job when the
-employer and title are clear, otherwise to the application of an earlier
-email in its thread, otherwise to a new application named by the employer the
-email states.
+employer and title are clear, otherwise to a unique compatible application
+in its thread, otherwise to a new application named by the employer the email
+states. Ambiguous thread links stay in the email review queue without changing
+an application.
 """
 
 import re
@@ -15,7 +16,7 @@ from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from uuid import uuid4
 
-from jobcopilot.tracker.link import JobRef, link_message
+from jobcopilot.tracker.link import JobRef, compatible_titles, link_message, stated_title
 from jobcopilot.tracker.mbox import MailMessage
 from jobcopilot.tracker.rules import (
     PLATFORM_DOMAINS,
@@ -23,6 +24,7 @@ from jobcopilot.tracker.rules import (
     classify,
     context_keys,
     is_job_related,
+    sender_context_keys,
 )
 
 Classifier = Callable[[MailMessage, frozenset[str]], Classification | None]
@@ -54,11 +56,6 @@ COMPANY_PATTERNS = tuple(
 )
 # A signature line such as "Talent Acquisition, Cedarline Logistics".
 SIGNATURE = re.compile(rf"^[A-Z][\w ,&/-]{{2,60}}, {NAME}\s*$", re.MULTILINE)
-TITLE_PATTERNS = (
-    re.compile(r"^indeed application: (.+)$", re.IGNORECASE),
-    re.compile(r"application received: (.+)$", re.IGNORECASE),
-    re.compile(r"for the ([A-Z][^.\n]{2,80}?) (?:position|role|opening)"),
-)
 SENDER_NOISE = re.compile(
     r"\b(recruiting|recruitment|careers|talent|team|hiring|hr|jobs|via indeed|people)\b",
     re.IGNORECASE,
@@ -76,6 +73,7 @@ class ImportSummary:
     labels: dict[str, int] = field(default_factory=dict)
     linked_to_jobs: int = 0
     applications_created: int = 0
+    unresolved_links: int = 0
 
 
 def _channel(address: str) -> str | None:
@@ -105,11 +103,7 @@ def guess_company(message: MailMessage) -> str:
 
 
 def guess_title(message: MailMessage) -> str | None:
-    for pattern in TITLE_PATTERNS:
-        found = pattern.search(message.subject) or pattern.search(message.body_text[:2000])
-        if found:
-            return " ".join(found.group(1).split())[:160]
-    return None
+    return stated_title(message)
 
 
 def stored_jobs(connection: sqlite3.Connection) -> list[JobRef]:
@@ -135,42 +129,46 @@ def _refresh(connection: sqlite3.Connection, application_id: int) -> None:
     )
 
 
-def _same_title(left: str, right: str) -> bool:
-    def words(value: str) -> list[str]:
-        return re.findall(r"[a-z0-9]+", value.casefold())
-
-    return words(left) == words(right)
-
-
 def _application(
     connection: sqlite3.Connection, message: MailMessage, job: JobRef | None
-) -> tuple[int, bool]:
+) -> tuple[int | None, bool]:
     """Find or create the application an email belongs to; return its ID and whether new.
 
-    A linked job decides first. Otherwise the email joins its thread's
-    application; a thread application without a job takes the linked job.
+    A linked job decides first. A unique, compatible thread application may
+    receive the email; ambiguity returns no application for later review.
     """
-    thread = connection.execute(
-        "SELECT applications.id, applications.job_id FROM application_events "
+    threads = connection.execute(
+        "SELECT DISTINCT applications.id, applications.job_id, applications.title "
+        "FROM application_events "
         "JOIN emails ON emails.id = application_events.email_id "
         "JOIN applications ON applications.id = application_events.application_id "
-        "WHERE emails.thread_key = ? ORDER BY application_events.id LIMIT 1",
+        "WHERE emails.thread_key = ? ORDER BY applications.id",
         (message.thread_key,),
-    ).fetchone()
+    ).fetchall()
+    thread = threads[0] if len(threads) == 1 else None
     if job is not None:
         row = connection.execute(
             "SELECT id FROM applications WHERE job_id = ? ORDER BY id LIMIT 1", (int(job.key),)
         ).fetchone()
         if row is not None:
             return int(row[0]), False
-        if thread is not None and thread[1] is None:
+        if (
+            thread is not None
+            and thread[1] is None
+            and (not thread[2] or compatible_titles(str(thread[2]), job.title))
+        ):
             connection.execute(
                 "UPDATE applications SET job_id = ?, company = ?, title = ? WHERE id = ?",
                 (int(job.key), job.company, job.title, int(thread[0])),
             )
             return int(thread[0]), False
-    elif thread is not None:
-        return int(thread[0]), False
+    elif threads:
+        stated = guess_title(message)
+        if thread is not None and (
+            stated is None or (thread[2] and compatible_titles(stated, str(thread[2])))
+        ):
+            return int(thread[0]), False
+        return None, False
     else:
         tracked = [
             JobRef(f"application:{row[0]}", str(row[1]), str(row[2] or ""))
@@ -182,7 +180,7 @@ def _application(
         earlier = link_message(message, tracked)
         stated = guess_title(message)
         if earlier is not None and (
-            not stated or not earlier.title or _same_title(stated, earlier.title)
+            not stated or not earlier.title or compatible_titles(stated, earlier.title)
         ):
             return int(earlier.key.removeprefix("application:")), False
     cursor = connection.execute(
@@ -223,7 +221,7 @@ def import_messages(
         for thread, sender in connection.execute(
             "SELECT thread_key, \"from\" FROM emails WHERE class IS NOT NULL AND class != 'other'"
         )
-        for key in (str(thread), "@" + str(sender).rpartition("@")[2])
+        for key in sender_context_keys(str(thread), str(sender))
     }
     savepoint = f"tracker_{uuid4().hex}"
     connection.execute(f"SAVEPOINT {savepoint}")
@@ -263,6 +261,9 @@ def import_messages(
             job = link_message(message, jobs)
             summary.linked_to_jobs += job is not None
             application_id, created = _application(connection, message, job)
+            if application_id is None:
+                summary.unresolved_links += 1
+                continue
             summary.applications_created += created
             connection.execute(
                 "INSERT INTO application_events (application_id, type, email_id, occurred_at) "
@@ -331,3 +332,15 @@ def follow_ups(
         if silent >= days:
             due.append((application, silent))
     return sorted(due, key=lambda item: -item[1])
+
+
+def list_unresolved_messages(connection: sqlite3.Connection) -> list[dict[str, object]]:
+    """List application email awaiting a safe link, without changing application state."""
+    return [
+        dict(row)
+        for row in connection.execute(
+            "SELECT emails.id, emails.message_id, emails.subject, emails.date, emails.class "
+            "FROM emails LEFT JOIN application_events ON application_events.email_id = emails.id "
+            "WHERE emails.class != 'other' AND application_events.id IS NULL ORDER BY emails.date"
+        )
+    ]
