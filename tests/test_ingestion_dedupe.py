@@ -279,7 +279,9 @@ def test_upgrade_to_duplicate_review_keeps_existing_links(
         assert opened.execute("SELECT count(*) FROM duplicate_candidates").fetchone()[0] == 0
         with pytest.raises(sqlite3.IntegrityError):
             opened.execute(
-                "INSERT INTO duplicate_candidates VALUES (2, 1, 'r', 'v', 'pending', 'now')"
+                "INSERT INTO duplicate_candidates "
+                "(job_id, other_job_id, reason, method_version, status, detected_at) "
+                "VALUES (2, 1, 'r', 'v', 'pending', 'now')"
             )
         with pytest.raises(sqlite3.IntegrityError):
             opened.execute("UPDATE job_sources SET match_reason = 'guess'")

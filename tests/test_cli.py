@@ -9,7 +9,7 @@ from typer.testing import CliRunner
 
 from jobcopilot import __version__
 from jobcopilot.cli import app
-from jobcopilot.db import connect_database, get_database_version
+from jobcopilot.db import connect_database, get_database_version, latest_schema_version
 
 
 def test_version() -> None:
@@ -72,7 +72,7 @@ def test_initialize_configured_database_preserves_existing_evidence(tmp_path: Pa
     assert result.exit_code == 0, result.output
     database_path = tmp_path / "private" / "jobcopilot.sqlite3"
     with closing(connect_database(database_path)) as connection:
-        assert get_database_version(connection) == 8
+        assert get_database_version(connection) == latest_schema_version()
         connection.execute(
             "INSERT INTO evidence (id, source, text) VALUES (?, ?, ?)",
             ("EV-001", "note", "Synthetic example"),

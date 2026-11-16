@@ -4,7 +4,8 @@ import json
 import sqlite3
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from datetime import UTC
+from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, ValidationError
@@ -18,6 +19,9 @@ from jobcopilot.ingest.normalize import (
 )
 from jobcopilot.sources.identity import employer_requisition_id
 from jobcopilot.sources.models import RawPosting
+
+if TYPE_CHECKING:
+    from jobcopilot.ingest.similarity import DescriptionCandidate
 
 INGESTION_DEDUPE_VERSION = "ingestion-identity-v1"
 CONFLICT_REASONS = frozenset(
@@ -505,6 +509,9 @@ class DuplicateCandidate(BaseModel):
     method_version: str
     status: str
     detected_at: str
+    reviewed_by: str | None = None
+    reviewed_at: str | None = None
+    proposal_metadata_json: str | None = None
     job: JobRecord
     other_job: JobRecord
 
@@ -522,7 +529,8 @@ def list_duplicate_candidates(
         "jobs.description_text, jobs.first_seen, jobs.last_seen, jobs.status"
     )
     rows = connection.execute(
-        "SELECT job_id, other_job_id, reason, method_version, status, detected_at "
+        "SELECT job_id, other_job_id, reason, method_version, status, detected_at, "
+        "reviewed_by, reviewed_at, proposal_metadata_json "
         "FROM duplicate_candidates WHERE status = ? "
         "ORDER BY detected_at, job_id, other_job_id LIMIT ?",
         (status, limit),
@@ -547,8 +555,184 @@ def list_duplicate_candidates(
                 method_version=str(row[3]),
                 status=str(row[4]),
                 detected_at=str(row[5]),
+                reviewed_by=row[6],
+                reviewed_at=row[7],
+                proposal_metadata_json=row[8],
                 job=pair[0],
                 other_job=pair[1],
             )
         )
     return candidates
+
+
+def _review_time(value: str) -> str:
+    """Validate and normalize a timestamp without retaining imported content."""
+    if not isinstance(value, str):
+        raise IngestionError("Review time must be an ISO timestamp with a timezone")
+    try:
+        parsed = datetime.fromisoformat(value)
+    except ValueError:
+        raise IngestionError("Review time must be an ISO timestamp with a timezone") from None
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise IngestionError("Review time must be an ISO timestamp with a timezone")
+    return parsed.astimezone(UTC).isoformat()
+
+
+def review_duplicate_candidate(
+    connection: sqlite3.Connection,
+    job_id: int,
+    other_job_id: int,
+    verdict: str,
+    reviewer_id: str,
+    reviewed_at: str,
+) -> DuplicateCandidate:
+    """Record an explicit verdict on a pending pair without merging or modifying jobs."""
+    if any(type(value) is not int or value <= 0 for value in (job_id, other_job_id)):
+        raise IngestionError("Candidate job IDs must be positive integers")
+    if job_id == other_job_id:
+        raise IngestionError("A duplicate candidate must name two different jobs")
+    if not isinstance(verdict, str) or verdict not in {"duplicate", "distinct"}:
+        raise IngestionError("Review verdict must be duplicate or distinct")
+    if (
+        not isinstance(reviewer_id, str)
+        or not reviewer_id.strip()
+        or len(reviewer_id) > 120
+        or any(ord(char) < 32 for char in reviewer_id)
+    ):
+        raise IngestionError("Reviewer ID must be nonempty text of at most 120 characters")
+    timestamp = _review_time(reviewed_at)
+    pair = (min(job_id, other_job_id), max(job_id, other_job_id))
+    savepoint = f"duplicate_review_{uuid4().hex}"
+    connection.execute(f"SAVEPOINT {savepoint}")
+    try:
+        row = connection.execute(
+            "SELECT status FROM duplicate_candidates WHERE job_id = ? AND other_job_id = ?",
+            pair,
+        ).fetchone()
+        if row is None:
+            raise IngestionError("Unknown duplicate candidate pair")
+        if row[0] != "pending" and row[0] != verdict:
+            raise IngestionError("Candidate already has a different review verdict")
+        if row[0] == "pending":
+            connection.execute(
+                "UPDATE duplicate_candidates SET status = ?, reviewed_by = ?, reviewed_at = ? "
+                "WHERE job_id = ? AND other_job_id = ? AND status = 'pending'",
+                (verdict, reviewer_id.strip(), timestamp, *pair),
+            )
+        # Read the exact pair rather than relying on the bounded queue listing.
+        result = _duplicate_candidate(connection, pair)
+        connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+        return result
+    except BaseException:
+        connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+        connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+        raise
+
+
+def _duplicate_candidate(
+    connection: sqlite3.Connection, pair: tuple[int, int]
+) -> DuplicateCandidate:
+    """Read a single existing pair and its unchanged job facts."""
+    row = connection.execute(
+        "SELECT job_id, other_job_id, reason, method_version, status, detected_at, "
+        "reviewed_by, reviewed_at, proposal_metadata_json FROM duplicate_candidates "
+        "WHERE job_id = ? AND other_job_id = ?",
+        pair,
+    ).fetchone()
+    if row is None:
+        raise IngestionError("Unknown duplicate candidate pair")
+    jobs = []
+    for job_id in pair:
+        job = connection.execute(
+            "SELECT jobs.id, companies.name, jobs.title, jobs.location, jobs.url_canonical, "
+            "jobs.description_text, jobs.first_seen, jobs.last_seen, jobs.status "
+            "FROM jobs JOIN companies ON companies.id = jobs.company_id WHERE jobs.id = ?",
+            (job_id,),
+        ).fetchone()
+        jobs.append(JobRecord.model_validate(dict(zip(JobRecord.model_fields, job, strict=True))))
+    return DuplicateCandidate(
+        job_id=pair[0],
+        other_job_id=pair[1],
+        reason=str(row[2]),
+        method_version=str(row[3]),
+        status=str(row[4]),
+        detected_at=str(row[5]),
+        reviewed_by=row[6],
+        reviewed_at=row[7],
+        proposal_metadata_json=row[8],
+        job=jobs[0],
+        other_job=jobs[1],
+    )
+
+
+def persist_description_candidates(
+    connection: sqlite3.Connection,
+    proposals: Sequence["DescriptionCandidate"],
+    detected_at: str,
+) -> int:
+    """Queue unchanged, identity-compatible proposals; return newly added pairs.
+
+    Existing verdicts and their provenance are retained. An existing pending
+    pair may gain refreshed proposal metadata without changing its original
+    reason, detection time or method. No jobs or source links are modified.
+    """
+    from jobcopilot.ingest.similarity import (
+        DescriptionCandidate,
+        current_similarity_fingerprint,
+        load_similarity_records,
+    )
+
+    timestamp = _review_time(detected_at)
+    if connection.execute("PRAGMA foreign_keys").fetchone()[0] != 1:
+        raise IngestionError("Enable foreign keys before persisting duplicate proposals")
+    savepoint = f"description_candidates_{uuid4().hex}"
+    connection.execute(f"SAVEPOINT {savepoint}")
+    added = 0
+    try:
+        for supplied in proposals:
+            if not isinstance(supplied, DescriptionCandidate):
+                raise IngestionError("Expected a typed description candidate")
+            try:
+                proposal = DescriptionCandidate.model_validate(supplied.model_dump(), strict=True)
+            except (ValidationError, ValueError, TypeError):
+                raise IngestionError("Invalid description candidate") from None
+            if proposal.score < proposal.threshold:
+                raise IngestionError("Description candidate score is below its threshold")
+            pair = (proposal.job_id, proposal.other_job_id)
+            for job_id, fingerprint in zip(
+                pair, (proposal.left_fingerprint, proposal.right_fingerprint), strict=True
+            ):
+                if current_similarity_fingerprint(connection, job_id) != fingerprint:
+                    raise IngestionError(
+                        "Description proposal is stale; scan the current jobs again"
+                    )
+            left = load_similarity_records(connection, pair[0])
+            right = load_similarity_records(connection, pair[1])
+            if not left or not right:
+                raise IngestionError("Description proposals require stored source identities")
+            for left_record in left:
+                for right_record in right:
+                    decision = decide_duplicate(left_record, right_record)
+                    if decision.reason in CONFLICT_REASONS:
+                        raise IngestionError("Description proposal conflicts with stored identity")
+            metadata = proposal.model_dump_json()
+            cursor = connection.execute(
+                "INSERT OR IGNORE INTO duplicate_candidates "
+                "(job_id, other_job_id, reason, method_version, detected_at, "
+                "proposal_metadata_json) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (*pair, proposal.reason, proposal.method_version, timestamp, metadata),
+            )
+            added += cursor.rowcount
+            if cursor.rowcount == 0:
+                connection.execute(
+                    "UPDATE duplicate_candidates SET proposal_metadata_json = ? "
+                    "WHERE job_id = ? AND other_job_id = ? AND status = 'pending'",
+                    (metadata, *pair),
+                )
+        connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+    except BaseException:
+        connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+        connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+        raise
+    return added

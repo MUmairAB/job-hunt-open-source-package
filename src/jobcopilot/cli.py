@@ -43,8 +43,11 @@ from jobcopilot.ingest.lifecycle import record_board_collection
 from jobcopilot.ingest.repository import (
     ingest_postings,
     list_duplicate_candidates,
+    persist_description_candidates,
+    review_duplicate_candidate,
     search_jobs,
 )
+from jobcopilot.ingest.similarity import scan_description_candidates
 from jobcopilot.llm.embeddings import OllamaEmbedder
 from jobcopilot.llm.ollama import OllamaError, OllamaGenerator
 from jobcopilot.match.facts import JobFacts, extractor_versions, load_job_facts
@@ -398,6 +401,96 @@ def duplicates(
         )
         raise typer.Exit(code=2) from None
     typer.echo(json.dumps([record.model_dump(mode="json") for record in records], indent=2))
+
+
+@app.command("review-duplicate")
+def review_duplicate(
+    job_id: Annotated[int, typer.Argument(min=1)],
+    other_job_id: Annotated[int, typer.Argument(min=1)],
+    verdict: Annotated[str, typer.Option(help="duplicate or distinct; records a review only.")],
+    reviewer_id: Annotated[str, typer.Option(help="Pseudonymous ID for this explicit review.")],
+    config: ConfigOption = None,
+) -> None:
+    """Record a queued pair's review verdict while retaining both jobs and their links."""
+    settings = _read_configuration(config)
+    try:
+        with closing(connect_database(settings.database_path, must_exist=True)) as connection:
+            migrate_database(connection)
+            record = review_duplicate_candidate(
+                connection,
+                job_id,
+                other_job_id,
+                verdict,
+                reviewer_id,
+                datetime.now(UTC).isoformat(timespec="seconds"),
+            )
+            connection.commit()
+    except (OSError, sqlite3.Error, ValueError):
+        typer.echo("Cannot review this pair; check the candidate, verdict and storage.", err=True)
+        raise typer.Exit(code=2) from None
+    typer.echo(
+        json.dumps(
+            {
+                "job_id": record.job_id,
+                "other_job_id": record.other_job_id,
+                "status": record.status,
+                "reviewed_by": record.reviewed_by,
+                "reviewed_at": record.reviewed_at,
+                "jobs_merged": False,
+            },
+            indent=2,
+        )
+    )
+
+
+@app.command("scan-duplicates")
+def scan_duplicates(
+    embedding_model: Annotated[
+        str | None, typer.Option(help="Installed local model; default [models] embedding_model.")
+    ] = None,
+    job_ids: Annotated[
+        list[int] | None, typer.Option("--job-id", min=1, help="Repeat to scan specific jobs.")
+    ] = None,
+    threshold: Annotated[
+        float, typer.Option(min=0, max=1, help="Review threshold; its quality is unmeasured.")
+    ] = 0.95,
+    max_jobs: Annotated[int, typer.Option(min=1, max=5000)] = 500,
+    max_pairs: Annotated[int, typer.Option(min=1, max=100_000)] = 10_000,
+    config: ConfigOption = None,
+) -> None:
+    """Opt in to local description proposals; no jobs are merged or marked duplicate."""
+    settings = _read_configuration(config)
+    model = embedding_model or settings.models.embedding_model
+    if model is None:
+        typer.echo("Set --embedding-model or [models] embedding_model for this scan.", err=True)
+        raise typer.Exit(code=2)
+    try:
+        with closing(connect_database(settings.database_path, must_exist=True)) as connection:
+            migrate_database(connection)
+            scan = scan_description_candidates(
+                connection,
+                OllamaEmbedder(settings.models, model),
+                EmbeddingCache(settings.data_dir / "embeddings.sqlite3"),
+                job_ids=job_ids,
+                threshold=threshold,
+                max_jobs=max_jobs,
+                max_pairs=max_pairs,
+            )
+            inserted = persist_description_candidates(
+                connection, scan.proposals, datetime.now(UTC).isoformat(timespec="seconds")
+            )
+            connection.commit()
+    except (OSError, sqlite3.Error, ValueError):
+        typer.echo(
+            "Cannot complete the scan; check storage, the local model and job/pair limits. "
+            "Use --job-id to select a smaller cohort.",
+            err=True,
+        )
+        raise typer.Exit(code=2) from None
+    output = asdict(scan)
+    output.pop("proposals")
+    output.update(proposals=len(scan.proposals), newly_queued=inserted, jobs_merged=False)
+    typer.echo(json.dumps(output, indent=2))
 
 
 @app.command("fetch-directory")

@@ -14,13 +14,13 @@ def test_initialize_and_repeat_migrations(tmp_path: Path) -> None:
     with closing(connect_database(tmp_path / "synthetic.sqlite3")) as connection:
         assert isinstance(connection.execute("SELECT 1").fetchone(), sqlite3.Row)
         assert get_database_version(connection) == 0
-        assert migrate_database(connection) == 8
+        assert migrate_database(connection) == database.latest_schema_version()
         connection.execute(
             "INSERT INTO evidence (id, source, text) VALUES (?, ?, ?)",
             ("EV-001", "note", "Built a synthetic example."),
         )
         connection.commit()
-        assert migrate_database(connection) == 8
+        assert migrate_database(connection) == database.latest_schema_version()
         assert connection.execute("SELECT id FROM evidence").fetchone()[0] == "EV-001"
         tables = {
             row[0]
