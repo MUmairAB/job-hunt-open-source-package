@@ -78,6 +78,8 @@ COUNTRIES = {
     "malaysia": "MY",
     "mexico": "MX",
     "netherlands": "NL",
+    "new south wales": "AU",
+    "queensland": "AU",
     "new zealand": "NZ",
     "nigeria": "NG",
     "north macedonia": "MK",
@@ -400,16 +402,27 @@ def parse_place(text: str) -> Place:
         for token in re.findall(r"[A-Za-z][A-Za-z.]*", text)
         if token in COUNTRY_CODES
     }
-    regional = set(found["regional"])
     cities = found["city"]
+    # A US state applies unless a city from a third country was named, so
+    # "Vancouver, WA" is American but "Bangalore, IN" stays Indian.
+    us_possible = cities <= {"CA", "US"}
+    regional = set(found["regional"] - {"US"})
+    if "US" in found["regional"] and us_possible:
+        regional.add("US")
+    state_code = province_code = False
     for part in (piece.strip() for piece in re.split(r"[,()|/]|\s-\s", text)[1:]):
         if part in PROVINCE_CODES:
             regional.add("CA")
-        elif part in STATE_CODES and (not cities or "US" in cities):
-            regional.add("US")
+            province_code = True
         elif part == "CA" and cities == {"CA"}:
             # "Toronto, CA" means Canada; "Sunnyvale, CA" means California.
             regional.add("CA")
+        elif part in STATE_CODES and us_possible:
+            regional.add("US")
+            state_code = True
+    if state_code and not province_code:
+        # "New Brunswick, NJ" names a US city, not the province.
+        regional.discard("CA")
     countries = explicit or regional or cities
     if EVERYWHERE in countries:
         countries = {EVERYWHERE}

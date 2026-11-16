@@ -262,3 +262,17 @@ def test_referral_evidence_choice_and_shortening() -> None:
     assert shorten("Short.") == "Short."
     assert shorten("First sentence here. Second one is long.", 25) == "First sentence here."
     assert shorten("word " * 60, 20).endswith("…")
+
+
+def test_referral_draft_asks_to_confirm_anything_but_an_exact_employer() -> None:
+    from jobcopilot.match.messages import draft_referral
+    from jobcopilot.match.referrals import Referrer
+    from jobcopilot.match.scorer import MatchResult
+
+    result = MatchResult(
+        1, 1, "ML Engineer", "Ada Health", None, 0.0, True, {}, (), (), (), "scan", ()
+    )
+    for confidence, warned in (("exact", False), ("variant", True), ("possible", True)):
+        referrer = Referrer(1, "Sam Example", None, "Ada", confidence, "reason", 1.0)  # type: ignore[arg-type]
+        warnings = draft_referral(result, referrer, {}).warnings
+        assert any("Confirm that Sam Example" in item for item in warnings) is warned

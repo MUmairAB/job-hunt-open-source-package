@@ -94,7 +94,8 @@ def draft_referral(
         "[your name]",
     ]
     warnings = ["Nothing is sent: review the draft, then send it yourself."]
-    if referrer.confidence == "possible":
+    if referrer.confidence != "exact":
+        # A variant can name a different employer ("Ada" for Ada Health).
         warnings.append(f"Confirm that {referrer.name} works at {match.company} first.")
     if not citations:
         warnings.append("No confirmed evidence matched this job's requirements.")

@@ -48,6 +48,14 @@ JOB = JobFacts(
         ("Software Engineer 2", "intermediate"),
         ("Machine Learning Engineer III", "senior"),
         ("Llama 3 Research Engineer", None),
+        ("ML Engineer, Llama 3", None),
+        ("LLM Engineer - GPT-4", None),
+        ("Data Scientist, Lead Scoring", None),
+        ("AI Residency Fellow", None),
+        ("Student Success Data Scientist", None),
+        ("Software Engineer II/III", "intermediate"),
+        ("Data Scientist 3", "senior"),
+        ("Tech Lead, ML", "lead"),
         ("Machine Learning Engineer", None),
     ],
 )
@@ -60,6 +68,8 @@ def test_title_levels(title: str, level: str | None) -> None:
     [
         ("Toronto, ON", (), None, "pass"),
         ("Waterloo, Belgium", (), None, "fail"),
+        ("Waterloo, IA", (), None, "fail"),
+        ("Toronto, OH", (), None, "fail"),
         ("Remote - Canada", (), None, "pass"),
         ("Remote (United States | Canada)", (), None, "pass"),
         ("Remote - US", (), None, "fail"),
@@ -132,3 +142,13 @@ def test_report_collects_red_flags() -> None:
     report = apply_filters(replace(JOB, location="Canada"), TARGET)
     assert report.passed
     assert report.red_flags == ["City not stated: Canada", "Seniority not stated"]
+
+
+def test_commute_cities_may_name_their_region() -> None:
+    london = TARGET.model_copy(update={"commute_cities": ["London, Ontario"]})
+    for location in ("London, ON", "London, Ontario, Canada"):
+        assert check_location(replace(JOB, location=location), london).outcome == "pass"
+    assert check_location(replace(JOB, location="London, UK"), london).outcome == "fail"
+    plain = TARGET.model_copy(update={"commute_cities": ["London"]})
+    # A bare "London" means the gazetteer's London, in the United Kingdom.
+    assert check_location(replace(JOB, location="London, ON"), plain).outcome == "fail"

@@ -36,6 +36,14 @@ from jobcopilot.match.locations import (
         ("Seoul, South Korea", {"KR"}, False),
         ("Remote, KSA", {"SA"}, True),
         ("Remote", set(), True),
+        # US cities that share a Canadian city's name follow their state.
+        ("Vancouver, WA", {"US"}, False),
+        ("Waterloo, IA", {"US"}, False),
+        ("Toronto, OH", {"US"}, False),
+        ("New Brunswick, NJ", {"US"}, False),
+        ("Moncton, New Brunswick", {"CA"}, False),
+        ("Tbilisi, Georgia", {"GE"}, False),
+        ("Sydney, New South Wales", {"AU"}, False),
         ("The Westchester, White Plains", set(), False),
     ],
 )

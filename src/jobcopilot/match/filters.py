@@ -25,17 +25,23 @@ Outcome = Literal["pass", "fail", "unclear"]
 TitleLevel = Literal["intern", "junior", "intermediate", "senior", "lead"]
 
 LEAD = re.compile(
-    r"\b(staff|principal|lead|manager|director|head|vp|vice president|chief|distinguished"
-    r"|fellow)\b",
+    r"\b(staff|principal|lead(?! (scoring|generation|gen)\b)|manager|director|head|vp"
+    r"|vice president|chief|distinguished)\b",
     re.IGNORECASE,
 )
 SENIOR = re.compile(r"\b(senior|sr)\b\.?", re.IGNORECASE)
-INTERN = re.compile(r"\b(intern|internship|co-?op|student)\b", re.IGNORECASE)
+INTERN = re.compile(r"\b(intern|internship|co-?op)\b", re.IGNORECASE)
 JUNIOR = re.compile(
     r"\b(junior|jr|entry[- ]level|new grad|new graduate|early career)\b", re.IGNORECASE
 )
-# A ladder numeral ends the title or precedes a comma, parenthesis or dash.
-NUMERAL = re.compile(r"\b(I{1,3}|IV|V|[1-5])\s*(?=$|[,(\-–])")
+# A Roman ladder numeral ends the title or precedes a comma, parenthesis, dash or
+# slash ("II/III" reads as II); a digit counts only straight after a role word,
+# so "GPT-4" and "Llama 3" carry no level.
+NUMERAL = re.compile(r"\b(I{1,3}|IV|V)\s*(?=$|[,(\-–/])")
+DIGIT = re.compile(
+    r"\b(?:engineer|scientist|developer|analyst|researcher)\s+([1-5])\s*(?=$|[,(\-–/])",
+    re.IGNORECASE,
+)
 NUMERAL_LEVELS: dict[str, TitleLevel] = {
     "I": "junior",
     "1": "junior",
@@ -70,7 +76,7 @@ def title_level(title: str) -> TitleLevel | None:
         return "intern"
     if JUNIOR.search(title):
         return "junior"
-    numeral = NUMERAL.search(title)
+    numeral = NUMERAL.search(title) or DIGIT.search(title)
     if numeral is not None:
         return NUMERAL_LEVELS[numeral.group(1)]
     return None
@@ -133,13 +139,22 @@ def _open_to(place: Place, work: set[str]) -> bool:
 def _within_reach(place: Place, city: str, work: set[str]) -> bool:
     """Match a commute city by name, and by country where the place states one.
 
-    A city the gazetteer knows must be in its own country, so "Waterloo,
-    Belgium" is not Waterloo, Ontario; an unknown city must be in a work country.
+    A setting may name its province, state or country after a comma, as in
+    "London, Ontario"; otherwise a city the gazetteer knows must be in its own
+    country, so "Waterloo, Belgium" is not Waterloo, Ontario, and an unknown
+    city must be in a work country.
     """
-    if not mentions_city(place, city):
+    name, _, qualifier = city.partition(",")
+    if not mentions_city(place, name):
         return False
-    known = city_country(city)
-    expected = {known} if known is not None else work
+    stated = parse_place(city).countries if qualifier.strip() else frozenset()
+    known = city_country(name)
+    if stated:
+        expected = set(stated)
+    elif known is not None:
+        expected = {known}
+    else:
+        expected = work
     return not place.countries or bool(place.countries & expected)
 
 
