@@ -204,3 +204,38 @@ def test_cache_refuses_a_model_replaced_mid_run_and_returns_stable_floats(
     daemon.digests = [DIGEST, "c" * 64]
     with pytest.raises(OllamaError, match="changed"):
         cache.embed(embedder, ["new text"])
+
+
+def test_similarity_calculation_refuses_revision_changes_between_batches(tmp_path: Path) -> None:
+    daemon = FakeDaemon()
+    daemon.digests = [DIGEST] * 4 + ["c" * 64]
+    with pytest.raises(OllamaError, match="changed during similarity"):
+        compute_similarities(
+            OllamaEmbedder(SETTINGS, MODEL, client=daemon),
+            EmbeddingCache(tmp_path / "c.sqlite3"),
+            "python",
+            ["python engineer"],
+            [JOB],
+        )
+
+
+def test_similarity_calculation_refuses_changed_frozen_revision(tmp_path: Path) -> None:
+    with pytest.raises(OllamaError, match="frozen"):
+        compute_similarities(
+            OllamaEmbedder(SETTINGS, MODEL, client=FakeDaemon()),
+            EmbeddingCache(tmp_path / "c.sqlite3"),
+            "python",
+            ["engineer"],
+            [JOB],
+            expected_digest="c" * 64,
+        )
+
+
+def test_similarity_rechecks_revision_after_fully_cached_batches(tmp_path: Path) -> None:
+    daemon = FakeDaemon()
+    embedder = OllamaEmbedder(SETTINGS, MODEL, client=daemon)
+    cache = EmbeddingCache(tmp_path / "cache.sqlite3")
+    compute_similarities(embedder, cache, "python", ["engineer"], [JOB])
+    daemon.digests = [DIGEST] * 5 + ["c" * 64]
+    with pytest.raises(OllamaError, match="changed during similarity"):
+        compute_similarities(embedder, cache, "python", ["engineer"], [JOB])

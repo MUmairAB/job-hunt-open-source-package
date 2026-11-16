@@ -4,15 +4,15 @@ This protocol measures how well the matcher ranks real job postings for the fict
 
 ## Labels
 
-The owner labels 150 public postings as interested or not interested for Avery, following [the persona brief](../demo/persona/brief.md), version 1 (sha256 prefix `3d583bc1f1a8`). The brief was written before labelling and before the matcher. The postings come from the 3,574 stored postings of 51 employers, chosen without any model score: 60% with machine-learning or AI titles and 40% with other titles, with employers taking turns. The packet ID is `persona-ranking-sha256:a4d1c405…`. Posting text belongs to the employers, so the packet and the labels stay private; only aggregate results are published.
+The reference labels for 150 public postings are **machine-proposed**, following [the persona brief](../demo/persona/brief.md), version 1 (sha256 prefix `3d583bc1f1a8`). The brief was written before labelling and before the matcher. The postings come from the 3,574 stored postings of 51 employers, chosen without any model score: 60% with machine-learning or AI titles and 40% with other titles, with employers taking turns. The packet ID is `persona-ranking-sha256:a4d1c405…`. Posting text belongs to the employers, so the packet and the labels stay private; only aggregate results are published.
 
-The labels are one person's judgments about a written brief, not anyone's real preferences.
+The labels are proposed from the brief without access to matcher code, extracted fields, scores or split membership. They have no human review (`NOT_REVIEWED`). Scores measure agreement with this synthetic-persona reference, not human preferences or accuracy on a real candidate. The importer also supports human-reviewed labels and records their provenance separately; machine proposals never acquire human-review status through import.
 
 ## Split
 
 The split was generated before any label existed. Whole employers, in sha256 order of the seed `persona-ranking-split-v1` and their group ID, go to development until it holds at least half the postings. Development has 75 postings from 25 employers (44 with AI titles); test has 75 postings from 26 employers (46 with AI titles). No employer appears in both. The private split file has sha256 prefix `615c6ffdb392`.
 
-If either split turns out to have fewer than 5 interested postings, the split is regenerated with the seed suffixed `-2`, `-3` and so on, before any method runs.
+For a human-reviewed reference, each split requires at least 5 interested postings; otherwise the split is regenerated with seed suffixes `-2`, `-3` and so on before a method runs. The machine-proposed reference has only 7 interested postings among 150, so that minimum is impossible. Before any method selection or scoring, the machine-reference protocol was amended to require at least 1 positive in each split and preserve the original label-blind split. Positive counts and bootstrap resamples without positives must be reported. This sparse agreement benchmark is distinct from the original human-reviewed protocol, and its NDCG@10 and model selection can depend on a few judgments.
 
 ## Methods
 
@@ -42,7 +42,7 @@ Error analysis on development postings may change the method. Each change is com
 
 ## Test
 
-The frozen method goes into `eval/ranking-method.json`, written by `python -m jobcopilot.evaluation.ranking freeze` from the development report, and is committed before the test split is scored. The file records the embedding model and digest, the weights, the fixed nice-to-have and related-skill settings, the extractor version, hashes of the target settings and the split, and hashes of the ranking code, configuration defaults and skill list. The test run refuses to start if any of these differ, and it creates a marker beside the split file so a second test run is refused. The test split is then scored once. Any change prompted by test results makes later test results exploratory.
+The frozen method goes into `eval/ranking-method.json`, written by `python -m jobcopilot.evaluation.ranking freeze` from the development report, and is committed before the test split is scored. It records the embedding model and digest, weights, fixed nice-to-have and related-skill settings, extractor version, annotation provenance, and hashes of the target settings, split, ranking code, configuration defaults and skill list. A label-blind fingerprint also pins the packet contents and stored posting, extraction, skill and evidence inputs for all packet items. Every method validates title, location, company and description against the same snapshot; one embedding-model digest applies across every batch. Changed inputs or unavailable models fail before a test attempt is consumed. A marker created immediately before scoring refuses a second attempt. Any change prompted by test results makes later test results exploratory.
 
 ## Metrics
 

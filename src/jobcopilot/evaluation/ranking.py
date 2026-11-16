@@ -1,4 +1,4 @@
-"""Evaluate job ranking against the owner's labels for the fictional persona.
+"""Evaluate job ranking against explicitly attributed fictional-persona labels.
 
 The protocol in eval/ranking.md was fixed before any label was read:
 
@@ -146,9 +146,16 @@ def validate_split(packet: Mapping[str, Any], split: Mapping[str, Any]) -> None:
 def split_labels(
     labelled: Mapping[str, Any], split: Mapping[str, Any], name: str
 ) -> dict[int, bool]:
-    """Return job ID to interested for one split of an owner-labelled packet."""
-    if labelled.get("review_status") != "HUMAN_REVIEWED":
-        raise RankingEvaluationError("Labels must be imported owner labels")
+    """Return one split's labels without treating machine proposals as human review."""
+    machine = (
+        labelled.get("review_status") == "NOT_REVIEWED"
+        and labelled.get("status") == "LABELLED_MACHINE_PROPOSED"
+        and labelled.get("annotation_provenance") == "machine_proposed_for_fictional_persona"
+    )
+    if labelled.get("review_status") != "HUMAN_REVIEWED" and not machine:
+        raise RankingEvaluationError(
+            "Labels must be imported owner labels or explicit machine proposals"
+        )
     validate_split(labelled, split)
     if name not in {"development", "test"}:
         raise RankingEvaluationError("Choose the development or test split")
@@ -163,11 +170,13 @@ def split_labels(
 
 
 def check_balance(labelled: Mapping[str, Any], split: Mapping[str, Any]) -> dict[str, int]:
-    """Count interested items per split and apply the declared rebalance rule."""
+    """Check the declared human-reference or sparse machine-reference minimum."""
     counts = {
         name: sum(split_labels(labelled, split, name).values()) for name in ("development", "test")
     }
-    if min(counts.values()) < MIN_INTERESTED_PER_SPLIT:
+    machine = labelled.get("annotation_provenance") == "machine_proposed_for_fictional_persona"
+    minimum = 1 if machine else MIN_INTERESTED_PER_SPLIT
+    if min(counts.values()) < minimum:
         raise RankingEvaluationError(
             "A split has too few interested items; regenerate with the next seed suffix"
         )
@@ -305,6 +314,52 @@ class Prepared:
     keyword: dict[int, float]
     passed: dict[int, bool]
     groups: dict[int, str]
+    input_sha256: str
+
+
+def input_fingerprint(
+    connection: sqlite3.Connection, labelled: Mapping[str, Any], extractor_version: str
+) -> str:
+    """Hash label-blind packet contents and every runtime input for all packet jobs."""
+    items = sorted(
+        (
+            {key: value for key, value in item.items() if key not in {"label", "reason"}}
+            for item in labelled["items"]
+        ),
+        key=lambda item: str(item["item_id"]),
+    )
+    ignored = {
+        "items",
+        "status",
+        "review_status",
+        "split_review_status",
+        "reviewer_id",
+        "reviewed_at",
+        "annotation_provenance",
+    }
+    packet = {key: value for key, value in labelled.items() if key not in ignored}
+    packet["items"] = items
+    jobs = sorted({int(item["job_id"]) for item in items})
+    projections: dict[str, list[list[Any]]] = {}
+    queries = {
+        "jobs": "SELECT id, company_id, title, location, description_text FROM jobs ORDER BY id",
+        "job_fields": "SELECT job_id, field, value, span_start, span_end, extractor_version "
+        "FROM job_fields ORDER BY id",
+        "job_skills": "SELECT job_id, skill_id, level, span_start, span_end, extractor_version "
+        "FROM job_skills ORDER BY job_id, skill_id, level, span_start, span_end, extractor_version",
+        "skills": "SELECT id, canonical_name, review_status FROM skills ORDER BY id",
+        "evidence": "SELECT id, source, source_ref, text, review_status FROM evidence ORDER BY id",
+        "evidence_skills": "SELECT evidence_id, skill_id FROM evidence_skills "
+        "ORDER BY evidence_id, skill_id",
+    }
+    for name, query in queries.items():
+        rows = [list(row) for row in connection.execute(query)]
+        if name in {"jobs", "job_fields", "job_skills"}:
+            rows = [row for row in rows if row[0] in jobs]
+        if name in {"job_fields", "job_skills"}:
+            rows = [row for row in rows if row[-1] == extractor_version]
+        projections[name] = rows
+    return _sha(json.dumps({"packet": packet, "storage": projections}, sort_keys=True))
 
 
 def prepare(
@@ -316,10 +371,18 @@ def prepare(
 ) -> Prepared:
     """Load the labelled jobs, check their text against the packet, and compute baselines."""
     items = {int(item["job_id"]): item for item in labelled["items"]}
-    facts = load_job_facts(connection, sorted(labels), extractor_version)
-    for job in facts:
-        if _sha(job.description) != items[job.job_id]["description_sha256"]:
+    all_facts = load_job_facts(connection, sorted(items), extractor_version)
+    for job in all_facts:
+        item = items[job.job_id]
+        if (
+            _sha(job.description) != item["description_sha256"]
+            or job.description != item["description_text"]
+            or job.title != item["title"]
+            or job.location != item["location"]
+            or job.company != item["company"]
+        ):
             raise RankingEvaluationError(f"Stored text differs from the packet: job {job.job_id}")
+    facts = [job for job in all_facts if job.job_id in labels]
     profile = profile_text(connection, target.roles)
     corpus = {
         int(item["job_id"]): f"{item['title']}\n\n{item['description_text']}"
@@ -334,6 +397,7 @@ def prepare(
         keyword={job.job_id: keyword_all[job.job_id] for job in facts},
         passed={job.job_id: apply_filters(job, target).passed for job in facts},
         groups={job.job_id: str(items[job.job_id]["company_group_id"]) for job in facts},
+        input_sha256=input_fingerprint(connection, labelled, extractor_version),
     )
 
 
@@ -418,7 +482,14 @@ def _summary(
             "interested": len(interested),
             "companies": len(set(prepared.groups.values())),
             "provenance": labelled.get("annotation_provenance"),
+            "review_status": labelled.get("review_status"),
+            "reviewer_id": labelled.get("reviewer_id"),
             "reviewed_at": labelled.get("reviewed_at"),
+            "minimum_interested_per_split": (
+                1
+                if labelled.get("annotation_provenance") == "machine_proposed_for_fictional_persona"
+                else MIN_INTERESTED_PER_SPLIT
+            ),
         },
         "inputs": {
             "extracted_jobs": sum(job.extracted for job in prepared.facts),
@@ -426,6 +497,7 @@ def _summary(
                 job.requirement_source == "scan" for job in prepared.facts
             ),
             "extractor_version": extractor_version,
+            "input_sha256": prepared.input_sha256,
             "target_settings_sha256": _sha(target_text),
             "persona_evidence": "every stored persona item matched the reference, none was "
             "rejected or withdrawn, and pending items were confirmed in a temporary copy",
@@ -439,7 +511,18 @@ def _summary(
                 prepared.passed[job] for job in labels if job not in interested
             ),
         },
-        "limitations": LIMITATIONS,
+        "limitations": (
+            [
+                "Machine-proposed labels for a fictional persona have not been human reviewed; "
+                "these scores measure agreement with the proposing model, not human preferences.",
+                "The machine-reference protocol permits sparse positives (at least one per "
+                "split). NDCG@10 and model/weight selection can depend on a few judgments; "
+                "inspect the positive counts and bootstrap resamples without positives.",
+            ]
+            + LIMITATIONS[1:]
+            if labelled.get("annotation_provenance") == "machine_proposed_for_fictional_persona"
+            else LIMITATIONS
+        ),
         "implementation_sha256": _implementation(),
     }
 
@@ -559,6 +642,8 @@ def freeze(development: Mapping[str, Any]) -> dict[str, Any]:
         "nice_to_have_weight": selected["nice_to_have_weight"],
         "related_skill_credit": selected["related_skill_credit"],
         "extractor_version": development["inputs"]["extractor_version"],
+        "input_sha256": development["inputs"]["input_sha256"],
+        "annotation_provenance": development["labels"]["provenance"],
         "target_settings_sha256": development["inputs"]["target_settings_sha256"],
         "split_sha256": development["split_sha256"],
         "packet_id": development["packet_id"],
@@ -594,6 +679,8 @@ def run_test(
     models: ModelSettings,
     frozen: Mapping[str, Any],
     cache: EmbeddingCache,
+    *,
+    marker: Path,
 ) -> dict[str, Any]:
     """Score the frozen method and the baselines on the test split."""
     check_frozen(frozen)
@@ -608,17 +695,28 @@ def run_test(
     extractor_version = str(frozen["extractor_version"])
     with evaluation_database(database) as connection:
         prepared = prepare(connection, labelled, labels, target, extractor_version)
+    if prepared.input_sha256 != frozen["input_sha256"]:
+        raise RankingEvaluationError("Ranking inputs changed since the method was frozen")
+    if labelled.get("annotation_provenance") != frozen["annotation_provenance"]:
+        raise RankingEvaluationError("Annotation provenance changed since the method was frozen")
     embedder = OllamaEmbedder(models, str(frozen["embedding_model"]))
     if embedder.describe().digest != frozen["embedding_digest"]:
         raise RankingEvaluationError("The installed embedding model differs from the frozen one")
     similarities = compute_similarities(
-        embedder, cache, prepared.profile, target.roles, prepared.facts
+        embedder,
+        cache,
+        prepared.profile,
+        target.roles,
+        prepared.facts,
+        expected_digest=str(frozen["embedding_digest"]),
     )
     weights = frozen["weights"]
     method = method_ranking(
         prepared, similarities, (weights["coverage"], weights["profile"], weights["role"])
     )
     rankings = {"method": method} | baseline_rankings(prepared, similarities)
+    # No label-dependent scores are computed before this durable one-time claim.
+    claim_test_run(marker)
     report = _summary(labelled, split, "test", labels, prepared, target_text, extractor_version)
     report |= {
         "embedding_models": [_model_record(similarities)],
@@ -697,8 +795,22 @@ def main(arguments: Sequence[str] | None = None) -> None:
     else:
         frozen = json.loads(options.frozen.read_text(encoding="utf-8"))
         check_frozen(frozen)
-        claim_test_run(options.split.with_name(options.split.name + ".test-scored"))
-        report = run_test(labelled, split, options.database, options.target, models, frozen, cache)
+        marker = options.split.with_name(options.split.name + ".test-scored")
+        if marker.exists():
+            raise RankingEvaluationError("The test split was already scored")
+        if options.out.exists():
+            raise RankingEvaluationError("The output report already exists")
+        options.out.parent.mkdir(parents=True, exist_ok=True)
+        report = run_test(
+            labelled,
+            split,
+            options.database,
+            options.target,
+            models,
+            frozen,
+            cache,
+            marker=marker,
+        )
     _write_new(options.out, json.dumps(report, indent=2, sort_keys=True) + "\n")
     print(json.dumps(report["methods"], indent=2))
 

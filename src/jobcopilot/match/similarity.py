@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from jobcopilot.llm.embeddings import Embedding, EmbeddingModel, OllamaEmbedder, cosine
+from jobcopilot.llm.ollama import OllamaError
 from jobcopilot.match.facts import JobFacts
 
 MAX_JOB_CHARACTERS = 16_000
@@ -89,9 +90,16 @@ class EmbeddingCache:
         )
         return connection
 
-    def embed(self, embedder: OllamaEmbedder, texts: Sequence[str]) -> list[Embedding]:
+    def embed(
+        self,
+        embedder: OllamaEmbedder,
+        texts: Sequence[str],
+        expected_digest: str | None = None,
+    ) -> list[Embedding]:
         """Return embeddings in input order, computing only the missing ones."""
         model = embedder.describe()
+        if expected_digest is not None and model.digest != expected_digest:
+            raise OllamaError("Installed embedding model changed during similarity calculation")
         context = embedder.context
         keys = [hashlib.sha256(text.encode("utf-8")).hexdigest() for text in texts]
         found: dict[str, Embedding] = {}
@@ -141,15 +149,24 @@ def compute_similarities(
     profile: str,
     roles: Sequence[str],
     jobs: Sequence[JobFacts],
+    expected_digest: str | None = None,
 ) -> Similarities:
     """Embed the profile, target roles, job texts and titles, then compare them."""
     model = embedder.describe()
+    if expected_digest is not None and model.digest != expected_digest:
+        raise OllamaError("Installed embedding model differs from the frozen one")
     style = INSTRUCTIONS.get(model.family, PLAIN)
-    documents = cache.embed(embedder, [style.document + job_text(job) for job in jobs])
-    titles = cache.embed(embedder, [style.document + job.title for job in jobs])
-    profile_embedding = cache.embed(embedder, [style.profile + profile])[0]
+    documents = cache.embed(
+        embedder, [style.document + job_text(job) for job in jobs], model.digest
+    )
+    titles = cache.embed(embedder, [style.document + job.title for job in jobs], model.digest)
+    profile_embedding = cache.embed(embedder, [style.profile + profile], model.digest)[0]
     profile_vector = profile_embedding.vector
-    role_vectors = [item.vector for item in cache.embed(embedder, [style.role + r for r in roles])]
+    role_vectors = [
+        item.vector for item in cache.embed(embedder, [style.role + r for r in roles], model.digest)
+    ]
+    if embedder.describe() != model:
+        raise OllamaError("Installed embedding model changed during similarity calculation")
     return Similarities(
         profile={
             job.job_id: cosine(profile_vector, document.vector)
