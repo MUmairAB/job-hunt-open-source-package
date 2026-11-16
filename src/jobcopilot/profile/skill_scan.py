@@ -43,9 +43,16 @@ def skill_pattern(form: str, *, alias: bool) -> re.Pattern[str] | None:
     return re.compile(BEFORE + re.escape(text) + AFTER, flags)
 
 
-def build_patterns(connection: sqlite3.Connection) -> list[SkillPattern]:
-    """Collect seed names and aliases plus owner-approved skill names."""
-    ensure_seed_skills(connection)
+def build_patterns(
+    connection: sqlite3.Connection, *, write_seeds: bool = True
+) -> list[SkillPattern]:
+    """Collect seed names and aliases plus owner-approved skill names.
+
+    Seeding writes the curated skills to storage; pass write_seeds=False on a
+    read-only connection to storage that has been seeded before.
+    """
+    if write_seeds:
+        ensure_seed_skills(connection)
     forms: list[tuple[str, str, bool]] = []
     for seed in load_seed_skills():
         forms.append((seed.name, seed.name, False))

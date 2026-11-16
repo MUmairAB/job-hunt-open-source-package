@@ -1,0 +1,20 @@
+# Job-search settings for the fictional persona, written from brief.md version 1
+# before any ranking label was read. Use as the [target] table of a config.
+
+[target]
+markets = ["Toronto or Waterloo", "Remote open to Canada"]
+roles = [
+  "Machine Learning Engineer",
+  "AI Engineer",
+  "LLM Engineer",
+  "Applied Scientist",
+  "MLOps Engineer",
+  "ML Platform Engineer",
+  "Data Scientist",
+]
+seniority = ["junior", "intermediate"]
+work_countries = ["Canada"]
+commute_cities = ["Toronto", "Waterloo"]
+remote = true
+relocate = false
+max_years_required = 4

@@ -15,13 +15,44 @@ class Configuration(BaseModel):
     model_config = ConfigDict(extra="forbid", validate_default=True)
 
 
+SeniorityLevel = Literal["intern", "junior", "intermediate", "senior", "lead"]
+
+
+def _default_seniority() -> list[SeniorityLevel]:
+    return ["junior", "intermediate"]
+
+
 class TargetSettings(Configuration):
+    """Describe the jobs the user wants; matching applies these as hard filters.
+
+    `markets` and `visa_needs` are descriptive notes. Work countries are where
+    the user needs no sponsorship. Onsite and hybrid roles must be in a commute
+    city unless relocation is accepted; remote roles must be open to a work
+    country.
+    """
+
     markets: list[str] = Field(default_factory=lambda: ["Canada", "Remote open to Canada"])
     roles: list[str] = Field(
         default_factory=lambda: ["AI Engineer", "ML Engineer", "Applied Scientist"]
     )
-    seniority: list[str] = Field(default_factory=lambda: ["junior", "intermediate"])
+    seniority: list[SeniorityLevel] = Field(default_factory=_default_seniority)
     visa_needs: str | None = None
+    work_countries: list[str] = Field(default_factory=lambda: ["Canada"])
+    commute_cities: list[str] = Field(default_factory=list)
+    remote: bool = True
+    relocate: bool = False
+    max_years_required: int | None = Field(default=None, ge=0, le=50)
+
+
+class MatchSettings(Configuration):
+    """Weight the ranking components; each component lies between 0 and 1."""
+
+    coverage_weight: float = Field(default=1.0, ge=0, le=10)
+    profile_weight: float = Field(default=1.0, ge=0, le=10)
+    role_weight: float = Field(default=1.0, ge=0, le=10)
+    nice_to_have_weight: float = Field(default=0.5, ge=0, le=1)
+    related_skill_credit: float = Field(default=0.5, ge=0, le=1)
+    extractor_version: str | None = None
 
 
 class EmailSettings(Configuration):
@@ -109,6 +140,7 @@ class Settings(Configuration):
     data_dir: Path = Path("data")
     database_path: Path = Path("data/jobcopilot.sqlite3")
     target: TargetSettings = Field(default_factory=TargetSettings)
+    match: MatchSettings = Field(default_factory=MatchSettings)
     email: EmailSettings = Field(default_factory=EmailSettings)
     models: ModelSettings = Field(default_factory=ModelSettings)
     sources: SourceSettings = Field(default_factory=SourceSettings)
