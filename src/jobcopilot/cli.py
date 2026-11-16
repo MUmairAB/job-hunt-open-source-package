@@ -8,7 +8,7 @@ from contextlib import closing
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated, Any, Literal, cast
+from typing import Annotated, Any, Literal, NoReturn, cast
 
 import typer
 
@@ -38,19 +38,26 @@ from jobcopilot.extract.normalization import (
     set_skill_status,
 )
 from jobcopilot.extract.repository import persist_extraction
+from jobcopilot.graph.skills import build_graph
 from jobcopilot.ingest.lifecycle import record_board_collection
 from jobcopilot.ingest.repository import (
     ingest_postings,
     list_duplicate_candidates,
     search_jobs,
 )
-from jobcopilot.llm.ollama import OllamaGenerator
+from jobcopilot.llm.embeddings import OllamaEmbedder
+from jobcopilot.llm.ollama import OllamaError, OllamaGenerator
+from jobcopilot.match.facts import JobFacts, extractor_versions, load_job_facts
+from jobcopilot.match.gaps import gap_report
+from jobcopilot.match.messages import draft_referral
 from jobcopilot.match.referrals import (
     ReferralError,
     company_for_job,
     match_connections,
     referrers_for_company,
 )
+from jobcopilot.match.scorer import MatchResult, rank_jobs
+from jobcopilot.match.similarity import EmbeddingCache, compute_similarities, profile_text
 from jobcopilot.profile.cv import read_cv
 from jobcopilot.profile.evidence import (
     EvidenceDraft,
@@ -814,6 +821,174 @@ def referrals_find(
         "referrers": [asdict(item) for item in referrers],
     }
     typer.echo(json.dumps(output, indent=2))
+
+
+class MatchSetupError(Exception):
+    """Report matching setup problems whose message is safe to print."""
+
+
+def _extractor_version(settings: Settings, connection: sqlite3.Connection) -> str | None:
+    if settings.match.extractor_version is not None:
+        return settings.match.extractor_version
+    versions = extractor_versions(connection)
+    if len(versions) > 1:
+        raise MatchSetupError(
+            f"Storage holds {len(versions)} extraction versions; set [match] extractor_version"
+        )
+    return versions[0] if versions else None
+
+
+def _rank(
+    settings: Settings, connection: sqlite3.Connection, facts: list[JobFacts]
+) -> tuple[list[MatchResult], list[str]]:
+    """Rank jobs with similarities when an embedding model is configured."""
+    notes = []
+    if (
+        connection.execute(
+            "SELECT 1 FROM evidence WHERE review_status = 'confirmed' LIMIT 1"
+        ).fetchone()
+        is None
+    ):
+        notes.append("No confirmed evidence: coverage is zero; confirm with jhc evidence confirm.")
+    graph = build_graph(connection, facts)
+    profile = role = None
+    model = settings.models.embedding_model
+    if model is not None and settings.models.backend == "ollama":
+        similarities = compute_similarities(
+            OllamaEmbedder(settings.models, model),
+            EmbeddingCache(settings.data_dir / "embeddings.sqlite3"),
+            profile_text(connection, settings.target.roles),
+            settings.target.roles,
+            facts,
+        )
+        profile, role = similarities.profile, similarities.role
+        if similarities.truncated_jobs:
+            notes.append(f"{similarities.truncated_jobs} postings were truncated for embedding.")
+    else:
+        notes.append("No embedding model configured: titles are compared word by word.")
+    results = rank_jobs(facts, graph, settings.target, settings.match, profile, role)
+    return results, notes
+
+
+def _matching_error(error: Exception) -> NoReturn:
+    if isinstance(error, OutdatedStorageError):
+        typer.echo(OUTDATED_STORAGE_MESSAGE, err=True)
+    elif isinstance(error, MatchSetupError | ReferralError):
+        typer.echo(f"Cannot match jobs: {error}.", err=True)
+    elif isinstance(error, OllamaError):
+        typer.echo("Cannot compute similarities; check the local embedding model.", err=True)
+    else:
+        typer.echo("Cannot match jobs; check settings and local storage.", err=True)
+    raise typer.Exit(code=2)
+
+
+@app.command("match")
+def match(
+    limit: Annotated[int, typer.Option(min=1, max=500)] = 20,
+    config: ConfigOption = None,
+) -> None:
+    """Rank open jobs for your evidence and settings, with explanations.
+
+    Storage is read only; embeddings are cached in the data directory.
+    """
+    settings = _read_configuration(config)
+    try:
+        with closing(connect_database(settings.database_path, read_only=True)) as connection:
+            _require_current_schema(connection)
+            version = _extractor_version(settings, connection)
+            facts = load_job_facts(connection, None, version)
+            results, notes = _rank(settings, connection, facts)
+    except (OutdatedStorageError, MatchSetupError, OSError, sqlite3.Error, ValueError) as error:
+        _matching_error(error)
+    output = {
+        "extractor_version": version,
+        "embedding_model": settings.models.embedding_model,
+        "jobs_ranked": len(results),
+        "notes": notes,
+        "results": [asdict(result) for result in results[:limit]],
+    }
+    typer.echo(json.dumps(output, indent=2))
+
+
+@app.command("gaps")
+def gaps(
+    top: Annotated[
+        int, typer.Option(min=1, max=200, help="Matches to use when no job is labelled.")
+    ] = 20,
+    config: ConfigOption = None,
+) -> None:
+    """Compare skills wanted by jobs you marked interested with your evidence."""
+    settings = _read_configuration(config)
+    try:
+        with closing(connect_database(settings.database_path, read_only=True)) as connection:
+            _require_current_schema(connection)
+            version = _extractor_version(settings, connection)
+            labelled = [
+                int(row[0])
+                for row in connection.execute(
+                    "SELECT job_id FROM user_labels WHERE label = 'interested' ORDER BY job_id"
+                )
+            ]
+            notes: list[str] = []
+            if labelled:
+                basis = f"{len(labelled)} jobs marked interested"
+                jobs = load_job_facts(connection, labelled, version)
+            else:
+                facts = load_job_facts(connection, None, version)
+                results, notes = _rank(settings, connection, facts)
+                chosen = {result.job_id for result in results if result.passed_filters}
+                ordered = [result.job_id for result in results if result.job_id in chosen][:top]
+                basis = f"top {len(ordered)} matches passing your filters (no jobs labelled)"
+                by_id = {job.job_id: job for job in facts}
+                jobs = [by_id[job_id] for job_id in ordered]
+            report = gap_report(jobs, build_graph(connection, jobs))
+    except (OutdatedStorageError, MatchSetupError, OSError, sqlite3.Error, ValueError) as error:
+        _matching_error(error)
+    output = {"basis": basis, "notes": notes, "gaps": [asdict(gap) for gap in report]}
+    typer.echo(json.dumps(output, indent=2))
+
+
+@referrals_app.command("draft")
+def referrals_draft(
+    job_id: Annotated[int, typer.Argument(help="Job ID, as shown by jhc search.")],
+    connection_id: Annotated[int, typer.Argument(help="Connection ID from jhc referrals find.")],
+    config: ConfigOption = None,
+) -> None:
+    """Draft a referral request citing your evidence; nothing is sent."""
+    settings = _read_configuration(config)
+    try:
+        with closing(connect_database(settings.database_path, read_only=True)) as connection:
+            _require_current_schema(connection)
+            company_id, company = company_for_job(connection, job_id)
+            referrer = next(
+                (
+                    item
+                    for item in referrers_for_company(connection, company_id, True)
+                    if item.connection_id == connection_id
+                ),
+                None,
+            )
+            if referrer is None:
+                raise ReferralError(f"Connection {connection_id} does not match {company}")
+            version = _extractor_version(settings, connection)
+            facts = load_job_facts(connection, [job_id], version)
+            graph = build_graph(connection, facts)
+            result = rank_jobs(facts, graph, settings.target, settings.match)[0]
+            texts = {
+                str(row[0]): str(row[1])
+                for row in connection.execute(
+                    "SELECT id, text FROM evidence WHERE review_status = 'confirmed'"
+                )
+            }
+            draft = draft_referral(result, referrer, texts)
+    except (OutdatedStorageError, MatchSetupError, OSError, sqlite3.Error, ValueError) as error:
+        _matching_error(error)
+    typer.echo(draft.text)
+    typer.echo("")
+    for citation in draft.citations:
+        typer.echo(f"Evidence {citation.evidence_id}: {', '.join(citation.skills)}")
+    for warning in draft.warnings:
+        typer.echo(f"Note: {warning}")
 
 
 if __name__ == "__main__":

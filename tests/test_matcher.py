@@ -207,3 +207,58 @@ def test_tfidf_prefers_shared_rare_terms() -> None:
     )
     assert scores[1] > scores[3] > scores[2] == 0.0
     assert tfidf_scores("", {1: "text"}) == {1: 0.0}
+
+
+def test_gap_actions(connection: sqlite3.Connection) -> None:
+    from jobcopilot.match.gaps import gap_report
+
+    store_evidence(
+        connection,
+        "note",
+        [EvidenceDraft("note", "note:1", "Queries Snowflake every day.")],
+        "2026-11-15T00:00:00+00:00",
+    )
+    connection.execute("UPDATE evidence SET review_status = 'confirmed' WHERE source = 'note'")
+    facts = load_job_facts(connection, [1, 3, 4], VERSION)
+    gaps = {gap.skill: gap for gap in gap_report(facts, build_graph(connection, facts))}
+    # Python and PyTorch are backed by confirmed CV evidence, so they are not gaps.
+    assert set(gaps) == {"Kubernetes", "Snowflake", "TensorFlow"}
+    assert gaps["Kubernetes"].action == "review evidence"
+    assert gaps["Kubernetes"].evidence_ids == ("EV-002",)
+    assert gaps["Snowflake"].action == "add to CV"
+    assert gaps["TensorFlow"].action == "build a small project"
+    assert gaps["TensorFlow"].related_skill == "PyTorch"
+
+
+def test_referral_evidence_choice_and_shortening() -> None:
+    from jobcopilot.match.messages import choose_evidence, shorten
+    from jobcopilot.match.scorer import MatchResult, SkillMatch
+
+    result = MatchResult(
+        job_id=1,
+        rank=1,
+        title="ML Engineer",
+        company="Cohere",
+        location=None,
+        score=1.0,
+        passed_filters=True,
+        components={},
+        matched=(
+            SkillMatch("Python", "must", ("EV-001", "EV-002")),
+            SkillMatch("PyTorch", "must", ("EV-001",)),
+            SkillMatch("SQL", "nice", ("EV-003",)),
+            SkillMatch("JAX", "must", ("EV-009",), via="PyTorch"),
+        ),
+        missing=(),
+        unrecognized=(),
+        requirement_source="extraction",
+        filters=(),
+    )
+    chosen = choose_evidence(result)
+    assert [(item.evidence_id, item.skills) for item in chosen] == [
+        ("EV-001", ("Python", "PyTorch")),
+        ("EV-003", ("SQL",)),
+    ]
+    assert shorten("Short.") == "Short."
+    assert shorten("First sentence here. Second one is long.", 25) == "First sentence here."
+    assert shorten("word " * 60, 20).endswith("…")
