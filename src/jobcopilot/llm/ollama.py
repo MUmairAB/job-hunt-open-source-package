@@ -99,12 +99,15 @@ class _LocalConnection(http.client.HTTPConnection):
             raise
 
     def abort(self) -> None:
-        if self.sock is not None:
+        # The deadline timer runs on its own thread; the main thread may close
+        # the connection and clear self.sock at any moment, so read it once.
+        sock = self.sock
+        if sock is not None:
             try:
-                self.sock.shutdown(socket.SHUT_RDWR)
+                sock.shutdown(socket.SHUT_RDWR)
             except OSError:
                 pass
-            self.sock.close()
+            sock.close()
 
     def getresponse(self) -> http.client.HTTPResponse:
         self._receiving_response = True

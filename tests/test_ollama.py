@@ -3,7 +3,7 @@
 import io
 import socket
 from copy import deepcopy
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -418,3 +418,20 @@ def test_client_refuses_incomplete_or_ambiguously_framed_wire_responses(
     monkeypatch.setattr(_LocalConnection, "getresponse", respond)
     with pytest.raises(OllamaError):
         LoopbackJSONClient("http://127.0.0.1:11434").request("GET", "/api/status", None, 1)
+
+
+def test_deadline_abort_tolerates_a_concurrent_close() -> None:
+    connection = _LocalConnection("http://127.0.0.1:11435", 1.0)
+    closed: list[bool] = []
+
+    class ClosingElsewhere:
+        def shutdown(self, how: int) -> None:
+            # The main thread closes the connection between the timer's check and its close.
+            connection.sock = None
+
+        def close(self) -> None:
+            closed.append(True)
+
+    connection.sock = cast(Any, ClosingElsewhere())
+    connection.abort()
+    assert closed == [True]
