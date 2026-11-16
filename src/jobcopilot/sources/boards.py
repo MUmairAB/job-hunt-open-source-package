@@ -75,6 +75,11 @@ def _html_text(value: str, *, encoded: bool = False) -> str:
     return "\n".join(line for line in lines if line)
 
 
+def html_to_text(value: str) -> str:
+    """Convert HTML to text with one line per block element, dropping scripts and styles."""
+    return _html_text(value)
+
+
 def _object(value: object) -> dict[str, object]:
     if not isinstance(value, dict) or any(not isinstance(key, str) for key in value):
         raise SourcePayloadError("Expected a job object")
