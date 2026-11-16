@@ -1,0 +1,111 @@
+{
+  "accuracy": 0.8163,
+  "applications_without_stored_jobs": {
+    "gold_applications": 15,
+    "reconstructed_exactly": 12,
+    "tracked_applications": 15
+  },
+  "confusion": {
+    "assessment": {
+      "assessment": 4,
+      "interview": 1,
+      "offer": 0,
+      "other": 0,
+      "received": 0,
+      "rejection": 0
+    },
+    "interview": {
+      "assessment": 0,
+      "interview": 5,
+      "offer": 0,
+      "other": 1,
+      "received": 1,
+      "rejection": 1
+    },
+    "offer": {
+      "assessment": 0,
+      "interview": 0,
+      "offer": 2,
+      "other": 0,
+      "received": 0,
+      "rejection": 0
+    },
+    "other": {
+      "assessment": 0,
+      "interview": 1,
+      "offer": 0,
+      "other": 10,
+      "received": 0,
+      "rejection": 0
+    },
+    "received": {
+      "assessment": 0,
+      "interview": 0,
+      "offer": 0,
+      "other": 1,
+      "received": 12,
+      "rejection": 0
+    },
+    "rejection": {
+      "assessment": 0,
+      "interview": 0,
+      "offer": 0,
+      "other": 3,
+      "received": 0,
+      "rejection": 7
+    }
+  },
+  "correct": 40,
+  "errors": 9,
+  "evaluation": "email tracker on the synthetic persona mailbox",
+  "items": 49,
+  "label_counts": {
+    "assessment": 5,
+    "interview": 8,
+    "offer": 2,
+    "other": 11,
+    "received": 13,
+    "rejection": 10
+  },
+  "link_accuracy": 0.8684,
+  "linked_correctly": "33/38",
+  "method": "rules-v1",
+  "per_label": {
+    "assessment": {
+      "precision": 1.0,
+      "recall": 0.8,
+      "support": 5
+    },
+    "interview": {
+      "precision": 0.7143,
+      "recall": 0.625,
+      "support": 8
+    },
+    "offer": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "support": 2
+    },
+    "other": {
+      "precision": 0.6667,
+      "recall": 0.9091,
+      "support": 11
+    },
+    "received": {
+      "precision": 0.9231,
+      "recall": 0.9231,
+      "support": 13
+    },
+    "rejection": {
+      "precision": 0.875,
+      "recall": 0.7,
+      "support": 10
+    }
+  },
+  "prefilter_kept_application_email": "38/38",
+  "provenance": "synthetic",
+  "report_version": "1.0",
+  "review_status": "NOT_REVIEWED",
+  "split": "test",
+  "undecided_counted_as_other": 8
+}
