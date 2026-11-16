@@ -8,33 +8,38 @@ from jobcopilot.profile.evidence import EvidenceDraft, EvidenceError, content_re
 
 MAX_CV_BYTES = 1_000_000
 HEADING = re.compile(r"^(#{1,6})\s+(.*\S)\s*$")
+# Opening headings that name a section rather than the candidate.
+SECTION_WORDS = re.compile(
+    r"(experience|work|employment|education|skills|projects|publications|summary|profile"
+    r"|certifications|awards|research|volunteering)\b",
+    re.IGNORECASE,
+)
 LIST_ITEM = re.compile(r"^\s*(?:[-*+•]|\d+[.)])\s+(.*\S)\s*$")
 
 
 def parse_cv(text: str) -> list[EvidenceDraft]:
-    """Read list entries under section headings; text before the first section is skipped.
+    """Read list entries, each with its heading chain as context.
 
-    The first top-level heading is treated as the candidate's name. Each entry
-    keeps its heading chain as context. Indented lines continue the entry.
+    A level-1 heading that opens the document before any entry, and does not
+    name a common section such as Experience, is the candidate's name; every
+    other heading starts a section.
+    When the CV has section headings, entries before the first section (such
+    as contact lines) are skipped; a CV without headings keeps every entry.
+    Indented lines continue an entry. A CV without list entries is refused,
+    because its achievements cannot be told apart.
     """
-    drafts: list[EvidenceDraft] = []
+    entries: list[tuple[tuple[str, ...], str]] = []
     headings: dict[int, str] = {}
     current: list[str] = []
-    seen: set[str] = set()
+    started = False
+    has_sections = False
 
     def flush() -> None:
-        if not current:
-            return
-        item = normalize_text(" ".join(current))
-        current.clear()
-        sections = [headings[level] for level in sorted(headings) if level >= 2]
-        if not item or not sections:
-            return
-        context = " > ".join(sections)
-        reference = content_ref("cv", context, item)
-        if reference not in seen:
-            seen.add(reference)
-            drafts.append(EvidenceDraft("cv", reference, item, context=context))
+        if current:
+            entries.append(
+                (tuple(headings[level] for level in sorted(headings)), " ".join(current))
+            )
+            current.clear()
 
     for line in text.splitlines():
         heading = HEADING.match(line)
@@ -42,16 +47,36 @@ def parse_cv(text: str) -> list[EvidenceDraft]:
         if heading:
             flush()
             level = len(heading.group(1))
+            title = normalize_text(heading.group(2))
+            if level == 1 and not started and not SECTION_WORDS.match(title):
+                started = True
+                continue
+            started = True
+            has_sections = True
             headings = {key: value for key, value in headings.items() if key < level}
             headings[level] = normalize_text(heading.group(2))
         elif item:
             flush()
+            started = True
             current.append(item.group(1))
         elif current and line.startswith((" ", "\t")) and line.strip():
             current.append(line.strip())
         else:
             flush()
     flush()
+    drafts: list[EvidenceDraft] = []
+    seen: set[str] = set()
+    for sections, raw in entries:
+        entry = normalize_text(raw)
+        if not entry or (has_sections and not sections):
+            continue
+        context = " > ".join(sections) or None
+        reference = content_ref("cv", context or "", entry)
+        if reference not in seen:
+            seen.add(reference)
+            drafts.append(EvidenceDraft("cv", reference, entry, context=context))
+    if not drafts:
+        raise EvidenceError("No CV entries found; put each achievement on its own '-' line")
     return drafts
 
 

@@ -31,7 +31,12 @@ from jobcopilot.profile.github import (
 )
 from jobcopilot.profile.linkedin_export import read_linkedin_export, store_connections
 from jobcopilot.profile.notes import parse_note
-from jobcopilot.profile.portfolio import fetch_portfolio_page, parse_portfolio, portfolio_host
+from jobcopilot.profile.portfolio import (
+    fetch_portfolio_page,
+    parse_portfolio,
+    portfolio_host,
+    read_portfolio_file,
+)
 from jobcopilot.profile.skill_scan import build_patterns, detect_skills
 from jobcopilot.sources.transport import SourceResponse, SourceTransportError
 
@@ -510,3 +515,66 @@ def test_skill_detection_keeps_unicode_case_insensitive_matches(
         "Airflow",
         "Kubernetes",
     }
+
+
+def test_cv_headings_of_any_level_and_plain_lists() -> None:
+    from jobcopilot.profile.cv import parse_cv
+
+    level_one = parse_cv("# Sam Example\n# Experience\n- Built a model.\n# Education\n- MSc.\n")
+    assert [(item.context, item.text) for item in level_one] == [
+        ("Experience", "Built a model."),
+        ("Education", "MSc."),
+    ]
+    sections_first = parse_cv("# Experience\n- Built a model.\n")
+    assert [item.context for item in sections_first] == ["Experience"]
+    plain = parse_cv("Sam Example\nsam@example.invalid\n\n- Built a model.\n- Shipped an API.\n")
+    assert [(item.context, item.text) for item in plain] == [
+        (None, "Built a model."),
+        (None, "Shipped an API."),
+    ]
+    with pytest.raises(EvidenceError, match="No CV entries"):
+        parse_cv("Sam Example\nI build models and ship APIs.\n")
+
+
+def test_portfolio_pages_with_the_same_file_name_stay_apart(
+    tmp_path: Path, connection: sqlite3.Connection
+) -> None:
+    paragraph = "<main><p>Built a fraud scoring service in Python for a fictional bank.</p></main>"
+    drafts = []
+    for folder in ("about", "projects"):
+        (tmp_path / folder).mkdir()
+        (tmp_path / folder / "index.html").write_text(paragraph, encoding="utf-8")
+        drafts += read_portfolio_file(tmp_path / folder / "index.html")
+    summary = store_evidence(connection, "portfolio", drafts, "2026-11-15T00:00:00+00:00")
+    assert summary.created == 2
+
+
+def test_failed_profile_import_changes_nothing(tmp_path: Path) -> None:
+    config = tmp_path / "config.toml"
+    config.write_text('data_dir = "."\n', encoding="utf-8")
+    github = tmp_path / "github"
+    github.mkdir()
+    for path in (PERSONA_ROOT / "github").rglob("*"):
+        target = github / path.relative_to(PERSONA_ROOT / "github")
+        if path.is_dir():
+            target.mkdir(exist_ok=True)
+        else:
+            target.write_bytes(path.read_bytes())
+    listing = json.loads((github / "repos.json").read_text(encoding="utf-8"))
+    (github / "repos.json").write_text(json.dumps(listing + listing[:1]), encoding="utf-8")
+    result = CliRunner().invoke(
+        app,
+        [
+            "profile",
+            "import",
+            "--cv",
+            str(PERSONA_ROOT / "cv.md"),
+            "--github-fixtures",
+            str(github),
+            "--config",
+            str(config),
+        ],
+    )
+    assert result.exit_code == 2
+    with closing(connect_database(tmp_path / "jobcopilot.sqlite3")) as opened:
+        assert opened.execute("SELECT COUNT(*) FROM evidence").fetchone()[0] == 0

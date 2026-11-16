@@ -4,7 +4,7 @@ The matcher, gap report and drafting features only use claims that cite an evide
 
 | Source | Input | What becomes evidence |
 | --- | --- | --- |
-| CV | Markdown or plain-text file | Each list entry under a section heading, with the heading chain as context. PDF and Word files must be converted to text first. |
+| CV | Markdown or plain-text file | Each list entry, with its heading chain as context. A level-1 heading that opens the file is read as the name unless it names a section such as Experience; every other heading starts a section. With headings, entries before the first section (contact lines) are skipped; without headings, every entry is kept. A CV with no list entries is refused rather than imported empty. PDF and Word files must be converted to text first. |
 | LinkedIn | Unzipped official data export | Profile summary, each position, each listed skill and each education entry. Files are recognized by their column headers, so file names may vary. Connections are stored separately for referral matching. LinkedIn itself is never contacted. |
 | GitHub | Username, or a directory of saved API responses | One item per non-fork repository with a description or README prose, including its languages and topics. |
 | Portfolio | HTTPS page URLs, or saved HTML files | Paragraphs and list items of at least 40 characters inside the page's main content; navigation, headers, footers, scripts and styles are ignored. |

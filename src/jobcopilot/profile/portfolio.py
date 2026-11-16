@@ -94,7 +94,8 @@ def read_portfolio_file(path: Path) -> list[EvidenceDraft]:
     raw = path.read_bytes()
     if len(raw) > MAX_PAGE_BYTES:
         raise EvidenceError("Portfolio page is larger than 2 MB")
-    return parse_portfolio(raw.decode("utf-8", errors="replace"), path.name)
+    # The folder keeps saved pages such as about/index.html and projects/index.html apart.
+    return parse_portfolio(raw.decode("utf-8", errors="replace"), f"{path.parent.name}/{path.name}")
 
 
 def portfolio_host(url: str) -> str:
