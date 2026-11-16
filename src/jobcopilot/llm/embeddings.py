@@ -141,9 +141,18 @@ class OllamaEmbedder:
         model = self._described or self.describe()
         return min(model.context_length, self._max_context)
 
-    def embed_all(self, texts: Sequence[str]) -> list[Embedding]:
-        """Embed texts in order; inputs longer than the context are truncated and marked."""
+    def embed_all(
+        self, texts: Sequence[str], expected_digest: str | None = None
+    ) -> list[Embedding]:
+        """Embed texts in order; inputs that fill the context are marked truncated.
+
+        Some model families report one token fewer than the context when they
+        truncate, so an input reaching the context minus one counts as truncated.
+        With `expected_digest`, a different installed model is refused.
+        """
         model = self.describe()
+        if expected_digest is not None and model.digest != expected_digest:
+            raise OllamaError("Installed embedding model changed during the batch")
         context = min(model.context_length, self._max_context)
         results = []
         for text in texts:
@@ -182,7 +191,7 @@ class OllamaEmbedder:
                 if not math.isfinite(value):
                     raise OllamaError("Local embedding violated the response contract")
                 vector.append(float(value))
-            results.append(Embedding(tuple(vector), tokens, tokens >= context))
+            results.append(Embedding(tuple(vector), tokens, tokens >= context - 1))
         if str(self._installed()["digest"]) != model.digest:
             raise OllamaError("Installed embedding model changed during the batch")
         return results

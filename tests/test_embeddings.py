@@ -160,3 +160,47 @@ def test_cosine() -> None:
     assert cosine([0.0, 0.0], [1.0, 0.0]) == 0.0
     with pytest.raises(ValueError):
         cosine([1.0], [1.0, 2.0])
+
+
+def test_truncation_counts_one_short_reports_cut_text_and_profile(tmp_path: Path) -> None:
+    class OneShort(FakeDaemon):
+        def request(
+            self, method: str, path: str, payload: dict[str, object] | None, timeout: float
+        ) -> dict[str, object]:
+            reply = super().request(method, path, payload, timeout)
+            if path == "/api/embed":
+                # Some families report context - 1 tokens when they truncate.
+                reply["prompt_eval_count"] = min(int(reply["prompt_eval_count"]), self.context - 1)
+            return reply
+
+    embedder = OllamaEmbedder(SETTINGS, MODEL, client=OneShort(family="qwen3", context=6))
+    (long,) = embedder.embed_all(["a b c d e f g h"])
+    assert long.tokens == 5 and long.truncated
+    from jobcopilot.match.similarity import MAX_JOB_CHARACTERS
+
+    huge = replace(JOB, description="python " * (MAX_JOB_CHARACTERS // 7 + 10))
+    roomy = OllamaEmbedder(SETTINGS, MODEL, client=FakeDaemon(context=100_000), max_context=100_000)
+    scores = compute_similarities(
+        roomy, EmbeddingCache(tmp_path / "c.sqlite3"), "p " * 1000, ["r"], [JOB, huge]
+    )
+    assert scores.truncated_jobs == 1 and not scores.profile_truncated
+    small = OllamaEmbedder(SETTINGS, MODEL, client=FakeDaemon(context=8))
+    profile = compute_similarities(
+        small, EmbeddingCache(tmp_path / "d.sqlite3"), "word " * 40, ["r"], [JOB]
+    )
+    assert profile.profile_truncated
+
+
+def test_cache_refuses_a_model_replaced_mid_run_and_returns_stable_floats(
+    tmp_path: Path,
+) -> None:
+    daemon = FakeDaemon()
+    embedder = OllamaEmbedder(SETTINGS, MODEL, client=daemon)
+    cache = EmbeddingCache(tmp_path / "cache.sqlite3")
+    cold = cache.embed(embedder, ["python sales"])
+    warm = cache.embed(embedder, ["python sales"])
+    assert cold == warm
+    # The cache reads digest A; the embedding call then sees B.
+    daemon.digests = [DIGEST, "c" * 64]
+    with pytest.raises(OllamaError, match="changed"):
+        cache.embed(embedder, ["new text"])

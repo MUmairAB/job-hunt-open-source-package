@@ -49,10 +49,16 @@ BOOTSTRAP_SAMPLES = 2000
 BOOTSTRAP_SEED = "persona-ranking-bootstrap-v1"
 REPORT_VERSION = "1.0"
 SOURCE_ROOT = Path(__file__).resolve().parents[1]
+NICE_TO_HAVE_WEIGHT = 0.5
+RELATED_SKILL_CREDIT = 0.5
 IMPLEMENTATION_FILES = (
+    "config.py",
     "evaluation/ranking.py",
+    "extract/normalization.py",
+    "extract/skill_seeds.json",
     "graph/skills.py",
     "graph/skill_relations.json",
+    "ingest/normalize.py",
     "llm/embeddings.py",
     "match/baselines.py",
     "match/facts.py",
@@ -268,7 +274,7 @@ def evaluation_database(database: Path) -> Iterator[sqlite3.Connection]:
     with tempfile.TemporaryDirectory(prefix="jhc-ranking-") as directory:
         copy = Path(directory) / "evaluation.sqlite3"
         with (
-            closing(sqlite3.connect(f"file:{database}?mode=ro", uri=True)) as source,
+            closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)) as source,
             closing(sqlite3.connect(copy)) as target,
         ):
             source.backup(target)
@@ -278,6 +284,11 @@ def evaluation_database(database: Path) -> Iterator[sqlite3.Connection]:
             )
             if compare_with_reference(connection, reference)["status"] != "PASS":
                 raise RankingEvaluationError("Stored persona evidence does not match its reference")
+            excluded = connection.execute(
+                "SELECT COUNT(*) FROM evidence WHERE review_status IN ('rejected', 'withdrawn')"
+            ).fetchone()[0]
+            if excluded:
+                raise RankingEvaluationError("Persona evidence must be pending or confirmed")
             connection.execute(
                 "UPDATE evidence SET review_status = 'confirmed' WHERE review_status = 'pending'"
             )
@@ -346,8 +357,13 @@ def weight_grid() -> list[tuple[float, float, float]]:
 def method_ranking(
     prepared: Prepared, similarities: Similarities, weights: tuple[float, float, float]
 ) -> list[int]:
+    """Rank with the given component weights and the protocol's fixed settings."""
     settings = MatchSettings(
-        coverage_weight=weights[0], profile_weight=weights[1], role_weight=weights[2]
+        coverage_weight=weights[0],
+        profile_weight=weights[1],
+        role_weight=weights[2],
+        nice_to_have_weight=NICE_TO_HAVE_WEIGHT,
+        related_skill_credit=RELATED_SKILL_CREDIT,
     )
     results = rank_jobs(
         prepared.facts,
@@ -411,8 +427,8 @@ def _summary(
             ),
             "extractor_version": extractor_version,
             "target_settings_sha256": _sha(target_text),
-            "persona_evidence": "every stored persona item matched the reference and was "
-            "confirmed in a temporary copy of storage",
+            "persona_evidence": "every stored persona item matched the reference, none was "
+            "rejected or withdrawn, and pending items were confirmed in a temporary copy",
         },
         "metric": "NDCG@10 with binary gains (interested = 1) and log2 discount; ties keep job "
         "ID order. Average precision and precision@10 are secondary.",
@@ -436,6 +452,7 @@ def _model_record(similarities: Similarities) -> dict[str, Any]:
         "family": model.family,
         "context": similarities.context,
         "truncated_jobs": similarities.truncated_jobs,
+        "profile_truncated": similarities.profile_truncated,
     }
 
 
@@ -488,6 +505,8 @@ def run_development(
             "embedding_model": model_name,
             "embedding_digest": chosen.model.digest,
             "weights": {"coverage": weights[0], "profile": weights[1], "role": weights[2]},
+            "nice_to_have_weight": NICE_TO_HAVE_WEIGHT,
+            "related_skill_credit": RELATED_SKILL_CREDIT,
             "selection": "highest development NDCG@10, then average precision, then grid order",
         },
         "methods": {name: metrics(ranking, labels) for name, ranking in rankings.items()},
@@ -529,6 +548,44 @@ def run_development(
     return report, details
 
 
+def freeze(development: Mapping[str, Any]) -> dict[str, Any]:
+    """Record the selected method and everything a test run must reproduce."""
+    selected = development["selected"]
+    return {
+        "frozen_from": "development report",
+        "embedding_model": selected["embedding_model"],
+        "embedding_digest": selected["embedding_digest"],
+        "weights": selected["weights"],
+        "nice_to_have_weight": selected["nice_to_have_weight"],
+        "related_skill_credit": selected["related_skill_credit"],
+        "extractor_version": development["inputs"]["extractor_version"],
+        "target_settings_sha256": development["inputs"]["target_settings_sha256"],
+        "split_sha256": development["split_sha256"],
+        "packet_id": development["packet_id"],
+        "implementation_sha256": development["implementation_sha256"],
+    }
+
+
+def check_frozen(frozen: Mapping[str, Any]) -> None:
+    """Refuse a test run whose fixed settings or code differ from the frozen method."""
+    if (frozen["nice_to_have_weight"], frozen["related_skill_credit"]) != (
+        NICE_TO_HAVE_WEIGHT,
+        RELATED_SKILL_CREDIT,
+    ):
+        raise RankingEvaluationError("Fixed ranking settings changed since the method was frozen")
+    if frozen["implementation_sha256"] != _implementation():
+        raise RankingEvaluationError("Ranking code changed since the method was frozen")
+
+
+def claim_test_run(marker: Path) -> None:
+    """Create the one-time marker; a second test run on the same split is refused."""
+    try:
+        with marker.open("x", encoding="utf-8") as stream:
+            stream.write("The persona ranking test split has been scored.\n")
+    except FileExistsError:
+        raise RankingEvaluationError("The test split was already scored") from None
+
+
 def run_test(
     labelled: Mapping[str, Any],
     split: Mapping[str, Any],
@@ -538,7 +595,8 @@ def run_test(
     frozen: Mapping[str, Any],
     cache: EmbeddingCache,
 ) -> dict[str, Any]:
-    """Score the frozen method and the baselines once on the test split."""
+    """Score the frozen method and the baselines on the test split."""
+    check_frozen(frozen)
     check_balance(labelled, split)
     labels = split_labels(labelled, split, "test")
     target_text = target_path.read_text(encoding="utf-8")
@@ -590,6 +648,9 @@ def main(arguments: Sequence[str] | None = None) -> None:
     split_command.add_argument("--packet", type=Path, required=True)
     split_command.add_argument("--out", type=Path, required=True)
     split_command.add_argument("--seed", default=SPLIT_SEED)
+    freeze_command = commands.add_parser("freeze")
+    freeze_command.add_argument("--development", type=Path, required=True)
+    freeze_command.add_argument("--out", type=Path, required=True)
     for name in ("develop", "test"):
         command = commands.add_parser(name)
         command.add_argument("--labels", type=Path, required=True)
@@ -613,6 +674,10 @@ def main(arguments: Sequence[str] | None = None) -> None:
         _write_new(options.out, json.dumps(split, indent=2) + "\n")
         print(json.dumps(split["counts"]))
         return
+    if options.command == "freeze":
+        development = json.loads(options.development.read_text(encoding="utf-8"))
+        _write_new(options.out, json.dumps(freeze(development), indent=2, sort_keys=True) + "\n")
+        return
     labelled = json.loads(options.labels.read_text(encoding="utf-8"))
     split = json.loads(options.split.read_text(encoding="utf-8"))
     models = ModelSettings(backend="ollama", endpoint=options.endpoint, allow_cpu_fallback=True)
@@ -631,6 +696,8 @@ def main(arguments: Sequence[str] | None = None) -> None:
         _write_new(options.items_out, json.dumps(details, ensure_ascii=False, indent=2) + "\n")
     else:
         frozen = json.loads(options.frozen.read_text(encoding="utf-8"))
+        check_frozen(frozen)
+        claim_test_run(options.split.with_name(options.split.name + ".test-scored"))
         report = run_test(labelled, split, options.database, options.target, models, frozen, cache)
     _write_new(options.out, json.dumps(report, indent=2, sort_keys=True) + "\n")
     print(json.dumps(report["methods"], indent=2))

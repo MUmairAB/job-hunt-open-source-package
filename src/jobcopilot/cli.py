@@ -693,13 +693,19 @@ def profile_import(
         settings.database_path.parent.mkdir(parents=True, exist_ok=True)
         with closing(connect_database(settings.database_path)) as connection:
             migrate_database(connection)
-            for source, drafts in batches:
-                summary = store_evidence(connection, source, drafts, imported_at)
-                result["evidence"].append(summary.model_dump())
-            if linkedin is not None:
-                result["connections"] = store_connections(connection, export.connections)
-                result["connection_matches"] = match_connections(connection)
-            connection.commit()
+            # One transaction: a failure in any source leaves every source unchanged.
+            connection.execute("BEGIN IMMEDIATE")
+            try:
+                for source, drafts in batches:
+                    summary = store_evidence(connection, source, drafts, imported_at)
+                    result["evidence"].append(summary.model_dump())
+                if linkedin is not None:
+                    result["connections"] = store_connections(connection, export.connections)
+                    result["connection_matches"] = match_connections(connection)
+                connection.commit()
+            except BaseException:
+                connection.rollback()
+                raise
     except EvidenceError as error:
         typer.echo(f"Cannot import evidence: {error}.", err=True)
         raise typer.Exit(code=2) from None
@@ -864,6 +870,8 @@ def _rank(
         profile, role = similarities.profile, similarities.role
         if similarities.truncated_jobs:
             notes.append(f"{similarities.truncated_jobs} postings were truncated for embedding.")
+        if similarities.profile_truncated:
+            notes.append("The profile was truncated for embedding; later evidence was not read.")
     else:
         notes.append("No embedding model configured: titles are compared word by word.")
     results = rank_jobs(facts, graph, settings.target, settings.match, profile, role)

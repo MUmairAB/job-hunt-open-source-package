@@ -47,6 +47,7 @@ class Similarities:
     model: EmbeddingModel
     context: int
     truncated_jobs: int
+    profile_truncated: bool
 
 
 def profile_text(connection: sqlite3.Connection, roles: Sequence[str]) -> str:
@@ -62,8 +63,13 @@ def profile_text(connection: sqlite3.Connection, roles: Sequence[str]) -> str:
     return "\n".join(lines)
 
 
+def _full_job_text(job: JobFacts) -> str:
+    return f"{job.title}\n\n{job.description}"
+
+
 def job_text(job: JobFacts) -> str:
-    return f"{job.title}\n\n{job.description}"[:MAX_JOB_CHARACTERS]
+    """Return the posting text to embed, cut at MAX_JOB_CHARACTERS."""
+    return _full_job_text(job)[:MAX_JOB_CHARACTERS]
 
 
 class EmbeddingCache:
@@ -104,8 +110,15 @@ class EmbeddingCache:
             missing = [index for index, key in enumerate(keys) if key not in found]
             unique = list(dict.fromkeys(keys[index] for index in missing))
             first_text = {keys[index]: texts[index] for index in reversed(missing)}
-            computed = embedder.embed_all([first_text[key] for key in unique]) if unique else []
+            computed = (
+                embedder.embed_all([first_text[key] for key in unique], model.digest)
+                if unique
+                else []
+            )
             for key, embedding in zip(unique, computed, strict=True):
+                # Round to 32-bit floats now, so cached and fresh vectors are identical.
+                stored = array("f", embedding.vector)
+                embedding = Embedding(tuple(stored), embedding.tokens, embedding.truncated)
                 found[key] = embedding
                 connection.execute(
                     "INSERT OR REPLACE INTO embeddings VALUES (?, ?, ?, ?, ?, ?)",
@@ -113,7 +126,7 @@ class EmbeddingCache:
                         model.digest,
                         context,
                         key,
-                        array("f", embedding.vector).tobytes(),
+                        stored.tobytes(),
                         embedding.tokens,
                         int(embedding.truncated),
                     ),
@@ -134,7 +147,8 @@ def compute_similarities(
     style = INSTRUCTIONS.get(model.family, PLAIN)
     documents = cache.embed(embedder, [style.document + job_text(job) for job in jobs])
     titles = cache.embed(embedder, [style.document + job.title for job in jobs])
-    profile_vector = cache.embed(embedder, [style.profile + profile])[0].vector
+    profile_embedding = cache.embed(embedder, [style.profile + profile])[0]
+    profile_vector = profile_embedding.vector
     role_vectors = [item.vector for item in cache.embed(embedder, [style.role + r for r in roles])]
     return Similarities(
         profile={
@@ -147,5 +161,9 @@ def compute_similarities(
         },
         model=model,
         context=embedder.context,
-        truncated_jobs=sum(document.truncated for document in documents),
+        truncated_jobs=sum(
+            document.truncated or len(_full_job_text(job)) > MAX_JOB_CHARACTERS
+            for job, document in zip(jobs, documents, strict=True)
+        ),
+        profile_truncated=profile_embedding.truncated,
     )

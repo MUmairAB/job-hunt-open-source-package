@@ -1,16 +1,27 @@
 """Check the ranking split, metrics and bootstrap with a synthetic packet."""
 
 import math
+from contextlib import closing
+from pathlib import Path
 from typing import Any
 
 import pytest
 
+from jobcopilot.db import connect_database, migrate_database
+from jobcopilot.evaluation.persona_evidence import import_persona
 from jobcopilot.evaluation.ranking import (
     MIN_INTERESTED_PER_SPLIT,
+    NICE_TO_HAVE_WEIGHT,
+    RELATED_SKILL_CREDIT,
     RankingEvaluationError,
+    _implementation,
     average_precision,
     bootstrap,
     check_balance,
+    check_frozen,
+    claim_test_run,
+    evaluation_database,
+    freeze,
     metrics,
     ndcg_at_k,
     propose_split,
@@ -113,3 +124,52 @@ def test_weight_grid_order() -> None:
     grid = weight_grid()
     assert len(grid) == 26 and grid[0] == (1.0, 1.0, 1.0)
     assert (0.0, 0.0, 0.0) not in grid
+
+
+def test_freezing_pins_settings_code_and_a_single_test_run(tmp_path: Path) -> None:
+    development = {
+        "selected": {
+            "embedding_model": "synthetic-embed",
+            "embedding_digest": "d" * 64,
+            "weights": {"coverage": 1.0, "profile": 1.0, "role": 0.5},
+            "nice_to_have_weight": NICE_TO_HAVE_WEIGHT,
+            "related_skill_credit": RELATED_SKILL_CREDIT,
+        },
+        "inputs": {"extractor_version": "v", "target_settings_sha256": "t"},
+        "split_sha256": "s",
+        "packet_id": "p",
+        "implementation_sha256": _implementation(),
+    }
+    frozen = freeze(development)
+    check_frozen(frozen)
+    with pytest.raises(RankingEvaluationError, match="Fixed ranking settings"):
+        check_frozen(dict(frozen, related_skill_credit=1.0))
+    changed = dict(frozen["implementation_sha256"], **{"src/jobcopilot/config.py": "0" * 64})
+    with pytest.raises(RankingEvaluationError, match="code changed"):
+        check_frozen(dict(frozen, implementation_sha256=changed))
+    marker = tmp_path / "split.json.test-scored"
+    claim_test_run(marker)
+    with pytest.raises(RankingEvaluationError, match="already scored"):
+        claim_test_run(marker)
+
+
+def test_evaluation_copy_handles_odd_paths_and_refuses_rejected_evidence(tmp_path: Path) -> None:
+    source = tmp_path / "run#1?.sqlite3"
+    with closing(connect_database(source)) as connection:
+        migrate_database(connection)
+        import_persona(connection)
+        connection.commit()
+    with evaluation_database(source) as copy:
+        assert (
+            copy.execute(
+                "SELECT COUNT(*) FROM evidence WHERE review_status = 'confirmed'"
+            ).fetchone()[0]
+            == 35
+        )
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["run#1?.sqlite3"]
+    with closing(connect_database(source)) as connection:
+        connection.execute("UPDATE evidence SET review_status = 'rejected' WHERE id = 'EV-001'")
+        connection.commit()
+    with pytest.raises(RankingEvaluationError, match="pending or confirmed"):
+        with evaluation_database(source):
+            pass

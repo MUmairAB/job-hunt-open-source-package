@@ -42,7 +42,7 @@ Error analysis on development postings may change the method. Each change is com
 
 ## Test
 
-The frozen method goes into `eval/ranking-method.json` and is committed before the test split is scored. The file records the embedding model and digest, the weights, the extractor version, and hashes of the target settings and the split. The test split is then scored once. Any change prompted by test results makes later test results exploratory.
+The frozen method goes into `eval/ranking-method.json`, written by `python -m jobcopilot.evaluation.ranking freeze` from the development report, and is committed before the test split is scored. The file records the embedding model and digest, the weights, the fixed nice-to-have and related-skill settings, the extractor version, hashes of the target settings and the split, and hashes of the ranking code, configuration defaults and skill list. The test run refuses to start if any of these differ, and it creates a marker beside the split file so a second test run is refused. The test split is then scored once. Any change prompted by test results makes later test results exploratory.
 
 ## Metrics
 
