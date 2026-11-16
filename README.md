@@ -181,6 +181,15 @@ uv run jhc referrals find 42
 uv run jhc referrals draft 42 7
 ```
 
+Track applications from a local mailbox export, such as a Google Takeout `.mbox`
+file. Job-related email is labelled (received, assessment, interview, rejection,
+offer or other) and linked to applications; see [application tracker](docs/tracker.md):
+
+```sh
+uv run jhc track import --mbox data/mail/Takeout.mbox
+uv run jhc track reminders
+```
+
 The [candidate company list](docs/company-seeds.md) contains 100 proposals for
 review. It does not establish available jobs or permission to collect postings.
 

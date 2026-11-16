@@ -1,0 +1,38 @@
+# Email tracker evaluation
+
+This protocol measures how well the tracker labels job-search email and links it to applications. It was fixed on 15 November 2026, before the test split was scored. Results are added below only after each run.
+
+## Dataset
+
+`datasets/email-tracker.json` holds a synthetic mailbox for the fictional candidate Avery Synthetic: 100 emails in 43 threads, covering 30 job applications and 13 unrelated threads. Employers, people and addresses are invented; the only real names are application platforms whose notification formats the tracker must recognize (LinkedIn Easy Apply, Indeed Apply and applicant-tracking systems). The mailbox and its machine-proposed labels were fixed before the classifier existed. Cases include warm or indirect rejections, rejections after interviews, interview invitations that mention an assessment, assessment reminders, recruiter outreach about other roles, job alerts, two French emails, a generic subject with the outcome only in the body, and an HTML-only email. No person has reviewed the labels (`review_status` is `NOT_REVIEWED`). `demo/persona/mail/persona.mbox` contains the same 100 emails as an mbox file.
+
+| Label | Development | Test |
+| --- | --- | --- |
+| received | 15 | 13 |
+| assessment | 5 | 5 |
+| interview | 8 | 8 |
+| rejection | 10 | 10 |
+| offer | 2 | 2 |
+| other | 11 | 11 |
+| **Total** | **51** | **49** |
+
+Threads are split whole and every employer's threads share a split.
+
+## Methods
+
+- **Rules (primary).** The job-related filter, then ordered rules: alerts, newsletters and recruiter outreach; offer; rejection; a concrete assessment or interview invitation; acknowledgement. An email the rules leave undecided counts as `other`.
+- **Rules with a local model (secondary).** The same rules; undecided email goes to `qwen2.5:7b-instruct-q4_K_M` through the project's local Ollama adapter with prompt `tracker-labels-v1` and a JSON schema limited to the six labels. On its own, without rules, the model labelled 49 of 51 development emails correctly.
+
+Linking matches each application email to one of the dataset's 30 jobs by employer and title, falling back to an earlier email in the same thread. Separately, the emails are imported into empty storage with no stored jobs, and the tracker groups them into applications by thread, employer and stated title.
+
+## Development
+
+The rules were written while reading development emails only. The author of the rules did not read test emails. The first complete version labelled 43 of 51 development emails correctly and linked 33 of 40 application emails; its errors came from a filter that dropped employers' own replies, an overly broad past-tense rule, and missing interview phrasings. The version frozen for test labels all 51 development emails correctly, links all 40, and rebuilds all 15 development applications without stored jobs. These development figures measure fit to the examples the rules were written from, not accuracy on new mail.
+
+## Test and metrics
+
+The test split is scored once with the committed rules. Reported for each method: label accuracy over all test emails, the confusion matrix, per-label precision and recall, the number of undecided emails, job-link accuracy over application emails, and the number of applications rebuilt exactly without stored jobs (all of an application's emails in one tracked application, with no other application's emails). Any change prompted by test results makes later test results exploratory.
+
+## Results
+
+No test results yet.

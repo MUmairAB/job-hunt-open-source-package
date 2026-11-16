@@ -38,6 +38,9 @@ allow_cpu_fallback = false
 # Failed or partial reads never count. Listing the job again reopens it.
 close_after_missed_fetches = 3
 
+[tracker]
+follow_up_days = 14
+
 [voice]
 enabled = false
 language = "en"
