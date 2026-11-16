@@ -498,3 +498,15 @@ def test_upgrade_keeps_existing_evidence_pending(
                 "INSERT INTO evidence (id, source, text, source_ref) "
                 "VALUES ('EV-003', 'note', 'B', 'r')"
             )
+
+
+def test_skill_detection_keeps_unicode_case_insensitive_matches(
+    connection: sqlite3.Connection,
+) -> None:
+    # Case-insensitive matching equates İ with i and the Kelvin sign with k; the
+    # substring pre-check must not drop such matches.
+    patterns = build_patterns(connection)
+    assert detect_skills("AİRFLOW pipelines on KUBERNETES", patterns) == {
+        "Airflow",
+        "Kubernetes",
+    }

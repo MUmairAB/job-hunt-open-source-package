@@ -17,10 +17,18 @@ BEFORE = r"(?<![A-Za-z0-9_+#])"
 AFTER = r"(?![A-Za-z0-9_+#])"
 
 
+# The only non-ASCII letters that Python's case-insensitive matching equates
+# with ASCII letters; folding them keeps the substring pre-check exact.
+ASCII_FOLDS = str.maketrans({"\u0130": "i", "\u0131": "i", "\u017f": "s", "\u212a": "k"})
+
+
 @dataclass(frozen=True)
 class SkillPattern:
+    """A compiled surface form; `needle` is a lowercase substring every match contains."""
+
     skill: str
     pattern: re.Pattern[str]
+    needle: str | None = None
 
 
 def skill_pattern(form: str, *, alias: bool) -> re.Pattern[str] | None:
@@ -67,11 +75,18 @@ def build_patterns(
     for skill, form, alias in forms:
         compiled = skill_pattern(form, alias=alias)
         if compiled is not None:
-            patterns.append(SkillPattern(skill, compiled))
+            needle = form.lower() if form.isascii() else None
+            patterns.append(SkillPattern(skill, compiled, needle))
     return patterns
 
 
 def detect_skills(text: str, patterns: list[SkillPattern]) -> set[str]:
     """Return canonical names of skills whose surface forms appear in the text."""
     normalized = normalize_text(text)
-    return {item.skill for item in patterns if item.pattern.search(normalized)}
+    # A cheap substring check skips most regular expressions on long postings.
+    folded = normalized.translate(ASCII_FOLDS).lower()
+    return {
+        item.skill
+        for item in patterns
+        if (item.needle is None or item.needle in folded) and item.pattern.search(normalized)
+    }
