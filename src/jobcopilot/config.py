@@ -138,6 +138,8 @@ class VoiceSettings(Configuration):
 
 
 class ApplicationSettings(Configuration):
+    model_config = ConfigDict(strict=True, validate_assignment=True)
+
     mode: Literal["manual", "assisted", "auto"] = "manual"
     daily_cap: int = Field(default=5, ge=1)
     score_threshold: float = Field(default=0.8, ge=0, le=1)

@@ -95,6 +95,32 @@ def test_settings_derive_nonoptional_database_path() -> None:
     assert settings.database_path == Path("private/jobcopilot.sqlite3")
 
 
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("daily_cap", True),
+        ("daily_cap", "5"),
+        ("daily_cap", 5.0),
+        ("score_threshold", True),
+        ("score_threshold", "0.8"),
+        ("score_threshold", float("nan")),
+        ("score_threshold", float("inf")),
+    ],
+)
+def test_application_limits_reject_coercion_before_policy_snapshot(
+    field: str, value: object
+) -> None:
+    with pytest.raises(ValidationError):
+        Settings.model_validate({"application": {field: value}})
+
+
+def test_application_limit_assignment_is_validated() -> None:
+    settings = Settings()
+    with pytest.raises(ValidationError):
+        settings.application.daily_cap = True
+    assert settings.application.daily_cap == 5
+
+
 @pytest.mark.parametrize("model", ["openai/whisper", "organization/cloud-research-local"])
 def test_accept_local_model_namespaces(model: str) -> None:
     assert ModelSettings(model=model).model == model
