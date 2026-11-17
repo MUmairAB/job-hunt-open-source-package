@@ -472,7 +472,7 @@ def _voice_row(report: Mapping[str, Any], source: str) -> SummaryRow:
     status = (
         f"{synthesis['name']} {synthesis['voice']} synthetic TTS; no microphone audio; {review}; "
         + (
-            "task parity pending"
+            "reviewed-transcript task parity pending"
             if report["task_parity"] is None
             else "task parity in source report"
         )
@@ -481,6 +481,12 @@ def _voice_row(report: Mapping[str, Any], source: str) -> SummaryRow:
         status += f"; memory scope: {report['peak_memory']['included']}"
     if report["simultaneous_llm_speech_peak_memory_bytes"] is None:
         status += "; simultaneous speech/LLM peak memory not measured"
+    if report.get("raw_transcript_dispatch_comparison") is not None:
+        status += "; raw dispatch and post-hoc completion audit in source report"
+    if report.get("resident_request_speech_rss_probe") is not None:
+        status += "; concurrent sampled process RSS in source report"
+    if report.get("browser_checks") is not None:
+        status += "; synthetic-device browser checks in source report"
     return SummaryRow(
         area="voice",
         evaluation="synthetic TTS speech transcription",
@@ -527,6 +533,44 @@ def _draft_row(report: Mapping[str, Any], source: str) -> SummaryRow:
     )
 
 
+def _reviewed_draft_row(report: Mapping[str, Any], source: str) -> SummaryRow:
+    """Keep a completed owner review separate from the unreviewed model run."""
+    if (
+        report["report_version"] != "1.0"
+        or report["provenance"] != "synthetic"
+        or report["review_provenance"] != "human_reviewed"
+        or report["owner_review"] != "REVIEWED"
+        or type(report["items"]) is not int
+        or report["items"] <= 0
+        or type(report["owner_reviewed"]) is not int
+        or report["owner_reviewed"] != report["items"]
+        or type(report["unsupported_claims"]) is not int
+        or report["unsupported_claims"] < 0
+        or type(report["reviewer_count"]) is not int
+        or report["reviewer_count"] != 1
+        or any(
+            not isinstance(report[key], str) or not re.fullmatch(r"[a-f0-9]{64}", report[key])
+            for key in ("reviewed_packet_sha256", "review_event_sha256", "reviewed_drafts_sha256")
+        )
+    ):
+        raise ValueError("Incomplete owner draft review")
+    return SummaryRow(
+        area="drafts",
+        evaluation="owner review of generated synthetic drafts",
+        split=f"{report['split']} ({report['items']})",
+        method=f"local {report['model']}; one owner reviews complete cited facts",
+        version=str(report["report_version"]),
+        result=(
+            f"{report['owner_reviewed']}/{report['items']} reviewed; "
+            f"{report['unsupported_claims']} unsupported claims reported"
+        ),
+        status=(
+            "human review of synthetic outputs; one reviewer; no general writing-quality guarantee"
+        ),
+        source=source,
+    )
+
+
 def summarize_reports(
     reports: Mapping[str, Mapping[str, Any]], computed: frozenset[str] = frozenset()
 ) -> list[SummaryRow]:
@@ -553,6 +597,8 @@ def summarize_reports(
                 rows.append(_agent_row(report, source))
             elif name.startswith("voice-"):
                 rows.append(_voice_row(report, source))
+            elif name == "drafts-owner-review-v1.json":
+                rows.append(_reviewed_draft_row(report, source))
             elif name.startswith("drafts-"):
                 rows.append(_draft_row(report, source))
             elif name.startswith("extraction-") and report.get("provenance") == "synthetic":

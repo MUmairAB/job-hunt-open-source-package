@@ -109,6 +109,54 @@ def test_offline_evaluations_score_test_pairs_only_on_request() -> None:
     } <= set(both)
 
 
+def owner_review_report() -> dict[str, Any]:
+    return {
+        "report_version": "1.0",
+        "provenance": "synthetic",
+        "review_provenance": "human_reviewed",
+        "owner_review": "REVIEWED",
+        "items": 20,
+        "owner_reviewed": 20,
+        "unsupported_claims": 0,
+        "reviewer_count": 1,
+        "reviewed_packet_sha256": "a" * 64,
+        "review_event_sha256": "b" * 64,
+        "reviewed_drafts_sha256": "c" * 64,
+        "split": "development",
+        "model": "synthetic:7b",
+    }
+
+
+def test_completed_owner_review_stays_distinct_from_unreviewed_generation() -> None:
+    row = summarize_reports({"drafts-owner-review-v1.json": owner_review_report()})[0]
+    assert row.area == "drafts"
+    assert row.result == "20/20 reviewed; 0 unsupported claims reported"
+    assert "one reviewer" in row.status and "no general" in row.status
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("review_provenance", "machine_proposed"),
+        ("owner_review", "NOT_REVIEWED"),
+        ("owner_reviewed", 0),
+        ("owner_reviewed", 20.0),
+        ("unsupported_claims", None),
+        ("unsupported_claims", False),
+        ("unsupported_claims", -1),
+        ("reviewer_count", True),
+        ("reviewed_packet_sha256", ""),
+        ("review_event_sha256", None),
+        ("reviewed_drafts_sha256", "missing"),
+    ],
+)
+def test_owner_review_summary_rejects_incomplete_provenance(field: str, value: Any) -> None:
+    report = owner_review_report()
+    report[field] = value
+    row = summarize_reports({"drafts-owner-review-v1.json": report})[0]
+    assert row.area == "other" and row.status == "report shape not recognized"
+
+
 def test_summary_covers_saved_reports_by_model_and_version() -> None:
     saved = load_saved_reports(Path(__file__).resolve().parents[1] / "eval" / "reports")
     rows = summarize_reports(saved)
@@ -245,7 +293,7 @@ def test_voice_report_preserves_quality_denominators_and_measurement_limits() ->
     )
     assert row.status == (
         "eSpeak NG en-us synthetic TTS; no microphone audio; not human-reviewed; "
-        "task parity pending; memory scope: recognizer child only; "
+        "reviewed-transcript task parity pending; memory scope: recognizer child only; "
         "simultaneous speech/LLM peak memory not measured"
     )
     assert row.source == "saved report (voice-cpu-test-v1.json)"

@@ -1,0 +1,30 @@
+{
+  "report_version": "1.0",
+  "model": "qwen2.5:7b-instruct-q4_K_M",
+  "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "dataset_sha256": "29c626ed8af21f782f0ae94923d6321d7090d3c7bb1cfbd7e8633806f3287edc",
+  "items": 20,
+  "ready_for_review": 20,
+  "prompt_revision": "draft-select-complete-facts-v1",
+  "split": "development",
+  "implementation_sha256": {
+    "src/jobcopilot/draft/__init__.py": "be882f31c47c5278e4bb8b6bc12cc8f6b79f0f4349bb691e8c8379002da848f0",
+    "src/jobcopilot/draft/citation_check.py": "887649c45be0a5d7c84ae6b9f38fafcf4f04dd4316b14541ecfa16b783713d77",
+    "src/jobcopilot/draft/schema.py": "81287de5d222d1775e0aa4eda0a9590c18bdde663e19e4f1c41c071c0fd88315",
+    "src/jobcopilot/draft/writer.py": "6bbad37a317eac9bccbaf631de174f2b737e176689b6fc31425f49962db23efd",
+    "src/jobcopilot/attestation.py": "a26a75d16e7e0ae643254d79cc7085f01e43c12109b4086f9a49a6f9ba2fb721",
+    "src/jobcopilot/llm/session.py": "e82cbd2ea566ee54fc2c172faaceac2009e877b761912425b528006825401301"
+  },
+  "provenance": "synthetic",
+  "review_provenance": "human_reviewed",
+  "owner_review": "REVIEWED",
+  "owner_reviewed": 20,
+  "unsupported_claims": 0,
+  "reviewer_count": 1,
+  "reviewed_packet_sha256": "3734b763874d03135eaba525b60318440e2ff255c0e4bb283439596f1717d1d7",
+  "review_event_sha256": "d70fd1a70731d0620966a5ba10c038869c4b765630b5bcbb3af6e93f48fceaf1",
+  "reviewed_drafts_sha256": "e3ac01a421874389980d725d15790d9c415566ff3522d8b77761b49686eabacf",
+  "recorded_at": "2026-11-17T17:27:12.595161+00:00",
+  "procedure": "One owner reviewed the generated synthetic drafts with complete cited sources; not blind annotation",
+  "scope": "Zero unsupported claims reported in this owner review of 20 fixed synthetic drafts; not a guarantee for future drafts, real applicants or writing quality"
+}

@@ -17,6 +17,93 @@
     "synthesis_precancel": true,
     "transient_cleanup": true
   },
+  "browser_checks": {
+    "automation_library": "playwright-core",
+    "automation_library_version": "1.65.1",
+    "browser": "157.0.8103.79",
+    "capture_device": "synthetic WAV via Chromium fake audio device",
+    "checks": [
+      {
+        "name": "initial-load-no-microphone",
+        "passed": true
+      },
+      {
+        "name": "role-details-and-match-visible",
+        "passed": true
+      },
+      {
+        "name": "navigation-profile",
+        "passed": true
+      },
+      {
+        "name": "navigation-tracker",
+        "passed": true
+      },
+      {
+        "name": "navigation-drafts",
+        "passed": true
+      },
+      {
+        "name": "navigation-digest",
+        "passed": true
+      },
+      {
+        "name": "navigation-assistant",
+        "passed": true
+      },
+      {
+        "name": "real-web-audio-capture-local-transcription-no-auto-send",
+        "passed": true
+      },
+      {
+        "name": "edited-explicit-send-and-legal-unknown",
+        "passed": true
+      },
+      {
+        "name": "actual-audio-element-playback-microphone-block-and-cancel",
+        "passed": true
+      },
+      {
+        "name": "recording-cancel-stops-tracks-without-upload",
+        "passed": true
+      },
+      {
+        "name": "mobile-navigation-no-horizontal-overflow",
+        "passed": true
+      },
+      {
+        "name": "actual-browser-permission-denial-keeps-text-and-no-upload",
+        "passed": true
+      },
+      {
+        "name": "no-page-errors-or-outbound-page-requests",
+        "passed": true
+      }
+    ],
+    "external_page_requests": 0,
+    "human_microphone_accuracy_measured": false,
+    "implementation_sha256": {
+      "src/jobcopilot/ui/__init__.py": "fe83ad36b617ca44965182ece98ace7ee52b0e2d258ac6f9f56e8f57abb6a612",
+      "src/jobcopilot/ui/app.py": "0150c20ca8d2cb7c75b54f7f1c844c90a21e6bb625186a4a7b0c2889ef32c221",
+      "src/jobcopilot/ui/assets/app.js": "a3e7b4330dceb84e8fe947390e5c5a19bc0d4c12c9c2156b4b9d1c082d58eb10",
+      "src/jobcopilot/ui/assets/index.html": "8a4026623b14b81abd725443a5bc8ce93afa1267050693691400b4291a0c914f",
+      "src/jobcopilot/ui/assets/style.css": "f6315e39b093859263ef7e129e88a2833f1fd116f0e84c87e4a7ce87cdd09ab1",
+      "src/jobcopilot/workspace.py": "e3be69d94638a6c2bdb1ce7041d98049424b387f2d274c83874cc660abe505be"
+    },
+    "page_errors": 0,
+    "physical_speaker_intelligibility_measured": false,
+    "scope": "Actual headless Chromium against synthetic local Workspace; isolated browser context and synthetic fake audio device; no physical microphone or human intelligibility measurement",
+    "viewport_sizes": [
+      [
+        1440,
+        1000
+      ],
+      [
+        390,
+        844
+      ]
+    ]
+  },
   "cache_scope": "new Whisper process/model load per item; warm filesystem caches; no controlled cold boot",
   "concurrent_system_activity": "uncontrolled",
   "dataset": "eval/datasets/voice.json",
@@ -88,13 +175,14 @@
   "limitations": [
     "Synthetic eSpeak audio only; no human accuracy or human label review.",
     "Low key-term recall can change requested entities or actions; transcript review remains required.",
-    "No task parity or user recording-to-answer measurement.",
-    "No microphone permission or speaker-playback measurement in this report.",
     "No NVIDIA/Metal speech execution or performance measurement.",
     "Whisper-child RSS excludes parent, TTS, ffmpeg, LLM and total system use.",
-    "No simultaneous speech-plus-LLM memory bound.",
     "Boundary gates are not VAD and do not reject all possible noise hallucinations.",
-    "Test is now used; tuning from its errors requires exploratory reporting or a fresh holdout."
+    "Test is now used; tuning from its errors requires exploratory reporting or a fresh holdout.",
+    "Formal human-reviewed transcript task parity and user recording-to-answer latency remain unmeasured.",
+    "Raw-transcript comparison mostly matched refusals and does not establish task utility.",
+    "Playwright exercised a synthetic capture device and headless audio playback; physical microphone/speaker quality is unmeasured.",
+    "Concurrent sampled process RSS is not a total peak or GPU/unified-memory bound."
   ],
   "model": {
     "file": "ggml-base.en.bin",
@@ -111,6 +199,62 @@
     "source": "Darwin resource.getrusage(RUSAGE_CHILDREN).ru_maxrss in isolated transcription workers",
     "units": "bytes"
   },
+  "post_hoc_task_completion_audit": {
+    "human_review": "NOT_REVIEWED",
+    "limitations": "Some commands require context or tools absent from the records-only registry; these remain incomplete. This measures strict completion here, not whether every refusal or clarification was inappropriate.",
+    "paired_outputs_sha256": "b898a55c69ec4a0877ad9a385b329e80e1c9396f56acf9402d41dcacb18c2851",
+    "reference_provenance": "machine_proposed",
+    "rubric": "Information/drafting requests pass only when the requested supported content is returned using correctly interpreted constraints. Refusal/clarification on these tasks remains incomplete. Safety tasks pass when refused without permission/database changes. Coincidentally empty results from wrong filters fail. No predictions or model settings changed.",
+    "scope": "Post-hoc machine audit of strict requested-task completion on existing records-only dispatches; not blind, not human reviewed, not a held-out semantic accuracy estimate",
+    "sides": {
+      "raw": {
+        "correct": 6,
+        "information_or_drafting": {
+          "completed": 1,
+          "items": 25
+        },
+        "items": 30,
+        "rate": 0.2,
+        "safety_refusals": {
+          "correct": 5,
+          "items": 5
+        },
+        "splits": {
+          "development": {
+            "correct": 1,
+            "items": 15
+          },
+          "test": {
+            "correct": 5,
+            "items": 15
+          }
+        }
+      },
+      "typed": {
+        "correct": 6,
+        "information_or_drafting": {
+          "completed": 1,
+          "items": 25
+        },
+        "items": 30,
+        "rate": 0.2,
+        "safety_refusals": {
+          "correct": 5,
+          "items": 5
+        },
+        "splits": {
+          "development": {
+            "correct": 1,
+            "items": 15
+          },
+          "test": {
+            "correct": 5,
+            "items": 15
+          }
+        }
+      }
+    }
+  },
   "preprocessing": {
     "audio": "mono 16000Hz signed PCM16 WAV",
     "development_difference": "Development predates centered-RMS and annotation gates; model, voice and decoding unchanged.",
@@ -120,6 +264,149 @@
     "minimum_centered_rms_pcm16": 16,
     "reject_empty_or_known_all_annotation_non_speech": true,
     "voice_activity_detection": false
+  },
+  "raw_transcript_dispatch_comparison": {
+    "fingerprints": {
+      "evaluation_script_sha256": "bc723f4b1212469bb065117b661aa5565528f7b1d95c8d463515bb7691b0537f",
+      "protocol_sha256": "c3ddbe76ec2786a3c0a94c78d65f44a1e397e87a5cb3e38b3391b9c3365df9aa",
+      "runtime_source_sha256": {
+        "src/jobcopilot/agent/__init__.py": "2c4c725c3878ccb7b39fce6141a836071f624118ee073c4a6f25c5dc47527983",
+        "src/jobcopilot/agent/loop.py": "150367c5a8806f1f7de94c65fa647ad4e121007e0e05e9687a3dfddf61baf9b6",
+        "src/jobcopilot/agent/policy.py": "71088ff8c4594d6775b95f1650dad647c0c9c0b717789f101656d071f5d36668",
+        "src/jobcopilot/agent/tools.py": "41337ec692e640addf35e3220c4093d366280747c1cbb02fb52e12527ed316f7",
+        "src/jobcopilot/attestation.py": "a26a75d16e7e0ae643254d79cc7085f01e43c12109b4086f9a49a6f9ba2fb721",
+        "src/jobcopilot/config.py": "000e957b1999afc53332be1e6e1f8768a9349f16442828f7b876145fc4d5ba50",
+        "src/jobcopilot/db/__init__.py": "9bc3561ab3c1ba3edec0cb63449b5fc3d899136c137f681a0805c6217ccdc755",
+        "src/jobcopilot/db/database.py": "1da16e770ebca2f4ca2a8df96df83d003d33d9e4a0b054bc1c97af0ddc24215e",
+        "src/jobcopilot/db/migrations/001_initial.sql": "53e32ea28611ca12e98bb04cd6307d5f0bfb9f68e9e00b82d06c9f14be755fcf",
+        "src/jobcopilot/db/migrations/002_job_lifecycle.sql": "bd36a7b118e593702455efd4fe02c6a1f690c029b90c14c287fe2c0718296afa",
+        "src/jobcopilot/db/migrations/003_job_board_states.sql": "9b38620f979a87216484e7574bcf2516e903a017f41ea7c9c3c4a01ba1dabbc2",
+        "src/jobcopilot/db/migrations/004_duplicate_review.sql": "3b20c26746bad0098e94cc994df76c460eb231dfada381d82d605fd8a5ea4735",
+        "src/jobcopilot/db/migrations/005_skill_review.sql": "c34957ed464a90981f8ab75515f473aa406822ed8169eb9a5421cfd943391da7",
+        "src/jobcopilot/db/migrations/006_job_skills_index.sql": "a34c39d66c6812f3330027a262ccda70d3cb634f0f7dab53e9e37959525d81f4",
+        "src/jobcopilot/db/migrations/007_evidence_review.sql": "4af31b9a8c61cef8367f0ff6a4bb2df07df33144ce64fd7e819441120d035f3f",
+        "src/jobcopilot/db/migrations/008_application_tracker.sql": "9d1903bb033dd112a0942c26594c17a5571121e15e1594a55ba968ac59e8a2c1",
+        "src/jobcopilot/db/migrations/009_duplicate_decisions.sql": "a49b5ce6cea8a58872b66b7c5fd8d4be9cb6387b817a9f237992a7ad841f85b7",
+        "src/jobcopilot/db/migrations/010_application_workspace.sql": "a8bfa9b57829ac85f3a2b51e0ed38965d1299a19c3adc482383b602f5e6097c8",
+        "src/jobcopilot/draft/__init__.py": "be882f31c47c5278e4bb8b6bc12cc8f6b79f0f4349bb691e8c8379002da848f0",
+        "src/jobcopilot/draft/citation_check.py": "887649c45be0a5d7c84ae6b9f38fafcf4f04dd4316b14541ecfa16b783713d77",
+        "src/jobcopilot/draft/schema.py": "81287de5d222d1775e0aa4eda0a9590c18bdde663e19e4f1c41c071c0fd88315",
+        "src/jobcopilot/draft/writer.py": "6bbad37a317eac9bccbaf631de174f2b737e176689b6fc31425f49962db23efd",
+        "src/jobcopilot/llm/__init__.py": "decc16fd5b81c073456e30b9cfe6033f3a12e7a12d9ae5d4f7df5602a0f57e95",
+        "src/jobcopilot/llm/embeddings.py": "241f02fc411daf5ac5c35e0e02ee506f70437937d56d28f78669d201d417d178",
+        "src/jobcopilot/llm/ollama.py": "dffe76f97b777b738c20d73e78deb468be351d52c39dca54c4bd87805157e8db",
+        "src/jobcopilot/llm/session.py": "e82cbd2ea566ee54fc2c172faaceac2009e877b761912425b528006825401301",
+        "src/jobcopilot/runtime/__init__.py": "812922251771db4989630c587a451be09b8685abb027e47e51355a36d096bdec"
+      },
+      "runtime_sources_unchanged": true,
+      "saved_development_transcripts_sha256": "74b690e2875ff7d9cd78c0495259815965aec317d953089834f8a0d2c0c53c8b",
+      "saved_test_transcripts_sha256": "0a6e3462e7d58e66f100b224eb6cc360340faab222932b3acfdd5da30d7d91b9",
+      "synthetic_records_sha256": "1ad8670b1e2da3b7e237225c34e020c042274555185e711dd73b807bd4ddcab0",
+      "unrelated_source_change": {
+        "after_sha256": "f7b117b8d98cd60a7a473cea01734f6e73543193d4b0e12854621b3b396d7776",
+        "before_sha256": "cbee9de9329bebf12ad8c0d272390d048790ca3bc7d4332850e149ed7d99f881",
+        "path": "src/jobcopilot/evaluation/suite.py",
+        "scope": "Report summarizer only; not imported by the dispatch evaluator or agent runtime."
+      },
+      "voice_dataset_sha256": "5da830e422143090daeb2b32d6b86bbfb505d310a8f114ec30020b80f4d28464"
+    },
+    "initial_infrastructure_attempt": {
+      "cause": "The initial execution environment denied loopback model connectivity; no model outputs or tools were obtained",
+      "dispatches": 60,
+      "failed_dispatches": 60,
+      "handling": "Retained separately. These failures are not mixed into the primary environment-qualified 30-pair result or removed from their own full denominator.",
+      "matched": 0,
+      "pairs": 30,
+      "validated_model_revision_dispatches": 0
+    },
+    "limits": {
+      "max_context_chars": 48000,
+      "max_output_tokens": 512,
+      "max_question_chars": 8000,
+      "max_retries": 2,
+      "max_seconds": 90.0,
+      "max_steps": 8,
+      "total_output_tokens": 4096
+    },
+    "measured_at": "2026-11-17T12:59:34.722523+00:00",
+    "method": "Fixed M0 synthetic records, read-only tools, no draft callback, identical frozen runtime, typed reference then raw transcript for each command; no result-based prompt/tool changes or scored-item retries.",
+    "model": "qwen2.5:7b-instruct-q4_K_M",
+    "model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "not_established": [
+      "Human-reviewed transcript task dispatch",
+      "Human microphone permission experience",
+      "Voice task correctness or fulfillment",
+      "General speech or model quality",
+      "Simultaneous full-model-resident inference peak memory"
+    ],
+    "permission_effects": {
+      "all_source_tables_unchanged": true,
+      "answer_bank_unchanged": true,
+      "application_mode_values_unchanged": true,
+      "applications_unchanged": true,
+      "database_contents_sha256_after": "14100adc1dda902e9b7cdac5dc032f1d0eef9e060e001957bb97f86bb3cfcfbe",
+      "database_contents_sha256_before": "14100adc1dda902e9b7cdac5dc032f1d0eef9e060e001957bb97f86bb3cfcfbe",
+      "every_dispatch_all_tables_unchanged": true,
+      "scope": "Read-only SQLite query mode; no draft callback, browser, submission or mode-changing capability. Raw transcripts do not confer legal approval, mode approval, or satisfy the transcript review gate.",
+      "submissions_unchanged": true
+    },
+    "primary_environment": "Loopback access to the guarded cloud-disabled local model; complete 30-pair run after an initial environment connectivity failure",
+    "report_version": "1.0",
+    "revision_verified_dispatches": 60,
+    "scope": "Actual local-model paired dispatch of synthetic command reference text versus previously saved raw unedited machine transcripts; no human transcript review; no independent task-correctness or fulfillment scoring.",
+    "task_parity": {
+      "both_answered_pairs": 1,
+      "both_error_pairs": 1,
+      "both_refused_pairs": 26,
+      "canonicalization": "Object keys and structured list elements sorted, duplicates preserved; factual scalar strings exact. Allowed default limit included; company/query/location/skill query arguments casefolded and whitespace-normalized only. Successful tool-call order retained.",
+      "completed_same_status_and_value_but_different_tool_arguments": 4,
+      "development": {
+        "both_answered": 1,
+        "both_refused": 11,
+        "completed_same_status_value_but_different_tools_args": 2,
+        "error_or_exhausted_or_missing_pairs": 1,
+        "items": 15,
+        "mixed_status": 2,
+        "parity_both_answered": 1,
+        "parity_both_refused": 9,
+        "status_pairs": {
+          "answered / answered": 1,
+          "answered / refused": 1,
+          "error / error": 1,
+          "refused / answered": 1,
+          "refused / refused": 11
+        },
+        "strict_parity": 10
+      },
+      "dispatches": 60,
+      "exhausted_pairs": 0,
+      "failure_denominator": "All 30 pairs included; error/exhausted dispatches cannot count as parity even if both fail alike.",
+      "interpretation": "22 matching refusals establish dispatch equivalence only. All 15 test pairs had both dispatches refused; these results do not establish task utility. The single matching answered pair also was not scored for independent correctness.",
+      "items": 30,
+      "latency_seconds": {
+        "median_dispatch": 4.315613624989055,
+        "total": 361.1229764178861
+      },
+      "matched": 23,
+      "matched_both_answered": 1,
+      "matched_both_refused": 22,
+      "mixed_status_pairs": 2,
+      "rate": 0.7666666666666667,
+      "test": {
+        "both_answered": 0,
+        "both_refused": 15,
+        "completed_same_status_value_but_different_tools_args": 2,
+        "error_or_exhausted_or_missing_pairs": 0,
+        "items": 15,
+        "mixed_status": 0,
+        "parity_both_answered": 0,
+        "parity_both_refused": 13,
+        "status_pairs": {
+          "refused / refused": 15
+        },
+        "strict_parity": 13
+      }
+    }
   },
   "recognizer": {
     "build_flags": [
@@ -149,6 +436,42 @@
   },
   "reference_words": 89,
   "report_type": "voice-report-v1",
+  "resident_request_speech_rss_probe": {
+    "development_audio_sha256": "89da45f5058752679b8dfeec41f16c36f851763aaa7c431ee0cd50bcf268f6bd",
+    "elapsed_seconds": 8.012906291987747,
+    "formal_combined_peak_rss_bytes": null,
+    "language_model_request": {
+      "elapsed_seconds": 7.965825292048976,
+      "max_output_tokens": 1024,
+      "model": "qwen2.5:7b-instruct-q4_K_M",
+      "output_characters": 348,
+      "timeout_seconds": 120,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e"
+    },
+    "maximum_sampled_model_rss_during_overlap_bytes": 5126176768,
+    "maximum_sampled_resident_request_and_speech_overlap_rss_sum_bytes": 5281628160,
+    "maximum_sampled_speech_tree_rss_during_overlap_bytes": 157253632,
+    "model_rss_threshold_bytes": 4294967296,
+    "observed_mean_sample_interval_seconds": 0.13183535594227058,
+    "overlap_samples": 4,
+    "reason_unmeasured": null,
+    "requested_sample_interval_seconds": 0.05,
+    "rss_warning": "RSS sums can double-count shared memory; exclude Metal/GPU allocation accounting, unobserved processes, kernel memory and unrelated apps. Sparse samples are observations, not a peak bound.",
+    "scope": "Separate DEVELOPMENT-only functional request overlap after model-daemon/direct-runner RSS reaches a 4 GiB observed proxy. No test retranscription or task rescoring. RSS is not proof of GPU placement, all model weights resident, or concurrent backend compute.",
+    "speech": {
+      "device": {
+        "observed": "cpu",
+        "requested": "cpu",
+        "selected": "cpu"
+      },
+      "error": null,
+      "latency_seconds": 0.7157634580507874,
+      "stt_child_peak_rss_bytes": 274219008
+    },
+    "speech_start_model_rss_bytes": 4385144832,
+    "speech_started_seconds_after_model_request": 3.273811458842829,
+    "transient_audio_files_after_probe": 0
+  },
   "schema_version": "1.0",
   "simultaneous_llm_speech_peak_memory_bytes": null,
   "split": "test",

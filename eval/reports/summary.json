@@ -113,6 +113,16 @@
       "source": "saved report (drafts-development-v1.json)"
     },
     {
+      "area": "drafts",
+      "evaluation": "owner review of generated synthetic drafts",
+      "split": "development (20)",
+      "method": "local qwen2.5:7b-instruct-q4_K_M; one owner reviews complete cited facts",
+      "version": "1.0",
+      "result": "20/20 reviewed; 0 unsupported claims reported",
+      "status": "human review of synthetic outputs; one reviewer; no general writing-quality guarantee",
+      "source": "saved report (drafts-owner-review-v1.json)"
+    },
+    {
       "area": "extraction",
       "evaluation": "owner-labelled postings",
       "split": "development (24)",
@@ -309,7 +319,7 @@
       "method": "local whisper.cpp 1.9.5, whisper-base.en (cpu)",
       "version": "schema 1.0; model a03779c86df3",
       "result": "WER 0.24 (21 edits/89 words); key-term recall 0.38 (3/8); 0/15 failed; median transcription 0.42 s",
-      "status": "eSpeak NG en-us synthetic TTS; no microphone audio; not human-reviewed; task parity pending; memory scope: whisper-cli child only, excludes Python parent/TTS/ffmpeg/LLM server; simultaneous speech/LLM peak memory not measured",
+      "status": "eSpeak NG en-us synthetic TTS; no microphone audio; not human-reviewed; reviewed-transcript task parity pending; memory scope: whisper-cli child only, excludes Python parent/TTS/ffmpeg/LLM server; simultaneous speech/LLM peak memory not measured; raw dispatch and post-hoc completion audit in source report; concurrent sampled process RSS in source report; synthetic-device browser checks in source report",
       "source": "saved report (voice-cpu-test-v1.json)"
     }
   ]
