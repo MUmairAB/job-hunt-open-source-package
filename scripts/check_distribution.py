@@ -57,10 +57,11 @@ from pathlib import Path
 import socket
 import sys
 
-def reject_network(*arguments, **keywords):
-    raise RuntimeError('Network access is disabled during the package smoke check')
+class RejectNetwork(socket.socket):
+    def __new__(cls, *arguments, **keywords):
+        raise RuntimeError('Network access is disabled during the package smoke check')
 
-socket.socket = reject_network
+socket.socket = RejectNetwork
 from jobcopilot import __version__
 from jobcopilot.config import load_settings
 from jobcopilot.db import connect_database, database, migrate_database
@@ -85,6 +86,18 @@ from jobcopilot.graph.skills import load_relations
 assert len(load_relations()) >= 40
 from jobcopilot.evaluation.tracker import load_mailbox
 assert len(load_mailbox()['emails']) == 100
+from jobcopilot.evaluation.voice import load_voice_dataset
+assert len(load_voice_dataset()['items']) == 30
+from jobcopilot.agent import AgentLoop
+from jobcopilot.draft import CheckedDraft
+from jobcopilot.voice.service import VoiceService
+from jobcopilot.ui.app import create_app
+from jobcopilot.workspace import Workspace
+application = create_app(Workspace(load_settings()))
+assert application.openapi_url is None
+assert not Path('data').exists()
+for asset in ('index.html', 'app.js', 'style.css'):
+    assert resources.files('jobcopilot.ui').joinpath('assets', asset).is_file()
 selection = select_device(Device.CPU, BackendCapabilities('smoke', (Device.CPU,)))
 assert selection.selected == Device.CPU
 assert 'torch' not in sys.modules and 'mlx' not in sys.modules
@@ -138,6 +151,13 @@ def check_wheel(wheel: Path) -> None:
             if document["provenance"] != "synthetic" or len(document["items"]) != count:
                 raise ValueError("Bundled evaluation fixtures do not match the expected contract")
         archive.read("jobcopilot/evaluation/datasets/records.json")
+        archive.read("jobcopilot/db/migrations/010_application_workspace.sql")
+        for asset in ("index.html", "app.js", "style.css"):
+            archive.read(f"jobcopilot/ui/assets/{asset}")
+        drafts = json.loads(archive.read("jobcopilot/evaluation/datasets/drafts.json"))
+        voice = json.loads(archive.read("jobcopilot/evaluation/datasets/voice.json"))
+        if len(drafts["requests"]) != 20 or len(voice["items"]) != 30:
+            raise ValueError("Bundled drafting or speech fixtures have unexpected counts")
         dedupe = json.loads(archive.read("jobcopilot/evaluation/datasets/dedupe.json"))
         if dedupe["provenance"] != "synthetic" or len(dedupe["pairs"]) != 100:
             raise ValueError("Bundled dedupe references do not match the expected contract")
