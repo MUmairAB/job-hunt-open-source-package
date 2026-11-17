@@ -1,0 +1,17 @@
+ALTER TABLE agent_runs ADD COLUMN started_at TEXT;
+ALTER TABLE agent_runs ADD COLUMN finished_at TEXT;
+ALTER TABLE agent_runs ADD COLUMN status TEXT NOT NULL DEFAULT 'legacy';
+ALTER TABLE agent_runs ADD COLUMN model TEXT;
+ALTER TABLE agent_runs ADD COLUMN model_revision TEXT;
+ALTER TABLE agent_runs ADD COLUMN result_json TEXT;
+ALTER TABLE agent_runs ADD COLUMN error TEXT;
+ALTER TABLE agent_runs ADD COLUMN latency_ms REAL;
+ALTER TABLE tool_calls ADD COLUMN step INTEGER;
+ALTER TABLE drafts ADD COLUMN request_json TEXT;
+ALTER TABLE drafts ADD COLUMN payload_json TEXT;
+ALTER TABLE drafts ADD COLUMN citation_snapshot_json TEXT;
+ALTER TABLE drafts ADD COLUMN source_snapshot_json TEXT;
+ALTER TABLE drafts ADD COLUMN model_revision TEXT;
+ALTER TABLE draft_sentences ADD COLUMN support_status TEXT;
+ALTER TABLE draft_sentences ADD COLUMN citations_json TEXT;
+ALTER TABLE draft_sentences ADD COLUMN answer_bank_id TEXT;

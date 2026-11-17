@@ -1220,5 +1220,107 @@ def track_unresolved(config: ConfigOption = None) -> None:
     typer.echo(json.dumps(messages, indent=2))
 
 
+@app.command("ask")
+def ask_question(
+    question: Annotated[str, typer.Argument(help="A question about your local job search.")],
+    config: ConfigOption = None,
+) -> None:
+    """Ask the bounded local assistant and save private run and tool traces."""
+    from jobcopilot.workspace import Workspace
+
+    try:
+        result = Workspace(_read_configuration(config)).ask(question)
+    except (OSError, ValueError, sqlite3.Error):
+        typer.echo("Cannot answer; initialize storage and check the local model.", err=True)
+        raise typer.Exit(code=2) from None
+    typer.echo(json.dumps(result, ensure_ascii=False, indent=2))
+    if result["status"] in {"error", "exhausted"}:
+        raise typer.Exit(code=1)
+
+
+@app.command("draft")
+def draft_document(
+    job_id: Annotated[int, typer.Argument(min=1)],
+    kind: Annotated[
+        str, typer.Option(help="cover_letter, cv_bullet, why_company or short_answer.")
+    ] = "cover_letter",
+    question: Annotated[str, typer.Option(help="The application question, if applicable.")] = "",
+    config: ConfigOption = None,
+) -> None:
+    """Prepare a private evidence-backed draft for owner review; nothing is sent."""
+    from jobcopilot.workspace import Workspace
+
+    try:
+        result = Workspace(_read_configuration(config)).draft(job_id, kind, question)
+    except (OSError, ValueError, sqlite3.Error):
+        typer.echo("Cannot prepare a draft; check the job, confirmed evidence and model.", err=True)
+        raise typer.Exit(code=2) from None
+    typer.echo(json.dumps(result, ensure_ascii=False, indent=2))
+    if result.get("status") != "ready_for_review":
+        raise typer.Exit(code=1)
+
+
+@app.command("digest")
+def daily_digest(
+    output: Annotated[
+        Path | None, typer.Option(help="New Markdown file under the configured private data_dir.")
+    ] = None,
+    config: ConfigOption = None,
+) -> None:
+    """Summarize local roles, skill gaps and follow-ups without calling a model."""
+    from jobcopilot.workspace import Workspace
+
+    settings = _read_configuration(config)
+    try:
+        text = Workspace(settings).digest()
+        if output is None:
+            typer.echo(text)
+        else:
+            path = output.resolve()
+            if not path.is_relative_to(settings.data_dir):
+                raise ValueError("Digest output must stay under private data_dir")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("x", encoding="utf-8") as stream:
+                stream.write(text)
+            typer.echo("Wrote the private digest.")
+    except (OSError, ValueError, sqlite3.Error):
+        typer.echo(
+            "Cannot write the digest; check storage and a new private output path.", err=True
+        )
+        raise typer.Exit(code=2) from None
+
+
+@app.command("serve")
+def serve_local(
+    port: Annotated[int, typer.Option(min=1024, max=65535)] = 8765,
+    config: ConfigOption = None,
+) -> None:
+    """Open the local browser interface on loopback; no public hosting or submissions."""
+    import uvicorn
+
+    from jobcopilot.ui.app import create_app
+    from jobcopilot.workspace import Workspace
+
+    settings = _read_configuration(config)
+    try:
+        if settings.database_path.is_file():
+            with closing(connect_database(settings.database_path, must_exist=True)) as connection:
+                migrate_database(connection)
+        application = create_app(Workspace(settings))
+    except (OSError, ValueError, sqlite3.Error):
+        typer.echo("Cannot start the local interface; check configuration and storage.", err=True)
+        raise typer.Exit(code=2) from None
+    typer.echo(f"Local interface: http://127.0.0.1:{port}")
+    uvicorn.run(
+        application,
+        host="127.0.0.1",
+        port=port,
+        access_log=False,
+        server_header=False,
+        proxy_headers=False,
+        log_level="warning",
+    )
+
+
 if __name__ == "__main__":
     app()

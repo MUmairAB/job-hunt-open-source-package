@@ -1,0 +1,584 @@
+"""Connect the local interface to private records and bounded model operations."""
+
+import hashlib
+import html
+import json
+import re
+import sqlite3
+import threading
+import time
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from dataclasses import asdict
+from datetime import UTC, date, datetime
+from typing import Any
+from uuid import uuid4
+
+from jobcopilot.agent import AgentLoop, SQLiteToolContext, ToolRegistry
+from jobcopilot.agent.loop import TraceEvent
+from jobcopilot.agent.tools import DraftDocumentRequest, DraftDocumentResult, numeric_id
+from jobcopilot.config import Settings
+from jobcopilot.db import (
+    connect_database,
+    get_database_version,
+    latest_schema_version,
+    migrate_database,
+)
+from jobcopilot.draft import write_draft
+from jobcopilot.draft.schema import (
+    ApprovedAnswer,
+    DraftContext,
+    DraftEvidence,
+    DraftRequest,
+)
+from jobcopilot.graph.skills import build_graph
+from jobcopilot.llm.ollama import OllamaGenerator
+from jobcopilot.llm.session import PinnedGenerator
+from jobcopilot.match.facts import extractor_versions, load_job_facts
+from jobcopilot.match.gaps import gap_report
+from jobcopilot.match.referrals import referrers_for_company
+from jobcopilot.match.scorer import rank_jobs
+from jobcopilot.runtime import Generator
+from jobcopilot.tracker.store import follow_ups, list_unresolved_messages
+from jobcopilot.voice import VoiceService
+from jobcopilot.voice.adapters import EspeakSynthesizer, WhisperCppTranscriber
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat()
+
+
+def _json(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False, allow_nan=False)
+
+
+def _markdown(value: object) -> str:
+    text = html.escape(str(value), quote=True)
+    return re.sub(r"([\\`*_{}\[\]()#+.!|>~-])", r"\\\1", text).replace("\n", " ")
+
+
+class Workspace:
+    """Use independent connections for views and serialize private inference work."""
+
+    def __init__(
+        self,
+        settings: Settings,
+        generator_factory: Callable[[], Generator] | None = None,
+        voice_service: VoiceService | None = None,
+    ) -> None:
+        self.settings = settings.model_copy(deep=True)
+        self.generator_factory = generator_factory
+        self.voice_service = voice_service
+        self._busy = threading.Lock()
+
+    @contextmanager
+    def _connection(self, *, write: bool = False) -> Iterator[sqlite3.Connection]:
+        connection = connect_database(
+            self.settings.database_path, read_only=not write, must_exist=True
+        )
+        try:
+            if write:
+                migrate_database(connection)
+            elif get_database_version(connection) != latest_schema_version():
+                raise ValueError("Initialize or upgrade the local database first")
+            yield connection
+        finally:
+            connection.close()
+
+    @contextmanager
+    def _inference(self) -> Iterator[None]:
+        if not self._busy.acquire(blocking=False):
+            raise ValueError("A local model operation is already running")
+        try:
+            yield
+        finally:
+            self._busy.release()
+
+    def _generator(self) -> PinnedGenerator:
+        if not self.settings.models.model:
+            raise ValueError("Configure an installed local model first")
+        generator = (
+            self.generator_factory()
+            if self.generator_factory is not None
+            else OllamaGenerator(self.settings.models)
+        )
+        return PinnedGenerator(generator)
+
+    def _version(self, connection: sqlite3.Connection) -> str | None:
+        selected = self.settings.match.extractor_version
+        versions = extractor_versions(connection)
+        if selected is None and len(versions) > 1:
+            raise ValueError("Select one extraction version first")
+        return selected or (versions[0] if versions else None)
+
+    def session_info(self) -> dict[str, Any]:
+        voice = self.settings.voice
+        return {
+            "mode": "manual",
+            "configured_mode": self.settings.application.mode,
+            "model": {
+                "configured": bool(self.settings.models.model),
+                "backend": self.settings.models.backend,
+            },
+            "voice": {
+                "enabled": voice.enabled,
+                "transcription_configured": bool(
+                    self.voice_service
+                    or (voice.transcription_executable and voice.transcription_model_path)
+                ),
+                "synthesis_configured": bool(
+                    voice.spoken_replies and (self.voice_service or voice.synthesis_executable)
+                ),
+                "max_recording_seconds": voice.max_recording_seconds,
+            },
+        }
+
+    def _jobs(self, connection: sqlite3.Connection) -> list[dict[str, Any]]:
+        facts = load_job_facts(connection, extractor_version=self._version(connection))
+        matches = rank_jobs(
+            facts, build_graph(connection, facts), self.settings.target, self.settings.match
+        )
+        records = {
+            int(row["id"]): dict(row)
+            for row in connection.execute(
+                "SELECT jobs.*, companies.name AS company FROM jobs "
+                "JOIN companies ON companies.id = jobs.company_id WHERE jobs.status = 'open'"
+            )
+        }
+        return [dict(records[item.job_id], match=asdict(item)) for item in matches]
+
+    def jobs(self, query: str, limit: int) -> list[dict[str, Any]]:
+        if len(query) > 200 or type(limit) is not int or not 1 <= limit <= 100:
+            raise ValueError("Invalid job search")
+        with self._connection() as connection:
+            return [
+                item
+                for item in self._jobs(connection)
+                if query.casefold() in item["title"].casefold()
+            ][:limit]
+
+    def _job(self, connection: sqlite3.Connection, job_id: int) -> dict[str, Any]:
+        row = connection.execute(
+            "SELECT jobs.*, companies.name AS company FROM jobs "
+            "JOIN companies ON companies.id = jobs.company_id WHERE jobs.id = ?",
+            (job_id,),
+        ).fetchone()
+        if row is None:
+            raise ValueError("Unknown saved job")
+        return dict(row)
+
+    def job(self, job_id: int) -> dict[str, Any]:
+        with self._connection() as connection:
+            item = self._job(connection, job_id)
+            facts = load_job_facts(connection, [job_id], self._version(connection))
+            item["match"] = asdict(
+                rank_jobs(
+                    facts, build_graph(connection, facts), self.settings.target, self.settings.match
+                )[0]
+            )
+            return item
+
+    def evidence(self) -> list[dict[str, Any]]:
+        with self._connection() as connection:
+            return [
+                dict(row)
+                for row in connection.execute(
+                    "SELECT id, source, text, context, url, date, review_status FROM evidence "
+                    "WHERE review_status IN ('confirmed', 'pending') ORDER BY id"
+                )
+            ]
+
+    def _tracker(self, connection: sqlite3.Connection) -> dict[str, Any]:
+        applications = [
+            dict(row)
+            for row in connection.execute(
+                "SELECT a.id, a.job_id, COALESCE(a.company,c.name) AS company, "
+                "COALESCE(a.title,j.title) AS title, a.status, a.mode, a.applied_at, a.channel "
+                "FROM applications a LEFT JOIN jobs j ON j.id=a.job_id "
+                "LEFT JOIN companies c ON c.id=j.company_id ORDER BY a.id DESC"
+            )
+        ]
+        return {
+            "applications": applications,
+            "reminders": [
+                dict(asdict(item), silent_days=days)
+                for item, days in follow_ups(
+                    connection, date.today(), self.settings.tracker.follow_up_days
+                )
+            ],
+            "unresolved": list_unresolved_messages(connection),
+        }
+
+    def tracker(self) -> dict[str, Any]:
+        with self._connection() as connection:
+            return self._tracker(connection)
+
+    def ask(self, question: str) -> dict[str, Any]:
+        with self._inference(), self._connection(write=True) as connection:
+            run_id = uuid4().hex
+            started = time.monotonic()
+            model = self.settings.models.model or "unconfigured"
+            connection.execute(
+                "INSERT INTO agent_runs(run_id,question,started_at,status,model) "
+                "VALUES(?,?,?,'running',?)",
+                (run_id, question, _now(), model),
+            )
+            connection.commit()
+            generator: PinnedGenerator | None = None
+
+            def trace(event: TraceEvent) -> None:
+                connection.execute(
+                    "INSERT INTO tool_calls(run_id,tool,args_json,result_summary,"
+                    "latency_ms,error,step) "
+                    "VALUES(?,?,?,?,?,?,?)",
+                    (
+                        run_id,
+                        event.tool,
+                        _json(event.arguments),
+                        event.result_summary,
+                        event.latency_ms,
+                        event.error,
+                        event.step,
+                    ),
+                )
+                connection.commit()
+
+            try:
+                generator = self._generator()
+
+                def draft_document(
+                    request: DraftDocumentRequest, timeout_seconds: float
+                ) -> DraftDocumentResult:
+                    assert generator is not None
+                    result = self._draft(
+                        connection,
+                        numeric_id(request.job_id, "J"),
+                        DraftRequest(kind=request.kind, question=request.question),
+                        generator,
+                        timeout_seconds,
+                    )
+                    return DraftDocumentResult(
+                        draft_id=result.draft_id,
+                        draft=result.draft.model_copy(update={"job_id": request.job_id}),
+                    )
+
+                answer = AgentLoop(
+                    generator,
+                    ToolRegistry(
+                        SQLiteToolContext(connection, self._version(connection)),
+                        draft_document=draft_document,
+                    ),
+                    model,
+                    trace_sink=trace,
+                ).run(question)
+                result = dict(asdict(answer), run_id=run_id)
+            except (ValueError, OSError, RuntimeError, sqlite3.Error):
+                result = {
+                    "run_id": run_id,
+                    "status": "error",
+                    "text": "Local answer generation failed. Check configuration and retry.",
+                    "error": "local_operation_failed",
+                    "steps": 0,
+                    "references": [],
+                }
+            connection.execute(
+                "UPDATE agent_runs SET finished_at=?,status=?,steps=?,model_revision=?,"
+                "result_json=?,error=?,latency_ms=? WHERE run_id=?",
+                (
+                    _now(),
+                    result["status"],
+                    result["steps"],
+                    generator.pinned_revision if generator else None,
+                    _json(result),
+                    result.get("error"),
+                    (time.monotonic() - started) * 1000,
+                    run_id,
+                ),
+            )
+            connection.commit()
+            return result
+
+    def _context(self, connection: sqlite3.Connection, job_id: int, question: str) -> DraftContext:
+        job = self._job(connection, job_id)
+        evidence = tuple(
+            DraftEvidence(
+                id=row["id"],
+                text=row["text"],
+                context=row["context"],
+                review_status=row["review_status"],
+                source_hash=hashlib.sha256(row["text"].encode()).hexdigest(),
+            )
+            for row in connection.execute("SELECT * FROM evidence ORDER BY id LIMIT 100")
+        )
+        row = connection.execute(
+            "SELECT * FROM answer_bank WHERE question_pattern=? "
+            "AND is_legal=1 AND approved_by_user=1",
+            (question,),
+        ).fetchone()
+        approved = (
+            ApprovedAnswer(
+                id=hashlib.sha256(question.encode()).hexdigest(),
+                question=question,
+                text=row["answer"],
+                approved_by_user=True,
+                is_legal=True,
+            )
+            if row
+            else None
+        )
+        return DraftContext(
+            job_id=str(job_id),
+            title=job["title"],
+            company=job["company"],
+            description=job["description_text"],
+            evidence=evidence,
+            approved_answer=approved,
+        )
+
+    def draft(self, job_id: int, kind: str, question: str = "") -> dict[str, Any]:
+        request = DraftRequest.model_validate({"kind": kind, "question": question})
+        with self._inference(), self._connection(write=True) as connection:
+            run_id = uuid4().hex
+            started = time.monotonic()
+            connection.execute(
+                "INSERT INTO agent_runs(run_id,question,started_at,status,model) "
+                "VALUES(?,?,?,'running',?)",
+                (
+                    run_id,
+                    _json({"job_id": job_id, **request.model_dump()}),
+                    _now(),
+                    self.settings.models.model or "unconfigured",
+                ),
+            )
+            connection.commit()
+            generator: PinnedGenerator | None = None
+            try:
+                generator = self._generator()
+                result = self._draft(connection, job_id, request, generator, 60)
+                payload = dict(
+                    result.draft.model_dump(mode="json"),
+                    id=result.draft_id,
+                    text=result.draft.text,
+                    stale_source=False,
+                    run_id=run_id,
+                )
+            except (ValueError, OSError, RuntimeError, sqlite3.Error):
+                connection.rollback()
+                connection.execute(
+                    "UPDATE agent_runs SET finished_at=?,status='error',error=?,latency_ms=? "
+                    "WHERE run_id=?",
+                    (_now(), "local_draft_failed", (time.monotonic() - started) * 1000, run_id),
+                )
+                connection.commit()
+                raise ValueError(
+                    "Local draft failed or sources changed; prepare a new draft"
+                ) from None
+            connection.execute(
+                "UPDATE agent_runs SET finished_at=?,status=?,result_json=?,model_revision=?,"
+                "latency_ms=?,steps=1 WHERE run_id=?",
+                (
+                    _now(),
+                    payload["status"],
+                    _json(payload),
+                    generator.pinned_revision,
+                    (time.monotonic() - started) * 1000,
+                    run_id,
+                ),
+            )
+            connection.commit()
+            return payload
+
+    def _draft(
+        self,
+        connection: sqlite3.Connection,
+        job_id: int,
+        request: DraftRequest,
+        generator: PinnedGenerator,
+        timeout_seconds: float,
+    ) -> DraftDocumentResult:
+        question, kind = request.question, request.kind
+        context = self._context(connection, job_id, question)
+        checked = write_draft(
+            context,
+            request,
+            generator,
+            self.settings.models.model or "unconfigured",
+            timeout_seconds=min(60, timeout_seconds),
+        )
+        checked = checked.model_copy(update={"model_revision": generator.pinned_revision})
+        connection.execute("BEGIN IMMEDIATE")
+        try:
+            if context != self._context(connection, job_id, question):
+                raise ValueError("Draft sources changed; prepare a new draft")
+            payload = checked.model_dump(mode="json")
+            cursor = connection.execute(
+                "INSERT INTO drafts(job_id,kind,created_at,request_json,payload_json,"
+                "citation_snapshot_json,source_snapshot_json,model_revision) "
+                "VALUES(?,?,?,?,?,?,?,?)",
+                (
+                    job_id,
+                    kind,
+                    _now(),
+                    request.model_dump_json(),
+                    _json(payload),
+                    _json(
+                        [
+                            citation.model_dump()
+                            for sentence in checked.sentences
+                            for citation in sentence.citations
+                        ]
+                    ),
+                    context.model_dump_json(),
+                    generator.pinned_revision,
+                ),
+            )
+            draft_id = cursor.lastrowid
+            for index, sentence in enumerate(
+                (*checked.sentences, *checked.removed_sentences, *checked.flagged_sentences)
+            ):
+                connection.execute(
+                    "INSERT INTO draft_sentences(draft_id,idx,text,evidence_ids,supported,"
+                    "support_status,citations_json,answer_bank_id) VALUES(?,?,?,?,?,?,?,?)",
+                    (
+                        draft_id,
+                        index,
+                        sentence.text,
+                        _json([citation.evidence_id for citation in sentence.citations]),
+                        int(
+                            sentence.support_status
+                            in {"exact_evidence", "approved_answer", "neutral"}
+                        ),
+                        sentence.support_status,
+                        _json([citation.model_dump() for citation in sentence.citations]),
+                        sentence.answer_bank_id,
+                    ),
+                )
+            connection.commit()
+        except BaseException:
+            connection.rollback()
+            raise
+        assert draft_id is not None
+        return DraftDocumentResult(draft_id=draft_id, draft=checked)
+
+    def drafts(self) -> list[dict[str, Any]]:
+        with self._connection() as connection:
+            records = []
+            for row in connection.execute("SELECT * FROM drafts ORDER BY id DESC"):
+                payload = (
+                    json.loads(row["payload_json"])
+                    if row["payload_json"]
+                    else {"kind": row["kind"], "status": "legacy_review_required"}
+                )
+                stale = True
+                if row["source_snapshot_json"] and row["request_json"]:
+                    try:
+                        original = DraftContext.model_validate_json(row["source_snapshot_json"])
+                        request = DraftRequest.model_validate_json(row["request_json"])
+                        stale = original != self._context(
+                            connection, row["job_id"], request.question
+                        )
+                    except ValueError:
+                        stale = True
+                records.append(dict(payload, id=row["id"], stale_source=stale))
+            return records
+
+    def digest(self) -> str:
+        with self._connection() as connection:
+            jobs = self._jobs(connection)
+            facts = load_job_facts(connection, extractor_version=self._version(connection))
+            interested = {
+                int(row[0])
+                for row in connection.execute(
+                    "SELECT job_id FROM user_labels WHERE label='interested'"
+                )
+            }
+            gaps = gap_report(
+                [item for item in facts if item.job_id in interested],
+                build_graph(connection, facts),
+            )
+            lines = ["# Local job-search digest", "", "## Saved roles"]
+            lines.extend(
+                f"- {_markdown(item['title'])} at {_markdown(item['company'])} (job {item['id']})"
+                for item in jobs[:10]
+            )
+            lines.extend(["", "## Skill gaps across interested jobs"])
+            lines.extend(
+                f"- {_markdown(item.skill)}: {item.jobs} jobs; {_markdown(item.action)}"
+                for item in gaps
+            )
+            lines.extend(["", "## Referral possibilities"])
+            for item in jobs[:10]:
+                refs = referrers_for_company(connection, item["company_id"])
+                lines.extend(
+                    f"- {_markdown(ref.name)} at {_markdown(item['company'])}: "
+                    f"{_markdown(ref.position or '')}; "
+                    f"{_markdown(ref.confidence)} employer match"
+                    for ref in refs[:3]
+                )
+            lines.extend(["", "## Follow-ups"])
+            lines.extend(
+                f"- Application {item['id']}: {item['silent_days']} days without an event"
+                for item in self._tracker(connection)["reminders"]
+            )
+            return "\n".join(lines)
+
+    def _voice(self) -> VoiceService:
+        settings = self.settings.voice
+        if not settings.enabled:
+            raise ValueError("Voice is disabled; use text")
+        if self.voice_service is not None:
+            return self.voice_service
+        if not settings.transcription_executable or not settings.transcription_model_path:
+            raise ValueError("Configure installed local speech engines first")
+        root = self.settings.data_dir / "voice"
+        transcriber = WhisperCppTranscriber(
+            settings.transcription_executable,
+            settings.transcription_model_path,
+            requested_device=settings.device,
+            allow_cpu_fallback=settings.allow_cpu_fallback,
+            max_seconds=settings.max_recording_seconds,
+            timeout_seconds=settings.processing_timeout_seconds,
+        )
+        synthesizer = (
+            EspeakSynthesizer(
+                settings.synthesis_executable,
+                private_root=root,
+                timeout_seconds=settings.processing_timeout_seconds,
+            )
+            if settings.synthesis_executable
+            else None
+        )
+        return VoiceService(
+            transcriber,
+            model=str(settings.transcription_model_path),
+            synthesizer=synthesizer,
+            voice=settings.output_voice or "en-us",
+            private_root=root,
+            max_seconds=settings.max_recording_seconds,
+        )
+
+    def transcribe(self, audio: bytes, cancel: threading.Event) -> dict[str, Any]:
+        with self._inference():
+            result = self._voice().transcribe(audio, cancel=cancel)
+            return {"text": result.text, "review_required": True}
+
+    def synthesize(self, run_id: str, cancel: threading.Event) -> bytes:
+        if not self.settings.voice.spoken_replies:
+            raise ValueError("Spoken replies are disabled")
+        with self._inference(), self._connection() as connection:
+            row = connection.execute(
+                "SELECT result_json FROM agent_runs WHERE run_id=? AND status='answered'", (run_id,)
+            ).fetchone()
+            if row is None or row[0] is None:
+                raise ValueError("Select a checked stored answer")
+            result = json.loads(row[0])
+            if result.get("status") != "answered" or not isinstance(result.get("text"), str):
+                raise ValueError("Select a checked stored answer")
+            sources = ToolRegistry(SQLiteToolContext(connection))
+            fingerprint = result.get("source_fingerprint")
+            if not fingerprint or sources.source_fingerprint() != fingerprint:
+                raise ValueError("Answer sources changed; ask again before playback")
+            audio = self._voice().synthesize(result["text"], cancel=cancel).audio
+            if sources.source_fingerprint() != fingerprint:
+                raise ValueError("Answer sources changed during speech generation")
+            return audio
