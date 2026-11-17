@@ -1,7 +1,17 @@
 {
-  "generated_on": "2026-11-16",
+  "generated_on": "2026-11-17",
   "package_version": "0.1.0",
   "rows": [
+    {
+      "area": "agent",
+      "evaluation": "bounded question answering and tool selection",
+      "split": "development (30)",
+      "method": "local qwen2.5:7b-instruct-q4_K_M, bounded-record-selection",
+      "version": "1.0; record-selection-v1",
+      "result": "pass rate 0.27 (8/30); answers 11/30; tools 19/30; 2/30 execution failures; median 9.54 s",
+      "status": "actual local model execution; synthetic questions; not human-reviewed; development result",
+      "source": "saved report (agent-development-v1.json)"
+    },
     {
       "area": "dedupe",
       "evaluation": "exact canonical URL baseline",
@@ -91,6 +101,16 @@
       "result": "F1 1.00 (P 1.00, R 1.00)",
       "status": "synthetic pairs; labels not human-reviewed; secondary",
       "source": "saved report (dedupe-matching-test.json)"
+    },
+    {
+      "area": "drafts",
+      "evaluation": "complete-evidence draft preparation",
+      "split": "development (20)",
+      "method": "local qwen2.5:7b-instruct-q4_K_M; conservative complete-facts rendering",
+      "version": "1.0; draft-select-complete-facts-v1",
+      "result": "20/20 ready for review; 0/20 owner-reviewed; unsupported claims NOT_MEASURED",
+      "status": "synthetic requests; machine-proposed references; owner review NOT_REVIEWED; no free-prose quality measurement",
+      "source": "saved report (drafts-development-v1.json)"
     },
     {
       "area": "extraction",
@@ -281,6 +301,16 @@
       "result": "accuracy 0.82 (40/49); job links 23/38; applications fully rebuilt 5/15",
       "status": "synthetic mailbox; machine-proposed labels, not human-reviewed; exploratory on a previously used test split",
       "source": "saved report (tracker-rules-runtime-test.json)"
+    },
+    {
+      "area": "voice",
+      "evaluation": "synthetic TTS speech transcription",
+      "split": "test (15)",
+      "method": "local whisper.cpp 1.9.5, whisper-base.en (cpu)",
+      "version": "schema 1.0; model a03779c86df3",
+      "result": "WER 0.24 (21 edits/89 words); key-term recall 0.38 (3/8); 0/15 failed; median transcription 0.42 s",
+      "status": "eSpeak NG en-us synthetic TTS; no microphone audio; not human-reviewed; task parity pending; memory scope: whisper-cli child only, excludes Python parent/TTS/ffmpeg/LLM server; simultaneous speech/LLM peak memory not measured",
+      "source": "saved report (voice-cpu-test-v1.json)"
     }
   ]
 }

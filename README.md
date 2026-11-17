@@ -3,10 +3,12 @@
 Local job-search tools for finding relevant roles, explaining matches with
 evidence, preparing application drafts, and tracking applications.
 
-The project is in early development. Local posting import and search are
-available, with experimental public ATS collection and local model extraction.
-The web dashboard, voice interaction and application handling are planned
-features. No current command submits applications.
+The project is in early development. It includes posting import, experimental
+public ATS collection, local extraction, evidence-based matching, mailbox
+tracking, checked drafting and a local browser workspace. Optional local speech
+provides editable transcripts and spoken answers. Assistant and speech quality
+remain experimental; see the [evaluation summary](eval/reports/summary.md).
+No current command submits applications.
 
 ## Development setup
 
@@ -105,8 +107,10 @@ A canonical URL reused with a conflicting employer, provider identity or
 requisition refuses that whole import, so no posting from that board read is
 stored. A matching title and location from another
 source is never merged automatically; the pair is queued for review, and
-`uv run jhc duplicates` lists the queue without modifying storage. Description
-similarity is not used. Search uses literal text and opens storage read-only. It
+`uv run jhc duplicates` lists the queue without modifying storage. An explicit
+`jhc scan-duplicates` can propose same-employer description matches using local
+embeddings; its default threshold is unmeasured and it never merges jobs.
+`jhc review-duplicate` records an explicit review verdict. Search uses literal text and opens storage read-only. It
 does not rank results or imply that a job matches the profile.
 
 Each complete board read, including an empty one, counts one missed fetch for
@@ -151,7 +155,8 @@ uv run jhc skills reject "Customer mindset"
 
 Approving makes a pending skill canonical. Aliasing folds a pending skill into
 an approved one, moving its job links and keeping its name as an alias.
-Rejected skills stay linked but are marked for later matching to ignore. In the
+Rejected skills retain their stored links but are excluded from matching evidence,
+related-skill credit and gap advice. In the
 frozen 14B runs on the 60 owner-labelled postings, 74 of 377 distinct predicted
 skill names matched the curated list, and the rest would create about 290
 pending skills, mostly single-use phrases.
@@ -189,6 +194,24 @@ offer or other) and linked to applications; see [application tracker](docs/track
 uv run jhc track import --mbox data/mail/Takeout.mbox
 uv run jhc track reminders
 ```
+
+Use an installed local generation model and confirmed evidence to ask questions
+or prepare drafts. Each draft preserves complete cited facts for review; legal
+answers require an exact approved answer-bank entry. The daily digest uses no
+model. Open the workspace on the same computer as the server:
+
+```sh
+uv run jhc ask "Which saved jobs are remote?" --config data/config.toml
+uv run jhc draft 42 --kind cv_bullet --config data/config.toml
+uv run jhc digest --config data/config.toml
+uv run jhc serve --config data/config.toml
+```
+
+Read the [interface guide](docs/interface.md), [drafting rules](docs/drafting.md)
+and [optional speech setup](docs/voice.md). The interface binds to loopback and
+supports Manual preparation. Record requests microphone access; transcription
+always waits for transcript review and explicit Send. Local speech engines and
+weights are installed separately. Text remains available without them.
 
 The [candidate company list](docs/company-seeds.md) contains 100 proposals for
 review. It does not establish available jobs or permission to collect postings.

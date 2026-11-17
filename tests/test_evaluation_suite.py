@@ -1,5 +1,6 @@
 """Check the evaluation suite, its summaries and the jhc eval command offline."""
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -9,6 +10,8 @@ from typer.testing import CliRunner
 
 from jobcopilot.cli import app
 from jobcopilot.evaluation.suite import (
+    PACKAGE_ROOT,
+    implementation_changed,
     load_saved_reports,
     render_markdown,
     report_name,
@@ -30,6 +33,60 @@ SYNTHETIC_EXTRACTION: dict[str, Any] = {
         "categorical_exact_match": {"seniority": {"correct": 19, "total": 20}},
     },
     "latency_seconds": {"median": 15.2},
+}
+
+SYNTHETIC_AGENT: dict[str, Any] = {
+    "report_version": "1.0",
+    "method": "bounded-record-selection",
+    "model": "synthetic:7b",
+    "prompt_version": "bounded-records-v1",
+    "split": "development",
+    "provenance": "synthetic",
+    "review_status": "not_human_reviewed",
+    "items": 30,
+    "correct": 23,
+    "pass_rate": 23 / 30,
+    "answer_correct": 25,
+    "tools_correct": 24,
+    "failed_executions": 2,
+    "latency_seconds": {"median": 1.25, "total": 45.0},
+}
+
+SYNTHETIC_VOICE: dict[str, Any] = {
+    "schema_version": "1.0",
+    "report_type": "voice-report-v1",
+    "split": "test",
+    "items": 15,
+    "failures": 0,
+    "word_errors": 21,
+    "reference_words": 89,
+    "wer": 21 / 89,
+    "key_terms_matched": 3,
+    "key_terms_total": 8,
+    "key_term_recall": 3 / 8,
+    "human_review": "NOT_REVIEWED",
+    "task_parity": None,
+    "latency_seconds": {"median": 0.42},
+    "peak_memory": {"max": 301_023_232, "units": "bytes", "included": "recognizer child only"},
+    "simultaneous_llm_speech_peak_memory_bytes": None,
+    "model": {"name": "synthetic-base.en", "sha256": "1" * 64},
+    "recognizer": {"name": "whisper.cpp", "version": "1.9.5"},
+    "synthesis": {"name": "eSpeak NG", "voice": "en-us"},
+    "hardware": {"observed_device": "cpu"},
+}
+
+SYNTHETIC_DRAFTS: dict[str, Any] = {
+    "report_version": "1.0",
+    "prompt_revision": "draft-select-complete-facts-v1",
+    "split": "development",
+    "provenance": "synthetic",
+    "references": "machine_proposed",
+    "owner_review": "NOT_REVIEWED",
+    "model": "synthetic:7b",
+    "items": 20,
+    "ready_for_review": 20,
+    "owner_reviewed": 0,
+    "unsupported_claims": None,
 }
 
 
@@ -89,10 +146,6 @@ def test_markdown_escapes_cell_separators_and_records_generation() -> None:
 
 
 def test_saved_reports_are_flagged_when_recorded_code_changed() -> None:
-    import hashlib
-
-    from jobcopilot.evaluation.suite import PACKAGE_ROOT, implementation_changed
-
     def current(relative: str) -> str:
         return hashlib.sha256((PACKAGE_ROOT / relative).read_bytes()).hexdigest()
 
@@ -123,6 +176,175 @@ def test_saved_reports_are_flagged_when_recorded_code_changed() -> None:
     assert all("implementation changed since this report" in row.source for row in rows)
     rows = summarize_reports(saved, computed=frozenset(saved))
     assert not any("implementation changed" in row.source for row in rows)
+
+
+def test_agent_report_keeps_quality_and_execution_denominators_distinct() -> None:
+    row = summarize_reports({"agent-development-v1.json": SYNTHETIC_AGENT})[0]
+    assert row.area == "agent"
+    assert row.split == "development (30)"
+    assert row.method == "local synthetic:7b, bounded-record-selection"
+    assert row.version == "1.0; bounded-records-v1"
+    assert row.result == (
+        "pass rate 0.77 (23/30); answers 25/30; tools 24/30; 2/30 execution failures; median 1.25 s"
+    )
+    assert row.status == (
+        "actual local model execution; synthetic questions; not human-reviewed; development result"
+    )
+    assert row.source == "saved report (agent-development-v1.json)"
+
+
+@pytest.mark.parametrize(
+    "relative", ["agent/__init__.py", "agent/loop.py", "attestation.py", "evaluation/agent.py"]
+)
+def test_agent_report_detects_each_package_relative_source_change(relative: str) -> None:
+    name = "agent-development-v1.json"
+    digest = hashlib.sha256((PACKAGE_ROOT / relative).read_bytes()).hexdigest()
+    fresh = SYNTHETIC_AGENT | {"implementation_sha256": {relative: digest}}
+    assert not implementation_changed(name, fresh)
+    assert "implementation changed" not in summarize_reports({name: fresh})[0].source
+    stale = SYNTHETIC_AGENT | {"implementation_sha256": {relative: "0" * 64}}
+    assert implementation_changed(name, stale)
+    assert "implementation changed since this report" in summarize_reports({name: stale})[0].source
+    assert (
+        "implementation changed"
+        not in summarize_reports({name: stale}, frozenset({name}))[0].source
+    )
+
+
+@pytest.mark.parametrize(
+    "report",
+    [
+        {},
+        SYNTHETIC_AGENT | {"report_version": "unknown"},
+        SYNTHETIC_AGENT | {"provenance": "unrecorded"},
+        SYNTHETIC_AGENT | {"latency_seconds": None},
+    ],
+)
+def test_agent_malformed_or_unknown_report_remains_unrecognized(report: dict[str, Any]) -> None:
+    row = summarize_reports({"agent-development-v1.json": report})[0]
+    assert row.area == "other"
+    assert row.status == "report shape not recognized"
+
+
+def test_agent_source_mapping_does_not_recognize_arbitrary_paths() -> None:
+    assert not implementation_changed(
+        "agent-development-v1.json",
+        {"implementation_sha256": {"agent/../config.py": "0" * 64, "unknown.py": "0" * 64}},
+    )
+
+
+def test_voice_report_preserves_quality_denominators_and_measurement_limits() -> None:
+    row = summarize_reports({"voice-cpu-test-v1.json": SYNTHETIC_VOICE})[0]
+    assert row.area == "voice"
+    assert row.split == "test (15)"
+    assert row.method == "local whisper.cpp 1.9.5, synthetic-base.en (cpu)"
+    assert row.version == "schema 1.0; model 111111111111"
+    assert row.result == (
+        "WER 0.24 (21 edits/89 words); key-term recall 0.38 (3/8); "
+        "0/15 failed; median transcription 0.42 s"
+    )
+    assert row.status == (
+        "eSpeak NG en-us synthetic TTS; no microphone audio; not human-reviewed; "
+        "task parity pending; memory scope: recognizer child only; "
+        "simultaneous speech/LLM peak memory not measured"
+    )
+    assert row.source == "saved report (voice-cpu-test-v1.json)"
+
+
+def test_voice_report_does_not_fill_unmeasured_metrics_with_zero() -> None:
+    report = SYNTHETIC_VOICE | {
+        "key_terms_matched": 0,
+        "key_terms_total": 0,
+        "key_term_recall": None,
+        "latency_seconds": None,
+        "peak_memory": None,
+    }
+    row = summarize_reports({"voice-cpu-test-v1.json": report})[0]
+    assert row.area == "voice"
+    assert "key-term recall unmeasured" in row.result
+    assert "median" not in row.result
+    assert "memory scope" not in row.status
+    assert "task parity pending" in row.status
+
+
+@pytest.mark.parametrize(
+    "relative",
+    ["voice/service.py", "voice/adapters.py", "evaluation/voice.py", "runtime/__init__.py"],
+)
+def test_voice_report_source_drift_flags_the_saved_summary(relative: str) -> None:
+    name = "voice-cpu-test-v1.json"
+    digest = hashlib.sha256((PACKAGE_ROOT / relative).read_bytes()).hexdigest()
+    fresh = SYNTHETIC_VOICE | {"implementation_sha256": {f"src/jobcopilot/{relative}": digest}}
+    assert not implementation_changed(name, fresh)
+    assert "implementation changed" not in summarize_reports({name: fresh})[0].source
+    stale = SYNTHETIC_VOICE | {"implementation_sha256": {f"src/jobcopilot/{relative}": "0" * 64}}
+    assert implementation_changed(name, stale)
+    assert "implementation changed since this report" in summarize_reports({name: stale})[0].source
+
+
+@pytest.mark.parametrize(
+    "report",
+    [
+        {},
+        SYNTHETIC_VOICE | {"schema_version": "unknown"},
+        SYNTHETIC_VOICE | {"report_type": "unknown"},
+        SYNTHETIC_VOICE | {"model": "unstructured"},
+    ],
+)
+def test_voice_malformed_or_unknown_report_remains_unrecognized(report: dict[str, Any]) -> None:
+    row = summarize_reports({"voice-cpu-test-v1.json": report})[0]
+    assert row.area == "other"
+    assert row.status == "report shape not recognized"
+
+
+def test_draft_summary_distinguishes_preparation_from_owner_claim_review() -> None:
+    row = summarize_reports({"drafts-development-v1.json": SYNTHETIC_DRAFTS})[0]
+    assert row.area == "drafts"
+    assert row.split == "development (20)"
+    assert row.method == "local synthetic:7b; conservative complete-facts rendering"
+    assert row.version == "1.0; draft-select-complete-facts-v1"
+    assert row.result == (
+        "20/20 ready for review; 0/20 owner-reviewed; unsupported claims NOT_MEASURED"
+    )
+    assert row.status == (
+        "synthetic requests; machine-proposed references; owner review NOT_REVIEWED; "
+        "no free-prose quality measurement"
+    )
+
+
+def test_draft_null_claim_count_does_not_establish_completed_owner_review() -> None:
+    report = SYNTHETIC_DRAFTS | {"owner_reviewed": 20}
+    row = summarize_reports({"drafts-development-v1.json": report})[0]
+    assert row.area == "other"
+    assert row.status == "report shape not recognized"
+    assert "unsupported claims 0" not in row.result
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"unsupported_claims": 0},
+        {"unsupported_claims": 0, "owner_reviewed": 20},
+        {"unsupported_claims": 0, "owner_reviewed": 20, "owner_review": "REVIEWED"},
+        {"report_version": "unknown"},
+        {"references": "unrecorded"},
+    ],
+)
+def test_draft_summary_refuses_unverified_or_unknown_claim_review(extra: dict[str, Any]) -> None:
+    row = summarize_reports({"drafts-development-v1.json": SYNTHETIC_DRAFTS | extra})[0]
+    assert row.area == "other"
+    assert row.status == "report shape not recognized"
+    assert "unsupported claims 0" not in row.result
+
+
+def test_draft_source_drift_marks_saved_preparation_results() -> None:
+    name = "drafts-development-v1.json"
+    relative = "draft/writer.py"
+    digest = hashlib.sha256((PACKAGE_ROOT / relative).read_bytes()).hexdigest()
+    fresh = SYNTHETIC_DRAFTS | {"implementation_sha256": {f"src/jobcopilot/{relative}": digest}}
+    assert "implementation changed" not in summarize_reports({name: fresh})[0].source
+    stale = SYNTHETIC_DRAFTS | {"implementation_sha256": {f"src/jobcopilot/{relative}": "0" * 64}}
+    assert "implementation changed since this report" in summarize_reports({name: stale})[0].source
 
 
 def test_saved_report_loading_skips_summaries_and_rejects_malformed_json(
@@ -215,7 +437,7 @@ def test_live_eval_without_a_configured_model_fails_cleanly(tmp_path: Path) -> N
 
 def test_ranking_reports_give_matcher_and_baseline_rows() -> None:
     scores = {"ndcg@10": 0.5, "average_precision": 0.4, "precision@10": 0.3}
-    report = {
+    report: dict[str, Any] = {
         "split": "development",
         "report_version": "1.0",
         "labels": {"items": 75, "interested": 12},

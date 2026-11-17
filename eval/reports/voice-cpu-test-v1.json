@@ -1,0 +1,186 @@
+{
+  "area": "voice",
+  "boundary_checks": {
+    "actual_recognition_timeout": true,
+    "constant_dc_rejected": true,
+    "deterministic_noise_rejected": true,
+    "installed_synthesis_wall_seconds": 0.058758500032126904,
+    "installed_synthesis_wav_bytes": 103410,
+    "malformed_wav_rejected": true,
+    "missing_model_rejected": true,
+    "network_access": "OS sandbox denied network; outbound socket denied before held-out references opened",
+    "recognition_midcancel": true,
+    "recognition_precancel": true,
+    "silence_rejected": true,
+    "speech_only_dispatch": false,
+    "synthesis_midcancel": true,
+    "synthesis_precancel": true,
+    "transient_cleanup": true
+  },
+  "cache_scope": "new Whisper process/model load per item; warm filesystem caches; no controlled cold boot",
+  "concurrent_system_activity": "uncontrolled",
+  "dataset": "eval/datasets/voice.json",
+  "dataset_sha256": "5da830e422143090daeb2b32d6b86bbfb505d310a8f114ec30020b80f4d28464",
+  "development": {
+    "failures": 0,
+    "items": 15,
+    "key_term_recall": 0.6428571428571429,
+    "key_terms_matched": 9,
+    "key_terms_total": 14,
+    "latency_seconds": {
+      "first_observed": 1.4460031250491738,
+      "scope": "same isolated transcription timing; first observation is not controlled cold boot",
+      "subsequent_max": 0.40733779105357826,
+      "subsequent_median": 0.3382970414822921
+    },
+    "peak_memory": {
+      "included": "whisper-cli child only; no compiler, TTS, ffmpeg, or LLM server",
+      "max": 298909696,
+      "source": "Darwin resource.getrusage(RUSAGE_CHILDREN).ru_maxrss in isolated transcription Python workers",
+      "units": "bytes"
+    },
+    "preprocessing": "before centered-RMS and annotation gates",
+    "reference_words": 88,
+    "split": "development",
+    "wer": 0.1590909090909091,
+    "word_errors": 14
+  },
+  "end_to_end_latency_seconds": null,
+  "evaluation": "synthetic English speech transcription",
+  "evaluation_scope": "once-only held-out synthetic TTS-to-STT CPU baseline",
+  "failures": 0,
+  "hardware": {
+    "architecture": "arm64",
+    "cpu": "Apple M3 Pro",
+    "device_evidence": "CPU-only build; -ng; diagnostic use_gpu=0, CPU model memory, no GPU, BLAS backend",
+    "logical_cpus": 11,
+    "observed_device": "cpu",
+    "os": "macOS 26.6.2",
+    "ram_bytes": 19327352832,
+    "requested_device": "cpu",
+    "selected_device": "cpu"
+  },
+  "human_review": "NOT_REVIEWED",
+  "implementation_sha256": {
+    "src/jobcopilot/evaluation/voice.py": "def110a16d536407577bd85d3afb26d6d39168559571059586bc7f790cbf0b36",
+    "src/jobcopilot/runtime/__init__.py": "812922251771db4989630c587a451be09b8685abb027e47e51355a36d096bdec",
+    "src/jobcopilot/voice/adapters.py": "f3fe97700feaf0431dbf9db18c4b427ddb7788ae610eb5f4771047768fe0a0c1",
+    "src/jobcopilot/voice/service.py": "8400dd1cd710c138c6645fd7b089dc65d570485a7dc9ab8b59505c75583a037a"
+  },
+  "items": 15,
+  "key_term_recall": 0.375,
+  "key_terms_matched": 3,
+  "key_terms_total": 8,
+  "latency_seconds": {
+    "count": 15,
+    "first": 0.4459978330414742,
+    "max": 0.5604927081149071,
+    "median": 0.4226587500888854,
+    "scope": "VoiceService transcribe, WAV validation/temp staging plus whisper child initialization/model load/inference/read/cleanup; filesystem caches warm; no controlled cold boot"
+  },
+  "license_sources": {
+    "espeak_ng": "https://github.com/espeak-ng/espeak-ng/blob/1.52.0/COPYING",
+    "model_card": "https://huggingface.co/ggerganov/whisper.cpp/blob/5359861c739e955e79d9a303bcbc70fb988958b1/README.md",
+    "sonic": "https://github.com/waywardgeek/sonic/blob/fbf75c3d6d846bad3bb3d456cbc5d07d9fd8c104/LICENSE",
+    "whisper_cpp": "https://github.com/ggml-org/whisper.cpp/blob/v1.9.5/LICENSE",
+    "whisper_model": "https://github.com/openai/whisper#license"
+  },
+  "limitations": [
+    "Synthetic eSpeak audio only; no human accuracy or human label review.",
+    "Low key-term recall can change requested entities or actions; transcript review remains required.",
+    "No task parity or user recording-to-answer measurement.",
+    "No microphone permission or speaker-playback measurement in this report.",
+    "No NVIDIA/Metal speech execution or performance measurement.",
+    "Whisper-child RSS excludes parent, TTS, ffmpeg, LLM and total system use.",
+    "No simultaneous speech-plus-LLM memory bound.",
+    "Boundary gates are not VAD and do not reject all possible noise hallucinations.",
+    "Test is now used; tuning from its errors requires exploratory reporting or a fresh holdout."
+  ],
+  "model": {
+    "file": "ggml-base.en.bin",
+    "license": "MIT",
+    "name": "whisper-base.en",
+    "repository": "https://huggingface.co/ggerganov/whisper.cpp",
+    "revision": "5359861c739e955e79d9a303bcbc70fb988958b1",
+    "sha256": "a03779c86df3323075f5e796cb2ce5029f00ec8869eee3fdfb897afe36c6d002",
+    "size_bytes": 147964211
+  },
+  "peak_memory": {
+    "included": "whisper-cli child only, excludes Python parent/TTS/ffmpeg/LLM server",
+    "max": 301023232,
+    "source": "Darwin resource.getrusage(RUSAGE_CHILDREN).ru_maxrss in isolated transcription workers",
+    "units": "bytes"
+  },
+  "preprocessing": {
+    "audio": "mono 16000Hz signed PCM16 WAV",
+    "development_difference": "Development predates centered-RMS and annotation gates; model, voice and decoding unchanged.",
+    "frozen_before_test": true,
+    "max_bytes": 2000000,
+    "max_seconds": 60,
+    "minimum_centered_rms_pcm16": 16,
+    "reject_empty_or_known_all_annotation_non_speech": true,
+    "voice_activity_detection": false
+  },
+  "recognizer": {
+    "build_flags": [
+      "CMAKE_BUILD_TYPE=Release",
+      "GGML_METAL=OFF",
+      "GGML_CUDA=OFF",
+      "WHISPER_COREML=OFF"
+    ],
+    "decode_parameters": "upstream defaults, no reference or initial prompt",
+    "executable_sha256": "64ebce1b6e65972f8e5b7c13c65cea450e35973e37080be67caaaf3d2cf59bb2",
+    "flags": [
+      "-m",
+      "MODEL",
+      "-f",
+      "AUDIO",
+      "-l",
+      "en",
+      "-ng",
+      "-otxt",
+      "-of",
+      "OUTPUT"
+    ],
+    "license": "MIT",
+    "name": "whisper.cpp",
+    "revision": "d1be6fde11ac6e0407606b4e42fe72d34add8037",
+    "version": "1.9.5"
+  },
+  "reference_words": 89,
+  "report_type": "voice-report-v1",
+  "schema_version": "1.0",
+  "simultaneous_llm_speech_peak_memory_bytes": null,
+  "split": "test",
+  "synthesis": {
+    "audio_conversion": "ffmpeg -ac 1 -ar 16000 -c:a pcm_s16le",
+    "code_license": "GPL-3.0-or-later",
+    "executable_sha256": "9b5ecd1669a8191c8f0cc3884a827641c7aff55677b109c0688d5d2b8b3288da",
+    "flags": [
+      "--stdin",
+      "-v",
+      "en-us",
+      "-w",
+      "OUTPUT"
+    ],
+    "generated_audio": "private; redistribution rights unresolved",
+    "name": "eSpeak NG",
+    "revision": "4870adfa25b1a32b4361592f1be8a40337c58d6c",
+    "sonic_license": "Apache-2.0",
+    "sonic_revision": "fbf75c3d6d846bad3bb3d456cbc5d07d9fd8c104",
+    "speed_wpm": 175,
+    "version": "1.52.0",
+    "voice": "en-us",
+    "voice_data_tree_sha256": "b76a6bdf317925589702cfe6d076c022895a3f1fa388414a5916ed7cd5c184db",
+    "voice_source": "installed built-in voice data"
+  },
+  "synthetic_pipeline_latency_seconds": {
+    "median": 0.5939435421023518,
+    "scope": "TTS+conversion+isolated transcription subprocess; excludes user recording/UI/agent/response playback"
+  },
+  "task_parity": null,
+  "test_scored_once": true,
+  "tuned_on_test": false,
+  "wer": 0.23595505617977527,
+  "word_errors": 21
+}

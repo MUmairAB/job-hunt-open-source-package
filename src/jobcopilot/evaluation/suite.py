@@ -118,6 +118,11 @@ def _recorded_files(name: str, report: Mapping[str, Any]) -> dict[str, str]:
             files[DEDUPE_FILES[key]] = value
         elif name.startswith("tracker-") and key in TRACKER_FILES:
             files[key] = value
+        elif name.startswith("agent-") and (
+            key in {"attestation.py", "evaluation/agent.py"}
+            or re.fullmatch(r"agent/[A-Za-z_][A-Za-z_0-9]*\.py", key)
+        ):
+            files[key] = value
     return files
 
 
@@ -410,6 +415,118 @@ def _ranking_rows(report: Mapping[str, Any], source: str) -> list[SummaryRow]:
     return rows
 
 
+def _agent_row(report: Mapping[str, Any], source: str) -> SummaryRow:
+    """Keep answer and tool accuracy distinct from execution failures."""
+    if report["report_version"] != "1.0" or report["provenance"] != "synthetic":
+        raise ValueError("Unknown application-agent report shape")
+    items = report["items"]
+    review = (
+        "not human-reviewed"
+        if report["review_status"] == "not_human_reviewed"
+        else f"reference review: {report['review_status']}"
+    )
+    return SummaryRow(
+        area="agent",
+        evaluation="bounded question answering and tool selection",
+        split=f"{report['split']} ({items})",
+        method=f"local {report['model']}, {report['method']}",
+        version=f"{report['report_version']}; {report['prompt_version']}",
+        result=(
+            f"pass rate {report['pass_rate']:.2f} ({report['correct']}/{items}); "
+            f"answers {report['answer_correct']}/{items}; "
+            f"tools {report['tools_correct']}/{items}; "
+            f"{report['failed_executions']}/{items} execution failures; "
+            f"median {report['latency_seconds']['median']:.2f} s"
+        ),
+        status=(
+            f"actual local model execution; synthetic questions; {review}; {report['split']} result"
+        ),
+        source=source,
+    )
+
+
+def _voice_row(report: Mapping[str, Any], source: str) -> SummaryRow:
+    """Summarize synthetic speech quality without extending its measured scope."""
+    if report["schema_version"] != "1.0" or report["report_type"] != "voice-report-v1":
+        raise ValueError("Unknown voice report shape")
+    model, recognizer, synthesis = report["model"], report["recognizer"], report["synthesis"]
+    items = report["items"]
+    terms = (
+        f"key-term recall {report['key_term_recall']:.2f} "
+        f"({report['key_terms_matched']}/{report['key_terms_total']})"
+        if report["key_term_recall"] is not None
+        else "key-term recall unmeasured"
+    )
+    result = (
+        f"WER {report['wer']:.2f} "
+        f"({report['word_errors']} edits/{report['reference_words']} words); "
+        f"{terms}; {report['failures']}/{items} failed"
+    )
+    if report["latency_seconds"] is not None:
+        result += f"; median transcription {report['latency_seconds']['median']:.2f} s"
+    review = (
+        "not human-reviewed"
+        if report["human_review"] == "NOT_REVIEWED"
+        else f"human review: {report['human_review']}"
+    )
+    status = (
+        f"{synthesis['name']} {synthesis['voice']} synthetic TTS; no microphone audio; {review}; "
+        + (
+            "task parity pending"
+            if report["task_parity"] is None
+            else "task parity in source report"
+        )
+    )
+    if report["peak_memory"] is not None:
+        status += f"; memory scope: {report['peak_memory']['included']}"
+    if report["simultaneous_llm_speech_peak_memory_bytes"] is None:
+        status += "; simultaneous speech/LLM peak memory not measured"
+    return SummaryRow(
+        area="voice",
+        evaluation="synthetic TTS speech transcription",
+        split=f"{report['split']} ({items})",
+        method=(
+            f"local {recognizer['name']} {recognizer['version']}, "
+            f"{model['name']} ({report['hardware']['observed_device']})"
+        ),
+        version=f"schema {report['schema_version']}; model {model['sha256'][:12]}",
+        result=result,
+        status=status,
+        source=source,
+    )
+
+
+def _draft_row(report: Mapping[str, Any], source: str) -> SummaryRow:
+    """Report prepared drafts without inferring an unmeasured claim audit."""
+    if (
+        report["report_version"] != "1.0"
+        or report["provenance"] != "synthetic"
+        or report["references"] != "machine_proposed"
+        or report["owner_review"] != "NOT_REVIEWED"
+        or report["owner_reviewed"] != 0
+        or report["unsupported_claims"] is not None
+    ):
+        raise ValueError("Unknown or unverified draft review report shape")
+    items = report["items"]
+    return SummaryRow(
+        area="drafts",
+        evaluation="complete-evidence draft preparation",
+        split=f"{report['split']} ({items})",
+        method=f"local {report['model']}; conservative complete-facts rendering",
+        version=f"{report['report_version']}; {report['prompt_revision']}",
+        result=(
+            f"{report['ready_for_review']}/{items} ready for review; "
+            f"{report['owner_reviewed']}/{items} owner-reviewed; "
+            "unsupported claims NOT_MEASURED"
+        ),
+        status=(
+            "synthetic requests; machine-proposed references; owner review NOT_REVIEWED; "
+            "no free-prose quality measurement"
+        ),
+        source=source,
+    )
+
+
 def summarize_reports(
     reports: Mapping[str, Mapping[str, Any]], computed: frozenset[str] = frozenset()
 ) -> list[SummaryRow]:
@@ -432,6 +549,12 @@ def summarize_reports(
                 rows.extend(_ranking_rows(report, source))
             elif name.startswith("tracker-"):
                 rows.append(_tracker_row(report, source))
+            elif name.startswith("agent-"):
+                rows.append(_agent_row(report, source))
+            elif name.startswith("voice-"):
+                rows.append(_voice_row(report, source))
+            elif name.startswith("drafts-"):
+                rows.append(_draft_row(report, source))
             elif name.startswith("extraction-") and report.get("provenance") == "synthetic":
                 rows.extend(_synthetic_rows(report, source))
             else:

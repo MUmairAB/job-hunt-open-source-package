@@ -29,3 +29,27 @@ expected-tool references can therefore count an otherwise correct guarded answer
 as a tool failure. Requested model revisions are recorded separately from
 validated revisions; any unverified execution prevents a whole-report revision
 verification claim.
+
+## Local development result
+
+The 17 November 2026 run used Qwen2.5 7B Instruct Q4_K_M, validated digest
+`845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e`,
+through the guarded local Ollama adapter. It passed both checks on **8/30
+questions (26.7%)**: 11/30 answers and 19/30 tool sequences matched. Two
+executions failed; all 30 remained in the denominator. Median wall time was
+9.54 seconds, with 260.20 seconds across the questions. This measures the
+eight-tool read-only registry against fixed synthetic development references;
+it does not measure interactive drafting, general reliability or held-out Q&A.
+
+Wrong structured selections, refusals on answerable questions and different
+tool choices account for much of the low score. For example, two correct
+missing-skill answers used `skill_gaps` instead of the reference's
+`explain_match`. Q27's guarded `unknown` answer was correct but had the documented
+tool mismatch. These remain failures under the unchanged exact scoring rule.
+The result supports keeping the assistant experimental and checking its sources.
+
+An earlier development attempt aborted when the scorer tried to sort a list of
+records against a list of IDs. The scorer now compares canonical JSON values;
+wrong selections score as failures. The complete run above followed that fix,
+without changing questions, references, tools or prompts. Full outcomes and
+hashes are in [the report](reports/agent-development-v1.json).

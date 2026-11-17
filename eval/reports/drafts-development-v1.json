@@ -1,0 +1,25 @@
+{
+  "provenance": "synthetic",
+  "references": "machine_proposed",
+  "owner_review": "NOT_REVIEWED",
+  "model": "qwen2.5:7b-instruct-q4_K_M",
+  "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "dataset_sha256": "29c626ed8af21f782f0ae94923d6321d7090d3c7bb1cfbd7e8633806f3287edc",
+  "rubric": "Review every applicant assertion against complete cited evidence and context; check scope, negation, metrics, proficiency and legal refusal. Record unsupported claims without dropping refusals or empty outputs from the denominator.",
+  "items": 20,
+  "ready_for_review": 20,
+  "owner_reviewed": 0,
+  "unsupported_claims": null,
+  "measured_at": "2026-11-17T12:52:25.242977+00:00",
+  "implementation_sha256": {
+    "src/jobcopilot/draft/__init__.py": "be882f31c47c5278e4bb8b6bc12cc8f6b79f0f4349bb691e8c8379002da848f0",
+    "src/jobcopilot/draft/citation_check.py": "887649c45be0a5d7c84ae6b9f38fafcf4f04dd4316b14541ecfa16b783713d77",
+    "src/jobcopilot/draft/schema.py": "81287de5d222d1775e0aa4eda0a9590c18bdde663e19e4f1c41c071c0fd88315",
+    "src/jobcopilot/draft/writer.py": "6bbad37a317eac9bccbaf631de174f2b737e176689b6fc31425f49962db23efd",
+    "src/jobcopilot/attestation.py": "a26a75d16e7e0ae643254d79cc7085f01e43c12109b4086f9a49a6f9ba2fb721",
+    "src/jobcopilot/llm/session.py": "e82cbd2ea566ee54fc2c172faaceac2009e877b761912425b528006825401301"
+  },
+  "report_version": "1.0",
+  "prompt_revision": "draft-select-complete-facts-v1",
+  "split": "development"
+}

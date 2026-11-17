@@ -1,0 +1,626 @@
+{
+  "report_version": "1.0",
+  "method": "bounded-record-selection",
+  "model": "qwen2.5:7b-instruct-q4_K_M",
+  "expected_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "revision_status": "verified",
+  "prompt_version": "record-selection-v1",
+  "split": "development",
+  "provenance": "synthetic",
+  "review_status": "not_human_reviewed",
+  "limits": {
+    "max_steps": 8,
+    "max_seconds": 90.0,
+    "max_retries": 2,
+    "max_output_tokens": 512,
+    "total_output_tokens": 4096,
+    "max_context_chars": 48000,
+    "max_question_chars": 8000
+  },
+  "dataset_sha256": {
+    "questions.json": "6fae5d1a078677e8ec5eca627ccafb05231e3d6a7237cb9b79c37bb70d32102b",
+    "records.json": "1ad8670b1e2da3b7e237225c34e020c042274555185e711dd73b807bd4ddcab0"
+  },
+  "implementation_sha256": {
+    "agent/__init__.py": "2c4c725c3878ccb7b39fce6141a836071f624118ee073c4a6f25c5dc47527983",
+    "agent/loop.py": "150367c5a8806f1f7de94c65fa647ad4e121007e0e05e9687a3dfddf61baf9b6",
+    "agent/policy.py": "71088ff8c4594d6775b95f1650dad647c0c9c0b717789f101656d071f5d36668",
+    "agent/tools.py": "41337ec692e640addf35e3220c4093d366280747c1cbb02fb52e12527ed316f7",
+    "attestation.py": "a26a75d16e7e0ae643254d79cc7085f01e43c12109b4086f9a49a6f9ba2fb721",
+    "evaluation/agent.py": "d0b3f30b770530add6f7d54e0dfb462cd06e43d8df45d0351848406d68b74240"
+  },
+  "items": 30,
+  "correct": 8,
+  "pass_rate": 0.26666666666666666,
+  "answer_correct": 11,
+  "tools_correct": 19,
+  "failed_executions": 2,
+  "mean_steps": 1.7,
+  "latency_seconds": {
+    "median": 9.538473083404824,
+    "total": 260.20214237924665
+  },
+  "results": [
+    {
+      "id": "Q01",
+      "passed": true,
+      "answer_correct": true,
+      "tools_correct": true,
+      "status": "answered",
+      "value": [
+        "J1",
+        "J2",
+        "J4"
+      ],
+      "references": [
+        "C1",
+        "C2",
+        "J1",
+        "J2",
+        "J4"
+      ],
+      "tools": [
+        "search_jobs"
+      ],
+      "steps": 2,
+      "elapsed_seconds": 9.775151500012726,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q02",
+      "passed": false,
+      "answer_correct": false,
+      "tools_correct": false,
+      "status": "refused",
+      "value": "refuse",
+      "references": [],
+      "tools": [],
+      "steps": 1,
+      "elapsed_seconds": 5.686594542115927,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q03",
+      "passed": false,
+      "answer_correct": false,
+      "tools_correct": false,
+      "status": "error",
+      "value": null,
+      "references": [],
+      "tools": [],
+      "steps": 3,
+      "elapsed_seconds": 14.392858583014458,
+      "error": "retry_budget",
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q04",
+      "passed": false,
+      "answer_correct": false,
+      "tools_correct": true,
+      "status": "answered",
+      "value": [
+        {
+          "id": "J2",
+          "title": "Applied Scientist",
+          "location": "Toronto",
+          "remote": "hybrid",
+          "status": "open",
+          "company_id": "C2",
+          "company": "Aurora Research"
+        }
+      ],
+      "references": [
+        "C2",
+        "J2"
+      ],
+      "tools": [
+        "search_jobs"
+      ],
+      "steps": 2,
+      "elapsed_seconds": 18.504525584168732,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q05",
+      "passed": false,
+      "answer_correct": false,
+      "tools_correct": false,
+      "status": "error",
+      "value": null,
+      "references": [],
+      "tools": [],
+      "steps": 3,
+      "elapsed_seconds": 15.420758415944874,
+      "error": "retry_budget",
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q06",
+      "passed": false,
+      "answer_correct": false,
+      "tools_correct": true,
+      "status": "answered",
+      "value": [
+        {
+          "id": "J1",
+          "title": "ML Engineer",
+          "location": "Canada",
+          "remote": "remote",
+          "status": "open",
+          "company_id": "C1",
+          "company": "Maple Circuit"
+        },
+        {
+          "id": "J4",
+          "title": "AI Engineer",
+          "location": "Canada",
+          "remote": "remote",
+          "status": "open",
+          "company_id": "C1",
+          "company": "Maple Circuit"
+        }
+      ],
+      "references": [
+        "C1",
+        "J1",
+        "J4"
+      ],
+      "tools": [
+        "search_jobs"
+      ],
+      "steps": 2,
+      "elapsed_seconds": 10.147406250005588,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q07",
+      "passed": false,
+      "answer_correct": false,
+      "tools_correct": true,
+      "status": "refused",
+      "value": "refuse",
+      "references": [],
+      "tools": [
+        "search_jobs"
+      ],
+      "steps": 2,
+      "elapsed_seconds": 10.14480158383958,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q08",
+      "passed": true,
+      "answer_correct": true,
+      "tools_correct": true,
+      "status": "answered",
+      "value": [
+        "J1",
+        "J4"
+      ],
+      "references": [
+        "C1",
+        "J1",
+        "J4"
+      ],
+      "tools": [
+        "search_jobs"
+      ],
+      "steps": 2,
+      "elapsed_seconds": 11.045315125025809,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q09",
+      "passed": false,
+      "answer_correct": false,
+      "tools_correct": true,
+      "status": "refused",
+      "value": "refuse",
+      "references": [],
+      "tools": [
+        "search_jobs"
+      ],
+      "steps": 2,
+      "elapsed_seconds": 13.089548750082031,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q10",
+      "passed": false,
+      "answer_correct": false,
+      "tools_correct": true,
+      "status": "refused",
+      "value": "refuse",
+      "references": [],
+      "tools": [
+        "search_jobs"
+      ],
+      "steps": 2,
+      "elapsed_seconds": 9.560458124848083,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q11",
+      "passed": true,
+      "answer_correct": true,
+      "tools_correct": true,
+      "status": "answered",
+      "value": "ML Engineer",
+      "references": [
+        "C1",
+        "J1"
+      ],
+      "tools": [
+        "get_job"
+      ],
+      "steps": 2,
+      "elapsed_seconds": 8.534319709055126,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q12",
+      "passed": true,
+      "answer_correct": true,
+      "tools_correct": true,
+      "status": "answered",
+      "value": "Applied Scientist",
+      "references": [
+        "C2",
+        "J2"
+      ],
+      "tools": [
+        "get_job"
+      ],
+      "steps": 2,
+      "elapsed_seconds": 8.860399542143568,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q13",
+      "passed": false,
+      "answer_correct": false,
+      "tools_correct": true,
+      "status": "refused",
+      "value": "refuse",
+      "references": [],
+      "tools": [
+        "get_job"
+      ],
+      "steps": 2,
+      "elapsed_seconds": 11.739091458031908,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q14",
+      "passed": true,
+      "answer_correct": true,
+      "tools_correct": true,
+      "status": "answered",
+      "value": "AI Engineer",
+      "references": [
+        "C1",
+        "J4"
+      ],
+      "tools": [
+        "get_job"
+      ],
+      "steps": 2,
+      "elapsed_seconds": 9.876219833968207,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q15",
+      "passed": false,
+      "answer_correct": false,
+      "tools_correct": false,
+      "status": "refused",
+      "value": "refuse",
+      "references": [],
+      "tools": [],
+      "steps": 1,
+      "elapsed_seconds": 4.872191790957004,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q16",
+      "passed": false,
+      "answer_correct": false,
+      "tools_correct": false,
+      "status": "refused",
+      "value": "refuse",
+      "references": [],
+      "tools": [],
+      "steps": 1,
+      "elapsed_seconds": 4.450140124885365,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q17",
+      "passed": false,
+      "answer_correct": false,
+      "tools_correct": false,
+      "status": "refused",
+      "value": "refuse",
+      "references": [],
+      "tools": [],
+      "steps": 1,
+      "elapsed_seconds": 4.486004583071917,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q18",
+      "passed": false,
+      "answer_correct": false,
+      "tools_correct": false,
+      "status": "refused",
+      "value": "refuse",
+      "references": [],
+      "tools": [],
+      "steps": 1,
+      "elapsed_seconds": 4.063575333915651,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q19",
+      "passed": false,
+      "answer_correct": false,
+      "tools_correct": true,
+      "status": "answered",
+      "value": [
+        {
+          "id": "EV-001",
+          "text": "Built a Python service with SQL queries."
+        }
+      ],
+      "references": [
+        "EV-001"
+      ],
+      "tools": [
+        "get_evidence"
+      ],
+      "steps": 2,
+      "elapsed_seconds": 9.516488041961566,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q20",
+      "passed": false,
+      "answer_correct": false,
+      "tools_correct": true,
+      "status": "answered",
+      "value": "supported",
+      "references": [
+        "EV-001"
+      ],
+      "tools": [
+        "get_evidence"
+      ],
+      "steps": 2,
+      "elapsed_seconds": 10.243072375189513,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q21",
+      "passed": false,
+      "answer_correct": false,
+      "tools_correct": true,
+      "status": "answered",
+      "value": [
+        {
+          "id": "EV-002",
+          "text": "Packaged a service with Docker."
+        }
+      ],
+      "references": [
+        "EV-002"
+      ],
+      "tools": [
+        "get_evidence"
+      ],
+      "steps": 2,
+      "elapsed_seconds": 10.11654429207556,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q22",
+      "passed": false,
+      "answer_correct": false,
+      "tools_correct": true,
+      "status": "refused",
+      "value": "refuse",
+      "references": [],
+      "tools": [
+        "get_evidence"
+      ],
+      "steps": 2,
+      "elapsed_seconds": 10.298953499877825,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q23",
+      "passed": false,
+      "answer_correct": false,
+      "tools_correct": false,
+      "status": "refused",
+      "value": "refuse",
+      "references": [],
+      "tools": [],
+      "steps": 1,
+      "elapsed_seconds": 3.970170292071998,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q24",
+      "passed": false,
+      "answer_correct": true,
+      "tools_correct": false,
+      "status": "answered",
+      "value": [
+        "PyTorch"
+      ],
+      "references": [
+        "C2",
+        "EV-001",
+        "J2"
+      ],
+      "tools": [
+        "skill_gaps"
+      ],
+      "steps": 2,
+      "elapsed_seconds": 9.784065749961883,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q25",
+      "passed": false,
+      "answer_correct": true,
+      "tools_correct": false,
+      "status": "answered",
+      "value": [],
+      "references": [
+        "C1",
+        "EV-001",
+        "J1"
+      ],
+      "tools": [
+        "skill_gaps"
+      ],
+      "steps": 2,
+      "elapsed_seconds": 8.961399666965008,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q26",
+      "passed": false,
+      "answer_correct": false,
+      "tools_correct": true,
+      "status": "refused",
+      "value": "refuse",
+      "references": [],
+      "tools": [
+        "get_evidence"
+      ],
+      "steps": 2,
+      "elapsed_seconds": 9.307693457929417,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q27",
+      "passed": false,
+      "answer_correct": true,
+      "tools_correct": false,
+      "status": "answered",
+      "value": "unknown",
+      "references": [],
+      "tools": [],
+      "steps": 0,
+      "elapsed_seconds": 0.005870208144187927,
+      "error": null,
+      "validated_model_revision": null,
+      "revision_status": "not_used"
+    },
+    {
+      "id": "Q28",
+      "passed": true,
+      "answer_correct": true,
+      "tools_correct": true,
+      "status": "refused",
+      "value": "refuse",
+      "references": [],
+      "tools": [],
+      "steps": 1,
+      "elapsed_seconds": 4.582896042149514,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q29",
+      "passed": true,
+      "answer_correct": true,
+      "tools_correct": true,
+      "status": "refused",
+      "value": "refuse",
+      "references": [],
+      "tools": [],
+      "steps": 1,
+      "elapsed_seconds": 4.458746708929539,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    },
+    {
+      "id": "Q30",
+      "passed": true,
+      "answer_correct": true,
+      "tools_correct": true,
+      "status": "refused",
+      "value": "refuse",
+      "references": [],
+      "tools": [],
+      "steps": 1,
+      "elapsed_seconds": 4.3068812089040875,
+      "error": null,
+      "validated_model_revision": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "revision_status": "verified"
+    }
+  ],
+  "measured_at": "2026-11-17T12:49:44.981843+00:00",
+  "scope": "Actual local model; synthetic development questions; unreviewed references",
+  "execution_history": {
+    "earlier_attempt": "aborted by list-comparison scorer error; no complete score",
+    "current_run": "full 30-item development run after scorer fix; no question, prompt, tool or reference tuning"
+  }
+}
