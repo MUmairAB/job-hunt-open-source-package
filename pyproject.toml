@@ -21,6 +21,11 @@ dependencies = [
 [project.scripts]
 jhc = "jobcopilot.cli:app"
 
+[project.optional-dependencies]
+browser = [
+    "playwright>=1.51,<2",
+]
+
 [dependency-groups]
 dev = [
   "build>=1.2,<2",
