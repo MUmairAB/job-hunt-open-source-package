@@ -443,9 +443,9 @@ $("ask-form").addEventListener("submit",async event=>{
     }
     );
     const node=el("article",undefined,"message");
-    node.append(el("strong",answer.status||"Answer"),el("p",answer.text||answer.error||"No answer available.","long-text"));
+    const value=answer.status==="answered"&&answer.value!==undefined&&answer.value!==null?answer.value:answer.text||answer.error||"No answer available.";
+    node.append(el("strong",answer.status||"Answer"),el(typeof value==="object"?"pre":"p",jsonText(value),"long-text"));
     references(node,answer.references);
-    if(answer.value)node.append(el("pre",jsonText(answer.value)));
     if(speechOutput&&answer.run_id&&answer.status==="answered"){
       const button=el("button","Listen","secondary");
       button.addEventListener("click",()=>listen(answer.run_id));

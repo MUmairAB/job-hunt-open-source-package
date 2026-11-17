@@ -31,7 +31,7 @@ const responses = {
   evidence: [{id:"EV-001",text:malicious}],
   tracker:{applications:[],reminders:[],unresolved:[]},drafts:[],digest:{text:"Synthetic digest"},
   "voice/transcribe":{text:"Unedited transcript"},
-  ask:{status:"answered",run_id:"run-1",text:malicious,references:[{evidence_id:"EV-001",text:malicious}]},
+  ask:{status:"answered",run_id:"run-1",text:malicious,value:malicious,references:[{evidence_id:"EV-001",text:malicious}]},
 };
 function deferred() {
   let resolve;
@@ -104,6 +104,7 @@ nodes.question.value="Edited synthetic question";
 await nodes["ask-form"].events.submit({preventDefault(){}});
 assert.equal(JSON.parse(requests.find(request=>request.url==="/api/ask").options.body).question,"Edited synthetic question");
 assert.ok(all(nodes.conversation).some(node=>node.textContent===malicious));
+assert.equal(all(nodes.conversation).filter(node=>node.textContent===malicious).length,1,"Render the answer value once");
 const listen=all(nodes.conversation).find(node=>node.tag==="button"&&node.textContent==="Listen");
 assert.ok(listen);
 await click(listen);
