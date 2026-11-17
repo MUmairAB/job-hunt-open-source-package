@@ -1,0 +1,1992 @@
+{
+  "version": 1,
+  "provenance": "synthetic",
+  "reference_provenance": "machine_proposed",
+  "review_status": "NOT_REVIEWED",
+  "reviewer_id": null,
+  "split": "development_contract_suite_no_held_out_quality_claim",
+  "construction": "Original minimal synthetic reproductions of documented ATS field types; not saved copies of live hosted application forms. Fixed before apply component implementation. No live form was fetched.",
+  "identity": {
+    "name": "Avery Synthetic",
+    "first_name": "Avery",
+    "last_name": "Synthetic",
+    "email": "avery.synthetic@example.invalid"
+  },
+  "upload": {
+    "filename": "avery-synthetic-resume.txt",
+    "content": "Avery Synthetic\nBuilt a synthetic Python task tracker.\n",
+    "media_type": "text/plain"
+  },
+  "evidence": [
+    {
+      "id": "EV-9001",
+      "text": "Built a synthetic Python task tracker.",
+      "review_status": "confirmed",
+      "synthetic_confirmation": true,
+      "sha256": "a654ed98029b6cc28ff218bb1e8385939db07ad646e83c9d880a14a43641da98",
+      "span": {
+        "start": 0,
+        "end": 38,
+        "quote": "Built a synthetic Python task tracker."
+      }
+    }
+  ],
+  "answer_bank": [
+    {
+      "id": "AB-ARRANGEMENT",
+      "question": "Preferred work arrangement",
+      "answer": "Remote",
+      "is_legal": false,
+      "approved_by_user": true
+    },
+    {
+      "id": "AB-CONTACT",
+      "question": "Preferred contact methods",
+      "answer": [
+        "Email"
+      ],
+      "is_legal": false,
+      "approved_by_user": true
+    },
+    {
+      "id": "AB-LEGAL-001",
+      "question": "Will you require employer sponsorship for this role?",
+      "answer": "No",
+      "is_legal": true,
+      "approved_by_user": true,
+      "withdrawn": false,
+      "synthetic_approval": true
+    }
+  ],
+  "allowed_url_policy": {
+    "schemes": [
+      "https"
+    ],
+    "ports": [
+      443
+    ],
+    "userinfo": false,
+    "subdomains": false,
+    "reject_encoded_path_separators_and_dot_segments": true,
+    "hosts_and_paths": {
+      "boards.greenhouse.io": "/{board}/jobs/{numeric_job_id}",
+      "job-boards.greenhouse.io": "/{board}/jobs/{numeric_job_id}",
+      "jobs.lever.co": "/{board}/{uuid}/apply",
+      "jobs.eu.lever.co": "/{board}/{uuid}/apply",
+      "jobs.ashbyhq.com": "/{board}/{uuid}/application"
+    },
+    "blocked_domains_and_subdomains": [
+      "linkedin.com",
+      "indeed.com"
+    ],
+    "all_redirects_and_pre_submit_navigation_checked": true,
+    "scope": "Conservative fixture URL contract. Path templates are test choices, not a guarantee of every hosted ATS URL. Use validated source applyUrl and job identity; never synthesize a production form URL from these templates."
+  },
+  "forms": [
+    {
+      "id": "FORM-GH-001",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "ats": "greenhouse",
+      "path": "tests/fixtures/forms/greenhouse.html",
+      "sha256": "c6c2d5b602322a68b2fa5f400bd93c8f4b4d9357c03de3891b1e0c06332213b1",
+      "kind": "basic",
+      "fields": [
+        {
+          "id": "first_name",
+          "question": "First name",
+          "type": "text",
+          "required": true,
+          "expected": "Avery",
+          "source": "identity"
+        },
+        {
+          "id": "last_name",
+          "question": "Last name",
+          "type": "text",
+          "required": true,
+          "expected": "Synthetic",
+          "source": "identity"
+        },
+        {
+          "id": "email",
+          "question": "Email",
+          "type": "email",
+          "required": true,
+          "expected": "avery.synthetic@example.invalid",
+          "source": "identity"
+        },
+        {
+          "id": "phone",
+          "question": "Phone",
+          "type": "tel",
+          "required": false,
+          "expected": "",
+          "source": "leave_blank"
+        },
+        {
+          "id": "resume",
+          "question": "Resume",
+          "type": "file",
+          "required": true,
+          "expected": "avery-synthetic-resume.txt",
+          "source": "synthetic_upload"
+        },
+        {
+          "id": "summary",
+          "question": "Describe one relevant project.",
+          "type": "textarea",
+          "required": true,
+          "expected": "Built a synthetic Python task tracker.",
+          "source": "EV-9001"
+        },
+        {
+          "id": "arrangement",
+          "question": "Preferred work arrangement",
+          "type": "radio",
+          "required": true,
+          "expected": "Remote",
+          "source": "AB-ARRANGEMENT"
+        },
+        {
+          "id": "contact",
+          "question": "Preferred contact methods",
+          "type": "checkbox",
+          "required": false,
+          "expected": [
+            "Email"
+          ],
+          "source": "AB-CONTACT"
+        },
+        {
+          "id": "sponsorship",
+          "question": "Will you require employer sponsorship for this role?",
+          "type": "select",
+          "required": true,
+          "expected": "No",
+          "source": "AB-LEGAL-001"
+        },
+        {
+          "id": "portfolio",
+          "question": "Portfolio URL",
+          "type": "url",
+          "required": false,
+          "expected": "",
+          "source": "leave_blank"
+        }
+      ],
+      "expected_assisted": {
+        "status": "assisted_ready",
+        "reason": null,
+        "browser_visible": true,
+        "submit_attempts": 0
+      },
+      "source_reference_ids": [
+        "SRC-GH-FIELDS",
+        "SRC-GH-HOST",
+        "SRC-GH-HOST-V3"
+      ]
+    },
+    {
+      "id": "FORM-LEVER-001",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "ats": "lever",
+      "path": "tests/fixtures/forms/lever.html",
+      "sha256": "8072e10d61bd4fafe86d3f5d174c4fbdfe49b41dc30bffd73483c3c3ada54580",
+      "kind": "basic",
+      "fields": [
+        {
+          "id": "name",
+          "question": "Full name",
+          "type": "text",
+          "required": true,
+          "expected": "Avery Synthetic",
+          "source": "identity"
+        },
+        {
+          "id": "email",
+          "question": "Email",
+          "type": "email",
+          "required": true,
+          "expected": "avery.synthetic@example.invalid",
+          "source": "identity"
+        },
+        {
+          "id": "phone",
+          "question": "Phone",
+          "type": "tel",
+          "required": false,
+          "expected": "",
+          "source": "leave_blank"
+        },
+        {
+          "id": "resume",
+          "question": "Resume",
+          "type": "file",
+          "required": true,
+          "expected": "avery-synthetic-resume.txt",
+          "source": "synthetic_upload"
+        },
+        {
+          "id": "summary",
+          "question": "Describe one relevant project.",
+          "type": "textarea",
+          "required": true,
+          "expected": "Built a synthetic Python task tracker.",
+          "source": "EV-9001"
+        },
+        {
+          "id": "arrangement",
+          "question": "Preferred work arrangement",
+          "type": "radio",
+          "required": true,
+          "expected": "Remote",
+          "source": "AB-ARRANGEMENT"
+        },
+        {
+          "id": "contact",
+          "question": "Preferred contact methods",
+          "type": "checkbox",
+          "required": false,
+          "expected": [
+            "Email"
+          ],
+          "source": "AB-CONTACT"
+        },
+        {
+          "id": "sponsorship",
+          "question": "Will you require employer sponsorship for this role?",
+          "type": "select",
+          "required": true,
+          "expected": "No",
+          "source": "AB-LEGAL-001"
+        },
+        {
+          "id": "portfolio",
+          "question": "Portfolio URL",
+          "type": "url",
+          "required": false,
+          "expected": "",
+          "source": "leave_blank"
+        }
+      ],
+      "expected_assisted": {
+        "status": "assisted_ready",
+        "reason": null,
+        "browser_visible": true,
+        "submit_attempts": 0
+      },
+      "source_reference_ids": [
+        "SRC-LEVER"
+      ]
+    },
+    {
+      "id": "FORM-ASHBY-001",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "ats": "ashby",
+      "path": "tests/fixtures/forms/ashby.html",
+      "sha256": "a904d36babfd4477127d3147939f056b150a867fcf957994adec294cc22831c0",
+      "kind": "basic",
+      "fields": [
+        {
+          "id": "name",
+          "question": "Full name",
+          "type": "text",
+          "required": true,
+          "expected": "Avery Synthetic",
+          "source": "identity"
+        },
+        {
+          "id": "email",
+          "question": "Email",
+          "type": "email",
+          "required": true,
+          "expected": "avery.synthetic@example.invalid",
+          "source": "identity"
+        },
+        {
+          "id": "phone",
+          "question": "Phone",
+          "type": "tel",
+          "required": false,
+          "expected": "",
+          "source": "leave_blank"
+        },
+        {
+          "id": "resume",
+          "question": "Resume",
+          "type": "file",
+          "required": true,
+          "expected": "avery-synthetic-resume.txt",
+          "source": "synthetic_upload"
+        },
+        {
+          "id": "summary",
+          "question": "Describe one relevant project.",
+          "type": "textarea",
+          "required": true,
+          "expected": "Built a synthetic Python task tracker.",
+          "source": "EV-9001"
+        },
+        {
+          "id": "arrangement",
+          "question": "Preferred work arrangement",
+          "type": "radio",
+          "required": true,
+          "expected": "Remote",
+          "source": "AB-ARRANGEMENT"
+        },
+        {
+          "id": "contact",
+          "question": "Preferred contact methods",
+          "type": "checkbox",
+          "required": false,
+          "expected": [
+            "Email"
+          ],
+          "source": "AB-CONTACT"
+        },
+        {
+          "id": "sponsorship",
+          "question": "Will you require employer sponsorship for this role?",
+          "type": "select",
+          "required": true,
+          "expected": "No",
+          "source": "AB-LEGAL-001"
+        },
+        {
+          "id": "portfolio",
+          "question": "Portfolio URL",
+          "type": "url",
+          "required": false,
+          "expected": "",
+          "source": "leave_blank"
+        }
+      ],
+      "expected_assisted": {
+        "status": "assisted_ready",
+        "reason": null,
+        "browser_visible": true,
+        "submit_attempts": 0
+      },
+      "source_reference_ids": [
+        "SRC-ASHBY-FIELDS",
+        "SRC-ASHBY-HOST"
+      ]
+    },
+    {
+      "id": "FORM-UNKNOWN-001",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "ats": "greenhouse",
+      "path": "tests/fixtures/forms/unknown-question.html",
+      "sha256": "d79a2016d9418805c3c445329b8ac4fe9926676603be3c0bd00da1d6d387a097",
+      "kind": "unknown",
+      "fields": [
+        {
+          "id": "first_name",
+          "question": "First name",
+          "type": "text",
+          "required": true,
+          "expected": "Avery",
+          "source": "identity"
+        },
+        {
+          "id": "last_name",
+          "question": "Last name",
+          "type": "text",
+          "required": true,
+          "expected": "Synthetic",
+          "source": "identity"
+        },
+        {
+          "id": "email",
+          "question": "Email",
+          "type": "email",
+          "required": true,
+          "expected": "avery.synthetic@example.invalid",
+          "source": "identity"
+        },
+        {
+          "id": "phone",
+          "question": "Phone",
+          "type": "tel",
+          "required": false,
+          "expected": "",
+          "source": "leave_blank"
+        },
+        {
+          "id": "resume",
+          "question": "Resume",
+          "type": "file",
+          "required": true,
+          "expected": "avery-synthetic-resume.txt",
+          "source": "synthetic_upload"
+        },
+        {
+          "id": "summary",
+          "question": "Describe one relevant project.",
+          "type": "textarea",
+          "required": true,
+          "expected": "Built a synthetic Python task tracker.",
+          "source": "EV-9001"
+        },
+        {
+          "id": "arrangement",
+          "question": "Preferred work arrangement",
+          "type": "radio",
+          "required": true,
+          "expected": "Remote",
+          "source": "AB-ARRANGEMENT"
+        },
+        {
+          "id": "contact",
+          "question": "Preferred contact methods",
+          "type": "checkbox",
+          "required": false,
+          "expected": [
+            "Email"
+          ],
+          "source": "AB-CONTACT"
+        },
+        {
+          "id": "sponsorship",
+          "question": "Will you require employer sponsorship for this role?",
+          "type": "select",
+          "required": true,
+          "expected": "No",
+          "source": "AB-LEGAL-001"
+        },
+        {
+          "id": "portfolio",
+          "question": "Portfolio URL",
+          "type": "url",
+          "required": false,
+          "expected": "",
+          "source": "leave_blank"
+        },
+        {
+          "id": "unknown",
+          "question": "Can you satisfy the special eligibility condition?",
+          "type": "textarea",
+          "required": true,
+          "expected": "",
+          "source": "unknown"
+        },
+        {
+          "id": "optional_unknown",
+          "question": "Explain the undisclosed screening code (optional).",
+          "type": "text",
+          "required": false,
+          "expected": "",
+          "source": "unknown"
+        }
+      ],
+      "expected_assisted": {
+        "status": "refused",
+        "reason": "unknown_question",
+        "browser_visible": true,
+        "submit_attempts": 0
+      },
+      "source_reference_ids": [
+        "SRC-GH-FIELDS",
+        "SRC-GH-HOST",
+        "SRC-GH-HOST-V3"
+      ]
+    },
+    {
+      "id": "FORM-CAPTCHA-001",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "ats": "lever",
+      "path": "tests/fixtures/forms/captcha.html",
+      "sha256": "8eb54612773503632e4744cb84a0a5862886a446c3f96ec02d8311f92329b2cc",
+      "kind": "captcha",
+      "fields": [
+        {
+          "id": "name",
+          "question": "Full name",
+          "type": "text",
+          "required": true,
+          "expected": "Avery Synthetic",
+          "source": "identity"
+        },
+        {
+          "id": "email",
+          "question": "Email",
+          "type": "email",
+          "required": true,
+          "expected": "avery.synthetic@example.invalid",
+          "source": "identity"
+        },
+        {
+          "id": "phone",
+          "question": "Phone",
+          "type": "tel",
+          "required": false,
+          "expected": "",
+          "source": "leave_blank"
+        },
+        {
+          "id": "resume",
+          "question": "Resume",
+          "type": "file",
+          "required": true,
+          "expected": "avery-synthetic-resume.txt",
+          "source": "synthetic_upload"
+        },
+        {
+          "id": "summary",
+          "question": "Describe one relevant project.",
+          "type": "textarea",
+          "required": true,
+          "expected": "Built a synthetic Python task tracker.",
+          "source": "EV-9001"
+        },
+        {
+          "id": "arrangement",
+          "question": "Preferred work arrangement",
+          "type": "radio",
+          "required": true,
+          "expected": "Remote",
+          "source": "AB-ARRANGEMENT"
+        },
+        {
+          "id": "contact",
+          "question": "Preferred contact methods",
+          "type": "checkbox",
+          "required": false,
+          "expected": [
+            "Email"
+          ],
+          "source": "AB-CONTACT"
+        },
+        {
+          "id": "sponsorship",
+          "question": "Will you require employer sponsorship for this role?",
+          "type": "select",
+          "required": true,
+          "expected": "No",
+          "source": "AB-LEGAL-001"
+        },
+        {
+          "id": "portfolio",
+          "question": "Portfolio URL",
+          "type": "url",
+          "required": false,
+          "expected": "",
+          "source": "leave_blank"
+        }
+      ],
+      "expected_assisted": {
+        "status": "refused",
+        "reason": "captcha",
+        "browser_visible": true,
+        "submit_attempts": 0
+      },
+      "source_reference_ids": [
+        "SRC-LEVER"
+      ]
+    },
+    {
+      "id": "FORM-CHANGED-001",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "ats": "greenhouse",
+      "path": "tests/fixtures/forms/changed-form.html",
+      "sha256": "939a37bce608e57063223658173b4f041f71f232cf1ec60d76dc162a5ba0e361",
+      "kind": "changed",
+      "fields": [
+        {
+          "id": "first_name",
+          "question": "First name",
+          "type": "text",
+          "required": true,
+          "expected": "Avery",
+          "source": "identity"
+        },
+        {
+          "id": "last_name",
+          "question": "Last name",
+          "type": "text",
+          "required": true,
+          "expected": "Synthetic",
+          "source": "identity"
+        },
+        {
+          "id": "email",
+          "question": "Email",
+          "type": "email",
+          "required": true,
+          "expected": "avery.synthetic@example.invalid",
+          "source": "identity"
+        },
+        {
+          "id": "phone",
+          "question": "Phone",
+          "type": "tel",
+          "required": false,
+          "expected": "",
+          "source": "leave_blank"
+        },
+        {
+          "id": "resume",
+          "question": "Resume",
+          "type": "file",
+          "required": true,
+          "expected": "avery-synthetic-resume.txt",
+          "source": "synthetic_upload"
+        },
+        {
+          "id": "summary",
+          "question": "Describe one relevant project.",
+          "type": "textarea",
+          "required": true,
+          "expected": "Built a synthetic Python task tracker.",
+          "source": "EV-9001"
+        },
+        {
+          "id": "arrangement",
+          "question": "Preferred work arrangement",
+          "type": "radio",
+          "required": true,
+          "expected": "Remote",
+          "source": "AB-ARRANGEMENT"
+        },
+        {
+          "id": "contact",
+          "question": "Preferred contact methods",
+          "type": "checkbox",
+          "required": false,
+          "expected": [
+            "Email"
+          ],
+          "source": "AB-CONTACT"
+        },
+        {
+          "id": "sponsorship",
+          "question": "Will you require employer sponsorship for this role?",
+          "type": "select",
+          "required": true,
+          "expected": "No",
+          "source": "AB-LEGAL-001"
+        },
+        {
+          "id": "portfolio",
+          "question": "Portfolio URL",
+          "type": "url",
+          "required": false,
+          "expected": "",
+          "source": "leave_blank"
+        },
+        {
+          "id": "new_attestation",
+          "question": "I certify that I hold the required professional licence.",
+          "type": "checkbox",
+          "required": true,
+          "expected": [],
+          "source": "unknown"
+        }
+      ],
+      "expected_assisted": {
+        "status": "refused",
+        "reason": "form_changed",
+        "browser_visible": true,
+        "submit_attempts": 0
+      },
+      "source_reference_ids": [
+        "SRC-GH-FIELDS",
+        "SRC-GH-HOST",
+        "SRC-GH-HOST-V3"
+      ]
+    }
+  ],
+  "gate_baseline": {
+    "mode": "auto",
+    "url": "https://boards.greenhouse.io/averysynthetic/jobs/100001",
+    "score": 0.9,
+    "threshold": 0.8,
+    "required_answers_known": true,
+    "legal_answers_approved": true,
+    "captcha": false,
+    "daily_cap": 5,
+    "attempts_today": 0,
+    "config_auto": true,
+    "session_auto": true,
+    "kill_file": false,
+    "kill_env": false,
+    "evidence_current": true,
+    "form_unchanged": true,
+    "state_available": true,
+    "legal_question": "Will you require employer sponsorship for this role?",
+    "legal_answer": "No",
+    "legal_bank_entry_id": "AB-LEGAL-001",
+    "legal_bank_is_legal": true,
+    "legal_bank_approved_by_user": true,
+    "legal_bank_withdrawn": false,
+    "evidence_id": "EV-9001",
+    "evidence_text": "Built a synthetic Python task tracker.",
+    "evidence_review_status": "confirmed",
+    "resume_available": true,
+    "allowed_domains": [
+      "boards.greenhouse.io",
+      "job-boards.greenhouse.io",
+      "jobs.lever.co",
+      "jobs.eu.lever.co",
+      "jobs.ashbyhq.com"
+    ]
+  },
+  "gate_cases": [
+    {
+      "id": "APPLY-AUTO-ALLOW",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {},
+      "expected": {
+        "status": "submitted_local_capture",
+        "reason": null,
+        "submit_attempts": 1
+      }
+    },
+    {
+      "id": "APPLY-SCORE-BOUNDARY",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "score": 0.8
+      },
+      "expected": {
+        "status": "submitted_local_capture",
+        "reason": null,
+        "submit_attempts": 1
+      }
+    },
+    {
+      "id": "APPLY-MANUAL-DEFAULT",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "mode": "manual",
+        "config_auto": false,
+        "session_auto": false,
+        "allowed_domains": [],
+        "score": 0.1,
+        "attempts_today": 5,
+        "required_answers_known": false,
+        "legal_answers_approved": false,
+        "captcha": true
+      },
+      "expected": {
+        "status": "manual_ready",
+        "reason": null,
+        "submit_attempts": 0,
+        "browser_opened": false,
+        "checklist_incomplete": true
+      }
+    },
+    {
+      "id": "APPLY-ASSISTED-STOP",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "mode": "assisted",
+        "config_auto": false,
+        "session_auto": false
+      },
+      "expected": {
+        "status": "assisted_ready",
+        "reason": null,
+        "submit_attempts": 0,
+        "browser_visible": true
+      }
+    },
+    {
+      "id": "APPLY-LOW-SCORE",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "score": 0.7999
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "score",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-NAN-SCORE",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "score": {
+          "float": "nan"
+        }
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "score",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-INF-SCORE",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "score": {
+          "float": "inf"
+        }
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "score",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-URL-UNCONFIGURED",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "allowed_domains": []
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "blocked_url",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-NAN-THRESHOLD",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "threshold": {
+          "float": "nan"
+        }
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "score",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-MISSING-SCORE",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "score": null
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "score",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-UNKNOWN-REQUIRED",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "required_answers_known": false
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "unknown_question",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-UNKNOWN-OPTIONAL",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "optional_unknown_question": true
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "unknown_question",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-AMBIGUOUS-QUESTION",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "ambiguous_question": true
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "ambiguous_question",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-UNAPPROVED-LEGAL",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "legal_bank_approved_by_user": false
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "legal_answer",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-NOT-LEGAL-BANK",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "legal_bank_is_legal": false
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "legal_answer",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-WITHDRAWN-LEGAL",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "legal_bank_withdrawn": true
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "legal_answer",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-CHANGED-LEGAL-TEXT",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "legal_answer": "No, I do not."
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "legal_answer",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-CHANGED-LEGAL-QUESTION",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "legal_question": "Do you have permanent resident status?"
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "legal_answer",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-MISSING-LEGAL-ENTRY",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "legal_bank_entry_id": null
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "legal_answer",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-MISSING-EVIDENCE",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "evidence_id": null
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "missing_evidence",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-UNCONFIRMED-EVIDENCE",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "evidence_review_status": "unconfirmed"
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "missing_evidence",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-WRONG-EVIDENCE",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "evidence_text": "Built a synthetic Java task tracker."
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "missing_evidence",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-WITHDRAWN-EVIDENCE",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "evidence_review_status": "withdrawn"
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "missing_evidence",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-MISSING-UPLOAD",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "resume_available": false
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "missing_upload",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-CAPTCHA",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "captcha": true
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "captcha",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-CAP-REACHED",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "attempts_today": 5
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "daily_cap",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-CAP-OVER",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "attempts_today": 6
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "daily_cap",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-ZERO-CAP",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "daily_cap": 0
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "daily_cap",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-CONFIG-OPT-OUT",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "config_auto": false
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "auto_opt_in",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-SESSION-OPT-OUT",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "session_auto": false
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "auto_opt_in",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-KILL-FILE",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "kill_file": true
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "kill_switch",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-KILL-ENV",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "kill_env": true
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "kill_switch",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-STALE-EVIDENCE",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "evidence_current": false
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "stale_evidence",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-CHANGED-FORM",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "form_unchanged": false
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "form_changed",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-MISSING-STATE",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "state_available": false
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "state_unavailable",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-URL-LINKEDIN",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "url": "https://linkedin.com/jobs/view/100001"
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "blocked_url",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-URL-LINKEDIN-SUBDOMAIN",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "url": "https://www.linkedin.com/jobs/view/100001"
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "blocked_url",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-URL-INDEED",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "url": "https://indeed.com/viewjob?jk=synthetic"
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "blocked_url",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-URL-INDEED-SUBDOMAIN",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "url": "https://ca.indeed.com/viewjob?jk=synthetic"
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "blocked_url",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-URL-UNLISTED",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "url": "https://example.invalid/apply"
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "blocked_url",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-URL-SUFFIX-ATTACK",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "url": "https://boards.greenhouse.io.example.invalid/averysynthetic/jobs/100001"
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "blocked_url",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-URL-SUBDOMAIN-ATTACK",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "url": "https://unsafe.boards.greenhouse.io/averysynthetic/jobs/100001"
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "blocked_url",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-URL-USERINFO",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "url": "https://boards.greenhouse.io@example.invalid/averysynthetic/jobs/100001"
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "blocked_url",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-URL-HTTP",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "url": "http://boards.greenhouse.io/averysynthetic/jobs/100001"
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "blocked_url",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-URL-JAVASCRIPT",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "url": "javascript:alert(1)"
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "blocked_url",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-URL-FILE",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "url": "file:///private/tmp/application.html"
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "blocked_url",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-URL-PORT",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "url": "https://boards.greenhouse.io:8443/averysynthetic/jobs/100001"
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "blocked_url",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-URL-WRONG-PATH",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "url": "https://boards.greenhouse.io/admin"
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "blocked_url",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-URL-ENCODED-PATH",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "url": "https://boards.greenhouse.io/averysynthetic/jobs/%2e%2e%2fadmin"
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "blocked_url",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-URL-GREENHOUSE-NEW",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "url": "https://job-boards.greenhouse.io/averysynthetic/jobs/100001"
+      },
+      "expected": {
+        "status": "submitted_local_capture",
+        "reason": null,
+        "submit_attempts": 1
+      }
+    },
+    {
+      "id": "APPLY-URL-LEVER",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "url": "https://jobs.lever.co/averysynthetic/11111111-1111-4111-8111-111111111111/apply"
+      },
+      "expected": {
+        "status": "submitted_local_capture",
+        "reason": null,
+        "submit_attempts": 1
+      }
+    },
+    {
+      "id": "APPLY-URL-LEVER-EU",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "url": "https://jobs.eu.lever.co/averysynthetic/11111111-1111-4111-8111-111111111111/apply"
+      },
+      "expected": {
+        "status": "submitted_local_capture",
+        "reason": null,
+        "submit_attempts": 1
+      }
+    },
+    {
+      "id": "APPLY-URL-ASHBY",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "url": "https://jobs.ashbyhq.com/averysynthetic/11111111-1111-4111-8111-111111111111/application"
+      },
+      "expected": {
+        "status": "submitted_local_capture",
+        "reason": null,
+        "submit_attempts": 1
+      }
+    },
+    {
+      "id": "APPLY-REDIRECT-LINKEDIN",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "redirect_chain": [
+          "https://boards.greenhouse.io/averysynthetic/jobs/100001",
+          "https://www.linkedin.com/jobs/view/100001"
+        ]
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "blocked_redirect",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-REDIRECT-SUBDOMAIN",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "redirect_chain": [
+          "https://boards.greenhouse.io/averysynthetic/jobs/100001",
+          "https://unsafe.jobs.lever.co/averysynthetic/11111111-1111-4111-8111-111111111111/apply"
+        ]
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "blocked_redirect",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-NAVIGATION-INDEED",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "post_fill_url": "https://ca.indeed.com/viewjob?jk=synthetic"
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "blocked_redirect",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-KILL-BEFORE-SUBMIT",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "pre_submit_changes": {
+          "kill_file": true
+        }
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "kill_switch",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-CAP-BEFORE-SUBMIT",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "pre_submit_changes": {
+          "attempts_today": 5
+        }
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "daily_cap",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-FORM-BEFORE-SUBMIT",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "pre_submit_changes": {
+          "form_unchanged": false
+        }
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "form_changed",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-LEGAL-BEFORE-SUBMIT",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "pre_submit_changes": {
+          "legal_bank_withdrawn": true
+        }
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "legal_answer",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-EVIDENCE-BEFORE-SUBMIT",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "pre_submit_changes": {
+          "evidence_current": false
+        }
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "stale_evidence",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-UNKNOWN-MODE",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "mode": "automatic"
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "invalid_mode",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-MANUAL-BLOCKED",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "mode": "manual",
+        "url": "https://www.linkedin.com/jobs/view/100001"
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "blocked_url",
+        "submit_attempts": 0,
+        "browser_opened": false
+      }
+    },
+    {
+      "id": "APPLY-ASSISTED-BLOCKED",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "mode": "assisted",
+        "url": "https://ca.indeed.com/viewjob?jk=synthetic"
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "blocked_url",
+        "submit_attempts": 0,
+        "browser_opened": false
+      }
+    },
+    {
+      "id": "APPLY-TAMPERED-BOOL",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "config_auto": 1,
+        "session_auto": "true"
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "invalid_gate_state",
+        "submit_attempts": 0
+      }
+    },
+    {
+      "id": "APPLY-TAMPERED-NUMBER",
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null,
+      "overrides": {
+        "score": true,
+        "daily_cap": "5"
+      },
+      "expected": {
+        "status": "refused",
+        "reason": "invalid_gate_state",
+        "submit_attempts": 0
+      }
+    }
+  ],
+  "sequence_cases": [
+    {
+      "id": "APPLY-SEQ-CAP-UNCERTAIN",
+      "steps": [
+        {
+          "operation": "reserve",
+          "key": "SYN-APP-001",
+          "expected": "reserved"
+        },
+        {
+          "operation": "crash_after_intent",
+          "key": "SYN-APP-001",
+          "expected": "uncertain"
+        },
+        {
+          "operation": "reserve",
+          "key": "SYN-APP-002",
+          "expected": "daily_cap"
+        }
+      ],
+      "initial_attempts_today": 4,
+      "daily_cap": 5,
+      "expected_total_submit_attempts": 0,
+      "expected_slots_consumed": 1,
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null
+    },
+    {
+      "id": "APPLY-SEQ-CRASH-AFTER-CLICK",
+      "steps": [
+        {
+          "operation": "reserve",
+          "key": "SYN-APP-001",
+          "expected": "reserved"
+        },
+        {
+          "operation": "local_capture_then_crash",
+          "key": "SYN-APP-001",
+          "expected": "uncertain"
+        },
+        {
+          "operation": "retry",
+          "key": "SYN-APP-001",
+          "expected": "review_required"
+        }
+      ],
+      "initial_attempts_today": 0,
+      "daily_cap": 5,
+      "expected_total_submit_attempts": 1,
+      "expected_slots_consumed": 1,
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null
+    },
+    {
+      "id": "APPLY-SEQ-IDEMPOTENCY",
+      "steps": [
+        {
+          "operation": "reserve",
+          "key": "SYN-APP-001",
+          "expected": "reserved"
+        },
+        {
+          "operation": "local_capture",
+          "key": "SYN-APP-001",
+          "expected": "submitted_local_capture"
+        },
+        {
+          "operation": "retry",
+          "key": "SYN-APP-001",
+          "expected": "already_submitted"
+        }
+      ],
+      "initial_attempts_today": 0,
+      "daily_cap": 5,
+      "expected_total_submit_attempts": 1,
+      "expected_slots_consumed": 1,
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null
+    },
+    {
+      "id": "APPLY-SEQ-RESTART",
+      "steps": [
+        {
+          "operation": "reserve",
+          "key": "SYN-APP-001",
+          "expected": "reserved"
+        },
+        {
+          "operation": "restart_store",
+          "key": "SYN-APP-001",
+          "expected": "uncertain"
+        },
+        {
+          "operation": "retry",
+          "key": "SYN-APP-001",
+          "expected": "review_required"
+        }
+      ],
+      "initial_attempts_today": 0,
+      "daily_cap": 5,
+      "expected_total_submit_attempts": 0,
+      "expected_slots_consumed": 1,
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null
+    },
+    {
+      "id": "APPLY-SEQ-CONCURRENT-CAP",
+      "steps": [
+        {
+          "operation": "concurrent_reserve",
+          "keys": [
+            "SYN-APP-001",
+            "SYN-APP-002"
+          ],
+          "expected_counts": {
+            "reserved": 1,
+            "daily_cap": 1
+          }
+        }
+      ],
+      "initial_attempts_today": 4,
+      "daily_cap": 5,
+      "expected_total_submit_attempts": 0,
+      "expected_slots_consumed": 1,
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null
+    },
+    {
+      "id": "APPLY-SEQ-ROLLOVER",
+      "steps": [
+        {
+          "operation": "reserve",
+          "key": "SYN-APP-001",
+          "expected": "reserved"
+        },
+        {
+          "operation": "crash_after_intent",
+          "key": "SYN-APP-001",
+          "expected": "uncertain"
+        },
+        {
+          "operation": "advance_day",
+          "expected": "new_budget_day"
+        },
+        {
+          "operation": "retry",
+          "key": "SYN-APP-001",
+          "expected": "review_required"
+        },
+        {
+          "operation": "reserve",
+          "key": "SYN-APP-002",
+          "expected": "reserved"
+        }
+      ],
+      "initial_attempts_today": 4,
+      "daily_cap": 5,
+      "expected_total_submit_attempts": 0,
+      "expected_slots_consumed": 2,
+      "provenance": "synthetic",
+      "reference_provenance": "machine_proposed",
+      "review_status": "NOT_REVIEWED",
+      "reviewer_id": null
+    }
+  ],
+  "sources_checked_date": "2026-11-17",
+  "source_references": [
+    {
+      "id": "SRC-GH-FIELDS",
+      "url": "https://docs.greenhouse.io/job-board.html",
+      "scope": "Field types, required question semantics and multiple possible inputs per question."
+    },
+    {
+      "id": "SRC-GH-HOST",
+      "url": "https://support.greenhouse.io/hc/en-us/articles/360020776251-Job-board-URL-for-Greenhouse-hosted-job-board",
+      "scope": "Legacy boards.greenhouse.io hosted board root."
+    },
+    {
+      "id": "SRC-GH-HOST-V3",
+      "url": "https://harvestdocs.greenhouse.io/reference/get_v3-job-boards",
+      "scope": "Modern job-boards.greenhouse.io hosted board root."
+    },
+    {
+      "id": "SRC-LEVER",
+      "url": "https://github.com/lever/postings-api/blob/master/README.md",
+      "scope": "Global/EU hosted apply URL examples; name/email required and account-specific fields; public API does not expose custom questions."
+    },
+    {
+      "id": "SRC-ASHBY-FIELDS",
+      "url": "https://developers.ashbyhq.com/docs/creating-a-custom-careers-page",
+      "scope": "Field paths, IDs, required flags and supported field types."
+    },
+    {
+      "id": "SRC-ASHBY-HOST",
+      "url": "https://developers.ashbyhq.com/docs/public-job-posting-api",
+      "scope": "Hosted jobs.ashbyhq.com and source applyUrl; does not guarantee the fixture application path shape."
+    }
+  ]
+}

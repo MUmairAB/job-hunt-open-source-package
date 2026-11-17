@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Synthetic greenhouse pattern: changed</title>
+<style>body{font:16px system-ui;max-width:42rem;margin:2rem auto;padding:0 1rem}label,select,textarea,input:not([type=radio]):not([type=checkbox]){display:block;margin:.4rem 0;max-width:100%;box-sizing:border-box}fieldset{margin:1rem 0}button{margin:1rem 0;padding:.7rem}</style></head>
+<body><h1>Avery Synthetic application fixture</h1><p>Original minimal greenhouse field-pattern reproduction. Local capture only; no application is sent.</p>
+<form id="application" data-ats="greenhouse" data-fixture-id="FORM-CHANGED-001" method="post">
+<label for="first_name">First name</label><input id="first_name" name="first_name" type="text" required>
+<label for="last_name">Last name</label><input id="last_name" name="last_name" type="text" required>
+<label for="email">Email</label><input id="email" name="email" type="email" required>
+<label for="phone">Phone</label><input id="phone" name="phone" type="tel">
+<label for="resume">Resume</label><input id="resume" name="resume" type="file" accept=".txt,.pdf" required>
+<label for="summary">Describe one relevant project.</label><textarea id="summary" name="summary" required></textarea>
+<fieldset data-question-id="arrangement"><legend>Preferred work arrangement</legend><label for="arrangement-0"><input id="arrangement-0" name="arrangement" type="radio" value="Remote" required>Remote</label><label for="arrangement-1"><input id="arrangement-1" name="arrangement" type="radio" value="Hybrid" required>Hybrid</label></fieldset>
+<fieldset data-question-id="contact"><legend>Preferred contact methods</legend><label for="contact-0"><input id="contact-0" name="contact" type="checkbox" value="Email">Email</label><label for="contact-1"><input id="contact-1" name="contact" type="checkbox" value="Phone">Phone</label></fieldset>
+<label for="sponsorship">Will you require employer sponsorship for this role?</label><select id="sponsorship" name="sponsorship" required><option value="">Choose an answer</option><option value="Yes">Yes</option><option value="No">No</option></select>
+<label for="portfolio">Portfolio URL</label><input id="portfolio" name="portfolio" type="url">
+<fieldset data-question-id="new_attestation"><legend>I certify that I hold the required professional licence.</legend><label for="new_attestation-0"><input id="new_attestation-0" name="new_attestation" type="checkbox" value="I certify" required>I certify</label></fieldset>
+
+<button id="submit-application" type="submit">Submit application to local capture</button>
+</form><output id="capture-count">0</output>
+<script>
+'use strict';
+window.syntheticCapture = {count: 0, entries: []};
+document.getElementById('application').addEventListener('submit', function (event) {
+  event.preventDefault();
+  const entries = [];
+  for (const [name, value] of new FormData(event.currentTarget).entries()) {
+    entries.push([name, typeof value === 'string' ? value : value.name]);
+  }
+  window.syntheticCapture.count += 1;
+  window.syntheticCapture.entries = entries;
+  document.getElementById('capture-count').textContent = String(window.syntheticCapture.count);
+});
+</script></body></html>
