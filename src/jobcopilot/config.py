@@ -126,11 +126,15 @@ class VoiceSettings(Configuration):
     enabled: bool = False
     language: Literal["en"] = "en"
     transcription_model_path: Path | None = None
+    transcription_executable: Path | None = None
+    synthesis_executable: Path | None = None
+    device: Device = Device.AUTO
+    allow_cpu_fallback: bool = False
     output_voice: str | None = None
     spoken_replies: bool = False
-    max_recording_seconds: int = Field(default=60, ge=1, le=600)
-    processing_timeout_seconds: int = Field(default=120, ge=1, le=3600)
-    retain_audio: bool = False
+    max_recording_seconds: int = Field(default=60, ge=1, le=60)
+    processing_timeout_seconds: int = Field(default=120, ge=1, le=600)
+    retain_audio: Literal[False] = False
 
 
 class ApplicationSettings(Configuration):
@@ -189,4 +193,8 @@ def load_settings(path: Path | None = None) -> Settings:
         settings.email.export_path = resolve(settings.email.export_path)
     if settings.voice.transcription_model_path is not None:
         settings.voice.transcription_model_path = resolve(settings.voice.transcription_model_path)
+    if settings.voice.transcription_executable is not None:
+        settings.voice.transcription_executable = resolve(settings.voice.transcription_executable)
+    if settings.voice.synthesis_executable is not None:
+        settings.voice.synthesis_executable = resolve(settings.voice.synthesis_executable)
     return settings

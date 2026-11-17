@@ -30,8 +30,8 @@ device = "auto" # cpu, cuda, mps (PyTorch), metal (native/served), auto
 allow_cpu_fallback = false
 # Set installed local model identifiers after evaluation, for example
 # embedding_model = "nomic-embed-text:v1.5" for matching similarities.
-# Local endpoints alone cannot ensure offline operation: the future adapter must
-# also disable daemon-side cloud execution and reject redirects.
+# The local adapter requires daemon-side cloud execution to be disabled and
+# rejects redirects. Set model to an installed local generation model for ask/draft.
 
 [sources]
 # A complete board read that omits a stored job counts as one missed fetch.
@@ -48,6 +48,12 @@ spoken_replies = false
 max_recording_seconds = 60
 processing_timeout_seconds = 120
 retain_audio = false
+# CPU speech is optional; configure absolute or config-relative local paths.
+# device = "cpu"
+# transcription_executable = "runtime/whisper.cpp/build/bin/whisper-cli"
+# transcription_model_path = "runtime/ggml-base.en.bin"
+# synthesis_executable = "runtime/espeak-install/bin/espeak-ng"
+# output_voice = "en-us"
 
 [application]
 mode = "manual"
