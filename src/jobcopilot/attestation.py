@@ -9,7 +9,11 @@ _ATTESTATION = re.compile(
     r"eligible\s+to\s+work|right\s+to\s+work|entitled\s+to\s+work|"
     r"right\s+of\s+employment|\bconvict|\bimmigra|security\s+clearance|"
     r"\btruth|\baccurate|\btrue\b|permanent[\s-]+residen|work[\s-]+permit|"
-    r"\bnationality\b|marital|\b(?:un)?married\b|sexual\s+orientation",
+    r"\bnationality\b|marital|\b(?:un)?married\b|sexual\s+orientation|"
+    r"\bperjur|\bdeclar(?:e|ation)\b|\bagree\s+to\b|"
+    r"\bterms\s+(?:and\s+conditions|of\s+(?:service|use))\b|"
+    r"\b(?:i|we)\s+(?:agree|acknowledge|accept|confirm|understand)\b|"
+    r"\bprivacy\s+(?:policy|notice)\b|\bconsent[\s-]+to\b",
     re.IGNORECASE,
 )
 _PERSONAL = re.compile(r"\b(i|my|me|you|your|applicant|candidate|answer|attest)\b", re.I)
