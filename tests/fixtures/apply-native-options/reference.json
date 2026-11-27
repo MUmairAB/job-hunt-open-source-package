@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "form_file": "greenhouse.html",
+  "form_sha256": "578b25bc7ccd1c683fe585acc4a46930bb0b5203c8a5a337938f670ebf930025",
+  "source_file": "greenhouse-questions.json",
+  "source_sha256": "b9ff24dc2e3d26200f0706020718a58439f36cf52e13e9792592e9dc739cd19c",
+  "logical_url": "https://boards.greenhouse.io/synthetic/jobs/8300",
+  "reference_provenance": "SYNTHETIC_NOT_REVIEWED",
+  "answer_bank": [
+    {
+      "id": "synthetic-sponsorship",
+      "question_id": "question_8301",
+      "question": "Will you require employer sponsorship for this role?",
+      "value": "No",
+      "is_legal": true,
+      "approved_by_user": true
+    },
+    {
+      "id": "synthetic-arrangement",
+      "question_id": "question_8302",
+      "question": "Preferred work arrangement",
+      "value": "Remote",
+      "is_legal": false,
+      "approved_by_user": true
+    },
+    {
+      "id": "synthetic-contact",
+      "question_id": "question_8303",
+      "question": "Preferred contact methods",
+      "value": ["Phone", "Email"],
+      "is_legal": false,
+      "approved_by_user": true
+    }
+  ],
+  "expected_choices": {
+    "question_8301": [{"label": "No", "token": "107"}],
+    "question_8302": [{"label": "Remote", "token": "449"}],
+    "question_8303": [{"label": "Email", "token": "731"}, {"label": "Phone", "token": "629"}]
+  }
+}
