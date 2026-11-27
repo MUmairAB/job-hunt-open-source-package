@@ -1,0 +1,67 @@
+{
+  "version": "1.0",
+  "scope": "Offline application URL resolution from linked synthetic provider snapshots in SQLite",
+  "reference_provenance": "Synthetic development contract, machine-proposed, NOT_REVIEWED",
+  "baselines": {
+    "greenhouse": {
+      "board": "example-synthetic",
+      "provider_id": "987000001",
+      "job_url": "https://boards.greenhouse.io/example-synthetic/jobs/987000001",
+      "expected_url": "https://boards.greenhouse.io/example-synthetic/jobs/987000001"
+    },
+    "lever": {
+      "board": "example-synthetic",
+      "provider_id": "00000000-0000-4000-8000-000000000011",
+      "job_url": "https://jobs.lever.co/example-synthetic/00000000-0000-4000-8000-000000000011",
+      "expected_url": "https://jobs.lever.co/example-synthetic/00000000-0000-4000-8000-000000000011/apply?utm_source=synthetic"
+    },
+    "ashby": {
+      "board": "example-synthetic",
+      "provider_id": "https://jobs.ashbyhq.com/example-synthetic/00000000-0000-4000-8000-000000000022",
+      "job_url": "https://jobs.ashbyhq.com/example-synthetic/00000000-0000-4000-8000-000000000022",
+      "expected_url": "https://jobs.ashbyhq.com/example-synthetic/00000000-0000-4000-8000-000000000022/application"
+    }
+  },
+  "cases": [
+    {"id": "TARGET-GREENHOUSE", "source": "greenhouse", "scenario": "baseline", "expected": "provider_url"},
+    {"id": "TARGET-GREENHOUSE-MODERN", "source": "greenhouse", "scenario": "greenhouse_modern", "expected": "provider_url"},
+    {"id": "TARGET-GREENHOUSE-EXACT", "source": "greenhouse", "scenario": "greenhouse_query", "expected": "provider_url"},
+    {"id": "TARGET-LEVER", "source": "lever", "scenario": "baseline", "expected": "provider_url"},
+    {"id": "TARGET-LEVER-EU", "source": "lever", "scenario": "lever_eu", "expected": "provider_url"},
+    {"id": "TARGET-ASHBY", "source": "ashby", "scenario": "baseline", "expected": "provider_url"},
+    {"id": "TARGET-UNKNOWN-JOB", "source": "greenhouse", "scenario": "unknown_job", "expected": "apply_job_unavailable"},
+    {"id": "TARGET-CLOSED-JOB", "source": "greenhouse", "scenario": "closed_job", "expected": "apply_job_unavailable"},
+    {"id": "TARGET-NO-LINK", "source": "greenhouse", "scenario": "no_link", "expected": "apply_target_unavailable"},
+    {"id": "TARGET-PASTE-ONLY", "source": "greenhouse", "scenario": "paste_only", "expected": "apply_target_unavailable"},
+    {"id": "TARGET-NEWEST-TIMESTAMP", "source": "lever", "scenario": "latest_timestamp", "expected": "provider_url"},
+    {"id": "TARGET-TIMESTAMP-TIE", "source": "lever", "scenario": "latest_row_id", "expected": "provider_url"},
+    {"id": "TARGET-MISSING-LATEST-LEVER", "source": "lever", "scenario": "latest_missing_apply", "expected": "apply_target_unavailable"},
+    {"id": "TARGET-MISSING-LATEST-ASHBY", "source": "ashby", "scenario": "latest_missing_apply", "expected": "apply_target_unavailable"},
+    {"id": "TARGET-RESEEN-IMMUTABLE", "source": "lever", "scenario": "repeated_immutable_snapshot", "expected": "apply_target_unavailable"},
+    {"id": "TARGET-CHANGED-LATEST", "source": "lever", "scenario": "latest_post_url_changed", "expected": "apply_target_unavailable"},
+    {"id": "TARGET-MALFORMED-LATEST", "source": "lever", "scenario": "latest_invalid_json", "expected": "invalid_apply_provenance"},
+    {"id": "TARGET-MALFORMED-PAYLOAD", "source": "greenhouse", "scenario": "invalid_original_json", "expected": "invalid_apply_provenance"},
+    {"id": "TARGET-REPEATED-PAYLOAD-KEY", "source": "lever", "scenario": "duplicate_payload_key", "expected": "invalid_apply_provenance"},
+    {"id": "TARGET-ENVELOPE-CONFLICT", "source": "greenhouse", "scenario": "envelope_conflict", "expected": "invalid_apply_provenance"},
+    {"id": "TARGET-BOARD-ID-CONFLICT", "source": "greenhouse", "scenario": "source_board_conflict", "expected": "invalid_apply_provenance"},
+    {"id": "TARGET-POSTING-ID-CONFLICT", "source": "lever", "scenario": "payload_id_conflict", "expected": "invalid_apply_provenance"},
+    {"id": "TARGET-ASHBY-SOURCE-ID-CONFLICT", "source": "ashby", "scenario": "source_id_conflict", "expected": "invalid_apply_provenance"},
+    {"id": "TARGET-POSTING-URL-CONFLICT", "source": "greenhouse", "scenario": "payload_url_conflict", "expected": "invalid_apply_provenance"},
+    {"id": "TARGET-ASHBY-UNLISTED", "source": "ashby", "scenario": "unlisted", "expected": "apply_target_unavailable"},
+    {"id": "TARGET-ASHBY-INTEGER-VISIBILITY", "source": "ashby", "scenario": "invalid_visibility", "expected": "invalid_apply_provenance"},
+    {"id": "TARGET-LEVER-TENANT-MISMATCH", "source": "lever", "scenario": "different_tenant", "expected": "invalid_apply_target"},
+    {"id": "TARGET-LEVER-REGION-MISMATCH", "source": "lever", "scenario": "different_region", "expected": "invalid_apply_target"},
+    {"id": "TARGET-ASHBY-POSTING-MISMATCH", "source": "ashby", "scenario": "different_posting", "expected": "invalid_apply_target"},
+    {"id": "TARGET-LEVER-DETAIL-FALLBACK", "source": "lever", "scenario": "details_as_application", "expected": "invalid_apply_target"},
+    {"id": "TARGET-DECEPTIVE-HOST", "source": "lever", "scenario": "deceptive_host", "expected": "invalid_apply_target"},
+    {"id": "TARGET-PLATFORM-LINKEDIN", "source": "lever", "scenario": "linkedin", "expected": "invalid_apply_target"},
+    {"id": "TARGET-PLATFORM-INDEED", "source": "lever", "scenario": "indeed", "expected": "invalid_apply_target"},
+    {"id": "TARGET-NON-HTTPS", "source": "ashby", "scenario": "http", "expected": "invalid_apply_target"},
+    {"id": "TARGET-REDIRECT-QUERY", "source": "lever", "scenario": "redirect_query", "expected": "invalid_apply_target"},
+    {"id": "TARGET-GREENHOUSE-JID-MISMATCH", "source": "greenhouse", "scenario": "greenhouse_query_conflict", "expected": "invalid_apply_target"},
+    {"id": "TARGET-GREENHOUSE-HOST-CHANGED", "source": "greenhouse", "scenario": "greenhouse_alias", "expected": "apply_target_unavailable"},
+    {"id": "TARGET-OTHER-LINK", "source": "lever", "scenario": "different_canonical_link", "expected": "provider_url"},
+    {"id": "TARGET-DUPLICATE-CANDIDATE", "source": "greenhouse", "scenario": "duplicate_candidate", "expected": "ambiguous_apply_target"},
+    {"id": "TARGET-SHARED-SOURCE", "source": "greenhouse", "scenario": "identity_on_multiple_jobs", "expected": "ambiguous_apply_target"}
+  ]
+}
