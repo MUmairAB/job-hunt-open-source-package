@@ -1,6 +1,7 @@
 """Inspect release archives and optionally smoke-test an isolated wheel install."""
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -77,6 +78,7 @@ with closing(connect_database(Path('smoke.sqlite3'))) as connection:
     assert migrate_database(connection) == len(packaged)
     tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master")}
     assert 'board_observations' in tables
+    assert 'application_attempts' in tables
 assert validate_datasets()['model_quality_status'] == 'NOT_RUN'
 from jobcopilot.extract.normalization import load_seed_skills
 assert len(load_seed_skills()) >= 70
@@ -88,6 +90,13 @@ from jobcopilot.evaluation.tracker import load_mailbox
 assert len(load_mailbox()['emails']) == 100
 from jobcopilot.evaluation.voice import load_voice_dataset
 assert len(load_voice_dataset()['items']) == 30
+from jobcopilot.evaluation.apply import run_apply_evaluation
+apply_data = resources.files('jobcopilot.evaluation').joinpath('datasets', 'apply.json')
+apply_report = run_apply_evaluation(Path(str(apply_data)))
+assert apply_report['field_fill']['status'] == 'NOT_RUN'
+assert apply_report['gate_policy']['passed'] == 66
+assert apply_report['ledger_sequences']['passed'] == 6
+assert 'playwright.sync_api' not in sys.modules
 from jobcopilot.agent import AgentLoop
 from jobcopilot.draft import CheckedDraft
 from jobcopilot.voice.service import VoiceService
@@ -158,6 +167,26 @@ def check_wheel(wheel: Path) -> None:
         voice = json.loads(archive.read("jobcopilot/evaluation/datasets/voice.json"))
         if len(drafts["requests"]) != 20 or len(voice["items"]) != 30:
             raise ValueError("Bundled drafting or speech fixtures have unexpected counts")
+        applications = json.loads(archive.read("jobcopilot/evaluation/datasets/apply.json"))
+        expected_forms = {
+            "greenhouse.html",
+            "lever.html",
+            "ashby.html",
+            "captcha.html",
+            "unknown-question.html",
+            "changed-form.html",
+        }
+        found_forms = set()
+        for record in applications["forms"]:
+            relative = PurePosixPath(record["path"])
+            if relative.parent != PurePosixPath("tests/fixtures/forms"):
+                raise ValueError("Unexpected bundled application form path")
+            content = archive.read(f"jobcopilot/evaluation/{relative}")
+            if hashlib.sha256(content).hexdigest() != record["sha256"]:
+                raise ValueError("Bundled application form hash changed")
+            found_forms.add(relative.name)
+        if found_forms != expected_forms:
+            raise ValueError("Bundled application form set is incomplete")
         dedupe = json.loads(archive.read("jobcopilot/evaluation/datasets/dedupe.json"))
         if dedupe["provenance"] != "synthetic" or len(dedupe["pairs"]) != 100:
             raise ValueError("Bundled dedupe references do not match the expected contract")

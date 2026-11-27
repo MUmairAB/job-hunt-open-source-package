@@ -42,6 +42,7 @@ packages = ["src/jobcopilot"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "eval/datasets" = "jobcopilot/evaluation/datasets"
+"tests/fixtures/forms" = "jobcopilot/evaluation/tests/fixtures/forms"
 
 [tool.hatch.build.targets.sdist]
 include = [
