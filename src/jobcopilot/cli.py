@@ -197,6 +197,15 @@ def evaluate(
         bool,
         typer.Option("--live", help="Also run synthetic extraction with the configured model."),
     ] = False,
+    applications: Annotated[
+        bool, typer.Option(help="Also score synthetic application policy and ledger contracts.")
+    ] = False,
+    application_browser: Annotated[
+        bool, typer.Option(help="Also open isolated visible browsers on saved synthetic forms.")
+    ] = False,
+    browser_executable: Annotated[
+        Path | None, typer.Option(help="Installed browser executable for saved-form checks.")
+    ] = None,
     config: ConfigOption = None,
 ) -> None:
     """Validate fixtures, run offline evaluations and summarize saved results.
@@ -204,6 +213,9 @@ def evaluate(
     Development splits run by default; test pairs and model calls are opt-in.
     Files are written only when --reports-dir is given.
     """
+    if browser_executable is not None and not application_browser:
+        typer.echo("--browser-executable requires --application-browser.", err=True)
+        raise typer.Exit(code=2)
     try:
         report = validate_datasets(dataset_dir)
     except DatasetError as error:
@@ -214,6 +226,38 @@ def evaluate(
     try:
         dedupe_path = dataset_dir / "dedupe.json" if dataset_dir is not None else None
         computed = run_offline_evaluations(include_test, dedupe_path)
+        application_result = None
+        if applications or application_browser:
+            from jobcopilot.evaluation.apply import BrowserFactory, run_apply_evaluation
+            from jobcopilot.evaluation.validation import default_dataset_dir
+
+            factory: BrowserFactory | None = None
+            if application_browser:
+                from jobcopilot.apply.browser import (
+                    SavedFixtureSession,
+                    create_saved_fixture_session,
+                )
+
+                def open_fixture(path: Path, url: str, digest: str) -> SavedFixtureSession:
+                    return create_saved_fixture_session(
+                        path,
+                        url,
+                        digest,
+                        visible=True,
+                        executable_path=str(browser_executable) if browser_executable else None,
+                    )
+
+                factory = open_fixture
+
+            application_result = run_apply_evaluation(
+                (dataset_dir or default_dataset_dir()) / "apply.json", browser_factory=factory
+            )
+            name = (
+                "apply-contracts-browser-v1.json"
+                if application_browser
+                else "apply-contracts-offline-v1.json"
+            )
+            computed[name] = application_result
         if live:
             settings = _read_configuration(config)
             extraction = build_synthetic_report(settings.models, progress=False)
@@ -258,7 +302,29 @@ def evaluate(
     report["generated_on"] = generated_on
     report["summary"] = [row.model_dump() for row in rows]
     report["written"] = written
+    if application_result is not None:
+        report["application_contracts"] = {
+            key: {
+                name: value
+                for name, value in application_result[key].items()
+                if name not in {"outcomes", "forms"}
+            }
+            for key in ("gate_policy", "ledger_sequences", "field_fill", "saved_form_refusals")
+        }
     typer.echo(json.dumps(report, indent=2, ensure_ascii=False))
+    if application_result is not None and (
+        application_result["gate_policy"]["failed"]
+        or application_result["ledger_sequences"]["failed"]
+        or application_browser
+        and (
+            application_result["field_fill"]["status"] != "MEASURED"
+            or application_result["saved_form_refusals"]["status"] != "MEASURED"
+            or application_result["field_fill"]["failed"]
+            or any(row["passed"] is not True for row in application_result["field_fill"]["forms"])
+            or application_result["saved_form_refusals"]["failed"]
+        )
+    ):
+        raise typer.Exit(code=1)
 
 
 # Matches the frozen, evaluated extraction method (prompt v7, 2048 output tokens).

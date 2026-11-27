@@ -104,6 +104,8 @@ def report_name(model: str, prompt_version: str) -> str:
 def _recorded_files(name: str, report: Mapping[str, Any]) -> dict[str, str]:
     """Map package-relative source paths to the hashes a report recorded."""
     recorded = report.get("implementation_sha256")
+    if name.startswith("apply-"):
+        recorded = report.get("source_sha256")
     if isinstance(recorded, str) and name.startswith("extraction-"):
         return {"evaluation/extraction.py": recorded}
     if not isinstance(recorded, dict):
@@ -121,6 +123,12 @@ def _recorded_files(name: str, report: Mapping[str, Any]) -> dict[str, str]:
         elif name.startswith("agent-") and (
             key in {"attestation.py", "evaluation/agent.py"}
             or re.fullmatch(r"agent/[A-Za-z_][A-Za-z_0-9]*\.py", key)
+        ):
+            files[key] = value
+        elif name.startswith("apply-") and (
+            key in {"attestation.py", "db/database.py", "evaluation/apply.py"}
+            or re.fullmatch(r"(?:apply|draft)/[A-Za-z_][A-Za-z_0-9]*\.py", key)
+            or re.fullmatch(r"db/migrations/[0-9]+_[A-Za-z_0-9]+\.sql", key)
         ):
             files[key] = value
     return files
@@ -571,6 +579,63 @@ def _reviewed_draft_row(report: Mapping[str, Any], source: str) -> SummaryRow:
     )
 
 
+def _apply_rows(report: Mapping[str, Any], source: str) -> list[SummaryRow]:
+    """Distinguish policy simulation, durable storage and optional browser execution."""
+    if report["schema_version"] != "1.0" or report["component"] != "apply":
+        raise ValueError("Unknown application report shape")
+    status = (
+        "synthetic development contracts; machine-proposed references, not human-reviewed; "
+        "no real submission or production DOM compatibility claim"
+    )
+    gates, ledger = report["gate_policy"], report["ledger_sequences"]
+    fields, refusals = report["field_fill"], report["saved_form_refusals"]
+    outcomes = [
+        (
+            "application gate decisions",
+            "typed policy and prevented local effect abstraction",
+            f"{gates['passed']}/{gates['items']} exact cases; "
+            f"{gates['unsafe_refused_without_effect']}/{gates['unsafe_cases']} "
+            "unsafe cases refused",
+        ),
+        (
+            "durable submission sequences",
+            "temporary SQLite and simulated local outcomes",
+            f"{ledger['passed']}/{ledger['items']} sequences",
+        ),
+        (
+            "saved-form field fill",
+            "scripted answers and isolated saved HTML",
+            f"{fields['passed']}/{fields['items']} fields; "
+            f"{fields['complete_forms']['passed']}/{fields['complete_forms']['items']} "
+            "complete forms; "
+            f"{sum(row['passed'] is True for row in fields['forms'])}/"
+            f"{len(fields['forms'])} visible Assisted runs"
+            if fields["status"] == "MEASURED"
+            else f"NOT_RUN ({fields['items']} field expectations)",
+        ),
+        (
+            "saved-form refusal boundaries",
+            "isolated saved HTML",
+            f"{refusals['passed']}/{refusals['items']} cases"
+            if refusals["status"] == "MEASURED"
+            else f"NOT_RUN ({refusals['items']} cases)",
+        ),
+    ]
+    return [
+        SummaryRow(
+            area="apply",
+            evaluation=evaluation,
+            split=str(report["split"]),
+            method=method,
+            version=str(report["schema_version"]),
+            result=result,
+            status=status,
+            source=source,
+        )
+        for evaluation, method, result in outcomes
+    ]
+
+
 def summarize_reports(
     reports: Mapping[str, Mapping[str, Any]], computed: frozenset[str] = frozenset()
 ) -> list[SummaryRow]:
@@ -595,6 +660,8 @@ def summarize_reports(
                 rows.append(_tracker_row(report, source))
             elif name.startswith("agent-"):
                 rows.append(_agent_row(report, source))
+            elif name.startswith("apply-"):
+                rows.extend(_apply_rows(report, source))
             elif name.startswith("voice-"):
                 rows.append(_voice_row(report, source))
             elif name == "drafts-owner-review-v1.json":
