@@ -1,0 +1,39 @@
+{
+  "version": "1.0",
+  "scope": "Read-only reconstruction of current application state from a synthetic workspace",
+  "reference_provenance": "Synthetic development contract, machine-proposed, NOT_REVIEWED",
+  "invariants": [
+    "Read configuration and persisted inputs again on every observation",
+    "Use one read-only SQLite snapshot for targets, answers, evidence, scores and budget",
+    "Never import evaluator reference answers into the state reader",
+    "Never modify workspace rows, create missing storage or call a model or network",
+    "Approval flags in these cases are test conditions, not actual personal approval"
+  ],
+  "cases": [
+    {"id": "STATE-EXACT-APPROVED-BANK", "expectation": "Bind the exact approved question and answer with its current bank ID"},
+    {"id": "STATE-UNAPPROVED-BANK", "expectation": "Preserve unapproved status; no approved answer is fabricated"},
+    {"id": "STATE-LEGAL-FLAG", "expectation": "A nonlegal entry cannot approve a legal question"},
+    {"id": "STATE-NO-PATTERN-MATCH", "expectation": "A pattern or differently worded bank question cannot bind"},
+    {"id": "STATE-CHECKBOX-BANK", "expectation": "An exact approved JSON list binds a checkbox group without guessing options"},
+    {"id": "STATE-EVIDENCE-CHOICE", "expectation": "An explicitly selected confirmed fact retains full context and source hash"},
+    {"id": "STATE-WITHDRAWN-EVIDENCE", "expectation": "Withdrawn evidence cannot be offered as a confirmed answer"},
+    {"id": "STATE-SOURCE-CHANGE", "expectation": "A changed source produces a different fingerprint on the next call"},
+    {"id": "STATE-RAW-SOURCE-CHANGE", "expectation": "Changed or globally newer raw provider snapshots invalidate preparation"},
+    {"id": "STATE-AUTHORITATIVE-TARGET", "expectation": "The target is the resolver's exact current source-provided URL"},
+    {"id": "STATE-MISSING-TARGET", "expectation": "Missing or ambiguous provider provenance refuses the observation"},
+    {"id": "STATE-CURRENT-SCORE", "expectation": "Compute the current score and hard filters from stored facts without a model"},
+    {"id": "STATE-PRIOR-APPLICATION", "expectation": "A current retry lock or positive tracker receipt vetoes the preview"},
+    {"id": "STATE-DAILY-CAP", "expectation": "The workspace's current Auto budget can veto an otherwise isolated exercise"},
+    {"id": "STATE-KILL-ENVIRONMENT", "expectation": "Presence of JHC_KILL_SWITCH pauses automation regardless of its value"},
+    {"id": "STATE-KILL-FILE", "expectation": "Any STOP_APPLICATIONS filesystem entry pauses automation"},
+    {"id": "STATE-KILL-UNAVAILABLE", "expectation": "Failure to observe kill-switch state is unavailable, not cleared"},
+    {"id": "STATE-UPLOAD-HASH", "expectation": "Upload bytes must match an explicitly reviewed SHA-256 and stay in data_dir"},
+    {"id": "STATE-UPLOAD-CHANGED", "expectation": "Changed bytes with the same filename refuse the observation"},
+    {"id": "STATE-UPLOAD-ESCAPE", "expectation": "A symlink or path outside data_dir cannot supply an upload"},
+    {"id": "STATE-CONFIG-RELOAD", "expectation": "Changed application configuration and current session are observed on the next call"},
+    {"id": "STATE-READ-ONLY", "expectation": "Successful and refused observations leave every workspace row unchanged"},
+    {"id": "STATE-MISSING-STORAGE", "expectation": "Missing storage is not created or migrated"},
+    {"id": "STATE-SCHEMA-MISMATCH", "expectation": "An outdated or newer schema is refused without migration"}
+  ],
+  "scoring": "Each fixed case has an observable regression check; these exposed development cases establish state reconstruction contracts, not model quality or a real submission result."
+}
