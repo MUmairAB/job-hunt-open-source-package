@@ -1220,6 +1220,33 @@ def track_unresolved(config: ConfigOption = None) -> None:
     typer.echo(json.dumps(messages, indent=2))
 
 
+@app.command("apply")
+def prepare_application(
+    job_id: Annotated[int, typer.Argument(min=1)],
+    output: Annotated[
+        Path | None, typer.Option(help="New private JSON packet under data_dir.")
+    ] = None,
+    config: ConfigOption = None,
+) -> None:
+    """Prepare a Manual packet from current saved drafts; you review and apply."""
+    from jobcopilot.apply.manual import prepare_manual_packet, write_manual_packet
+
+    settings = _read_configuration(config)
+    try:
+        packet = prepare_manual_packet(settings, job_id)
+        if output is None:
+            typer.echo(packet.to_json(), nl=False)
+        else:
+            write_manual_packet(packet, output, settings.data_dir)
+            typer.echo("Wrote the private Manual application packet.")
+    except (OSError, ValueError, sqlite3.Error):
+        typer.echo(
+            "Cannot prepare the packet; check storage, saved drafts and a new private output path.",
+            err=True,
+        )
+        raise typer.Exit(code=2) from None
+
+
 @app.command("ask")
 def ask_question(
     question: Annotated[str, typer.Argument(help="A question about your local job search.")],
