@@ -306,6 +306,28 @@ class SQLiteApplicationLedger:
                 False, None, None, True, now, job_id, target, "ledger_unavailable"
             )
 
+    def read_transaction_snapshot(self, job_id: int, target_url: str) -> LedgerSnapshot:
+        """Read budget and retry state in a caller-owned read-only transaction.
+
+        Keep this observation consistent with the caller's job and evidence
+        reads. It neither starts nor completes a transaction and authorizes no
+        action; reservations still perform their own atomic write checks.
+        """
+        now = _utc(self.clock())
+        target = canonical_target_identity(target_url)
+        try:
+            if (
+                not self.connection.in_transaction
+                or self.connection.execute("PRAGMA query_only").fetchone()[0] != 1
+                or self.connection.execute("PRAGMA foreign_keys").fetchone()[0] != 1
+            ):
+                raise LedgerRefusal("ledger_unavailable")
+            return self._observe(job_id, target, now)
+        except (sqlite3.Error, LedgerRefusal):
+            return LedgerSnapshot(
+                False, None, None, True, now, job_id, target, "ledger_unavailable"
+            )
+
     def reserve_auto(
         self,
         *,

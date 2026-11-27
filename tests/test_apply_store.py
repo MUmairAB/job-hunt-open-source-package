@@ -914,3 +914,55 @@ def test_action_start_allows_exact_own_last_slot_and_abort_releases_target_for_o
         ).fetchone()[0]
         == 1
     )
+
+
+def test_budget_can_join_a_caller_owned_read_only_snapshot(setup):
+    path, connection, clock, ledger, artifacts = setup
+    reserve(ledger, artifacts)
+    before = path.read_bytes()
+    with connect_database(path, read_only=True, must_exist=True) as reader:
+        reader.execute("PRAGMA query_only=ON")
+        reader.execute("BEGIN")
+        # This read establishes the same snapshot as the caller's job/evidence reads.
+        reader.execute("SELECT COUNT(*) FROM jobs").fetchone()
+        budget = SQLiteApplicationLedger(reader, private_root=path.parent, clock=clock)
+        observed = budget.read_transaction_snapshot(1, TARGET)
+        assert observed.available and observed.attempts_today == 1
+        assert observed.retry_blocked and observed.existing_status == "reserved"
+        assert reader.in_transaction and reader.total_changes == 0
+        with pytest.raises(sqlite3.OperationalError):
+            reader.execute("UPDATE jobs SET title='changed'")
+        reader.rollback()
+    assert path.read_bytes() == before
+    assert connection.execute("SELECT COUNT(*) FROM application_attempts").fetchone()[0] == 1
+
+
+@pytest.mark.parametrize("query_only,transaction", [(False, False), (False, True), (True, False)])
+def test_transaction_observation_requires_an_active_read_only_snapshot(
+    setup, query_only, transaction
+):
+    path, _, clock, _, _ = setup
+    with connect_database(path, read_only=True, must_exist=True) as reader:
+        if query_only:
+            reader.execute("PRAGMA query_only=ON")
+        if transaction:
+            reader.execute("BEGIN")
+        budget = SQLiteApplicationLedger(reader, private_root=path.parent, clock=clock)
+        observed = budget.read_transaction_snapshot(1, TARGET)
+        assert not observed.available and observed.retry_blocked
+        assert observed.reason == "ledger_unavailable"
+        assert reader.in_transaction is transaction
+
+
+def test_transaction_observation_preserves_an_unavailable_snapshot(setup):
+    path, connection, clock, _, _ = setup
+    connection.execute("DROP TABLE application_attempts")
+    connection.commit()
+    with connect_database(path, read_only=True, must_exist=True) as reader:
+        reader.execute("PRAGMA query_only=ON")
+        reader.execute("BEGIN")
+        budget = SQLiteApplicationLedger(reader, private_root=path.parent, clock=clock)
+        observed = budget.read_transaction_snapshot(1, TARGET)
+        assert not observed.available and observed.attempts_today is None
+        assert observed.reason == "ledger_unavailable"
+        assert reader.in_transaction
