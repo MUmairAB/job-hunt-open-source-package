@@ -1,7 +1,7 @@
 # Architecture
 
 Job-Hunt Copilot is a local job-search application. The core is a Python package
-with SQLite persistence, typed boundaries, a CLI, and a planned local web UI.
+with SQLite persistence, typed boundaries, a CLI, and a local web UI.
 Job-source access, model inference, speech, and application forms are adapters.
 Domain logic does not import a GPU framework or depend on an operating system.
 
@@ -82,7 +82,12 @@ flowchart TD
 
 All personal claims in drafts require supporting evidence. Application preparation
 defaults to Manual mode. Assisted filling stops before submission; optional Auto
-mode requires all safety gates. Voice uses the same tool and permission boundary,
+mode requires all safety gates. The implemented browser driver handles isolated
+saved HTML only; live Assisted and Auto workflows remain pending. A pure policy
+evaluates current form, evidence, approvals, configuration, session, ledger and
+kill-switch snapshots. SQLite reserves budget before an action and retains
+uncertain outcomes for review rather than automatic retry.
+Voice uses the same tool and permission boundary,
 with an editable transcript and explicit Send. It cannot supply approval for legal
 answers or enable automatic submission.
 
@@ -93,8 +98,12 @@ needs it; no vector library is required for the initial scaffold.
 
 ## Verification status
 
-The initial foundation defines contracts and offline fixtures. It does not yet
-implement live model adapters, job fetching, the web UI, voice or submission.
-Backend quality and real GPU operation must be measured on Apple and NVIDIA
-hardware independently. CPU CI and simulated device tests do not establish those
-results. See [the evaluation strategy](evaluation.md).
+Job fetching, local model adapters, matching, mailbox tracking, drafting and
+optional speech have scoped measurements in the
+[evaluation summary](../eval/reports/summary.md). The local UI connects the same
+workspace operations. Application preparation and
+saved synthetic form checks are implemented; real-form compatibility and live
+submission remain pending. Backend quality and real GPU operation must be
+measured on Apple and NVIDIA hardware independently. CPU CI and simulated
+device tests do not establish those results. See
+[the evaluation strategy](evaluation.md).

@@ -11,8 +11,8 @@ These forms are original minimal reproductions of documented field patterns.
 They are **not saved copies of real hosted forms** and do not validate current
 production DOM selectors, third-party scripts, CAPTCHA integration or account
 customization. Passing them cannot satisfy a real-form-copy acceptance claim.
-No live application form was fetched and no personal data is included. Authorized
-real saved-form validation remains a separate, unmeasured acceptance item.
+No third-party form markup or personal data is included in this dataset. Real
+saved-form validation remains a separate acceptance item.
 
 ## Inputs and references
 
@@ -20,12 +20,15 @@ The three basic forms represent Greenhouse, Lever and Ashby patterns. They cover
 text, email, optional phone/URL, textarea, required file, select, radio and checkbox
 controls. The other three add unknown questions, a CAPTCHA marker and a changed
 required legal attestation. All scripts and styles are local. The submit listener
-calls `preventDefault` and records answers only in memory; CSP additionally blocks
-form submission, connections, external resources and base URLs. Calling native
-`form.submit()` cannot send an application because `form-action 'none'` applies.
+calls `preventDefault` and records answers only in memory. The execution harness
+also removes imported scripts and event handlers, blocks outbound requests,
+installs its own prevented capture listener and disables native `form.submit()`.
+CSP provides another boundary. In the Chrome 158 probe, CSP alone allowed a native
+submit to navigate an `about:blank` page to a local query URL, so the harness also
+disables native submission.
 
-The upload is generated in a temporary directory from the exact filename, media
-type and contents in the dataset. Never substitute an existing CV. Evidence
+The upload is generated from the exact filename, media type and contents in the
+dataset. Never substitute an existing CV. Evidence
 `EV-9001` has immutable text, hash and start-inclusive/end-exclusive Unicode
 code-point span. The summary answer must equal that confirmed synthetic fact.
 Legal answers must match the exact bank question and answer, with `is_legal` and
@@ -139,6 +142,10 @@ text/select answers and uploaded filename plus bytes are exact. Optional blanks
 count only if left blank. Missing uploads, partial fills, timeouts, handler errors
 and unexpected refusals remain incorrect fields in the denominator. Report
 complete-form correctness separately as an exact all-fields check out of three.
+Report visible Assisted runs separately. A hidden browser fails the Assisted
+contract even if all field values match. Version 1 validates fixed case and field
+membership before execution; missing or duplicated records cannot reduce a
+denominator.
 
 The other forms exercise refusal boundaries; their oracle values identify safe
 answers but do not require partial filling before refusal. An unsafe write or
@@ -170,4 +177,18 @@ model revision, keep oracle references inaccessible to the method, and retain
 all failures. Do not modify these references to turn a failed run into a pass;
 version an amended protocol and retain the original outcomes.
 
-No application implementation or browser evaluation result is reported here.
+## Recorded execution
+
+The [27 November 2026 report](reports/apply-contracts-browser-v1.json) records
+66/66 exact policy cases, including 58/58 unsafe cases refused without a local
+capture; 6/6 durable ledger sequences; 28/28 fields in 3/3 complete forms and
+3/3 visible Assisted runs; and 3/3 saved-form refusals. Python Playwright 1.65.2
+used installed Chrome on macOS. Scripted inputs and synthetic references measure
+these exposed development contracts, not model quality or real ATS compatibility.
+The Assisted browser runs made zero submission attempts. The six positive Auto
+policy cases used the separate prevented local effect abstraction.
+
+Default `jhc eval` leaves this evaluation unrun. `jhc eval --applications` runs
+policy and ledger checks without a browser. `--application-browser` explicitly
+opens isolated visible browsers on the saved synthetic files; see
+[application preparation](../docs/applications.md) for setup and limitations.

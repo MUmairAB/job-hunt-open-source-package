@@ -245,9 +245,13 @@ Keep real profiles, mail, connection exports, credentials and databases under
 `data/`, which is excluded from version control. Public examples and test fixtures
 use synthetic records. Inspect files before sharing them.
 
-Application preparation defaults to Manual mode. Planned Assisted and Auto modes
-must pass their respective review and safety controls. LinkedIn and Indeed are
-not scraped or automated. Evidence must support claims about the applicant.
+`jhc apply JOB_ID` prepares a Manual packet from current saved drafts and leaves
+missing documents on a review checklist. It opens no browser. Use `--output` with
+a new path inside the configured private data directory to save the packet.
+See [application preparation](docs/applications.md) for the optional saved-form
+browser checks. Live Assisted and Auto application workflows are still pending;
+the current browser driver operates on saved local files. LinkedIn and Indeed
+are not scraped or automated. Evidence must support claims about the applicant.
 
 ## License
 
