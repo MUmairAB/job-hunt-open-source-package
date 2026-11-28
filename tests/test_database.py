@@ -45,6 +45,7 @@ def test_initialize_and_repeat_migrations(tmp_path: Path) -> None:
             "drafts",
             "draft_sentences",
             "answer_bank",
+            "answer_bank_metadata",
             "submissions",
             "application_attempts",
             "agent_runs",

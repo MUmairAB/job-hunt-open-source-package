@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Literal
 
 from jobcopilot.agent import SQLiteToolContext, ToolRegistry
+from jobcopilot.apply.answer_bank import AnswerBankError, read_answer_record
 from jobcopilot.apply.browser import MAX_UPLOAD_BYTES, SyntheticUpload
 from jobcopilot.apply.controller import SavedApplicationState
 from jobcopilot.apply.schema import (
@@ -108,32 +109,19 @@ def _bank(connection: sqlite3.Connection, form: FormSnapshot) -> tuple[AnswerBan
     entries = []
     for question in form.questions:
         exact = f"{question.context}\n{question.label}" if question.context else question.label
-        row = connection.execute(
-            "SELECT * FROM answer_bank WHERE question_pattern=?", (exact,)
-        ).fetchone()
-        if row is None:
+        try:
+            record = read_answer_record(connection, exact, include_answer=True)
+        except AnswerBankError:
+            raise ApplicationStateError("invalid_bank_value") from None
+        if record is None or record.value is None:
             continue
-        if any(
-            type(row[key]) is not int or row[key] not in (0, 1)
-            for key in ("is_legal", "approved_by_user")
-        ):
-            raise ApplicationStateError("invalid_bank_flags")
-        answer = row["answer"]
-        if question.kind == "checkbox":
-            try:
-                choices = json.loads(answer)
-            except (TypeError, ValueError):
-                raise ApplicationStateError("invalid_bank_value") from None
-            if not isinstance(choices, list) or any(not isinstance(item, str) for item in choices):
-                raise ApplicationStateError("invalid_bank_value")
-            answer = tuple(choices)
         entries.append(
             AnswerBankEntry(
                 id=hashlib.sha256(exact.encode()).hexdigest(),
                 question=exact,
-                value=answer,
-                is_legal=bool(row["is_legal"]),
-                approved_by_user=bool(row["approved_by_user"]),
+                value=record.value,
+                is_legal=record.is_legal,
+                approved_by_user=record.approved_by_user,
             )
         )
     # Repeated question wording must remain ambiguous to the policy, not duplicate IDs.

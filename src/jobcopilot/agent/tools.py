@@ -10,6 +10,7 @@ from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from jobcopilot.apply.answer_bank import read_approved_scalar_attestation
 from jobcopilot.draft.schema import CheckedDraft, DraftKind
 
 
@@ -123,6 +124,7 @@ class ToolRegistry:
                 "evidence",
                 "evidence_skills",
                 "answer_bank",
+                "answer_bank_metadata",
                 "connections",
                 "applications",
                 "user_labels",
@@ -137,12 +139,7 @@ class ToolRegistry:
 
     def approved_attestation(self, question: str) -> str | None:
         """Return only a verbatim legal answer approved for this exact question."""
-        row = self.context.connection.execute(
-            "SELECT answer FROM answer_bank WHERE question_pattern=? "
-            "AND is_legal=1 AND approved_by_user=1",
-            (question,),
-        ).fetchone()
-        return str(row[0]) if row else None
+        return read_approved_scalar_attestation(self.context.connection, question)
 
     @property
     def schemas(self) -> dict[str, object]:
@@ -360,13 +357,9 @@ class ToolRegistry:
             job = self._job(args.job_id or "")
             answer = "unknown"
             if args.question_pattern:
-                row = connection.execute(
-                    "SELECT answer FROM answer_bank WHERE question_pattern=? "
-                    "AND is_legal=1 AND approved_by_user=1",
-                    (args.question_pattern,),
-                ).fetchone()
-                if row:
-                    answer = str(row[0])
+                approved = self.approved_attestation(args.question_pattern)
+                if approved is not None:
+                    answer = approved
             return {
                 "records": [job],
                 "mode": "manual",

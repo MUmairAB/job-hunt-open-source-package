@@ -7,6 +7,7 @@ from threading import Event
 import pytest
 
 from jobcopilot.agent import SQLiteToolContext, ToolRegistry
+from jobcopilot.apply.answer_bank import LocalAnswerBank
 from jobcopilot.config import Settings
 from jobcopilot.db import connect_database, migrate_database
 from jobcopilot.db.database import MIGRATIONS_DIRECTORY, _execute_migration
@@ -140,6 +141,18 @@ def test_exact_approved_legal_bank_only(workspace, legal, approved):
     assert (result["status"] == "ready_for_review") == bool(legal and approved)
     result = workspace.draft(1, "short_answer", question + "?")
     assert result["status"] == "refused"
+
+
+@pytest.mark.parametrize("answer", ("", "Fictional exhibit answer. " * 200))
+def test_legal_answer_outside_draft_limits_is_refused_without_truncation(workspace, answer):
+    question = "Describe your permanent resident status"
+    bank = LocalAnswerBank(workspace.settings)
+    saved = bank.save(question, answer, is_legal=True)
+    bank.approve(question, fingerprint=saved.fingerprint)
+    result = workspace.draft(1, "short_answer", question)
+    assert result["status"] == "refused"
+    current = bank.get(question, include_answer=True)
+    assert current.approved_by_user and current.answer == answer
 
 
 def test_ask_persists_run_and_tool_events(workspace):

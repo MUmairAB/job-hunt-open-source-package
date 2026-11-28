@@ -17,6 +17,7 @@ from uuid import uuid4
 from jobcopilot.agent import AgentLoop, SQLiteToolContext, ToolRegistry
 from jobcopilot.agent.loop import TraceEvent
 from jobcopilot.agent.tools import DraftDocumentRequest, DraftDocumentResult, numeric_id
+from jobcopilot.apply.answer_bank import read_approved_scalar_attestation
 from jobcopilot.config import Settings
 from jobcopilot.db import (
     connect_database,
@@ -316,20 +317,16 @@ class Workspace:
             )
             for row in connection.execute("SELECT * FROM evidence ORDER BY id LIMIT 100")
         )
-        row = connection.execute(
-            "SELECT * FROM answer_bank WHERE question_pattern=? "
-            "AND is_legal=1 AND approved_by_user=1",
-            (question,),
-        ).fetchone()
+        approved_text = read_approved_scalar_attestation(connection, question)
         approved = (
             ApprovedAnswer(
                 id=hashlib.sha256(question.encode()).hexdigest(),
                 question=question,
-                text=row["answer"],
+                text=approved_text,
                 approved_by_user=True,
                 is_legal=True,
             )
-            if row
+            if approved_text is not None and 1 <= len(approved_text) <= 4000
             else None
         )
         return DraftContext(

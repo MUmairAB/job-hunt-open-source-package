@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 from test_apply_browser import FakePage
 
+from jobcopilot.apply.answer_bank import LocalAnswerBank
 from jobcopilot.apply.browser import SavedFixtureSession
 from jobcopilot.apply.controller import SavedApplicationExercise
 from jobcopilot.apply.schema import FormQuestion, FormSnapshot, TrustedSessionSnapshot
@@ -62,11 +63,13 @@ def exhaust_auto_budget(settings):
 
 
 def add_bank(settings, question, answer, *, legal=False, approved=True):
-    with connect_database(settings.database_path) as connection:
-        connection.execute(
-            "INSERT OR REPLACE INTO answer_bank VALUES (?,?,?,?)",
-            (question, answer, int(legal), int(approved)),
-        )
+    bank = LocalAnswerBank(settings)
+    record = bank.save(question, answer, is_legal=legal)
+    if approved:
+        assert isinstance(record.fingerprint, str)
+        bank.approve(question, fingerprint=record.fingerprint)
+    else:
+        bank.withdraw(question)
 
 
 @pytest.fixture
@@ -98,7 +101,7 @@ def setup(tmp_path):
         )
     add_bank(settings, "Full name", "Avery Synthetic")
     add_bank(settings, LEGAL, "No", legal=True)
-    add_bank(settings, "Preferred contact methods", '["Email"]')
+    add_bank(settings, "Preferred contact methods", ("Email",))
     add_bank(settings, "Resume", "synthetic.txt")
     questions = (
         FormQuestion(id="name", name="name", label="Full name", kind="text", required=True),
