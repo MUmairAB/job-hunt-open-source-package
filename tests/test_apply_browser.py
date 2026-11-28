@@ -2,6 +2,7 @@
 
 import hashlib
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -10,6 +11,7 @@ from jobcopilot.apply.browser import (
     SavedBrowserError,
     SavedFixtureSession,
     SyntheticUpload,
+    _PlaywrightPage,
     create_saved_fixture_session,
     harden_saved_html,
 )
@@ -19,6 +21,42 @@ from jobcopilot.apply.schema import FormSnapshot
 URL = "https://boards.greenhouse.io/synthetic/jobs/101"
 FORM_ROOT = Path(__file__).parent / "fixtures" / "forms"
 BASIC = '<form><label for="name">Full name</label><input id="name" name="name" required></form>'
+
+
+def test_audit_screenshot_preserves_form_structure(tmp_path):
+    class ScreenshotPage:
+        html = BASIC
+
+        def evaluate(self, expression):
+            return self.html
+
+        def screenshot(self, *, path, caret="hide", **kwargs):
+            # Chromium's caret-hiding cleanup can leave an empty style attribute.
+            if caret == "hide":
+                self.html = self.html.replace(" required>", ' required style="">')
+            Path(path).write_bytes(b"synthetic screenshot")
+
+    page = _PlaywrightPage(None, None, None, ScreenshotPage())
+    prepared = inspect_form_controls(page.content(), URL).snapshot
+    page.screenshot(tmp_path / "audit.png")
+    assert inspect_form_controls(page.content(), URL).snapshot == prepared
+
+
+def test_owned_browser_cleanup_does_not_wait_for_context_shutdown():
+    closed = []
+
+    def pending_context_close():
+        raise AssertionError("Synthetic pending context shutdown")
+
+    page = _PlaywrightPage(
+        SimpleNamespace(stop=lambda: closed.append("driver")),
+        SimpleNamespace(close=lambda: closed.append("browser")),
+        SimpleNamespace(close=pending_context_close),
+        None,
+    )
+    page.close()
+    page.close()
+    assert closed == ["browser", "driver"]
 
 
 class FakePage:

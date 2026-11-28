@@ -3,15 +3,27 @@
 import hashlib
 import json
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from typing import Literal, cast
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
+from jobcopilot.apply.policy import is_permitted_url
 from jobcopilot.apply.schema import FormQuestion, FormSnapshot
 
 MAX_HTML_BYTES = 2_000_000
 MAX_CONTROLS = 100
+_GREENHOUSE_HOSTS = ("boards.greenhouse.io", "job-boards.greenhouse.io")
+_GREENHOUSE_SINGLE = "multi_value_single_select"
+_GREENHOUSE_MULTIPLE = "multi_value_multi_select"
+_GREENHOUSE_CONTROL_KINDS = {
+    _GREENHOUSE_SINGLE: {"select", "radio"},
+    _GREENHOUSE_MULTIPLE: {"checkbox"},
+    "input_text": {"text", "email", "tel", "url"},
+    "input_file": {"file"},
+    "textarea": {"textarea"},
+}
 ControlKind = Literal[
     "text", "email", "tel", "url", "textarea", "select", "radio", "checkbox", "file"
 ]
@@ -87,6 +99,109 @@ VOID_TAGS = {
 
 class FormInspectionError(ValueError):
     """Report an unsupported or ambiguous saved form without exposing its text."""
+
+
+@dataclass(frozen=True)
+class _GreenhouseQuestionField:
+    name: str
+    label: str
+    required: bool
+    kind: str
+    choices: frozenset[tuple[str, str]] = frozenset()
+
+
+@dataclass(frozen=True)
+class GreenhouseOptionContract:
+    """Bind verified Job Board question metadata to one saved form."""
+
+    url: str
+    form_sha256: str
+    _fields: tuple[_GreenhouseQuestionField, ...]
+
+    @classmethod
+    def from_verified_questions(
+        cls, payload: Mapping[str, object], url: str, form_sha256: str
+    ) -> "GreenhouseOptionContract":
+        """Validate a response supplied by a caller that verified its provider origin."""
+        posting_id = payload.get("id")
+        questions = payload.get("questions")
+        if (
+            not is_permitted_url(url, _GREENHOUSE_HOSTS)
+            or payload.get("absolute_url") != url
+            or type(posting_id) is not int
+            or not 0 < posting_id < 10**30
+            or str(posting_id) != urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1]
+            or not re.fullmatch(r"[a-f0-9]{64}", form_sha256)
+            or not isinstance(questions, list)
+            or not 1 <= len(questions) <= MAX_CONTROLS
+        ):
+            raise FormInspectionError("invalid_option_contract")
+        fields = []
+        names: set[str] = set()
+        for question in questions:
+            if not isinstance(question, dict):
+                raise FormInspectionError("invalid_option_contract")
+            label, required, question_fields = (
+                question.get("label"),
+                question.get("required"),
+                question.get("fields"),
+            )
+            if (
+                not isinstance(label, str)
+                or not label.strip()
+                or len(label) > 4000
+                or type(required) is not bool
+                or not isinstance(question_fields, list)
+                or len(question_fields) != 1
+            ):
+                raise FormInspectionError("invalid_option_contract")
+            item = question_fields[0]
+            if not isinstance(item, dict):
+                raise FormInspectionError("invalid_option_contract")
+            name, kind = item.get("name"), item.get("type")
+            if (
+                not isinstance(name, str)
+                or not name.strip()
+                or len(name) > 200
+                or name in names
+                or not isinstance(kind, str)
+                or kind not in _GREENHOUSE_CONTROL_KINDS
+            ):
+                raise FormInspectionError("invalid_option_contract")
+            names.add(name)
+            choices = (
+                _greenhouse_options(item.get("values"))
+                if kind in {_GREENHOUSE_SINGLE, _GREENHOUSE_MULTIPLE}
+                else frozenset()
+            )
+            fields.append(_GreenhouseQuestionField(name, label, required, kind, choices))
+        if not any(item.choices for item in fields):
+            raise FormInspectionError("invalid_option_contract")
+        return cls(url, form_sha256, tuple(fields))
+
+
+def _greenhouse_options(values: object) -> frozenset[tuple[str, str]]:
+    if not isinstance(values, list) or not 1 <= len(values) <= 200:
+        raise FormInspectionError("invalid_option_contract")
+    pairs = []
+    for item in values:
+        if not isinstance(item, dict):
+            raise FormInspectionError("invalid_option_contract")
+        label, value = item.get("label"), item.get("value")
+        if (
+            not isinstance(label, str)
+            or not label.strip()
+            or len(label) > 4000
+            or type(value) is not int
+            or not 0 <= value < 10**30
+        ):
+            raise FormInspectionError("invalid_option_contract")
+        pairs.append((label, str(value)))
+    if len({label for label, _ in pairs}) != len(pairs) or len(
+        {value for _, value in pairs}
+    ) != len(pairs):
+        raise FormInspectionError("invalid_option_contract")
+    return frozenset(pairs)
 
 
 @dataclass(eq=False)
@@ -226,6 +341,7 @@ class FormControl:
     values: tuple[str, ...] = ()
     accept: tuple[str, ...] = ()
     allows_blank: bool = False
+    verified_option_mapping: bool = False
 
 
 @dataclass(frozen=True)
@@ -240,7 +356,7 @@ def _unavailable(node: _Node) -> bool:
         style = current.attrs.get("style", "").replace(" ", "").casefold()
         if (
             current.tag in {"template", "noscript"}
-            or (current.tag == "fieldset" and "disabled" in current.attrs)
+            or (current.tag in {"fieldset", "optgroup"} and "disabled" in current.attrs)
             or "hidden" in current.attrs
             or "inert" in current.attrs
             or current.attrs.get("aria-hidden", "").strip().casefold() == "true"
@@ -255,13 +371,30 @@ def _unavailable(node: _Node) -> bool:
     return False
 
 
-def inspect_saved_form(html: str, url: str) -> FormSnapshot:
+def inspect_saved_form(
+    html: str, url: str, *, option_contract: GreenhouseOptionContract | None = None
+) -> FormSnapshot:
     """Return the current questions, unmapped text and structural fingerprint."""
-    return inspect_form_controls(html, url).snapshot
+    return inspect_form_controls(html, url, option_contract=option_contract).snapshot
 
 
-def inspect_form_controls(html: str, url: str) -> InspectedForm:
+def inspect_form_controls(
+    html: str, url: str, *, option_contract: GreenhouseOptionContract | None = None
+) -> InspectedForm:
+    """Inspect saved source after verifying any trusted mapping's exact scope."""
+    if option_contract is not None and (
+        hashlib.sha256(html.encode()).hexdigest() != option_contract.form_sha256
+    ):
+        raise FormInspectionError("option_contract_scope_mismatch")
+    return _inspect_form_controls(html, url, option_contract)
+
+
+def _inspect_form_controls(
+    html: str, url: str, option_contract: GreenhouseOptionContract | None
+) -> InspectedForm:
     """Reject structures whose question-to-control mapping is uncertain."""
+    if option_contract is not None and option_contract.url != url:
+        raise FormInspectionError("option_contract_scope_mismatch")
     if not html or len(html.encode()) > MAX_HTML_BYTES:
         raise FormInspectionError("invalid_html_size")
     parser = _Parser()
@@ -316,6 +449,9 @@ def inspect_form_controls(html: str, url: str) -> InspectedForm:
         raise FormInspectionError("no_questions")
     controls: list[FormControl] = []
     question_ids: set[str] = set()
+    contract_fields = (
+        {item.name: item for item in option_contract._fields} if option_contract else {}
+    )
     for name, group in groups.items():
         node = group[0]
         kind = _kind(node)
@@ -367,6 +503,7 @@ def inspect_form_controls(html: str, url: str) -> InspectedForm:
         question_ids.add(identity)
         options: tuple[str, ...] = ()
         values: tuple[str, ...] = ()
+        select_blanks: list[_Node] = []
         context_nodes = [*group, *labels, *legends]
         allows_blank = kind != "select"
         if kind == "select":
@@ -379,7 +516,7 @@ def inspect_form_controls(html: str, url: str) -> InspectedForm:
                 if item.tag != "option":
                     continue
                 if item.attrs.get("value", item.text()) == "":
-                    blank_options.append(item)
+                    select_blanks.append(item)
                     allows_blank = True
                 else:
                     option_nodes.append(item)
@@ -395,6 +532,7 @@ def inspect_form_controls(html: str, url: str) -> InspectedForm:
                 raise FormInspectionError("unsupported_select_options")
             options = tuple(_space(item.attrs.get("label", item.text())) for item in option_nodes)
             values = tuple(item.attrs.get("value", item.text()) for item in option_nodes)
+            blank_options.extend(select_blanks)
         elif kind in {"radio", "checkbox"}:
             option_labels: list[str] = []
             for item in group:
@@ -416,8 +554,30 @@ def inspect_form_controls(html: str, url: str) -> InspectedForm:
             values = tuple(item.attrs.get("value", "on") for item in group)
         if len(set(options)) != len(options) or len(set(values)) != len(values):
             raise FormInspectionError("ambiguous_options")
-        if options != values:
+        contract_field = contract_fields.pop(name, None)
+        if contract_field is not None and (
+            kind not in _GREENHOUSE_CONTROL_KINDS[contract_field.kind]
+            or contract_field.label != label
+            or contract_field.required != required
+        ):
             raise FormInspectionError("ambiguous_option_semantics")
+        verified_choices = contract_field.choices if contract_field is not None else frozenset()
+        if options != values or verified_choices:
+            if (
+                not verified_choices
+                or not all(options)
+                or not all(re.fullmatch(r"[0-9]+", value) for value in values)
+                or frozenset(zip(options, values, strict=True)) != verified_choices
+            ):
+                raise FormInspectionError("ambiguous_option_semantics")
+            if kind == "select" and (
+                len(select_blanks) > 1
+                or any(
+                    "disabled" in item.attrs or _unavailable(item)
+                    for item in (*select_blanks, *option_nodes)
+                )
+            ):
+                raise FormInspectionError("unsupported_select_options")
         context_parts: list[str] = []
         if fieldset is not None:
             context_nodes.append(fieldset)
@@ -465,8 +625,12 @@ def inspect_form_controls(html: str, url: str) -> InspectedForm:
                     if part.strip()
                 ),
                 allows_blank,
+                bool(verified_choices),
             )
         )
+
+    if contract_fields:
+        raise FormInspectionError("missing_source_question")
 
     def remaining(node: _Node) -> str:
         if node.tag == "button":

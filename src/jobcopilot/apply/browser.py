@@ -14,7 +14,9 @@ from typing import Any, Protocol, cast
 from jobcopilot.apply.forms import (
     MAX_HTML_BYTES,
     FormControl,
+    GreenhouseOptionContract,
     InspectedForm,
+    _inspect_form_controls,
     inspect_form_controls,
 )
 from jobcopilot.apply.schema import FormSnapshot
@@ -180,6 +182,29 @@ _INSTALL_CAPTURE = """() => {
   return null;
 }"""
 
+_OBSERVE_OPTIONS = """() => {
+  const choices = [];
+  const available = node => {
+    const style = getComputedStyle(node);
+    return !node.matches(':disabled') && !node.closest('[hidden],[inert]') &&
+      style.visibility === 'visible' && style.display !== 'none';
+  };
+  for (const field of document.querySelector('form').elements) {
+    if (field instanceof HTMLSelectElement) {
+      choices.push([field.id, Array.from(field.options, option => {
+        const group = option.closest('optgroup');
+        const visible = available(option) && (!group || available(group));
+        return [visible ? option.label : '', option.value, option.selected];
+      })]);
+    } else if (field instanceof HTMLInputElement && ['radio','checkbox'].includes(field.type)) {
+      const label = field.labels.length === 1 ? field.labels[0] : null;
+      const visible = label && label.getClientRects().length && available(label);
+      choices.push([field.id, [[visible ? label.innerText : '', field.value, field.checked]]]);
+    }
+  }
+  return Object.fromEntries(choices);
+}"""
+
 
 class SavedFixtureSession:
     """Map one verified local file to a logical URL inside an isolated page.
@@ -197,6 +222,7 @@ class SavedFixtureSession:
         page: SavedPagePort,
         *,
         visible: bool = True,
+        option_contract: GreenhouseOptionContract | None = None,
     ) -> None:
         source = html_path.read_bytes()
         if len(source) > MAX_HTML_BYTES or hashlib.sha256(source).hexdigest() != expected_sha256:
@@ -210,8 +236,9 @@ class SavedFixtureSession:
         self._filled: dict[str, FillValue] | None = None
         # Inspect the source before its markup reaches a browser.
         self._source_captcha = inspect_form_controls(
-            self._source, logical_url
+            self._source, logical_url, option_contract=option_contract
         ).snapshot.captcha_detected
+        self._option_contract = option_contract
 
     def open(self) -> FormSnapshot:
         if self._opened:
@@ -234,24 +261,74 @@ class SavedFixtureSession:
         if not self._opened or self.page.url != "about:blank":
             raise SavedBrowserError("navigation_changed")
 
-    def _inspect_page(self) -> InspectedForm:
-        inspected = inspect_form_controls(self.page.content(), self.logical_url)
+    def _inspect_page(self, bindings: Mapping[str, FillValue] | None = None) -> InspectedForm:
+        inspected = _inspect_form_controls(
+            self.page.content(), self.logical_url, self._option_contract
+        )
+        self._assert_observed_options(inspected.controls, bindings)
         # A removed script can be the only signal of a challenge in the saved source.
         if self._source_captcha and not inspected.snapshot.captcha_detected:
             snapshot = inspected.snapshot.model_copy(update={"captcha_detected": True})
             return InspectedForm(snapshot, inspected.controls)
         return inspected
 
-    def _current(self, expected: FormSnapshot) -> tuple[FormSnapshot, tuple[FormControl, ...]]:
+    def _current(
+        self, expected: FormSnapshot, bindings: Mapping[str, FillValue] | None = None
+    ) -> tuple[FormSnapshot, tuple[FormControl, ...]]:
         self._require_local()
-        inspected = self._inspect_page()
+        inspected = self._inspect_page(bindings)
         if inspected.snapshot != expected:
             raise SavedBrowserError("form_changed")
         return inspected.snapshot, inspected.controls
 
+    def _assert_observed_options(
+        self, controls: tuple[FormControl, ...], bindings: Mapping[str, FillValue] | None
+    ) -> None:
+        mapped = [control for control in controls if control.verified_option_mapping]
+        if not mapped:
+            return
+        result = self.page.evaluate(_OBSERVE_OPTIONS)
+        if not isinstance(result, dict):
+            raise SavedBrowserError("option_mapping_changed")
+        for control in mapped:
+            expected_pairs = list(zip(control.question.options, control.values, strict=True))
+            select = control.question.kind == "select"
+            selected: list[tuple[str, str]] = []
+            for index, element_id in enumerate(control.element_ids):
+                observed = result.get(element_id)
+                if not isinstance(observed, list) or any(
+                    not isinstance(item, list)
+                    or len(item) != 3
+                    or not isinstance(item[0], str)
+                    or not isinstance(item[1], str)
+                    or type(item[2]) is not bool
+                    for item in observed
+                ):
+                    raise SavedBrowserError("option_mapping_changed")
+                pairs = [(" ".join(label.split()), token) for label, token, _ in observed if token]
+                if select:
+                    correct = pairs == expected_pairs and (
+                        len(observed) == len(pairs) + int(control.allows_blank)
+                    )
+                else:
+                    correct = len(observed) == 1 and pairs == [expected_pairs[index]]
+                if not correct:
+                    raise SavedBrowserError("option_mapping_changed")
+                selected.extend(
+                    (" ".join(label.split()), token)
+                    for label, token, chosen in observed
+                    if token and chosen
+                )
+            if bindings is not None:
+                binding = bindings.get(control.question.id)
+                choices = binding if isinstance(binding, tuple) else (binding,)
+                if selected != [pair for pair in expected_pairs if pair[0] in choices]:
+                    raise SavedBrowserError("filled_values_changed")
+
     def fill(
         self, expected: FormSnapshot, bindings: Mapping[str, FillValue], preflight: TrustedCheck
     ) -> FormSnapshot:
+        bindings = dict(bindings)
         current, controls = self._current(expected)
         if current.captcha_detected is not False:
             raise SavedBrowserError("captcha")
@@ -270,6 +347,7 @@ class SavedFixtureSession:
         if preflight(current) is not None:
             raise SavedBrowserError("invalid_preflight_callback")
         self._current(expected)
+        self._filled = None
         for control in controls:
             value = bindings[control.question.id]
             kind = control.question.kind
@@ -291,9 +369,10 @@ class SavedFixtureSession:
             else:
                 assert isinstance(value, str)
                 self.page.fill(control.element_ids[0], value)
+        current, controls = self._current(expected, bindings)
+        self._assert_filled_values(controls, bindings)
         self._filled = dict(bindings)
-        self._assert_filled_values()
-        return self._current(expected)[0]
+        return current
 
     @staticmethod
     def _validate_value(control: FormControl, value: FillValue) -> None:
@@ -327,12 +406,12 @@ class SavedFixtureSession:
     def capture_local(self, expected: FormSnapshot, recheck: TrustedCheck) -> int:
         if self._captured or self._filled is None:
             raise SavedBrowserError("capture_not_available")
-        current, _ = self._current(expected)
-        self._assert_filled_values()
+        current, controls = self._current(expected, self._filled)
+        self._assert_filled_values(controls, self._filled)
         if recheck(current) is not None:
             raise SavedBrowserError("invalid_preflight_callback")
-        self._current(expected)
-        self._assert_filled_values()
+        _, controls = self._current(expected, self._filled)
+        self._assert_filled_values(controls, self._filled)
         # Set the one-shot flag before dispatch: uncertain outcomes cannot retry.
         self._captured = True
         result = self.page.evaluate("() => window.__jhcLocalCapture.capture()")
@@ -364,12 +443,12 @@ class SavedFixtureSession:
             raise SavedBrowserError("invalid_observed_values")
         return cast(dict[str, object], result)
 
-    def _assert_filled_values(self) -> None:
-        assert self._filled is not None
+    def _assert_filled_values(
+        self, controls: tuple[FormControl, ...], bindings: Mapping[str, FillValue]
+    ) -> None:
         actual = self.values()
-        inspected = inspect_form_controls(self.page.content(), self.logical_url)
-        for control in inspected.controls:
-            expected = self._filled[control.question.id]
+        for control in controls:
+            expected = bindings[control.question.id]
             observed = actual.get(control.question.name)
             if isinstance(expected, SyntheticUpload):
                 correct = observed == [
@@ -413,6 +492,7 @@ class SavedFixtureSession:
 
 class _PlaywrightPage:
     def __init__(self, playwright: Any, browser: Any, context: Any, page: Any) -> None:
+        self._closed = False
         self._playwright, self._browser, self._context, self._page = (
             playwright,
             browser,
@@ -471,11 +551,15 @@ class _PlaywrightPage:
         return self._page.evaluate(expression)
 
     def screenshot(self, path: Path) -> None:
-        self._page.screenshot(path=str(path), full_page=True, timeout=5000)
+        # Caret hiding can leave empty inline styles and change the form fingerprint.
+        self._page.screenshot(path=str(path), full_page=True, timeout=5000, caret="initial")
 
     def close(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
         try:
-            self._context.close()
+            # This browser owns every context; stop it without waiting on pending context work.
             self._browser.close()
         finally:
             self._playwright.stop()
@@ -488,13 +572,14 @@ def create_saved_fixture_session(
     *,
     visible: bool = True,
     executable_path: str | None = None,
+    option_contract: GreenhouseOptionContract | None = None,
 ) -> SavedFixtureSession:
     """Lazily launch a fresh browser with no persistent user profile or live URL."""
     # Verify before importing or launching the optional browser dependency.
     source = html_path.read_bytes()
     if len(source) > MAX_HTML_BYTES or hashlib.sha256(source).hexdigest() != expected_sha256:
         raise SavedBrowserError("fixture_hash_mismatch")
-    inspect_form_controls(source.decode("utf-8"), logical_url)
+    inspect_form_controls(source.decode("utf-8"), logical_url, option_contract=option_contract)
     try:
         module = importlib.import_module("playwright.sync_api")
     except ModuleNotFoundError as error:
@@ -505,7 +590,14 @@ def create_saved_fixture_session(
         context = browser.new_context(service_workers="block", accept_downloads=False)
         page = context.new_page()
         port = _PlaywrightPage(playwright, browser, context, page)
-        return SavedFixtureSession(html_path, logical_url, expected_sha256, port, visible=visible)
+        return SavedFixtureSession(
+            html_path,
+            logical_url,
+            expected_sha256,
+            port,
+            visible=visible,
+            option_contract=option_contract,
+        )
     except Exception:
         playwright.stop()
         raise
