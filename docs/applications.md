@@ -21,6 +21,48 @@ answers require your exact approved answer-bank entry.
 The command stays Manual even when configuration selects another application
 mode. LinkedIn and Indeed destinations, including subdomains, are refused.
 
+The local web workspace provides the same packet. Open a saved role and choose
+**Prepare Manual packet** to review current documents, their evidence or saved
+answer references, missing drafts and the checklist. Preparing the packet reads
+local records. It does not generate a draft or open an application site.
+
+## Your written answers
+
+The answer bank stores your exact question and answer. Write the answer in a
+UTF-8 file inside `data_dir`, then save it locally. Use the exact question text,
+including any context shown with the form question. Update storage after a
+package upgrade with `jhc init` before using the answer controls.
+
+```sh
+uv run jhc init --config data/config.toml
+uv run jhc answers save 'EXACT QUESTION' --answer-file data/answer.txt --legal --config data/config.toml
+uv run jhc answers show 'EXACT QUESTION' --include-answer --config data/config.toml
+uv run jhc answers approve 'EXACT QUESTION' --fingerprint CONTENT_FINGERPRINT --config data/config.toml
+```
+
+Review the displayed text, answer type and legal classification before copying
+its fingerprint into the approval command. The fingerprint identifies that exact
+content. The CLI omits answer text and the fingerprint from default output;
+`show --include-answer` deliberately reveals both in your terminal. Saving new
+or changed content does not approve it. Legal and attestation answers require
+your written answer, legal classification and explicit approval.
+
+For a checkbox group, put the exact option labels in a JSON array in the answer
+file and add `--choices` when saving. Without that flag, the file is literal
+text, including whitespace. Text that looks like a JSON array does not grant
+approval for checkbox selections. Changing the question, answer, classification
+or answer type clears approval. Ambiguous array entries from older storage need
+a typed re-save and fresh approval.
+
+```sh
+uv run jhc answers list --config data/config.toml
+uv run jhc answers withdraw 'EXACT QUESTION' --config data/config.toml
+```
+
+Withdrawal keeps the written entry and removes its approval. Old drafts and
+prepared answers are checked against current source and approval state before
+reuse. The assistant and voice tools cannot edit or approve bank entries.
+
 ## Saved-form checks
 
 The optional browser dependency supports isolated saved HTML, with imported
