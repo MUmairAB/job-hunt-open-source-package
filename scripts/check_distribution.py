@@ -64,7 +64,7 @@ class RejectNetwork(socket.socket):
 
 socket.socket = RejectNetwork
 from jobcopilot import __version__
-from jobcopilot.config import load_settings
+from jobcopilot.config import Settings, load_settings
 from jobcopilot.db import connect_database, database, migrate_database
 from jobcopilot.evaluation import validate_datasets
 from jobcopilot.runtime import BackendCapabilities, Device, select_device
@@ -79,6 +79,19 @@ with closing(connect_database(Path('smoke.sqlite3'))) as connection:
     tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master")}
     assert 'board_observations' in tables
     assert 'application_attempts' in tables
+    assert 'answer_bank_metadata' in tables
+from jobcopilot.apply.answer_bank import LocalAnswerBank
+bank = LocalAnswerBank(Settings(data_dir=Path.cwd(), database_path=Path('smoke.sqlite3')))
+question = 'May the fictional workshop display the mock sample?'
+choices = bank.save(question, ('Paper Moon',), is_legal=True)
+assert not choices.approved_by_user
+bank.approve(question, fingerprint=choices.fingerprint)
+assert bank.get(question, include_answer=True).value == ('Paper Moon',)
+scalar = bank.save(question, '["Paper Moon"]', is_legal=True)
+assert not scalar.approved_by_user and scalar.fingerprint != choices.fingerprint
+bank.approve(question, fingerprint=scalar.fingerprint)
+bank.withdraw(question)
+assert not bank.get(question).approved_by_user
 assert validate_datasets()['model_quality_status'] == 'NOT_RUN'
 from jobcopilot.extract.normalization import load_seed_skills
 assert len(load_seed_skills()) >= 70
@@ -161,6 +174,7 @@ def check_wheel(wheel: Path) -> None:
                 raise ValueError("Bundled evaluation fixtures do not match the expected contract")
         archive.read("jobcopilot/evaluation/datasets/records.json")
         archive.read("jobcopilot/db/migrations/010_application_workspace.sql")
+        archive.read("jobcopilot/db/migrations/012_answer_bank_metadata.sql")
         for asset in ("index.html", "app.js", "style.css"):
             archive.read(f"jobcopilot/ui/assets/{asset}")
         drafts = json.loads(archive.read("jobcopilot/evaluation/datasets/drafts.json"))
