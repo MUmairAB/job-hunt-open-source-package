@@ -1,0 +1,43 @@
+{
+  "version": "1.0",
+  "scope": "Local answer-bank editing and approval using a synthetic workspace",
+  "reference_provenance": "Synthetic development contract, machine-proposed, NOT_REVIEWED",
+  "invariants": [
+    "Only explicit local owner controls can write or approve an answer",
+    "Question keys and answer text are stored verbatim",
+    "Approval compares the exact question, stored answer and legal classification within the write transaction",
+    "The answer bank uses existing current-schema storage without creating or migrating a database",
+    "Approval flags are synthetic test conditions"
+  ],
+  "examples": {
+    "question": "Fictional exhibit attestation\nMay the pretend workshop display your sample?",
+    "answer": "  Yes — display the mock sample.\nInclude the fictional tag.  ",
+    "revised_answer": "Display the mock sample indoors only.",
+    "new_question": "Fictional lobby attestation\nMay the pretend workshop display your sample?",
+    "checkbox_question": "Which fictional exhibit tags may be displayed?",
+    "checkbox_answer": ["Paper Moon", "Café Sketch"]
+  },
+  "cases": [
+    {"id": "BANK-PENDING-INSERT", "expectation": "A new legal or nonlegal answer starts unapproved"},
+    {"id": "BANK-VERBATIM-TEXT", "expectation": "A deliberate local read returns the exact Unicode and whitespace written"},
+    {"id": "BANK-EXACT-QUESTION", "expectation": "A case, context or whitespace difference does not match an existing entry"},
+    {"id": "BANK-APPROVE-CURRENT", "expectation": "Explicit matching content approval marks the current answer approved"},
+    {"id": "BANK-APPROVE-STALE", "expectation": "A fingerprint from before an edit cannot approve changed content"},
+    {"id": "BANK-APPROVE-OTHER", "expectation": "The approval fingerprint for one question cannot approve another"},
+    {"id": "BANK-ANSWER-EDIT", "expectation": "Changing only the answer clears approval"},
+    {"id": "BANK-LEGAL-EDIT", "expectation": "Changing only the legal classification clears approval"},
+    {"id": "BANK-QUESTION-EDIT", "expectation": "An explicit rename moves an entry to the exact new key and clears approval"},
+    {"id": "BANK-RENAME-COLLISION", "expectation": "Renaming to an occupied key fails atomically"},
+    {"id": "BANK-UNCHANGED-SAVE", "expectation": "Identical content retains approval and causes no row write"},
+    {"id": "BANK-WITHDRAW", "expectation": "Withdrawal clears approval while preserving the question, answer and legal classification"},
+    {"id": "BANK-REDACTED-METADATA", "expectation": "Default read, list and mutation results omit answer text"},
+    {"id": "BANK-CHECKBOX", "expectation": "Explicit ordered checkbox choices serialize as the JSON list read by application state; scalar text stays literal"},
+    {"id": "BANK-INPUT-BOUNDS", "expectation": "Invalid question or answer types and oversized input fail without a write"},
+    {"id": "BANK-STRICT-FLAGS", "expectation": "Legal and private-display flags require actual booleans"},
+    {"id": "BANK-MISSING-STORAGE", "expectation": "Missing storage fails without creating it"},
+    {"id": "BANK-SCHEMA-MISMATCH", "expectation": "An outdated or newer schema fails without migration"},
+    {"id": "BANK-PERSISTED-COMPATIBILITY", "expectation": "Existing rows remain readable, approval remains explicit and untouched rows retain their values"},
+    {"id": "BANK-CONCURRENT-EDIT", "expectation": "Approval checks the content under the same SQLite write lock used for modification"}
+  ],
+  "scoring": "Each fixed case has an offline regression check. Results describe synthetic approval controls and do not establish real applicant consent or submission readiness."
+}
