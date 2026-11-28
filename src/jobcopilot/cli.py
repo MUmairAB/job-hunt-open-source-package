@@ -13,6 +13,12 @@ from typing import Annotated, Any, Literal, NoReturn, cast
 import typer
 
 from jobcopilot import __version__
+from jobcopilot.apply.answer_bank import (
+    MAX_ANSWER_LENGTH,
+    AnswerBankError,
+    AnswerBankRecord,
+    LocalAnswerBank,
+)
 from jobcopilot.config import Settings, load_settings
 from jobcopilot.db import (
     connect_database,
@@ -97,6 +103,9 @@ from jobcopilot.tracker.store import Classifier as EmailClassifier
 
 app = typer.Typer(no_args_is_help=True, help="Local job-search tools.")
 ConfigOption = Annotated[Path | None, typer.Option("--config", help="Path to a local TOML config.")]
+
+answers_app = typer.Typer(help="Edit and approve your exact written answers.", no_args_is_help=True)
+app.add_typer(answers_app, name="answers")
 
 
 def _read_configuration(path: Path | None) -> Settings:
@@ -1284,6 +1293,146 @@ def track_unresolved(config: ConfigOption = None) -> None:
         typer.echo("Cannot read application email; import a mailbox first.", err=True)
         raise typer.Exit(code=2) from None
     typer.echo(json.dumps(messages, indent=2))
+
+
+def _answer_metadata(record: AnswerBankRecord, *, include_answer: bool = False) -> dict[str, Any]:
+    output = asdict(record)
+    if not include_answer:
+        for field in ("answer", "value", "fingerprint"):
+            output.pop(field, None)
+    return output
+
+
+def _read_answer_file(path: Path, settings: Settings) -> str:
+    if path.is_symlink():
+        raise ValueError("Answer files cannot be symbolic links")
+    try:
+        resolved = path.resolve(strict=True)
+        private_root = settings.data_dir.resolve(strict=True)
+    except RuntimeError:
+        raise ValueError("Answer file path cannot be resolved") from None
+    if not resolved.is_relative_to(private_root) or not resolved.is_file():
+        raise ValueError("Answer files must stay in private data_dir")
+    with resolved.open("rb") as source:
+        content = source.read(MAX_ANSWER_LENGTH * 4 + 1)
+    if len(content) > MAX_ANSWER_LENGTH * 4:
+        raise ValueError("Answer file is too large")
+    return content.decode("utf-8")
+
+
+@answers_app.command("save")
+def save_written_answer(
+    question: Annotated[str, typer.Argument(help="Exact question, including its context.")],
+    answer_file: Annotated[Path, typer.Option(help="Your written UTF-8 answer inside data_dir.")],
+    legal: Annotated[
+        bool, typer.Option(help="Classify this as a legal or attestation answer.")
+    ] = False,
+    choices: Annotated[
+        bool, typer.Option(help="Read the answer file as an explicit JSON list of choices.")
+    ] = False,
+    replaces_question: Annotated[
+        str | None, typer.Option(help="Move an existing entry from this exact question.")
+    ] = None,
+    config: ConfigOption = None,
+) -> None:
+    """Save your written answer; changed content needs a separate approval."""
+    settings = _read_configuration(config)
+    try:
+        text = _read_answer_file(answer_file, settings)
+        answer: str | tuple[str, ...] = text
+        if choices:
+            try:
+                decoded = json.loads(text)
+            except RecursionError:
+                raise ValueError("Choice nesting is too deep") from None
+            if not isinstance(decoded, list) or any(type(item) is not str for item in decoded):
+                raise ValueError("Choices must be an explicit string list")
+            answer = tuple(decoded)
+        record = LocalAnswerBank(settings).save(
+            question, answer, is_legal=legal, replaces_question=replaces_question
+        )
+    except (OSError, ValueError):
+        typer.echo(
+            "Cannot save the answer; check the private file, question and current storage.",
+            err=True,
+        )
+        raise typer.Exit(code=2) from None
+    typer.echo(json.dumps(_answer_metadata(record), ensure_ascii=False, indent=2))
+
+
+@answers_app.command("list")
+def list_written_answers(config: ConfigOption = None) -> None:
+    """List question and approval metadata without revealing answer text."""
+    try:
+        records = LocalAnswerBank(_read_configuration(config)).list_entries()
+    except AnswerBankError:
+        typer.echo("Cannot read answer metadata; check current local storage.", err=True)
+        raise typer.Exit(code=2) from None
+    typer.echo(
+        json.dumps([_answer_metadata(record) for record in records], ensure_ascii=False, indent=2)
+    )
+
+
+@answers_app.command("show")
+def show_written_answer(
+    question: Annotated[str, typer.Argument(help="Exact stored question.")],
+    include_answer: Annotated[
+        bool, typer.Option(help="Reveal the private answer text in this terminal.")
+    ] = False,
+    config: ConfigOption = None,
+) -> None:
+    """Read one entry; reveal answer text only when explicitly requested."""
+    try:
+        record = LocalAnswerBank(_read_configuration(config)).get(
+            question, include_answer=include_answer
+        )
+    except AnswerBankError:
+        typer.echo(
+            "Cannot read the answer; check the exact question and current storage.", err=True
+        )
+        raise typer.Exit(code=2) from None
+    typer.echo(
+        json.dumps(
+            _answer_metadata(record, include_answer=include_answer), ensure_ascii=False, indent=2
+        )
+    )
+
+
+@answers_app.command("approve")
+def approve_written_answer(
+    question: Annotated[str, typer.Argument(help="Exact question whose answer you reviewed.")],
+    fingerprint: Annotated[
+        str, typer.Option(help="Content fingerprint from the entry you reviewed.")
+    ],
+    config: ConfigOption = None,
+) -> None:
+    """Approve only the exact current answer and legal classification you reviewed."""
+    try:
+        record = LocalAnswerBank(_read_configuration(config)).approve(
+            question, fingerprint=fingerprint
+        )
+    except AnswerBankError:
+        typer.echo(
+            "Cannot approve the answer; review its current content and fingerprint first.", err=True
+        )
+        raise typer.Exit(code=2) from None
+    typer.echo(json.dumps(_answer_metadata(record), ensure_ascii=False, indent=2))
+
+
+@answers_app.command("withdraw")
+def withdraw_written_answer(
+    question: Annotated[str, typer.Argument(help="Exact question whose approval to withdraw.")],
+    config: ConfigOption = None,
+) -> None:
+    """Withdraw approval while retaining the written answer."""
+    try:
+        record = LocalAnswerBank(_read_configuration(config)).withdraw(question)
+    except AnswerBankError:
+        typer.echo(
+            "Cannot withdraw approval; check the exact question and current storage.", err=True
+        )
+        raise typer.Exit(code=2) from None
+    typer.echo(json.dumps(_answer_metadata(record), ensure_ascii=False, indent=2))
 
 
 @app.command("apply")
