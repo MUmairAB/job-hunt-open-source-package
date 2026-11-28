@@ -33,6 +33,12 @@ class Backend:
     def job(self, job_id: int) -> dict[str, Any]:
         return {"id": job_id, "description_text": "Synthetic role"}
 
+    def application_packet(self, job_id: int) -> dict[str, Any]:
+        self.calls.append(("manual packet", job_id))
+        if job_id == 2:
+            raise ValueError("PRIVATE SYNTHETIC DRAFT")
+        return {"job_id": job_id, "mode": "manual", "owner_review_required": True}
+
     def evidence(self) -> list[dict[str, Any]]:
         return [{"id": "EV-001", "text": "Built a synthetic test."}]
 
@@ -133,6 +139,30 @@ def test_html_security_headers_and_local_assets() -> None:
 )
 def test_read_api_routes(path: str) -> None:
     assert request(f"/api/{path}", headers=HEADERS).status_code == 200
+
+
+def test_manual_application_packet_is_a_protected_read() -> None:
+    backend = Backend()
+    path = "/api/jobs/1/application"
+    assert request(path, backend=backend).status_code == 403
+    assert (
+        request(
+            path, backend=backend, headers={**HEADERS, "Origin": "https://external.example"}
+        ).status_code
+        == 403
+    )
+    assert request(path, backend=backend, headers=HEADERS, method="POST").status_code == 405
+    assert request("/api/jobs/0/application", backend=backend, headers=HEADERS).status_code == 422
+    assert request("/api/jobs/1", backend=backend, headers=HEADERS).status_code == 200
+    assert not backend.calls
+    response = request(path, backend=backend, headers=HEADERS)
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json() == {"job_id": 1, "mode": "manual", "owner_review_required": True}
+    assert backend.calls == [("manual packet", 1)]
+    failed = request("/api/jobs/2/application", backend=backend, headers=HEADERS)
+    assert failed.status_code >= 400
+    assert "PRIVATE" not in failed.text
 
 
 def test_ask_and_draft_accept_only_bounded_typed_fields() -> None:

@@ -25,9 +25,18 @@ const nav = ["jobs", "profile", "tracker", "assistant", "drafts", "digest"].map(
 const requests = []; let permissionRequests = 0, tracksStopped = 0, processor, playbackStopped = 0;
 const malicious = '<img src=x onerror="alert(1)">';
 const responses = {
-  session: {voice:{enabled:true,transcription_configured:true,synthesis_configured:true,max_recording_seconds:30}},
+  session: {configured_mode:"auto",voice:{enabled:true,transcription_configured:true,synthesis_configured:true,max_recording_seconds:30}},
   jobs: [{id:1,title:malicious,company:"Synthetic Company",location:"Remote"}],
   "jobs/1": {id:1,title:malicious,url:"javascript:alert(1)",description_text:malicious,fit:{evidence:["EV-001"]}},
+  "jobs/1/application": {
+    job_id:1,title:"Synthetic role",company:"Synthetic Company",posting_status:"open",source_url:"javascript:alert(1)",
+    mode:"manual",owner_review_required:true,missing_documents:["cover_letter"],
+    documents:[
+      {kind:"cv_bullet",text:"Synthetic project.\nBuilt a Python model.",evidence_ids:["EV-001","EV-002"],question:"",answer_bank_ids:[]},
+      {kind:"short_answer",text:malicious,evidence_ids:[],question:"Synthetic approved question?",answer_bank_ids:["AB-001"]},
+    ],
+    checklist:["Review the original posting.","Review each answer."],
+  },
   evidence: [{id:"EV-001",text:malicious}],
   tracker:{applications:[],reminders:[],unresolved:[]},drafts:[],digest:{text:"Synthetic digest"},
   "voice/transcribe":{text:"Unedited transcript"},
@@ -61,7 +70,7 @@ const sandbox = {
   AudioContext:FakeAudioContext,Audio:FakeAudio,
   URL:class extends URL {static createObjectURL(){return "blob:synthetic";} static revokeObjectURL(){}},
   AbortController,Float32Array,ArrayBuffer,DataView,Map,Number,JSON,String,Math,setTimeout,clearTimeout,
-  fetch:async (url,options)=>{requests.push({url,options});assert.equal(options.headers["X-JHC-Session"],"synthetic-token");const route=url.slice(5).split("?")[0];return {ok:true,json:async()=>responses[route],blob:async()=>new Blob(["synthetic audio"])};},
+  fetch:async (url,options)=>{requests.push({url,options});assert.equal(options.headers["X-JHC-Session"],"synthetic-token");const route=url.slice(5).split("?")[0];return {ok:responses[route]!==null,json:async()=>responses[route],blob:async()=>new Blob(["synthetic audio"])};},
 };
 sandbox.window={AudioContext:FakeAudioContext,addEventListener(){},prompt:()=>"Synthetic question"};
 vm.runInNewContext(fs.readFileSync("src/jobcopilot/ui/assets/app.js","utf8"),sandbox);
@@ -80,6 +89,33 @@ assert.equal(nodes["job-list"].children[0].children[0].textContent,malicious);
 await click(nodes["job-list"].children[0].children.at(-1));
 assert.equal(all(nodes["job-detail"]).filter(node=>node.tag==="a").length,0,"Reject executable source URL");
 assert.ok(all(nodes["job-detail"]).some(node=>node.textContent===malicious));
+assert.equal(requests.some(request=>request.url.endsWith("/application")),false,"Prepare only on click");
+const preparePacket=all(nodes["job-detail"]).find(node=>node.tag==="button"&&node.textContent==="Prepare Manual packet");
+assert.ok(preparePacket);
+const manualPacketText=()=>all(nodes["job-detail"]).map(node=>node.textContent).join(" | ");
+await click(preparePacket);
+const packetRequest=requests.find(request=>request.url==="/api/jobs/1/application");
+assert.ok(packetRequest);
+assert.equal(packetRequest.options.method||"GET","GET");
+assert.equal(requests.some(request=>request.url==="/api/draft"),false);
+assert.match(manualPacketText(),/Owner review required/i);
+for(const value of ["Synthetic role","Synthetic Company","open","Synthetic project.","EV-001","EV-002","Synthetic approved question?","AB-001",malicious,"Cover letter","Review the original posting.","Review each answer."]){
+  assert.ok(manualPacketText().includes(value),value);
+}
+assert.equal(all(nodes["job-detail"]).filter(node=>node.tag==="a").length,0,"Packet source must not become an unsafe link");
+assert.equal(all(nodes["job-detail"]).some(node=>node.tag==="img"),false,"Prepared document must stay text");
+assert.equal(all(nodes["job-detail"]).some(node=>node.tag==="button"&&/submit|approve|auto|assisted/i.test(node.textContent)),false);
+responses["jobs/1/application"]=null;
+await click(preparePacket);
+assert.match(manualPacketText(),/could not prepare/i);
+assert.doesNotMatch(manualPacketText(),/Synthetic approved question\?/);
+responses["jobs/1/application"]={
+  job_id:1,title:"Synthetic role",company:"Synthetic Company",posting_status:"open",
+  mode:"manual",owner_review_required:true,documents:[],missing_documents:["cover_letter","cv_bullet"],checklist:[],
+};
+await click(preparePacket);
+assert.match(manualPacketText(),/No current drafts/i);
+assert.doesNotMatch(manualPacketText(),/Synthetic project|Synthetic approved question/);
 permissionDenied=true;
 await click(nodes.record);
 assert.match(nodes["voice-status"].textContent,/permission denied/);

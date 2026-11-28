@@ -80,6 +80,34 @@ def test_draft_snapshot_and_source_staleness(workspace):
     assert historical["sentences"][0]["citations"][0]["text"] == "Built a Python model."
 
 
+def test_application_packet_reads_current_drafts_without_inference(workspace):
+    with connect_database(workspace.settings.database_path) as connection:
+        connection.execute(
+            "UPDATE jobs SET url_canonical='https://boards.greenhouse.io/synthetic/jobs/1'"
+        )
+    draft = workspace.draft(1, "cv_bullet")
+    workspace.settings.application.mode = "auto"
+
+    def forbid_inference():
+        raise AssertionError("Manual preparation cannot invoke inference")
+
+    workspace.generator_factory = forbid_inference
+    with connect_database(workspace.settings.database_path) as connection:
+        before = list(connection.iterdump())
+        packet = workspace.application_packet(1)
+        assert list(connection.iterdump()) == before
+        assert packet["mode"] == "manual"
+        assert packet["owner_review_required"]
+        assert packet["documents"][0]["draft_id"] == draft["id"]
+        assert packet["documents"][0]["evidence_ids"] == ("EV-001",)
+        assert packet["missing_documents"] == ("cover_letter",)
+        connection.execute("UPDATE evidence SET review_status='withdrawn'")
+        connection.commit()
+        refreshed = workspace.application_packet(1)
+        assert not refreshed["documents"]
+        assert set(refreshed["missing_documents"]) == {"cover_letter", "cv_bullet"}
+
+
 @pytest.mark.parametrize(
     "change",
     [
