@@ -228,6 +228,43 @@ pre,.long-text {
   gap:9px;
   margin-top:14px
 }
+.application-review {
+  margin:18px 0;
+  padding-block:16px;
+  border-block:1px solid var(--line)
+}
+.application-packet {
+  margin-top:16px;
+  padding:clamp(12px,3vw,20px);
+  background:var(--wash);
+  border-radius:8px
+}
+.application-packet h3,.application-document h4,.application-document h5 {
+  margin:0
+}
+.application-packet h4,.application-document h5 {
+  margin-bottom:4px
+}
+.application-packet ul {
+  margin:0;
+  padding-left:21px
+}
+.application-document {
+  padding:14px;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:8px
+}
+.posting-address {
+  font-size:12px
+}
+.review-required,.application-question {
+  color:var(--green);
+  font-weight:650
+}
+.application-copy {
+  color:var(--ink)
+}
 a {
   color:var(--green)
 }

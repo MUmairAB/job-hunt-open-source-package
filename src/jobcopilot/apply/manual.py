@@ -137,7 +137,10 @@ def prepare_manual_packet(settings: Settings, job_id: int) -> ManualPacket:
         "Open the application yourself, review attachments and answers, and submit yourself.",
     ]
     if missing:
-        checklist.insert(1, "Prepare the missing current drafts: " + ", ".join(missing) + ".")
+        names = {"cover_letter": "cover letter", "cv_bullet": "CV bullet"}
+        checklist.insert(
+            1, "Prepare the missing drafts: " + ", ".join(names[kind] for kind in missing) + "."
+        )
     return ManualPacket(
         job_id=job_id,
         title=str(job["title"]),

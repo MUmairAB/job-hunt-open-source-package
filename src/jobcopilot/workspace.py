@@ -178,6 +178,12 @@ class Workspace:
             )
             return item
 
+    def application_packet(self, job_id: int) -> dict[str, Any]:
+        """Collect current application drafts for manual review."""
+        from jobcopilot.apply.manual import prepare_manual_packet
+
+        return asdict(prepare_manual_packet(self.settings, job_id))
+
     def evidence(self) -> list[dict[str, Any]]:
         with self._connection() as connection:
             return [

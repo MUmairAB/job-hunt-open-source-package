@@ -28,6 +28,7 @@ class UiBackend(Protocol):
     def session_info(self) -> dict[str, Any]: ...
     def jobs(self, query: str, limit: int) -> list[dict[str, Any]]: ...
     def job(self, job_id: int) -> dict[str, Any]: ...
+    def application_packet(self, job_id: int) -> dict[str, Any]: ...
     def evidence(self) -> list[dict[str, Any]]: ...
     def tracker(self) -> dict[str, Any]: ...
     def ask(self, question: str) -> dict[str, Any]: ...
@@ -202,6 +203,15 @@ def create_app(backend: UiBackend, session_token: str | None = None) -> FastAPI:
         if job_id < 1:
             raise HTTPException(422)
         return backend.job(job_id)
+
+    @app.get("/api/jobs/{job_id}/application")
+    def application_packet(job_id: int) -> dict[str, Any]:
+        if job_id < 1:
+            raise HTTPException(422)
+        try:
+            return backend.application_packet(job_id)
+        except ValueError:
+            raise HTTPException(409) from None
 
     @app.get("/api/evidence")
     def evidence() -> list[dict[str, Any]]:

@@ -66,6 +66,69 @@ function card(title,subtitle){
   node.append(el("h3",title),el("p",subtitle));
   return node;
 }
+const documentLabels=new Map([
+  ["cover_letter","Cover letter"],["cv_bullet","CV bullet"],
+  ["why_company","Company answer"],["short_answer","Application answer"]
+]);
+let applicationReviewOutput;
+let jobRequest=0;
+
+function applicationList(parent,heading,items,headingLevel){
+  if(!items.length)return;
+  const list=el("ul");
+  for(const item of items)list.append(el("li",item));
+  parent.append(el(headingLevel,heading),list);
+}
+function renderApplicationPacket(packet){
+  const content=el("div",undefined,"application-packet");
+  content.append(el("h3",packet.title),el("p",`${packet.company} · Saved posting marked ${packet.posting_status}`));
+  if(packet.source_url)content.append(el("p",packet.source_url,"posting-address"));
+  content.append(el("p","Owner review required. Check the drafts before applying yourself.","review-required"));
+  const documents=el("div",undefined,"stack");
+  if(!packet.documents.length)documents.append(el("p","No current drafts are ready for review. Prepare drafts for this role, then prepare the packet again."));
+  for(const document of packet.documents){
+    const item=el("article",undefined,"application-document");
+    item.append(el("h4",documentLabels.get(document.kind)||"Application draft"));
+    if(document.question)item.append(el("p",document.question,"application-question long-text"));
+    item.append(el("p",document.text,"application-copy long-text"));
+    applicationList(item,"Evidence references",document.evidence_ids,"h5");
+    applicationList(item,"Answer bank references",document.answer_bank_ids,"h5");
+    documents.append(item);
+  }
+  content.append(documents);
+  applicationList(content,"Missing documents",packet.missing_documents.map(kind=>documentLabels.get(kind)||kind),"h4");
+  applicationList(content,"Review checklist",packet.checklist,"h4");
+  return content;
+}
+function applicationReview(jobId){
+  const section=el("section",undefined,"application-review");
+  section.setAttribute("aria-label","Manual application review");
+  const button=el("button","Prepare Manual packet");
+  const output=el("div");
+  applicationReviewOutput=output;
+  button.addEventListener("click",async()=>{
+    button.disabled=true;
+    const view=el("div");
+    const status=el("p","Preparing current drafts…");
+    status.setAttribute("role","status");
+    view.append(status);
+    output.replaceChildren(view);
+    try{
+      const packet=await api(`jobs/${jobId}/application`);
+      view.append(renderApplicationPacket(packet));
+      status.textContent="Manual packet ready for review.";
+      status.className="sr";
+    }
+    catch{
+      status.textContent="Could not prepare the Manual packet. Check the saved posting and try again.";
+    }
+    finally{
+      button.disabled=false;
+    }
+  });
+  section.append(button,output);
+  return section;
+}
 async function loadJobs(event){
   event?.preventDefault();
   const jobs=await api(`jobs?query=${encodeURIComponent($("search").value)}&limit=50`);
@@ -82,10 +145,16 @@ async function loadJobs(event){
   }
 }
 async function loadJob(id){
-  const job=await api(`jobs/${id}`);
   const panel=$("job-detail");
-  panel.replaceChildren(el("p","ROLE DETAILS","eyebrow"),el("h2",job.title),el("p",`${job.company||job.company_name||""} · ${job.location||""}`));
+  const request=++jobRequest;
+  applicationReviewOutput=undefined;
+  empty(panel,"Loading role…");
+  const job=await api(`jobs/${id}`);
+  if(request!==jobRequest)return;
+  const postingDetails=[job.company||job.company_name,job.location].filter(Boolean).join(" · ");
+  panel.replaceChildren(el("p","ROLE DETAILS","eyebrow"),el("h2",job.title),el("p",postingDetails));
   source(panel,job.url_canonical||job.url);
+  panel.append(applicationReview(id));
   panel.append(el("h3","Evidence-backed fit"),el("pre",jsonText(job.fit||job.match||job.explanation||"Fit has not been computed for this role.")),el("h3","Job description"),el("p",job.description_text||job.description||"No description available.","long-text"));
   const actions=el("div",undefined,"actions");
   for(const [kind,label] of [["cover_letter","Prepare cover letter"],["cv_bullet","Prepare CV bullet"],["why_company","Prepare company answer"],["short_answer","Prepare answer"]]){
@@ -182,6 +251,7 @@ async function loadDrafts(){
   for(const draft of drafts)parent.append(renderDraft(draft));
 }
 async function navigate(view){
+  if(view!=="jobs")applicationReviewOutput?.replaceChildren();
   document.querySelectorAll(".view").forEach(node=>node.hidden=node.id!==view);
   document.querySelectorAll("nav button").forEach(node=>{
     node.classList.toggle("active",node.dataset.view===view);
