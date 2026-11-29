@@ -109,6 +109,21 @@ unsupported custom controls, missing control identities and no static form in
 a page that requires JavaScript. Real-form compatibility and live Assisted/Auto
 workflows remain pending.
 
+## Native Lever inventory
+
+`inspect_lever_native_controls` reads an unchanged saved Lever page and records
+native fields, wrapping labels, declared option values and question context.
+The caller supplies the exact application URL and capture SHA-256. Controls
+without IDs can be inventoried through their source name, type and occurrence.
+Controls with known static hidden declarations are counted without copying their
+values. Visibility from external styles or JavaScript remains unverified.
+
+The [inspection contract](../eval/apply-lever-native.md) keeps ambiguous groups,
+unproved validation rules and CAPTCHA indications as separate blockers. Static
+markup cannot establish that a challenge is clear or that a form is ready to
+submit. This inventory performs no field writes and supplies no application
+permission; the browser's existing refusal checks remain in place.
+
 ## Application gates
 
 The internal policy requires exact supported and configured ATS hosts, current
