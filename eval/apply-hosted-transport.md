@@ -11,6 +11,12 @@ This is a protocol only. There is no runner, so all 42 cases have status
 `NOT_RUN`. Live hosted compatibility and real application submission remain
 unmeasured.
 
+Unit tests for `HostedBootstrap` exercise the 18 bootstrap and seal scenarios
+with fake transport and guard authorities. They check admission, response
+validation and state transitions. They do not open a socket, load a browser or
+verify actual TLS or network isolation. Those adapters and the full transport
+runner remain unimplemented.
+
 ## Authorize and seal the session
 
 Use the exact current application URL resolved from the linked provider

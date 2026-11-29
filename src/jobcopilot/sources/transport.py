@@ -9,7 +9,7 @@ import socket
 import ssl
 import threading
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
 from email.utils import parsedate_to_datetime
 from typing import Protocol
@@ -120,6 +120,41 @@ def _blocked_host(host: str) -> bool:
     )
 
 
+def validate_public_source_url(url: str, allowed_hosts: Collection[str]) -> tuple[str, str, str]:
+    """Return the normalized URL, exact host and HTTP target for an anonymous GET."""
+    if not isinstance(url, str) or len(url) > 8192:
+        raise SourceTransportError("Invalid source URL")
+    if any(ord(character) < 33 or ord(character) == 127 for character in url) or "\\" in url:
+        raise SourceTransportError("Invalid source URL")
+    try:
+        parsed = urlsplit(url)
+        host = parsed.hostname
+        port = parsed.port
+    except ValueError:
+        raise SourceTransportError("Invalid source URL") from None
+    if (
+        parsed.scheme != "https"
+        or not host
+        or parsed.username is not None
+        or parsed.password is not None
+        or port not in (None, 443)
+        or parsed.fragment
+        or _blocked_host(host)
+        or host not in allowed_hosts
+    ):
+        raise SourceTransportError("Source destination is not permitted")
+    for name, _ in parse_qsl(parsed.query, keep_blank_values=True):
+        if re.sub(r"[^a-z]", "", name.lower()) in _SECRET_PARAMETERS:
+            raise SourceTransportError("Authenticated source requests are not supported")
+    target = urlunsplit(("", "", parsed.path or "/", parsed.query, ""))
+    try:
+        target.encode("ascii")
+    except UnicodeError:
+        raise SourceTransportError("Source URL must be percent encoded") from None
+    normalized = urlunsplit(("https", host, parsed.path or "/", parsed.query, ""))
+    return normalized, host, target
+
+
 def _resolve(host: str, timeout: float) -> Sequence[str]:
     # getaddrinfo has no timeout; a daemon worker cannot delay process exit.
     result: queue.Queue[Sequence[str] | OSError] = queue.Queue(maxsize=1)
@@ -211,6 +246,27 @@ def _connect(host: str, address: str, timeout: float) -> Connection:
     return _PinnedHTTPSConnection(host, address, timeout)
 
 
+def validate_public_addresses(values: Sequence[str]) -> str:
+    """Validate every DNS result before selecting the first pinned public address."""
+    if not values or isinstance(values, str):
+        raise SourceTransportError("Source DNS lookup returned no addresses")
+    addresses = [ipaddress.ip_address(value) for value in values]
+    for address in addresses:
+        mapped = address.ipv4_mapped if isinstance(address, ipaddress.IPv6Address) else None
+        checked = mapped if mapped is not None else address
+        if (
+            not checked.is_global
+            or checked.is_multicast
+            or checked.is_reserved
+            or checked.is_loopback
+            or checked.is_link_local
+            or checked.is_unspecified
+            or getattr(address, "scope_id", None) is not None
+        ):
+            raise SourceTransportError("Source DNS returned an unsafe address")
+    return str(addresses[0])
+
+
 class SourceTransport:
     """Fetch HTTPS GETs sequentially within one in-memory budget and cache."""
 
@@ -241,58 +297,11 @@ class SourceTransport:
         return self._requests
 
     def _validate_url(self, url: str) -> tuple[str, str, str]:
-        if not isinstance(url, str) or len(url) > 8192:
-            raise SourceTransportError("Invalid source URL")
-        if any(ord(character) < 33 or ord(character) == 127 for character in url) or "\\" in url:
-            raise SourceTransportError("Invalid source URL")
-        try:
-            parsed = urlsplit(url)
-            host = parsed.hostname
-            port = parsed.port
-        except ValueError:
-            raise SourceTransportError("Invalid source URL") from None
-        if (
-            parsed.scheme != "https"
-            or not host
-            or parsed.username is not None
-            or parsed.password is not None
-            or port not in (None, 443)
-            or parsed.fragment
-            or _blocked_host(host)
-            or host not in self.policy.allowed_hosts
-        ):
-            raise SourceTransportError("Source destination is not permitted")
-        for name, _ in parse_qsl(parsed.query, keep_blank_values=True):
-            if re.sub(r"[^a-z]", "", name.lower()) in _SECRET_PARAMETERS:
-                raise SourceTransportError("Authenticated source requests are not supported")
-        target = urlunsplit(("", "", parsed.path or "/", parsed.query, ""))
-        try:
-            target.encode("ascii")
-        except UnicodeError:
-            raise SourceTransportError("Source URL must be percent encoded") from None
-        normalized = urlunsplit(("https", host, parsed.path or "/", parsed.query, ""))
-        return normalized, host, target
+        return validate_public_source_url(url, self.policy.allowed_hosts)
 
     def _address(self, host: str) -> str:
         try:
-            values = self._resolver(host, self.policy.timeout_seconds)
-            if not values or isinstance(values, str):
-                raise SourceTransportError("Source DNS lookup returned no addresses")
-            addresses = [ipaddress.ip_address(value) for value in values]
-            for address in addresses:
-                mapped = address.ipv4_mapped if isinstance(address, ipaddress.IPv6Address) else None
-                checked = mapped if mapped is not None else address
-                if (
-                    not checked.is_global
-                    or checked.is_multicast
-                    or checked.is_reserved
-                    or checked.is_loopback
-                    or checked.is_link_local
-                    or checked.is_unspecified
-                    or getattr(address, "scope_id", None) is not None
-                ):
-                    raise SourceTransportError("Source DNS returned an unsafe address")
-            return str(addresses[0])
+            return validate_public_addresses(self._resolver(host, self.policy.timeout_seconds))
         except (OSError, ValueError, TypeError):
             raise SourceTransportError("Source DNS validation failed") from None
 

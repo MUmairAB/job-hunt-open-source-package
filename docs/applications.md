@@ -140,3 +140,9 @@ of a prior application also blocks duplicates. An uncertain outcome requires
 review across process restarts and day rollover. These components currently
 support local contract checks; changing configuration alone does not enable a
 live submission path.
+
+The hosted bootstrap component has unit-tested admission and seal state checks
+for exact public resources, anonymous requests, current job targets and bounded
+permits. Its transport and browser-guard authorities are interfaces. Actual
+network loading, browser isolation and one-use submission dispatch still need
+verified adapters; these unit checks do not enable live application modes.
