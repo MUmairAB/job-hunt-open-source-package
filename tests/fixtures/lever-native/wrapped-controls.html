@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head><title>Fictional ceramics workshop application</title></head>
+<body>
+<main>
+  <h1>Fictional ceramics workshop</h1>
+  <form id="workshop-application" method="post" enctype="multipart/form-data">
+    <label>Workshop name <input name="workshop_name" required></label>
+    <label for="reply-address">Reply address</label>
+    <input id="reply-address" name="reply_email" type="email" required>
+    <div class="application-question">
+      <div class="application-label"><div class="text">Preferred kiln session</div></div>
+      <div class="application-field">
+        <ul>
+          <li><label><input name="kiln" type="radio" value="early" required> Early firing</label></li>
+          <li><label><input name="kiln" type="radio" value="late" required> Late firing</label></li>
+        </ul>
+      </div>
+    </div>
+    <div class="application-question">
+      <div class="application-label">
+        <div class="text">Display and share your sample?</div>
+        <p class="description">The studio can photograph your sample if you consent.</p>
+      </div>
+      <div class="application-field">
+        <ul>
+          <li><label><input name="sharing" type="radio" value="yes"> Share it</label></li>
+          <li><label><input name="sharing" type="radio" value="no"> Keep it private</label></li>
+        </ul>
+      </div>
+    </div>
+    <div class="application-question">
+      <div class="application-label">Preferred materials</div>
+      <div class="application-field">
+        <div><label><input name="materials" type="checkbox" value="porcelain"> Porcelain</label></div>
+        <div><label><input name="materials" type="checkbox" value="stoneware"> Stoneware</label></div>
+        <div><label>Other clay <input name="materials" type="text"></label></div>
+      </div>
+    </div>
+    <div class="application-question">
+      <div class="application-label">Workshop tools</div>
+      <div class="application-field">
+        <ul>
+          <li><label><input name="tools" type="checkbox" value="wire"> Wire cutter</label></li>
+          <li><label><input name="tools" type="checkbox" value="sponge"> Sponge</label></li>
+        </ul>
+      </div>
+    </div>
+    <label>Activity
+      <select name="activity" aria-describedby="activity-help">
+        <option value="">Choose an activity</option>
+        <option value="glaze A">Glazing &amp; firing</option>
+      </select>
+    </label>
+    <p id="activity-help">This selection is for the workshop schedule.</p>
+    <input type="hidden" name="transport_nonce" value="synthetic-hidden-value">
+    <div class="h-captcha"></div>
+    <textarea name="h-captcha-response" hidden></textarea>
+    <button type="submit">Send the workshop form</button>
+  </form>
+</main>
+</body>
+</html>
