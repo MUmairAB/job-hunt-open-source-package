@@ -54,6 +54,7 @@ PERSONA_FIXTURES = {
 }
 SMOKE_CODE = """
 from contextlib import closing
+import hashlib
 from pathlib import Path
 import socket
 import sys
@@ -92,6 +93,14 @@ assert not scalar.approved_by_user and scalar.fingerprint != choices.fingerprint
 bank.approve(question, fingerprint=scalar.fingerprint)
 bank.withdraw(question)
 assert not bank.get(question).approved_by_user
+from jobcopilot.apply.handlers.lever import inspect_lever_native_controls
+lever_source = b'<form><label>Workshop name<input name="workshop_name"></label></form>'
+lever_url = 'https://jobs.lever.co/synthetic/01234567-89ab-cdef-0123-456789abcdef/apply'
+lever_form = inspect_lever_native_controls(
+    lever_source, lever_url, hashlib.sha256(lever_source).hexdigest()
+)
+assert lever_form.controls[0].label == 'Workshop name'
+assert lever_form.challenge_state == 'unknown'
 assert validate_datasets()['model_quality_status'] == 'NOT_RUN'
 from jobcopilot.extract.normalization import load_seed_skills
 assert len(load_seed_skills()) >= 70
