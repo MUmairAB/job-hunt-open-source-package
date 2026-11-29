@@ -94,6 +94,15 @@ bank.approve(question, fingerprint=scalar.fingerprint)
 bank.withdraw(question)
 assert not bank.get(question).approved_by_user
 from jobcopilot.apply.handlers.lever import inspect_lever_native_controls
+from jobcopilot.apply.bootstrap import BootstrapLimits, BootstrapRefusal, HostedBootstrap
+assert BootstrapLimits().seconds > 0
+try:
+    BootstrapLimits(seconds=0)
+except BootstrapRefusal:
+    pass
+else:
+    raise AssertionError('Packaged bootstrap limits did not refuse an invalid budget')
+assert HostedBootstrap.__module__ == 'jobcopilot.apply.bootstrap'
 lever_source = b'<form><label>Workshop name<input name="workshop_name"></label></form>'
 lever_url = 'https://jobs.lever.co/synthetic/01234567-89ab-cdef-0123-456789abcdef/apply'
 lever_form = inspect_lever_native_controls(
