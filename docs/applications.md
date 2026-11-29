@@ -89,6 +89,18 @@ questions or a changed form. A hidden window, wrong field, missing upload,
 unexpected write or infrastructure failure remains a failure. Reports preserve
 all expected cases; failures produce a nonzero exit code.
 
+To check the browser, current SQLite state and isolated application ledger
+together, run the [saved application integration check](../eval/apply-integration.md):
+
+```sh
+uv run --no-sync python scripts/check_saved_application_integration.py --browser-executable /path/to/browser
+```
+
+It creates and removes a fresh fictional workspace, reports all four fixed cases
+as JSON and exits nonzero if any check fails. It reads no personal configuration
+or applicant files. The checks cover Assisted filling, one prevented local Auto
+capture with duplicate refusal, a changed kill switch and withdrawn approval.
+
 The [evaluation protocol](../eval/apply.md) separates field accuracy, visible
 Assisted behavior, policy refusals and durable ledger sequences. The synthetic
 scores do not establish production compatibility. Three saved real pages were

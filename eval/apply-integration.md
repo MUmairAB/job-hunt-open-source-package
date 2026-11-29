@@ -9,16 +9,18 @@ the [application evaluation](apply.md) and the
 [controller](datasets/apply-controller.json) and
 [state reader](datasets/apply-state.json) contracts.
 
-From a source checkout with the browser extra and an installed Chromium-based
-browser, run:
+From a source checkout with an installed Chromium-based browser, sync the browser
+extra and run:
 
 ```sh
+uv sync --locked --extra browser
 uv run --no-sync python scripts/check_saved_application_integration.py
 ```
 
 Use `--browser-executable` to select an installed Chrome or Chromium binary.
 The check uses a visible browser and a fresh temporary workspace. It validates
-the fixed dataset and HTML hashes before opening a page. The source posting is
+the imported package and migration origins, fixed dataset and HTML hashes before
+opening a page. An installed copy from another location is refused. The source posting is
 synthetic and its URL identifies the fixture in local policy. The browser
 loads saved HTML with imported scripts removed and outbound requests blocked.
 The typed local answer-bank approvals represent synthetic test conditions.
@@ -32,6 +34,9 @@ An applicant's attestation requires their own separately approved answer.
 | `withdraw_before_fill` | The synthetic legal approval is withdrawn between preparation and the first field write. The controller refuses the attempt, leaves the form values unchanged and records zero captures. |
 
 Every case requires zero page requests, frame navigations and page errors.
+Write counts observe attempted `fill`, `select`, `check` and `upload` calls at
+the saved-browser port. Withdrawal and repeat refusal require zero such calls;
+the final field values are checked separately.
 All source workspace tables and rows must stay unchanged in the first
 three cases. The last case allows only the deliberately withdrawn legal
 approval to change. Both boundary checks verify that the test change took
