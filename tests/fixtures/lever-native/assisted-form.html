@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Fictional robotics lab application</title>
+<script src="https://js.hcaptcha.com/1/api.js" async defer></script>
+</head>
+<body>
+<div class="posting-header"><h2>Fictional Robotics Engineer</h2><p>Remote within a fictional region</p></div>
+<form id="application-form" enctype="multipart/form-data" method="POST">
+  <div class="section application-form">
+    <h4>Submit your application</h4>
+    <ul>
+      <li class="application-question resume"><label><div class="application-label">Resume/CV </div><div class="application-field"><a href="#" class="visible-resume-upload"><span class="default-label">ATTACH FILE</span><input class="invisible-resume-upload" id="resume-upload-input" name="resume" type="file"></a><span class="resume-upload-failure"><div class="resume-upload-label">Could not read the file.</div></span></div></label></li>
+      <li class="application-question"><label><div class="application-label">Full name<span class="required">✱</span></div><div class="application-field"><input type="text" name="name" required></div></label></li>
+      <li class="application-question"><div class="application-label multiple-select">Pronouns</div><div class="application-field"><ul>
+        <li><label><input type="checkbox" name="pronouns" value="He/him"><span class="application-answer-alternative">He/him</span></label></li>
+        <li><label><input type="checkbox" name="pronouns" value="She/her"><span class="application-answer-alternative">She/her</span></label></li>
+        <li><label><input type="checkbox" name="pronouns" value="They/them"><span class="application-answer-alternative">They/them</span></label></li>
+        <li><label><input type="checkbox" value="Custom" id="customPronounsOption"><span class="application-answer-alternative">Custom</span></label><input style="display:none;" id="customPronounsTextField" type="text" maxlength="40" name="pronouns"></li>
+        <p class="description">Tell the fictional lab how to address you.</p>
+      </ul></div></li>
+      <li class="application-question"><label><div class="application-label">Email<span class="required">✱</span></div><div class="application-field"><input name="email" type="email" required></div></label></li>
+      <li class="application-question"><label><div class="application-label">Phone <span class="required">✱</span></div><div class="application-field"><input type="text" name="phone" required></div></label></li>
+      <li class="application-question"><label><div class="application-label">Current company <span class="required">✱</span></div><div class="application-field"><input type="text" name="org" required></div></label></li>
+      <li class="application-question"><label><div class="application-label">Portfolio URL</div><div class="application-field"><input type="text" name="urls[Portfolio]"></div></label></li>
+    </ul>
+  </div>
+  <div class="section application-form eeo-section">
+    <h4>Voluntary self-identification</h4>
+    <p>The fictional lab invites applicants to answer equal employment questions. Every answer is optional.</p>
+    <div class="application-question"><label><div class="application-label">Gender</div><div class="application-field"><select name="eeo[gender]"><option value="">Select ...</option><option value="F">Woman</option><option value="M">Man</option><option value="Decline">I decline to answer</option></select></div></label></div>
+    <div class="application-question"><label><div class="application-label multiple-choice">Race</div><div class="application-field"><ul>
+      <li><label><input type="radio" name="eeo[race]" value="Group A"><span class="eeo-option-text application-answer-alternative">Group A</span><div class="eeo-option-description">A fictional description of the first group.</div></label></li>
+      <li><label><input type="radio" name="eeo[race]" value="Group B"><span class="eeo-option-text application-answer-alternative">Group B</span><div class="eeo-option-description">A fictional description of the second group.</div></label></li>
+      <li><label><input type="radio" name="eeo[race]" value="Decline to self-identify"><span class="eeo-option-text application-answer-alternative">Decline to self-identify</span></label></li>
+    </ul></div></label></div>
+    <p>Veteran status questions follow the fictional lab's reporting policy.</p>
+    <div class="application-question"><label><div class="application-label">Veteran status</div><div class="application-field"><select name="eeo[veteran]"><option value="">Select ...</option><option value="Protected">I am a protected veteran</option><option value="Not protected">I am not a protected veteran</option><option value="Decline ">I prefer not to say</option></select></div></label></div>
+    <div id="signatureSection"><div class="application-question"><label><div class="application-label">Name</div><div class="application-field"><input type="text" name="eeo[signature]" placeholder="Enter your full name"></div></label></div></div>
+    <p>Note: the signature is needed only after a disability answer.</p>
+  </div>
+  <div class="section application-form" id="survey">
+    <h4>Fictional optional survey</h4>
+    <input type="hidden" name="surveysResponses[11111111-2222-4333-8444-555555555555][surveyId]" value="synthetic-survey">
+    <ul>
+      <li class="application-question"><div class="application-label multiple-choice"><div class="text">Which team interests you?</div></div><div class="application-field"><ul>
+        <li><label><input type="radio" name="surveysResponses[11111111-2222-4333-8444-555555555555][responses][field0]" value="Perception"><span class="application-answer-alternative">Perception</span></label></li>
+        <li><label><input type="radio" name="surveysResponses[11111111-2222-4333-8444-555555555555][responses][field0]" value="Controls"><span class="application-answer-alternative">Controls</span></label></li>
+      </ul></div></li>
+      <li class="application-question"><div class="application-label multiple-select"><div class="text">Which tools have you used?</div><p class="description">Select all that apply</p></div><div class="application-field"><ul>
+        <li><label><input type="checkbox" name="surveysResponses[11111111-2222-4333-8444-555555555555][responses][field1]" value="ROS"><span class="application-answer-alternative">ROS</span></label></li>
+        <li><label><input type="checkbox" name="surveysResponses[11111111-2222-4333-8444-555555555555][responses][field1]" value="Gazebo"><span class="application-answer-alternative">Gazebo</span></label></li>
+        <li><label><input type="checkbox" name="surveysResponses[11111111-2222-4333-8444-555555555555][responses][field1]" value="MuJoCo"><span class="application-answer-alternative">MuJoCo</span></label></li>
+      </ul></div></li>
+    </ul>
+  </div>
+  <input type="hidden" name="accountId" value="synthetic-account">
+  <input id="hcaptchaResponseInput" type="hidden" name="h-captcha-response" value="">
+  <div id="h-captcha" class="h-captcha" data-sitekey="00000000-0000-4000-8000-000000000000"></div>
+  <div class="section application-form last-section-apply"><button id="btn-submit" type="button">Submit application</button></div>
+</form>
+</body>
+</html>

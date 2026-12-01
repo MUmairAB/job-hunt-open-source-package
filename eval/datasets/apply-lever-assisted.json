@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "provenance": "synthetic",
+  "reference_provenance": "machine_proposed",
+  "review_status": "NOT_REVIEWED",
+  "reviewer_id": null,
+  "fixed_date": "2026-12-01",
+  "scope": "Assisted fill of saved Lever forms through a native-control plan. Original synthetic fixtures for CI and one private saved real copy. No network, no submission capability.",
+  "upload": {
+    "filename": "avery-synthetic-resume.txt",
+    "content": "Avery Synthetic\nBuilt a synthetic Python task tracker.\n",
+    "media_type": "text/plain"
+  },
+  "fixtures": [
+    {
+      "id": "LEVER-ASSISTED-SYN-001",
+      "path": "tests/fixtures/lever-native/assisted-form.html",
+      "sha256": "7f5f8306aa0bfb9d66c586e0835f32d9381cf69d33343a7a8611199ac1f98e6c",
+      "logical_url": "https://jobs.lever.co/averysynthetic/22222222-2222-4222-8222-222222222222/apply",
+      "answers": [
+        {
+          "name": "resume",
+          "answer": {
+            "upload": "dataset"
+          },
+          "is_legal": false
+        },
+        {
+          "name": "name",
+          "answer": "Avery Synthetic",
+          "is_legal": false
+        },
+        {
+          "name": "pronouns",
+          "answer": [
+            "They/them"
+          ],
+          "is_legal": false
+        },
+        {
+          "name": "email",
+          "answer": "avery.synthetic@example.invalid",
+          "is_legal": false
+        },
+        {
+          "name": "phone",
+          "answer": "+1 506 555 0100",
+          "is_legal": false
+        },
+        {
+          "name": "org",
+          "answer": "Synthetic Analytics Co.",
+          "is_legal": false
+        },
+        {
+          "name": "urls[Portfolio]",
+          "answer": "",
+          "is_legal": false
+        },
+        {
+          "name": "eeo[gender]",
+          "answer": "I decline to answer",
+          "is_legal": true
+        },
+        {
+          "name": "eeo[race]",
+          "answer": "Decline to self-identify",
+          "is_legal": true
+        },
+        {
+          "name": "eeo[veteran]",
+          "answer": "I prefer not to say",
+          "is_legal": true
+        },
+        {
+          "name": "eeo[signature]",
+          "answer": "",
+          "is_legal": true
+        },
+        {
+          "name": "surveysResponses[11111111-2222-4333-8444-555555555555][responses][field0]",
+          "answer": "Controls",
+          "is_legal": true
+        },
+        {
+          "name": "surveysResponses[11111111-2222-4333-8444-555555555555][responses][field1]",
+          "answer": [
+            "ROS",
+            "MuJoCo"
+          ],
+          "is_legal": false
+        }
+      ],
+      "expected_plan": {
+        "questions": 13,
+        "nonblank": 11,
+        "blank": 2,
+        "legal_questions": [
+          "eeo[gender]",
+          "eeo[race]",
+          "eeo[veteran]",
+          "surveysResponses[11111111-2222-4333-8444-555555555555][responses][field0]"
+        ],
+        "unnamed_controls": 1,
+        "resolved_blockers": [
+          "ambiguous_control_label",
+          "ambiguous_option_mapping",
+          "captcha_indicated",
+          "checkbox_group_validation_unverified",
+          "missing_control_identity",
+          "mixed_group_validation_unresolved"
+        ]
+      },
+      "reference": [
+        {
+          "name": "resume",
+          "kind": "file",
+          "expected": {
+            "filename": "avery-synthetic-resume.txt"
+          }
+        },
+        {
+          "name": "name",
+          "kind": "text",
+          "expected": "Avery Synthetic"
+        },
+        {
+          "name": "pronouns",
+          "kind": "checkbox",
+          "expected": [
+            "They/them"
+          ]
+        },
+        {
+          "name": "email",
+          "kind": "email",
+          "expected": "avery.synthetic@example.invalid"
+        },
+        {
+          "name": "phone",
+          "kind": "text",
+          "expected": "+1 506 555 0100"
+        },
+        {
+          "name": "org",
+          "kind": "text",
+          "expected": "Synthetic Analytics Co."
+        },
+        {
+          "name": "urls[Portfolio]",
+          "kind": "text",
+          "expected": ""
+        },
+        {
+          "name": "eeo[gender]",
+          "kind": "select",
+          "expected": "Decline",
+          "displayed": "I decline to answer"
+        },
+        {
+          "name": "eeo[race]",
+          "kind": "radio",
+          "expected": "Decline to self-identify"
+        },
+        {
+          "name": "eeo[veteran]",
+          "kind": "select",
+          "expected": "Decline ",
+          "displayed": "I prefer not to say"
+        },
+        {
+          "name": "eeo[signature]",
+          "kind": "text",
+          "expected": ""
+        },
+        {
+          "name": "surveysResponses[11111111-2222-4333-8444-555555555555][responses][field0]",
+          "kind": "radio",
+          "expected": "Controls"
+        },
+        {
+          "name": "surveysResponses[11111111-2222-4333-8444-555555555555][responses][field1]",
+          "kind": "checkbox",
+          "expected": [
+            "ROS",
+            "MuJoCo"
+          ]
+        }
+      ],
+      "expected_assisted": {
+        "status": "assisted_ready",
+        "checklist": [
+          "captcha"
+        ],
+        "submit_attempts": 0,
+        "browser_visible": true
+      },
+      "expected_auto": {
+        "status": "refused",
+        "reason": "captcha"
+      }
+    },
+    {
+      "id": "LEVER-ASSISTED-SYN-REFUSE-001",
+      "path": "tests/fixtures/lever-native/wrapped-controls.html",
+      "sha256": "306d2385010a62f0b7437267151a3af6230fef13ac9fbd446b9fb5c4f7b9e0b4",
+      "logical_url": "https://jobs.lever.co/averysynthetic/22222222-2222-4222-8222-222222222222/apply",
+      "expected_plan_refusal": [
+        "mixed_group_validation_unresolved",
+        "unresolved_group_context"
+      ]
+    }
+  ],
+  "real_copies": [
+    {
+      "id": "LEVER-ASSISTED-REAL-001",
+      "description": "Private saved copy of an official Lever demo board application page",
+      "logical_url": "https://jobs.lever.co/leverdemo/120b5976-ee4e-4dc5-b31b-2b1ca124460c/apply",
+      "source_bytes": 745585,
+      "source_sha256": "4042f606b6123c633cb2d5fe4247dbd80fb4a7089106da5b5697fd84790408ad",
+      "answers_sha256": "6ecbc59a9ea33a9ce662cd4d1cecc2dd3a1a2cdf8bf1cc0e8446ae4864801af3",
+      "reference_sha256": "c0fe57a7c10701b70de68f2774ad523a9d2c511d428d8c89a9fc26bfba4c9dd8",
+      "questions": 20,
+      "nonblank": 14,
+      "blank": 6
+    }
+  ]
+}
