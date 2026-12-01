@@ -11,7 +11,15 @@ text and machine labels. Owner labels never leave the workstation.
 3. On the workstation, validate the teacher outputs and write training examples
    with `scripts/m6_build_sft.py`.
 4. On the cluster, fine-tune the LoRA adapter with `train_lora.py` (see
-   `train.sbatch`).
+   `train.sbatch`), then convert it with `convert_adapter.sh` and a pinned
+   llama.cpp checkout.
+5. On the workstation, create the student tag from the base tag and the
+   adapter with an Ollama Modelfile:
+
+   ```text
+   FROM qwen3:4b-instruct-2507-q4_K_M
+   ADAPTER ./adapter-f16.gguf
+   ```
 
 Set `JHC_M6_ROOT` to the cluster project directory and pass your allocation
 with `sbatch --account`. The job scripts disable model hub access and usage
