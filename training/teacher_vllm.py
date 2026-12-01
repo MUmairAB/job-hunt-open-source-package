@@ -39,6 +39,11 @@ def main() -> None:
     parser.add_argument("--max-model-len", type=int, default=16384)
     parser.add_argument("--max-tokens", type=int, default=2048)
     parser.add_argument("--limit", type=int)
+    parser.add_argument(
+        "--nccl-all-reduce",
+        action="store_true",
+        help="Use NCCL instead of vLLM's custom all-reduce kernel across GPUs",
+    )
     arguments = parser.parse_args()
     arguments.output_dir.mkdir(parents=True, exist_ok=False)
 
@@ -53,6 +58,7 @@ def main() -> None:
         max_model_len=arguments.max_model_len,
         seed=0,
         trust_remote_code=False,
+        disable_custom_all_reduce=arguments.nccl_all_reduce,
     )
     loaded = time.time()
     settings = {
@@ -107,6 +113,7 @@ def main() -> None:
         "vllm": vllm.__version__,
         "python": platform.python_version(),
         "tensor_parallel_size": arguments.tensor_parallel_size,
+        "nccl_all_reduce": arguments.nccl_all_reduce,
         "max_model_len": arguments.max_model_len,
         "sampling": settings,
         "schema_sha256": hashlib.sha256(arguments.schema.read_bytes()).hexdigest(),
