@@ -13,21 +13,29 @@ from pathlib import Path
 
 from jobcopilot.evaluation import owner_extraction
 
+# The project daemon may be started by a relative or absolute path to this directory.
+PROJECT_TOOLS = "data/tools/ollama-v0.40.16/"
+
 
 def ollama_memory() -> tuple[int, int]:
-    """Return resident bytes of model runner processes and of all Ollama processes."""
+    """Return resident bytes of the project's model server and of all project daemon processes.
+
+    Only executables under the project's tool directory count, so another local
+    Ollama installation does not inflate the measurement.
+    """
     listing = subprocess.run(
         ["ps", "-axo", "rss=,command="], capture_output=True, text=True, check=True
     ).stdout
-    runner = total = 0
+    model = total = 0
     for line in listing.splitlines():
         size, _, command = line.strip().partition(" ")
-        if "ollama" not in command or not size.isdigit():
+        executable = command.partition(" --")[0]
+        if PROJECT_TOOLS not in executable or not size.isdigit():
             continue
         total += int(size) * 1024
-        if " runner" in command:
-            runner += int(size) * 1024
-    return runner, total
+        if executable.endswith("llama-server"):
+            model += int(size) * 1024
+    return model, total
 
 
 def main() -> None:
@@ -37,14 +45,14 @@ def main() -> None:
     parser.add_argument("--split", choices=("development", "test"), required=True)
     parser.add_argument("--output", type=Path, required=True)
     arguments = parser.parse_args()
-    peaks = {"runner_rss_bytes": 0, "ollama_rss_bytes": 0, "samples": 0}
+    peaks = {"model_server_rss_bytes": 0, "project_ollama_rss_bytes": 0, "samples": 0}
     stop = threading.Event()
 
     def sample() -> None:
         while not stop.is_set():
-            runner, total = ollama_memory()
-            peaks["runner_rss_bytes"] = max(peaks["runner_rss_bytes"], runner)
-            peaks["ollama_rss_bytes"] = max(peaks["ollama_rss_bytes"], total)
+            model, total = ollama_memory()
+            peaks["model_server_rss_bytes"] = max(peaks["model_server_rss_bytes"], model)
+            peaks["project_ollama_rss_bytes"] = max(peaks["project_ollama_rss_bytes"], total)
             peaks["samples"] += 1
             stop.wait(0.5)
 
@@ -72,7 +80,8 @@ def main() -> None:
         sampler.join()
     memory = peaks | {
         "interval_seconds": 0.5,
-        "scope": "Resident set size of local Ollama processes, sampled; not a GPU memory bound",
+        "scope": "Sampled resident set size of the project's Ollama processes; unified "
+        "memory used by Metal buffers may not appear in it",
         "wall_seconds": time.time() - started,
     }
     arguments.output.with_suffix(".memory.json").write_text(json.dumps(memory, indent=2) + "\n")
