@@ -93,7 +93,11 @@ synthetic schema tests as measured extraction accuracy.
 
 The initial Qwen3 4B instruct candidate was refused on the tested daemon because
 its metadata advertised thinking capability without reporting supported controls.
-The guard was retained. Qwen2.5 7B completed a synthetic quote-based integration
+Since 1 December 2026 such a model is accepted only under two remaining checks:
+every request disables thinking, and a response with a thinking field or a
+leading `<think>` tag fails the response contract. A model that reports
+thinking options without `false` is still refused. Untagged reasoning in plain
+text cannot be detected by these checks. Qwen2.5 7B completed a synthetic quote-based integration
 check; this single development example does not establish extraction accuracy.
 See the [functional pilot record](../eval/reports/model-smoke.json) for its scope.
 

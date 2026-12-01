@@ -354,7 +354,9 @@ class OllamaGenerator:
             or "completion" not in capabilities
         ):
             raise OllamaError("A local GGUF completion model is required")
-        if "thinking" in capabilities:
+        # Declared thinking options must include False. Without that metadata, the
+        # request still disables thinking and the response check refuses any reasoning.
+        if "thinking" in capabilities and "thinking" in details:
             values = _object(details.get("thinking")).get("values")
             if not isinstance(values, list) or not any(value is False for value in values):
                 raise OllamaError("Choose a model that supports disabling thinking")
@@ -401,6 +403,7 @@ class OllamaGenerator:
             or not isinstance(text, str)
             or not text.strip()
             or generated.get("thinking", "") != ""
+            or text.lstrip().startswith("<think>")
             or type(count) is not int
             or not 0 <= count <= request.max_output_tokens
         ):

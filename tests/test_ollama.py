@@ -206,6 +206,24 @@ def test_thinking_can_be_disabled_when_metadata_supports_it() -> None:
     )
 
 
+def test_thinking_capability_without_options_relies_on_disabled_request_and_response() -> None:
+    responses = replies()
+    responses[2] |= {"capabilities": ["completion", "thinking"]}
+    responses[2].pop("thinking", None)
+    client = FakeClient(responses)
+    OllamaGenerator(settings(), client=client).generate(GenerationRequest("text", MODEL))
+    [payload] = [call[2] for call in client.calls if call[1] == "/api/generate"]
+    assert payload["think"] is False
+    for reasoning in ({"thinking": "unrequested reasoning"}, {"response": "<think>plan</think>ok"}):
+        responses = replies()
+        responses[2] |= {"capabilities": ["completion", "thinking"]}
+        responses[5].update(reasoning)
+        with pytest.raises(OllamaError, match="contract"):
+            OllamaGenerator(settings(), client=FakeClient(responses)).generate(
+                GenerationRequest("text", MODEL)
+            )
+
+
 @pytest.mark.parametrize("device", [Device.CPU, Device.CUDA, Device.MPS, Device.METAL])
 def test_unsupported_explicit_device_overrides_fail_before_any_call(device: Device) -> None:
     client = FakeClient()
@@ -228,6 +246,7 @@ def test_automatic_cpu_fallback_requires_explicit_permission() -> None:
         {"eval_count": True},
         {"response": ""},
         {"thinking": "unrequested reasoning"},
+        {"response": "  <think>unrequested reasoning</think>"},
         {"model": "other"},
         {"remote_host": "https://remote.example"},
     ],
