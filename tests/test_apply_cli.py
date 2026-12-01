@@ -174,6 +174,14 @@ def test_failed_captcha_handoff_fails_browser_cli_when_basic_forms_pass(
     )
     result = CliRunner().invoke(app, ["eval", "--application-browser"])
     assert result.exit_code == 1, result.output
+    handoff["fields"].update(passed=9, failed=0, pass_rate=1.0)
+    handoff["complete_forms"].update(passed=1, failed=0, pass_rate=1.0)
+    row = next(
+        row
+        for row in summarize_reports({"apply-contracts-browser-v2.json": application_report})
+        if row.evaluation == "saved-form CAPTCHA handoff"
+    )
+    assert row.result == "9/9 fields; 1/1 complete forms; 0/1 visible Assisted runs"
 
 
 def test_explicit_browser_cli_fails_when_browser_cases_were_not_run(

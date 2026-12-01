@@ -631,7 +631,9 @@ def _apply_rows(report: Mapping[str, Any], source: str) -> list[SummaryRow]:
                 "scripted answers; Assisted stops before Submit with the challenge untouched",
                 f"{handoff_fields['passed']}/{handoff_fields['items']} fields; "
                 f"{handoff['complete_forms']['passed']}/{handoff['complete_forms']['items']} "
-                "complete forms"
+                "complete forms; "
+                f"{sum(row['passed'] is True for row in handoff['forms'])}/"
+                f"{len(handoff['forms'])} visible Assisted runs"
                 if handoff["status"] == "MEASURED"
                 else f"NOT_RUN ({handoff_fields['items']} field expectations)",
             )

@@ -231,6 +231,24 @@ class _Node:
         return None
 
 
+def _challenge_resource(node: _Node) -> bool:
+    """Recognize an embedded frame only by a known challenge provider's resource URL."""
+    try:
+        resource = urlsplit(node.attrs.get("data" if node.tag == "object" else "src", ""))
+        host = (resource.hostname or "").casefold()
+    except ValueError:
+        return False
+    return resource.scheme == "https" and (
+        host == "hcaptcha.com"
+        or host.endswith(".hcaptcha.com")
+        or (
+            host in {"google.com", "www.google.com", "recaptcha.net", "www.recaptcha.net"}
+            and resource.path.startswith("/recaptcha/")
+        )
+        or (host == "challenges.cloudflare.com" and resource.path.startswith("/turnstile/"))
+    )
+
+
 def _space(value: str) -> str:
     return " ".join(value.split())
 
@@ -659,7 +677,11 @@ def _inspect_form_controls(
     blank_disclosures = [_disclosure_text(option, by_id) for option in blank_options]
     form_text = _space(" ".join((remaining(parser.root), *blank_disclosures)))
     captcha_detected = bool(re.search(r"captcha|recaptcha|hcaptcha|turnstile", html, re.I))
-    if any(node.tag in {"iframe", "object", "embed"} for node in nodes) and not captcha_detected:
+    # A challenge word elsewhere must not admit an arbitrary frame into an Assisted fill.
+    if any(
+        node.tag in {"iframe", "object", "embed"} and not _challenge_resource(node)
+        for node in nodes
+    ):
         raise FormInspectionError("unsupported_embedded_content")
 
     def canonical(node: _Node) -> object:

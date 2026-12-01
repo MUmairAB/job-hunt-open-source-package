@@ -132,15 +132,17 @@ The internal policy requires exact supported and configured ATS hosts, current
 evidence and form fingerprints, known questions and exact approved legal answers.
 Auto additionally requires a finite sufficient match score, remaining daily cap,
 config opt-in, confirmation for the current session and an unset kill switch.
-CAPTCHA, changed state or missing state refuses automation. Trusted snapshots
+CAPTCHA, changed state or missing state refuses Auto. Trusted snapshots
 must be reconstructed from current local state; they are not client assertions
 or model-generated permissions.
 
 Assisted fills a form with a detected CAPTCHA only through an explicit challenge
-handoff. It never writes, removes or solves the challenge, stops before Submit
-and lists `captcha` for the user to complete. An unknown challenge state still
-refuses. The saved browser refuses a local capture whenever a challenge is
-detected, so a handed-off form cannot reach the Auto effect.
+handoff. It never writes, removes or solves the challenge and stops before
+Submit. The policy decision and the saved-form outcome report `captcha` for the
+user to complete; no live Assisted command displays it yet. An unknown
+challenge state still refuses, and embedded frames are accepted only from known
+challenge providers. The saved browser refuses a local capture whenever a
+challenge is detected, so a handed-off form cannot reach the Auto effect.
 
 The ledger records intent before an action, binds audit artifacts and exact
 answers, and checks the current cap and retry locks atomically. Imported evidence

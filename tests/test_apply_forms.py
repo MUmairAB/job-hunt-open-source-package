@@ -131,6 +131,19 @@ def test_fingerprint_changes_with_meaningful_dom(modified: str) -> None:
         ),
         (BASIC + '<input id="external" name="external" form="f">', "external_form_control"),
         (BASIC + '<iframe src="https://other.invalid"></iframe>', "unsupported_embedded_content"),
+        (
+            BASIC + '<iframe class="no-captcha" src="https://other.invalid"></iframe>',
+            "unsupported_embedded_content",
+        ),
+        (
+            BASIC
+            + '<div class="h-captcha"></div><iframe src="https://other.invalid/hcaptcha"></iframe>',
+            "unsupported_embedded_content",
+        ),
+        (
+            BASIC + '<object data="http://hcaptcha.com/checkbox"></object>',
+            "unsupported_embedded_content",
+        ),
         (BASIC + '<div role="combobox">Custom question</div>', "unsupported_custom_control"),
         (BASIC + "<div contenteditable>Custom question</div>", "unsupported_custom_control"),
         (
@@ -364,3 +377,16 @@ def test_unmapped_visual_attestation_refuses_auto_despite_approved_blank_answer(
 
     assert decision('<option value="">Choose one</option>', "").status == "auto_ready"
     assert decision(blank_option, trigger).reason == "legal_answer"
+
+
+@pytest.mark.parametrize(
+    "frame",
+    [
+        '<iframe src="https://newassets.hcaptcha.com/captcha/v1/static/hcaptcha.html"></iframe>',
+        '<iframe src="https://www.google.com/recaptcha/api2/anchor"></iframe>',
+        '<iframe src="https://challenges.cloudflare.com/turnstile/v0/frame"></iframe>',
+    ],
+)
+def test_only_known_challenge_frames_are_exempt_and_still_detected(frame: str) -> None:
+    snapshot = inspect_saved_form(BASIC + frame, URL)
+    assert snapshot.captcha_detected is True
