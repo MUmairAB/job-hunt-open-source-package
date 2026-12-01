@@ -19,6 +19,7 @@ SOURCE_ROOTS = {
     "docs",
     "config",
     "scripts",
+    "training",
     "demo",
     "pyproject.toml",
     "uv.lock",

@@ -18,8 +18,12 @@ from jobcopilot.extract.extractor import (
     EXTRACTION_INSTRUCTIONS,
     MAX_DESCRIPTION_CHARACTERS,
     UNTRUSTED_SOURCE_MARKER,
+    _reject_constant,
+    _resolve_spans,
+    _unique_object,
     generation_schema,
 )
+from jobcopilot.extract.schema import Extraction, validate_extraction
 from jobcopilot.ingest.normalize import company_match_key
 
 POOL_VERSION = "distillation-pool-v1"
@@ -199,3 +203,47 @@ def build_pool(
         },
     }
     return tuple(records), manifest
+
+
+def generation_target(extraction: Extraction) -> str:
+    """Serialize a validated extraction in the quote-only form the model must produce."""
+
+    def quotes_only(value: object) -> object:
+        if isinstance(value, dict):
+            return {
+                key: (
+                    {"quote": item["quote"]}
+                    if key == "span" and isinstance(item, dict)
+                    else quotes_only(item)
+                )
+                for key, item in value.items()
+            }
+        if isinstance(value, list):
+            return [quotes_only(item) for item in value]
+        return value
+
+    return json.dumps(quotes_only(extraction.model_dump(mode="json")), ensure_ascii=False)
+
+
+def parse_generation(description: str, text: str, rejected: list[str] | None = None) -> Extraction:
+    """Validate raw model text exactly as live extraction does."""
+    output = json.loads(text, object_pairs_hook=_unique_object, parse_constant=_reject_constant)
+    return validate_extraction(description, _resolve_spans(description, output, rejected))
+
+
+def teacher_target(
+    description: str, text: str, finish_reason: str | None
+) -> tuple[str | None, str | None, int]:
+    """Return a training target, or the reason a teacher output is excluded."""
+    if finish_reason != "stop":
+        return None, "unfinished_output", 0
+    rejected: list[str] = []
+    try:
+        extraction = parse_generation(description, text, rejected)
+    except (ValueError, TypeError, RecursionError):
+        return None, "invalid_output", 0
+    target = generation_target(extraction)
+    # The target must reproduce the same validated extraction through live parsing.
+    if parse_generation(description, target) != extraction:
+        return None, "target_round_trip", len(rejected)
+    return target, None, len(rejected)

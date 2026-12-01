@@ -43,11 +43,15 @@ checks. Test companies share no posting with training.
 
 | Role | Model | Runtime |
 | --- | --- | --- |
-| Teacher | Qwen3-235B-A22B-Instruct-2507-FP8, Apache-2.0 | vLLM 0.32.0, one node with four H100 80 GB GPUs, tensor parallel 4 |
+| Teacher | Qwen3-235B-A22B-Instruct-2507-FP8, Apache-2.0 | vLLM 0.25.0, one node with four H100 80 GB GPUs, tensor parallel 4 |
 | Student | Qwen3-4B-Instruct-2507, Apache-2.0 | Training on one H100; inference through local Ollama 0.40.16 |
 | Base | `qwen3:4b-instruct-2507-q4_K_M`, the installed Ollama tag | Local Ollama 0.40.16 |
 
-Model revisions and the base tag digest are recorded when first used. If the
+Before any teacher output existed, the runtime changed from vLLM 0.32.0 to
+0.25.0 because the cluster's package index lacks a 0.32.0 dependency. Model
+revisions are pinned: teacher `e156cb4efae43fbee1a1ab073f946a1377e6b969`,
+student `cdbee75f17c01a7cc42f958dc650907174af0554`. The base tag digest is
+recorded when first used. If the
 teacher cannot be served, Qwen3-32B in non-thinking mode replaces it under the
 same settings. That decision is made before any teacher output is scored.
 

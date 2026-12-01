@@ -124,3 +124,54 @@ def test_validation_subset_is_deterministic_and_small() -> None:
     subsets = [distillation._subset(job_id) for job_id in range(1, 4001)]
     assert subsets == [distillation._subset(job_id) for job_id in range(1, 4001)]
     assert 120 <= subsets.count("validation") <= 280
+
+
+DESCRIPTION = "Senior Data Engineer. Strong Python and SQL skills required. Hybrid in Toronto."
+
+
+def teacher_text(**changes: object) -> str:
+    output: dict[str, object] = {
+        "title": {"value": "Senior Data Engineer", "span": {"quote": "Senior Data Engineer."}},
+        "seniority": {"value": "senior", "span": {"quote": "Senior Data Engineer."}},
+        "remote_type": {"value": "hybrid", "span": {"quote": "Hybrid in Toronto."}},
+        "visa_sponsorship": {"value": "unknown", "span": None},
+        "must_have_skills": [
+            {"value": "Python", "span": {"quote": "Strong Python and SQL skills required."}},
+            {"value": "SQL", "span": {"quote": "Strong Python and SQL skills required."}},
+        ],
+    }
+    output.update(changes)
+    return json.dumps(output)
+
+
+def test_teacher_target_round_trips_through_live_validation() -> None:
+    target, reason, rejected = distillation.teacher_target(DESCRIPTION, teacher_text(), "stop")
+    assert reason is None and rejected == 0 and target is not None
+    parsed = json.loads(target)
+    assert parsed["must_have_skills"][0] == {
+        "value": "Python",
+        "span": {"quote": "Strong Python and SQL skills required."},
+    }
+    assert "start" not in target
+    assert distillation.parse_generation(DESCRIPTION, target) == distillation.parse_generation(
+        DESCRIPTION, teacher_text()
+    )
+
+
+@pytest.mark.parametrize(
+    ("text", "finish", "reason"),
+    [
+        (teacher_text(), "length", "unfinished_output"),
+        ('{"title": 1, "title": 2}', "stop", "invalid_output"),
+        (teacher_text(title={"value": "Invented", "span": {"quote": "Not in text"}}), "stop", None),
+        (teacher_text(seniority={"value": "principal"}), "stop", "invalid_output"),
+    ],
+)
+def test_teacher_outputs_are_excluded_or_cleaned_like_live_extraction(
+    text: str, finish: str, reason: str | None
+) -> None:
+    target, excluded, rejected = distillation.teacher_target(DESCRIPTION, text, finish)
+    assert excluded == reason
+    if reason is None:
+        # An unverifiable quote is dropped, as live extraction drops it.
+        assert target is not None and "Invented" not in target and rejected == 1
