@@ -124,6 +124,22 @@ Each positive case also requires all of these:
 exactly `mixed_group_validation_unresolved` and `unresolved_group_context`,
 before any browser opens.
 
+## Version 1.1 amendment
+
+Version 1.1, dated 1 December 2026, follows the first complete run and changes
+only how page requests are measured. That run counted every browser request
+event. The synthetic fixture produced none. The saved real copy produced 23:
+font and logo loads referenced by its inline styles and markup. A diagnostic
+rerun recorded each one failing with a content security policy block before
+reaching the network; none finished. Version 1 therefore did not meet its
+criterion of zero outbound page requests as written, and that outcome is kept
+in the report.
+
+Version 1.1 records attempted, policy-blocked, route-aborted and finished
+requests separately. A positive case requires zero finished requests and
+every attempted request blocked by the content security policy or the route.
+Answers, references, field scoring and every other criterion are unchanged.
+
 ## Reporting and limits
 
 The public report records protocol and dataset hashes, source hashes, browser
