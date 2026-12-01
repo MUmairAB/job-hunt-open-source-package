@@ -437,3 +437,11 @@ def test_hardening_adds_local_ids_by_native_control_position() -> None:
     assert '<textarea name="c" id="local-c">' in hardened
     with pytest.raises(SavedBrowserError, match="local_id_conflict"):
         harden_saved_html('<input id="existing">', local_ids={0: "local"})
+
+
+def test_playwright_selector_matches_exact_ids_and_refuses_control_characters() -> None:
+    port = _PlaywrightPage(None, None, None, None)
+    assert port._selector("nom-é") == '[id="nom-é"]'
+    assert port._selector('a"b\\c') == '[id="a\\"b\\\\c"]'
+    with pytest.raises(SavedBrowserError, match="unsafe_element_id"):
+        port._selector("first\nname")

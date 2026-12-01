@@ -16,6 +16,7 @@ from jobcopilot.apply.handlers.lever_fill import (
     LeverAssistedSession,
     LeverFillError,
     LeverFillPlan,
+    _not_rendered,
     _parse,
     plan_lever_fill,
 )
@@ -66,6 +67,7 @@ class LeverFakePage:
         self.operations: list[str] = []
         self.state: dict[str, dict[str, Any]] = {}
         self.hidden_ids: set[str] = set()
+        self.force_rendered: set[str] = set()
         self.displayed_override: dict[str, str] = {}
 
     def block_outbound(self) -> None:
@@ -79,6 +81,9 @@ class LeverFakePage:
             identity = node.attrs.get("id")
             if not identity or node.tag not in {"input", "select", "textarea"}:
                 continue
+            # The browser marks controls without layout boxes in its content snapshot.
+            if _not_rendered(node):
+                self.hidden_ids.add(identity)
             kind = _kind(node)
             if node.tag == "select":
                 options = [
@@ -101,7 +106,7 @@ class LeverFakePage:
 
     def content(self) -> str:
         html = self.html
-        for identity in self.hidden_ids:
+        for identity in self.hidden_ids - self.force_rendered:
             html = html.replace(f'id="{identity}"', f'id="{identity}" data-jhc-hidden="true"')
         return html
 
@@ -247,6 +252,44 @@ def test_unresolved_structure_refuses_before_any_browser() -> None:
             '<input type="text" name="name" style="display:none">',
             "ambiguous_control_identity",
         ),
+        ('value="Decline to self-identify"', 'value=""', "ambiguous_option_mapping"),
+        (
+            '<div id="signatureSection">',
+            '<div id="signatureSection"><input type="checkbox" value="yes">',
+            "unnamed_control_outside_question",
+        ),
+        (
+            '<input type="text" name="phone" required>',
+            '<input type="text" name="phone" id="ph" required>'
+            '</div></label></li><li><label for="ph">Synthetic note</label><div><div>',
+            "ambiguous_control_label",
+        ),
+        (
+            '<input type="radio" name="eeo[race]" value="Group A">',
+            '<input type="radio" name="eeo[race]" value="Group A" id="ga">'
+            '<label for="ga">Decline to self-identify</label>',
+            "ambiguous_option_mapping",
+        ),
+        (
+            'style="display:none;" id="customPronounsTextField"',
+            'aria-hidden="true" id="customPronounsTextField"',
+            "unavailable_native_control",
+        ),
+        (
+            '<input type="text" name="org" required>',
+            '<input type="text" name="org" required inert>',
+            "unavailable_native_control",
+        ),
+        (
+            '<input type="text" name="urls[Portfolio]">',
+            '<textarea name="g-recaptcha-response"></textarea>',
+            "challenge_control_visible",
+        ),
+        (
+            '<input type="text" name="name" required>',
+            '<input type="text" name="name" id="first\tname" required>',
+            "unsafe_control_id",
+        ),
     ],
 )
 def test_plan_refuses_structures_outside_version_1(old: str, new: str, reason: str) -> None:
@@ -380,3 +423,103 @@ def test_answer_sheet_must_cover_exactly_the_planned_questions() -> None:
         r"SYNTHETIC-LEVER-\d{3}",
         lever_assisted.bind_answer_sheet(plan, POSITIVE["answers"], UPLOAD)[2][0].id,
     )
+
+
+ATTESTATION = "I certify under penalty of perjury that my answers are true"
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        (
+            '<input type="text" name="name" required></div></label></li>',
+            f'<input type="text" name="name" required></div></label>'
+            f'<p aria-hidden="true">{ATTESTATION}</p></li>',
+        ),
+        (
+            '<input type="text" name="name" required></div></label></li>',
+            f'<input type="text" name="name" required></div></label>'
+            f"<p inert>{ATTESTATION}</p></li>",
+        ),
+        (
+            'Phone <span class="required">✱</span>',
+            f'Phone <span class="required">✱ {ATTESTATION}</span>',
+        ),
+        (
+            'Current company <span class="required">✱</span>',
+            f'Current company <img alt="{ATTESTATION}"><span class="required">✱</span>',
+        ),
+    ],
+)
+def test_assistive_hidden_marker_and_attribute_disclosures_stay_bound(old: str, new: str) -> None:
+    assert SOURCE.count(old) == 1
+    plan = plan_for(SOURCE.replace(old, new))
+    bound = [question.id for question in plan.questions if ATTESTATION in question.context]
+    assert len(bound) == 1 and ATTESTATION not in plan.form_text
+    session, page = open_session(plan)
+    outcome = lever_assisted.run_case(plan, session, POSITIVE["answers"], UPLOAD)
+    assert outcome["assisted"]["status"] == "refused"
+    assert outcome["assisted"]["reason"] == "legal_answer"
+    assert page.writes == []
+
+
+def test_hidden_control_that_renders_in_the_page_refuses_open() -> None:
+    plan = plan_for(
+        SOURCE.replace(
+            'style="display:none;" id="customPronounsTextField"',
+            'hidden style="display:inline-block" id="customPronounsTextField"',
+        )
+    )
+    assert "customPronounsTextField" in plan.hidden
+    session, page = open_session(plan)
+    page.force_rendered.add("customPronounsTextField")
+    with pytest.raises(SavedBrowserError, match="form_changed"):
+        session.open()
+    assert page.writes == []
+
+
+def test_browser_tree_that_presents_a_different_question_refuses_open() -> None:
+    session, page = open_session()
+    original = page.set_content
+
+    def reparented(content: str) -> None:
+        original(content.replace(">Gender<", ">Synthetic other heading<"))
+
+    page.set_content = reparented  # type: ignore[method-assign]
+    with pytest.raises(SavedBrowserError, match="form_changed"):
+        session.open()
+
+
+def test_select_option_label_attribute_is_the_displayed_answer() -> None:
+    source = SOURCE.replace(
+        '<option value="Decline">I decline to answer</option>',
+        '<option value="Decline" label="I decline to answer">Decline</option>',
+    )
+    session, _ = open_session(plan_for(source))
+    snapshot = session.open()
+    session.fill(
+        snapshot, complete_fills(session.plan), lambda current: None, challenge_handoff=True
+    )
+    assert session.observed_answers()["eeo[gender]"] == {
+        "value": "Decline",
+        "displayed": "I decline to answer",
+    }
+
+
+def test_select_reference_requires_displayed_text() -> None:
+    reference = [{"name": "eeo[gender]", "kind": "select", "expected": "Decline"}]
+    with pytest.raises(ValueError, match="select_reference_without_displayed_text"):
+        lever_assisted.score_fields({}, reference, UPLOAD)
+
+
+def test_case_failure_keeps_every_reference_field_failed() -> None:
+    def broken(plan: LeverFillPlan) -> LeverAssistedSession:
+        raise RuntimeError("synthetic browser failure")
+
+    plan = plan_for()
+    row = lever_assisted.run_scored_case(
+        POSITIVE["id"], plan, POSITIVE, POSITIVE["answers"], POSITIVE["reference"], UPLOAD, broken
+    )
+    assert row["status"] == "ERROR" and row["passed"] is False
+    assert row["fields"]["items"] == 13 and row["fields"]["passed"] == 0
+    assert not any(field["passed"] for field in row["field_outcomes"])

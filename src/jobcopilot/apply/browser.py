@@ -558,7 +558,10 @@ class _PlaywrightPage:
         )
 
     def _selector(self, element_id: str) -> str:
-        return "[id=" + json.dumps(element_id) + "]"
+        # JSON quote and backslash escapes match CSS; control characters would not.
+        if any(ord(character) < 32 or ord(character) == 127 for character in element_id):
+            raise SavedBrowserError("unsafe_element_id")
+        return "[id=" + json.dumps(element_id, ensure_ascii=False) + "]"
 
     def fill(self, element_id: str, value: str) -> None:
         self._page.locator(self._selector(element_id)).fill(value, timeout=5000)

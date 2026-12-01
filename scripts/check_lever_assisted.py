@@ -53,6 +53,7 @@ class PageActivity:
 
     source_sha256: str
     attempted: int = 0
+    extra_pages: int = 0
     blocked_by_policy: int = 0
     aborted_by_route: int = 0
     other_failures: int = 0
@@ -89,13 +90,18 @@ def make_factory(executable: str | None, events: BrowserEvents, screenshots: Pat
             browser_version if re.fullmatch(r"[0-9.]+", browser_version) else None
         )
         page = port._page
+        context = port._context
         activity = PageActivity(plan.source_sha256)
         events.activity.append(activity)
-        page.on("request", lambda _event: setattr(activity, "attempted", activity.attempted + 1))
-        page.on("requestfailed", lambda request: activity.failed(request.failure))
-        page.on(
-            "requestfinished", lambda _event: setattr(activity, "finished", activity.finished + 1)
-        )
+
+        def count(name: str) -> Any:
+            return lambda _event: setattr(activity, name, getattr(activity, name) + 1)
+
+        # Context listeners also cover any popup page the saved copy might open.
+        context.on("page", count("extra_pages"))
+        context.on("request", count("attempted"))
+        context.on("requestfailed", lambda request: activity.failed(request.failure))
+        context.on("requestfinished", count("finished"))
         page.on(
             "framenavigated",
             lambda _event: setattr(activity, "navigations", activity.navigations + 1),
@@ -122,9 +128,7 @@ def make_factory(executable: str | None, events: BrowserEvents, screenshots: Pat
     return factory
 
 
-def run_real_copy(
-    data: dict[str, Any], private: Path, copy: Path, factory: Any
-) -> dict[str, Any] | None:
+def run_real_copy(data: dict[str, Any], private: Path, copy: Path, factory: Any) -> dict[str, Any]:
     [record] = data["real_copies"]
     files = {
         "source": copy,
@@ -132,7 +136,7 @@ def run_real_copy(
         "reference": private / "reference.json",
     }
     if not all(path.is_file() for path in files.values()):
-        return None
+        raise SystemExit("real_copy_inputs_missing")
     content = {name: path.read_bytes() for name, path in files.items()}
     for name, key in (
         ("source", "source_sha256"),
@@ -144,13 +148,6 @@ def run_real_copy(
     answers = json.loads(content["answers"])["answers"]
     reference = json.loads(content["reference"])
     plan = plan_lever_fill(content["source"], record["logical_url"], record["source_sha256"])
-    upload = lever_assisted.dataset_upload(data)
-    session = factory(plan)
-    try:
-        outcome = lever_assisted.run_case(plan, session, answers, upload)
-    finally:
-        session.close()
-    fields = lever_assisted.score_fields(outcome["observed"], reference["fields"], upload)
     case = {
         "expected_assisted": reference["expected_assisted"],
         "expected_auto": reference["expected_auto"],
@@ -164,10 +161,15 @@ def run_real_copy(
             "untouched_controls": len(plan.untouched),
             "document_sha256": plan.document_sha256,
         },
-        **outcome,
-        "field_outcomes": fields,
-        **lever_assisted.assess(case, outcome, fields),
-    }
+    } | lever_assisted.run_scored_case(
+        record["id"],
+        plan,
+        case,
+        answers,
+        reference["fields"],
+        lever_assisted.dataset_upload(data),
+        factory,
+    )
 
 
 def public_row(row: dict[str, Any]) -> dict[str, Any]:
@@ -178,6 +180,8 @@ def public_row(row: dict[str, Any]) -> dict[str, Any]:
     passed = Counter(item["kind"] for item in row["field_outcomes"] if item["passed"])
     return {
         "id": row["id"],
+        "status": row.get("status", "COMPLETED"),
+        "error_type": row.get("error_type"),
         "plan": row["plan"],
         "assisted": row["assisted"],
         "auto": row["auto"],
@@ -217,20 +221,22 @@ def main() -> int:
         rows.append(real)
     cases = {record["sha256"]: record["id"] for record in data["fixtures"]}
     cases[data["real_copies"][0]["source_sha256"]] = data["real_copies"][0]["id"]
-    activity = [
-        {"case": cases.get(item.source_sha256)}
-        | {key: value for key, value in asdict(item).items() if key != "source_sha256"}
-        for item in events.activity
-    ]
-    for item in activity:
-        accounted = item["blocked_by_policy"] + item["aborted_by_route"]
-        item["version_1_zero_requests"] = item["attempted"] == 0
-        item["version_1_1_no_egress"] = (
-            item["finished"] == 0
-            and item["other_failures"] == 0
-            and accounted == item["attempted"]
-            and item["navigations"] == 0
-            and item["page_errors"] == 0
+    activity: list[dict[str, Any]] = []
+    for item in events.activity:
+        counts = {key: value for key, value in asdict(item).items() if key != "source_sha256"}
+        accounted = item.blocked_by_policy + item.aborted_by_route
+        no_egress = (
+            item.finished == 0
+            and item.extra_pages == 0
+            and item.other_failures == 0
+            and accounted == item.attempted
+            and item.navigations == 0
+            and item.page_errors == 0
+        )
+        activity.append(
+            {"case": cases.get(item.source_sha256)}
+            | counts
+            | {"version_1_zero_requests": item.attempted == 0, "version_1_1_no_egress": no_egress}
         )
     passed = all(row["passed"] is True for row in rows) and all(
         item["version_1_1_no_egress"] for item in activity

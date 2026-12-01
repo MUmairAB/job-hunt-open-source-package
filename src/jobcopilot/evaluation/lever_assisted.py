@@ -174,10 +174,12 @@ def score_fields(
         elif field["kind"] == "checkbox":
             passed = isinstance(actual, list) and sorted(actual) == sorted(expected)
         elif field["kind"] == "select":
+            if not isinstance(field.get("displayed"), str):
+                raise ValueError("select_reference_without_displayed_text")
             passed = (
                 isinstance(actual, dict)
                 and actual.get("value") == expected
-                and actual.get("displayed") == field.get("displayed", actual.get("displayed"))
+                and actual.get("displayed") == field["displayed"]
             )
         else:
             passed = actual == expected
@@ -229,6 +231,33 @@ def assess(
     }
 
 
+def failed_case(
+    case_id: str, reference: list[dict[str, Any]], upload: SyntheticUpload, error: Exception
+) -> dict[str, Any]:
+    """Keep every reference field in the denominator when a case cannot finish."""
+    fields = score_fields({}, reference, upload)
+    return {
+        "id": case_id,
+        "status": "ERROR",
+        "error_type": type(error).__name__,
+        "assisted": None,
+        "auto": None,
+        "field_outcomes": fields,
+        "fields": {
+            "items": len(fields),
+            "passed": 0,
+            "nonblank_items": sum(not row["blank"] for row in fields),
+            "nonblank_passed": 0,
+            "accuracy": 0.0,
+        },
+        "behavior_passed": False,
+        "auto_refusal_passed": False,
+        "visibility_passed": False,
+        "complete_form_passed": False,
+        "passed": False,
+    }
+
+
 def load_dataset(
     path: Path | None = None, *, repository_root: Path | None = None
 ) -> dict[str, Any]:
@@ -277,10 +306,30 @@ def run_fixture(
     }
     if factory is None:
         return row | {"status": "NOT_RUN", "passed": None}
-    session = factory(plan)
+    return row | run_scored_case(
+        record["id"], plan, record, record["answers"], record["reference"], upload, factory
+    )
+
+
+def run_scored_case(
+    case_id: str,
+    plan: LeverFillPlan,
+    case: Mapping[str, Any],
+    answers: list[dict[str, Any]],
+    reference: list[dict[str, Any]],
+    upload: SyntheticUpload,
+    factory: SessionFactory,
+) -> dict[str, Any]:
+    """Run and score one planned case; a failure keeps its fields as failures."""
     try:
-        outcome = run_case(plan, session, record["answers"], upload)
+        session = factory(plan)
+    except Exception as error:
+        return failed_case(case_id, reference, upload, error)
+    try:
+        outcome = run_case(plan, session, answers, upload)
+        fields = score_fields(outcome["observed"], reference, upload)
+        return outcome | {"field_outcomes": fields} | assess(case, outcome, fields)
+    except Exception as error:
+        return failed_case(case_id, reference, upload, error)
     finally:
         session.close()
-    fields = score_fields(outcome["observed"], record["reference"], upload)
-    return row | outcome | {"field_outcomes": fields} | assess(record, outcome, fields)

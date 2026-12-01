@@ -9,8 +9,9 @@ capture or submission path.
 import hashlib
 import importlib
 import json
+import re
 from collections import defaultdict
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from typing import Any, cast
 from urllib.parse import urljoin
@@ -38,13 +39,14 @@ from jobcopilot.apply.forms import (
     _unavailable,
 )
 from jobcopilot.apply.handlers.lever import (
-    TEXT_EXCLUSIONS,
+    CHALLENGE_RESPONSES,
+    CHALLENGE_WIDGETS,
+    HIDDEN_STYLE,
     LeverInspectionError,
     _classes,
     _context,
     _is_hidden,
     _LeverParser,
-    _text,
     inspect_lever_native_controls,
 )
 from jobcopilot.apply.schema import FormQuestion, FormSnapshot
@@ -67,9 +69,15 @@ QUESTION_CLASS = "application-question"
 HEADING_CLASS = "application-label"
 ANSWER_TEXT_CLASS = "application-answer-alternative"
 CHOICE_KINDS = {"radio", "checkbox"}
-SKIPPED_TAGS = TEXT_EXCLUSIONS | {"head"}
+# Text in these subtrees is never shown as page text or is a control's own value.
+UNSHOWN_TAGS = {"script", "style"}
+CONTROL_CONTENT_TAGS = {"select", "textarea"}
+VALUE_TAGS = {"input", "select", "textarea"}
+TEXT_ATTRIBUTES = ("alt", "aria-label", "aria-description", "title", "placeholder")
+LABEL_EXCLUSIONS = frozenset({"description", "required"})
 HARDENING_REMOVED_ATTRIBUTES = {"srcdoc", "autofocus"}
 LIVE_ONLY_ATTRIBUTES = {"data-jhc-hidden"}
+SAFE_ID = re.compile(r"[^\s\x00-\x1f\x7f]+")
 
 _INSTALL_SUBMIT_GUARD = """() => {
   let attempts = 0;
@@ -91,7 +99,7 @@ _OBSERVE_BODY = """;
     if (!field) { observed[id] = null; continue; }
     if (field.tagName === 'SELECT') {
       observed[id] = { value: field.value,
-        selected: Array.from(field.selectedOptions, option => [option.text, option.value]) };
+        selected: Array.from(field.selectedOptions, option => [option.label, option.value]) };
     } else if (field.type === 'checkbox' || field.type === 'radio') {
       observed[id] = { checked: field.checked, value: field.value };
     } else if (field.type === 'file') {
@@ -124,6 +132,7 @@ class LeverFillPlan:
     document_sha256: str
     controls: tuple[FormControl, ...]
     untouched: tuple[str, ...]
+    hidden: tuple[str, ...]
     expected_attributes: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...]
     form_text: str
     captcha_detected: bool | None
@@ -136,17 +145,16 @@ class LeverFillPlan:
         return tuple(control.question for control in self.controls)
 
 
-@dataclass
-class _Question:
-    name: str
-    kind: str
+@dataclass(frozen=True)
+class _View:
+    """Describe one question as a page tree presents it."""
+
     container: _Node
-    members: list[_Node]
     label: str
-    options: tuple[str, ...] = ()
-    values: tuple[str, ...] = ()
-    display_nodes: tuple[_Node, ...] = ()
-    allows_blank: bool = True
+    options: tuple[str, ...]
+    values: tuple[str, ...]
+    displays: tuple[_Node, ...]
+    allows_blank: bool
 
 
 def _space(value: str) -> str:
@@ -160,10 +168,50 @@ def _parse(source: str) -> _Node:
     return parser.root
 
 
-def _container(members: list[_Node], form: _Node) -> _Node | None:
+def _all_text(node: _Node, excluded_classes: frozenset[str] = frozenset()) -> str:
+    """Read every text piece a page may show, including assistive-hidden text."""
+
+    def pieces(current: _Node) -> Iterator[str]:
+        for item in current.children:
+            if isinstance(item, str):
+                yield item
+            elif item.tag == "br":
+                yield " "
+            elif item.tag not in UNSHOWN_TAGS and not _classes(item) & excluded_classes:
+                yield from pieces(item)
+
+    return _space("".join(pieces(node)))
+
+
+def _not_rendered(node: _Node) -> bool:
+    """Recognize static declarations that keep a control from rendering."""
+    current: _Node | None = node
+    while current is not None:
+        if (
+            _kind(current) == "hidden"
+            or "hidden" in current.attrs
+            or HIDDEN_STYLE.search(current.attrs.get("style", ""))
+            or current.tag in {"template", "noscript"}
+        ):
+            return True
+        current = current.parent
+    return False
+
+
+def _challenge_control(node: _Node) -> bool:
+    if node.attrs.get("name", "").casefold() in CHALLENGE_RESPONSES:
+        return True
+    current: _Node | None = node
+    while current is not None:
+        if _classes(current) & CHALLENGE_WIDGETS:
+            return True
+        current = current.parent
+    return False
+
+
+def _container(members: Iterable[_Node], form: _Node) -> _Node | None:
     """Return the one Lever question container that holds every member, if any."""
-    found: set[int] = set()
-    container = None
+    found: dict[int, _Node] = {}
     for member in members:
         current = member.parent
         while (
@@ -172,16 +220,25 @@ def _container(members: list[_Node], form: _Node) -> _Node | None:
             current = current.parent
         if current is None or current is form:
             return None
-        found.add(id(current))
-        container = current
-    if len(found) != 1 or container is None:
+        found[id(current)] = current
+    if len(found) != 1:
         return None
+    container = next(iter(found.values()))
     outer = container.parent
     while outer is not None and outer is not form:
         if QUESTION_CLASS in _classes(outer):
             return None
         outer = outer.parent
     return container if outer is form else None
+
+
+def _within(node: _Node, ancestor: _Node) -> bool:
+    current: _Node | None = node
+    while current is not None:
+        if current is ancestor:
+            return True
+        current = current.parent
+    return False
 
 
 def _labelable_count(node: _Node) -> int:
@@ -191,15 +248,15 @@ def _labelable_count(node: _Node) -> int:
 
 
 def _option_label(member: _Node, explicit: Mapping[str, list[_Node]]) -> _Node | None:
-    """Use the innermost label for one choice; wrappers around several controls are groups."""
-    candidates = list(explicit.get(member.attrs.get("id", ""), ()))
+    """Use the one label of a choice; a label wrapping several controls is a group wrapper."""
+    labels = list(explicit.get(member.attrs.get("id", ""), ()))
     current = member.parent
     while current is not None:
-        if current.tag == "label":
-            candidates.append(current)
+        if current.tag == "label" and _labelable_count(current) == 1:
+            labels.append(current)
         current = current.parent
-    labels = [label for label in candidates if _labelable_count(label) == 1]
-    return labels[0] if len(labels) == 1 else None
+    unique = {id(label): label for label in labels}
+    return next(iter(unique.values())) if len(unique) == 1 else None
 
 
 def _attributes(node: _Node, removed: set[str]) -> tuple[tuple[str, str], ...]:
@@ -212,67 +269,77 @@ def _attributes(node: _Node, removed: set[str]) -> tuple[tuple[str, str], ...]:
     )
 
 
-def _choice_question(
-    question: _Question, explicit: Mapping[str, list[_Node]], reasons: set[str]
-) -> None:
-    options, values, displays = [], [], []
-    for member in question.members:
-        label = _option_label(member, explicit)
-        value = member.attrs.get("value")
-        if label is None or value is None:
-            reasons.add("ambiguous_option_mapping")
-            return
-        answers = [item for item in label.walk() if ANSWER_TEXT_CLASS in _classes(item)]
-        display = answers[0] if len(answers) == 1 else label
-        options.append(_text(display))
-        values.append(value)
-        displays.append(display)
-    if not all(options) or len(set(options)) != len(options) or len(set(values)) != len(values):
-        reasons.add("ambiguous_option_mapping")
-        return
-    question.options, question.values = tuple(options), tuple(values)
-    question.display_nodes = tuple(displays)
-
-
-def _select_question(question: _Question, reasons: set[str]) -> None:
-    select = question.members[0]
-    options = [item for item in select.walk() if item.tag == "option"]
-    if (
-        "multiple" in select.attrs
-        or any(item.tag == "optgroup" for item in select.walk())
-        or any("disabled" in item.attrs or _is_hidden(item) for item in options)
+def _describe(
+    kind: str, members: list[_Node], form: _Node, explicit: Mapping[str, list[_Node]]
+) -> _View | str:
+    """Derive one question's label, options and tokens, or return a refusal reason."""
+    container = _container(members, form)
+    headings = (
+        [item for item in container.walk() if HEADING_CLASS in _classes(item)]
+        if container is not None
+        else []
+    )
+    if container is None or len(headings) != 1:
+        return "unresolved_group_context"
+    label = _all_text(headings[0], LABEL_EXCLUSIONS)
+    if not label:
+        return "missing_control_label"
+    options: list[str] = []
+    values: list[str] = []
+    displays: list[_Node] = []
+    allows_blank = True
+    if kind in CHOICE_KINDS:
+        for member in members:
+            option_label = _option_label(member, explicit)
+            value = member.attrs.get("value", "")
+            if option_label is None or not value or not _within(option_label, container):
+                return "ambiguous_option_mapping"
+            answers = [item for item in option_label.walk() if ANSWER_TEXT_CLASS in _classes(item)]
+            display = answers[0] if len(answers) == 1 else option_label
+            options.append(_all_text(display))
+            values.append(value)
+            displays.append(display)
+    elif kind == "select":
+        select = members[0]
+        declared = [item for item in select.walk() if item.tag == "option"]
+        if (
+            "multiple" in select.attrs
+            or any(item.tag == "optgroup" for item in select.walk())
+            or any("disabled" in item.attrs or _is_hidden(item) for item in declared)
+        ):
+            return "unsupported_select_options"
+        blanks = [item for item in declared if item.attrs.get("value", _all_text(item)) == ""]
+        for item in declared:
+            if item not in blanks:
+                options.append(item.attrs["label"] if "label" in item.attrs else _all_text(item))
+                values.append(item.attrs.get("value", _all_text(item)))
+        if len(blanks) > 1 or not options:
+            return "ambiguous_option_mapping"
+        allows_blank = bool(blanks)
+    if kind in CHOICE_KINDS | {"select"} and (
+        not all(options) or len(set(options)) != len(options) or len(set(values)) != len(values)
     ):
-        reasons.add("unsupported_select_options")
-        return
-    blanks = [item for item in options if item.attrs.get("value", _text(item)) == ""]
-    choices = [item for item in options if item not in blanks]
-    labels = [item.attrs["label"] if "label" in item.attrs else _text(item) for item in choices]
-    values = [item.attrs.get("value", _text(item)) for item in choices]
-    if (
-        len(blanks) > 1
-        or not choices
-        or not all(labels)
-        or len(set(labels)) != len(labels)
-        or len(set(values)) != len(values)
-    ):
-        reasons.add("ambiguous_option_mapping")
-        return
-    question.options, question.values = tuple(labels), tuple(values)
-    question.allows_blank = bool(blanks)
+        return "ambiguous_option_mapping"
+    return _View(container, label, tuple(options), tuple(values), tuple(displays), allows_blank)
 
 
 def _map_text(
-    root: _Node, form: _Node, questions: list[_Question]
+    root: _Node, form: _Node, views: list[_View]
 ) -> tuple[dict[int, list[str]], dict[int, list[str]], list[str]]:
-    """Assign text to the enclosing question, the next question, or the unmapped page."""
-    containers = {id(question.container): index for index, question in enumerate(questions)}
+    """Assign shown text to its question, the next question, or the unmapped page.
+
+    Only script and style text and control values are left out. Assistive-hidden,
+    statically hidden and required-marker text stays bound to a question or to
+    the unmapped page, so it can never escape the legal-answer gate.
+    """
+    containers = {id(view.container): index for index, view in enumerate(views)}
     headings = {
         id(item)
-        for question in questions
-        for item in question.container.walk()
+        for view in views
+        for item in view.container.walk()
         if HEADING_CLASS in _classes(item)
     }
-    displays = {id(node) for question in questions for node in question.display_nodes}
+    displays = {id(node) for view in views for node in view.displays}
     preceding: dict[int, list[str]] = defaultdict(list)
     inside: dict[int, list[str]] = defaultdict(list)
     pending: list[str] = []
@@ -286,29 +353,34 @@ def _map_text(
         else:
             unmapped.append(text)
 
-    def walk(node: _Node, target: int | None, in_form: bool, in_heading: bool) -> None:
+    def walk(node: _Node, target: int | None, in_form: bool, label_text: bool, text: bool) -> None:
         for child in node.children:
             if isinstance(child, str):
-                if not in_heading:
+                if text and not label_text:
                     emit(child, target, in_form)
                 continue
-            if child.tag in SKIPPED_TAGS or _is_hidden(child) or id(child) in displays:
+            if child.tag in UNSHOWN_TAGS:
                 continue
-            for attribute in ("alt", "aria-label", "aria-description", "title"):
-                if child.attrs.get(attribute) and not in_heading:
-                    emit(child.attrs[attribute], target, in_form)
+            if child.tag not in VALUE_TAGS:
+                for attribute in TEXT_ATTRIBUTES:
+                    if child.attrs.get(attribute):
+                        emit(child.attrs[attribute], target, in_form)
+            if child.tag in CONTROL_CONTENT_TAGS:
+                continue
             if id(child) in containers:
                 index = containers[id(child)]
                 preceding[index].extend(pending)
                 pending.clear()
-                walk(child, index, True, False)
+                walk(child, index, True, False, True)
                 continue
-            heading = in_heading or (target is not None and id(child) in headings)
-            if heading and "description" in _classes(child):
+            # A heading's own text is the label; its descriptions and markers are context.
+            heading = label_text or (target is not None and id(child) in headings)
+            if _classes(child) & LABEL_EXCLUSIONS:
                 heading = False
-            walk(child, target, in_form or child is form, heading)
+            shown = text and id(child) not in displays
+            walk(child, target, in_form or child is form, heading, shown)
 
-    walk(root, None, False, False)
+    walk(root, None, False, False, True)
     unmapped.extend(pending)
     return preceding, inside, unmapped
 
@@ -341,6 +413,9 @@ def plan_lever_fill(source: bytes, logical_url: str, expected_sha256: str) -> Le
 
     def identify(node: _Node) -> str:
         if node.attrs.get("id"):
+            # The browser port addresses elements by this exact attribute value.
+            if not SAFE_ID.fullmatch(node.attrs["id"]):
+                reasons.add("unsafe_control_id")
             return node.attrs["id"]
         local = f"{LOCAL_ID_PREFIX}{ordinals[id(node)]}"
         local_ids[ordinals[id(node)]] = local
@@ -348,7 +423,8 @@ def plan_lever_fill(source: bytes, logical_url: str, expected_sha256: str) -> Le
 
     groups: dict[str, list[_Node]] = {}
     hidden_kinds: dict[str, set[str]] = defaultdict(set)
-    untouched: list[_Node] = []
+    hidden: list[_Node] = []
+    unnamed: list[_Node] = []
     for node in controls:
         kind = _kind(node)
         if node.ancestor("form") is not form or "form" in node.attrs:
@@ -356,28 +432,30 @@ def plan_lever_fill(source: bytes, logical_url: str, expected_sha256: str) -> Le
         if node.tag == "button" or kind in {"submit", "button", "reset", "image"}:
             continue
         name = node.attrs.get("name") or None
-        if _is_hidden(node):
-            untouched.append(node)
+        if _is_hidden(node) and not _not_rendered(node):
+            # Assistive hiding or inert state leaves a control visible but unusable.
+            reasons.add("unavailable_native_control")
+            continue
+        if _not_rendered(node):
+            hidden.append(node)
             if name is not None:
                 hidden_kinds[name].add(kind)
             continue
+        if _challenge_control(node):
+            reasons.add("challenge_control_visible")
+            continue
         if name is None:
-            labels = [_text(label) for label in explicit.get(node.attrs.get("id", ""), ())]
-            wrapper = node.ancestor("label")
-            described = " ".join(
-                (*labels, _text(wrapper) if wrapper else "", *_context(node, by_id, reasons))
-            )
-            if contains_attestation(described):
-                reasons.add("unnamed_attestation_control")
-            untouched.append(node)
+            unnamed.append(node)
             continue
         groups.setdefault(name, []).append(node)
 
-    questions: list[_Question] = []
+    views: list[_View] = []
+    names: list[str] = []
+    kinds: list[str] = []
     for name, members in groups.items():
-        kinds = {_kind(member) for member in members}
-        kind = next(iter(kinds))
-        if len(kinds) != 1:
+        member_kinds = {_kind(member) for member in members}
+        kind = next(iter(member_kinds))
+        if len(member_kinds) != 1:
             reasons.add("mixed_group_validation_unresolved")
             continue
         if kind not in SUPPORTED_TYPES:
@@ -391,75 +469,95 @@ def plan_lever_fill(source: bytes, logical_url: str, expected_sha256: str) -> Le
         ):
             reasons.add("unavailable_native_control")
             continue
-        container = _container(members, form)
-        headings = (
-            [item for item in container.walk() if HEADING_CLASS in _classes(item)]
-            if container is not None
-            else []
-        )
-        if container is None or len(headings) != 1:
-            reasons.add("unresolved_group_context")
+        view = _describe(kind, members, form, explicit)
+        if isinstance(view, str):
+            reasons.add(view)
             continue
-        label = _text(headings[0], frozenset({"description", "required"}))
-        if not label:
-            reasons.add("missing_control_label")
-            continue
-        question = _Question(name, kind, container, members, label)
-        if kind in CHOICE_KINDS:
-            _choice_question(question, explicit, reasons)
-        elif kind == "select":
-            _select_question(question, reasons)
-        questions.append(question)
-    containers = [id(question.container) for question in questions]
-    if len(set(containers)) != len(containers):
+        views.append(view)
+        names.append(name)
+        kinds.append(kind)
+    if len({id(view.container) for view in views}) != len(views):
         reasons.add("unresolved_group_context")
+    planned_containers = {id(view.container): view.container for view in views}
+    # An unnamed control is never written, so its question's approval must cover its text.
+    for node in unnamed:
+        container = _container((node,), form)
+        if container is None or id(container) not in planned_containers:
+            reasons.add("unnamed_control_outside_question")
+            continue
+        described = " ".join(
+            (
+                *(_all_text(label) for label in explicit.get(node.attrs.get("id", ""), ())),
+                _all_text(container),
+                *_context(node, by_id, reasons),
+            )
+        )
+        if contains_attestation(described):
+            reasons.add("unnamed_attestation_control")
+    # A label naming a planned or unnamed control must sit inside that control's question.
+    members_by_id = {
+        member.attrs["id"]: view.container
+        for view, name in zip(views, names, strict=True)
+        for member in groups[name]
+        if member.attrs.get("id")
+    }
+    for node in unnamed:
+        container = _container((node,), form)
+        if node.attrs.get("id") and container is not None:
+            members_by_id[node.attrs["id"]] = container
+    for target, labels in explicit.items():
+        if target in members_by_id and any(
+            not _within(label, members_by_id[target]) for label in labels
+        ):
+            reasons.add("ambiguous_control_label")
     if reasons:
         raise LeverFillError(reasons)
 
-    preceding, inside, unmapped = _map_text(root, form, questions)
+    preceding, inside, unmapped = _map_text(root, form, views)
     planned: list[FormControl] = []
     unverified: list[str] = []
     try:
-        for index, question in enumerate(questions):
+        for index, (view, name, kind) in enumerate(zip(views, names, kinds, strict=True)):
+            members = groups[name]
             attribute_context = [
-                value for member in question.members for value in _context(member, by_id, reasons)
+                value for member in members for value in _context(member, by_id, reasons)
             ]
             context = _space(
                 " ".join((*preceding[index], *inside[index], *dict.fromkeys(attribute_context)))
             )
-            member = question.members[0]
             planned.append(
                 FormControl(
                     FormQuestion(
-                        id=question.name,
-                        name=question.name,
-                        kind=cast(ControlKind, question.kind),
-                        label=question.label,
-                        options=question.options,
+                        id=name,
+                        name=name,
+                        kind=cast(ControlKind, kind),
+                        label=view.label,
+                        options=view.options,
                         required=any(
                             "required" in item.attrs
                             or item.attrs.get("aria-required", "").strip().casefold() == "true"
-                            for item in question.members
+                            for item in members
                         ),
                         context=context,
                     ),
-                    tuple(identify(item) for item in question.members),
-                    question.values,
+                    tuple(identify(item) for item in members),
+                    view.values,
                     tuple(
                         part.strip().lower()
-                        for part in member.attrs.get("accept", "").split(",")
+                        for part in members[0].attrs.get("accept", "").split(",")
                         if part.strip()
                     ),
-                    question.allows_blank,
+                    view.allows_blank,
                 )
             )
-            if question.kind == "checkbox" and len(question.members) > 1:
-                unverified.append(question.name)
+            if kind == "checkbox" and len(members) > 1:
+                unverified.append(name)
     except ValidationError:
         raise LeverFillError(("question_text_too_long",)) from None
+    hidden_ids = tuple(identify(node) for node in hidden)
+    untouched_ids = (*hidden_ids, *(identify(node) for node in unnamed))
     if reasons:
         raise LeverFillError(reasons)
-    untouched_ids = tuple(identify(node) for node in untouched)
 
     try:
         document = harden_saved_html(text, local_ids=local_ids)
@@ -492,7 +590,8 @@ def plan_lever_fill(source: bytes, logical_url: str, expected_sha256: str) -> Le
         document=document,
         document_sha256=hashlib.sha256(document.encode("utf-8")).hexdigest(),
         controls=tuple(planned),
-        untouched=untouched_ids,
+        untouched=tuple(untouched_ids),
+        hidden=hidden_ids,
         expected_attributes=expected_attributes,
         form_text=_space(" ".join(unmapped)),
         captcha_detected=True if inventory.challenge_state == "indicated" else None,
@@ -565,21 +664,39 @@ class LeverAssistedSession:
             raise SavedBrowserError("form_changed") from None
         forms = [node for node in nodes if node.tag == "form"]
         by_id: dict[str, list[_Node]] = defaultdict(list)
+        explicit: dict[str, list[_Node]] = defaultdict(list)
         for node in nodes:
             if node.attrs.get("id"):
                 by_id[node.attrs["id"]].append(node)
+            if node.tag == "label" and node.attrs.get("for"):
+                explicit[node.attrs["for"]].append(node)
         answers = set(self._answer_ids)
+        hidden = set(self.plan.hidden)
         for identity, tag, attributes in self.plan.expected_attributes:
             found = by_id.get(identity, [])
+            rendered = len(found) == 1 and found[0].attrs.get("data-jhc-hidden") != "true"
             if (
                 len(found) != 1
                 or found[0].tag != tag
                 or _attributes(found[0], LIVE_ONLY_ATTRIBUTES) != attributes
-                or (identity in answers and found[0].attrs.get("data-jhc-hidden") == "true")
+                or (identity in answers and not rendered)
+                or (identity in hidden and rendered)
             ):
                 raise SavedBrowserError("form_changed")
         if len(forms) != 1:
             raise SavedBrowserError("form_changed")
+        # The browser's own tree must present each question exactly as the plan read it.
+        for control in self.plan.controls:
+            members = [by_id[item][0] for item in control.element_ids]
+            view = _describe(control.question.kind, members, forms[0], explicit)
+            if (
+                isinstance(view, str)
+                or view.label != control.question.label
+                or view.options != control.question.options
+                or view.values != control.values
+                or view.allows_blank != control.allows_blank
+            ):
+                raise SavedBrowserError("form_changed")
         content = [ADAPTER_VERSION, self.plan.document_sha256, _canonical(forms[0])]
         return hashlib.sha256(
             json.dumps(content, ensure_ascii=False, separators=(",", ":")).encode()

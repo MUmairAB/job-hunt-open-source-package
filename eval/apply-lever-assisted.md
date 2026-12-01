@@ -40,26 +40,38 @@ marker. The plan resolves only these inventory blockers:
 - `missing_control_identity`: each visible answer control without an ID gets a
   deterministic local ID from its document position. A name stays the
   submitted identity. An unnamed control is never written and is checked as
-  unchanged. An unnamed control with attestation text refuses the plan.
+  unchanged. It must sit inside a planned question's container, whose
+  approval then covers its text. Attestation text in its labels or container
+  refuses the plan.
 - `ambiguous_control_label` and `ambiguous_option_mapping`: a label that wraps
   more than one labelable control is a group wrapper, not an option label. Each
-  choice uses its innermost wrapping label. When that label holds exactly one
-  answer-text element, the element's text is the displayed option. Any
-  remaining duplicate, empty or conflicting option label or value refuses.
+  choice must have exactly one label, counting explicit `for` labels and
+  wrapping labels around that choice alone, inside its question container.
+  When that label holds exactly one answer-text element, the element's text is
+  the displayed option. An explicit label for any planned control outside its
+  container refuses. Any duplicate, empty or conflicting option label or value
+  refuses.
 - `mixed_group_validation_unresolved`: allowed only when every same-name
-  control outside the choice kind is hidden. Hidden controls are never
-  written and are checked as unchanged. A visible alternative refuses.
+  control outside the choice kind is hidden. A hidden control is declared by
+  its type, a `hidden` attribute, an inline `display:none` or
+  `visibility:hidden` style, or a template. It is never written, is checked
+  as unchanged and must stay unrendered in the live page. A visible
+  alternative refuses.
 - `checkbox_group_validation_unverified`: recorded as unverified provider
   validation. The user reviews the filled form before Submit.
 - `captcha_indicated`: the form snapshot reports a detected challenge.
   Assisted hands it to the user and Auto refuses.
 
 Every other inventory blocker refuses the plan. So does an answer control
-outside exactly one Lever question container, a disabled or read-only answer
-control, or an unsupported control kind.
+outside exactly one Lever question container, a disabled, read-only, inert or
+assistive-hidden control, a visible challenge response control, a control ID
+with whitespace or control characters, or an unsupported control kind.
 
-Text inside a question container, other than its heading and option labels,
-becomes that question's context. Text between question containers becomes
+Text inside a question container, other than its heading label and option
+labels, becomes that question's context. That includes heading descriptions,
+required markers, text attributes such as `alt` and `title`, and text that is
+assistive-hidden or statically hidden. Only script and style text and control
+values are left out. Text between question containers becomes
 context for the next question, so a disclosure stays bound to the exact text
 that an approval covers. Text after the last question and text outside the form
 stays unmapped. As in the existing policy, unmapped attestation text refuses
@@ -87,8 +99,11 @@ references.
 2. Open the plan's hardened copy in a fresh visible browser. Scripts and event
    handlers are removed, outbound requests are blocked and native form
    submission is disabled.
-3. Check that the live page matches the planned controls, values and
-   fingerprint.
+3. Check the live page. Planned control attributes must match, answer
+   controls must render and hidden controls must not. Each question's label,
+   options and tokens are derived again from the browser's own tree and must
+   equal the plan. The page fingerprint is recorded at this point. Context text
+   comes from the static parse and is not compared.
 4. Evaluate Assisted with the synthetic state. Fill only when the trusted
    decision is `assisted_ready`; pass the CAPTCHA handoff only when the
    decision lists it.
@@ -139,6 +154,13 @@ Version 1.1 records attempted, policy-blocked, route-aborted and finished
 requests separately. A positive case requires zero finished requests and
 every attempted request blocked by the content security policy or the route.
 Answers, references, field scoring and every other criterion are unchanged.
+
+An independent review of the first implementation then found gaps that the
+original rules above should have refused. Assistive-hidden text and heading
+markers were dropped from context, empty choice values and conflicting labels
+were accepted, hidden status was never checked in the live page and a visible
+challenge response control could become a question. The implementation now
+follows the rules above. The answers and references are unchanged.
 
 ## Reporting and limits
 
