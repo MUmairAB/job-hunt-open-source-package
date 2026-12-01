@@ -518,3 +518,23 @@ def test_ranking_reports_give_matcher_and_baseline_rows() -> None:
         "machine-proposed" in row.status and "no human review" in row.status for row in machine_rows
     )
     assert not any("owner labels" in row.status for row in machine_rows)
+
+
+def test_lever_assisted_report_summarizes_each_case_with_request_evidence() -> None:
+    from jobcopilot.evaluation.suite import summarize_reports
+
+    report = json.loads(
+        (
+            Path(__file__).resolve().parents[1] / "eval/reports/apply-lever-assisted-v1.json"
+        ).read_text()
+    )
+    rows = {
+        row.evaluation: row for row in summarize_reports({"apply-lever-assisted-v1.json": report})
+    }
+    real = rows["saved Lever Assisted fill (real copy)"]
+    assert real.result == (
+        "20/20 fields (14/14 non-blank); 0 submission attempts; Auto refused for captcha; "
+        "23 page requests, 0 finished"
+    )
+    assert rows["saved Lever plan refusal"].result.startswith("refused: mixed_group")
+    assert "not human-reviewed" in real.status

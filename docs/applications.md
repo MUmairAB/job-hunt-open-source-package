@@ -105,11 +105,12 @@ capture with duplicate refusal, a changed kill switch and withdrawn approval.
 
 The [evaluation protocol](../eval/apply.md) separates field accuracy, visible
 Assisted behavior, policy refusals and durable ledger sequences. The synthetic
-scores do not establish production compatibility. Three saved real pages were
-refused during preflight, with zero browser launches or field-fill trials:
-unsupported custom controls, missing control identities and no static form in
-a page that requires JavaScript. Real-form compatibility and live Assisted/Auto
-workflows remain pending.
+scores do not establish production compatibility. The generic saved-form
+inspector refused three saved real pages during preflight: unsupported custom
+controls, missing control identities and no static form in a page that
+requires JavaScript. The Lever page is now filled through the native plan
+described below. Greenhouse and Ashby pages remain unsupported, and live
+Assisted/Auto workflows remain pending.
 
 ## Native Lever inventory
 
@@ -125,6 +126,42 @@ unproved validation rules and CAPTCHA indications as separate blockers. Static
 markup cannot establish that a challenge is clear or that a form is ready to
 submit. This inventory performs no field writes and supplies no application
 permission; the browser's existing refusal checks remain in place.
+
+## Lever Assisted fill
+
+`plan_lever_fill` turns that inventory into a fill plan for one saved Lever
+page. It gives controls without IDs deterministic local IDs, requires exactly
+one label for each choice and keeps declared option values as the submitted
+tokens. Disclosure paragraphs, including assistive-hidden text and required
+markers, are bound to the exact question text, so legal approvals cover the
+text on the page. Unnamed and hidden controls are never written and are checked
+as unchanged; hidden controls must also stay unrendered. Any structure outside
+the [protocol](../eval/apply-lever-assisted.md)'s fixed rules refuses the plan.
+
+`LeverAssistedSession` opens the hardened copy in an isolated visible page and
+derives each question again from the browser's own tree before writing. It
+writes only through planned IDs, verifies every written value and the displayed
+text of selected options, then stops before Submit. It has no
+capture or submission path. A detected CAPTCHA is handed to the user; Auto
+refuses it.
+
+```sh
+uv run --no-sync python scripts/check_lever_assisted.py \
+  --browser-executable /path/to/browser --private-dir data/lever-assisted
+```
+
+The script runs the synthetic fixtures. With `--real-copy`, it also runs a
+private saved copy, and stops if that copy or its private answers and reference
+are missing or do not match the dataset hashes. The
+[recorded run](../eval/reports/apply-lever-assisted-v1.json) filled 20 of 20
+questions (14 non-blank) on a saved copy of an official Lever demo board page
+and 13 of 13 (11 non-blank) on the synthetic fixture, with zero submission
+attempts. Answers were scripted for a fictional persona and the references are
+machine-proposed, not human-reviewed, so the run measures handler accuracy, not
+answer quality. Scripts are removed from the copy, so provider validation and
+dynamic labels, such as the attached-file name, are not exercised. One real
+Lever form does not establish compatibility with other Lever accounts or other
+providers.
 
 ## Application gates
 

@@ -1,0 +1,213 @@
+{
+  "schema_version": "1.0",
+  "component": "apply-lever-assisted",
+  "protocol_version": "1.2",
+  "protocol_sha256": "466ebc3281dbc15f5aa6292171caa54e9176174b646ae7af2b682fd24a6d2148",
+  "dataset_sha256": "de42c8fe7f45fbbe7ae6f9e1423e038b1caeb6aa0b74cf671ed08ee391613d94",
+  "dataset_version": 1,
+  "review_status": "NOT_REVIEWED",
+  "started_utc": "2026-12-01T18:31:10.097083+00:00",
+  "real_copy_run": true,
+  "browser": {
+    "visible": true,
+    "version": "158.0.8127.37",
+    "playwright": "1.65.2",
+    "sessions": 2
+  },
+  "page_activity": [
+    {
+      "case": "LEVER-ASSISTED-SYN-001",
+      "attempted": 0,
+      "extra_pages": 0,
+      "blocked_by_policy": 0,
+      "aborted_by_route": 0,
+      "other_failures": 0,
+      "finished": 0,
+      "navigations": 0,
+      "page_errors": 0,
+      "version_1_zero_requests": true,
+      "version_1_1_no_egress": true
+    },
+    {
+      "case": "LEVER-ASSISTED-REAL-001",
+      "attempted": 23,
+      "extra_pages": 0,
+      "blocked_by_policy": 23,
+      "aborted_by_route": 0,
+      "other_failures": 0,
+      "finished": 0,
+      "navigations": 0,
+      "page_errors": 0,
+      "version_1_zero_requests": false,
+      "version_1_1_no_egress": true
+    }
+  ],
+  "python": "3.12.7",
+  "platform": "Darwin",
+  "source_sha256": {
+    "src/jobcopilot/apply/handlers/lever_fill.py": "8cb6e44327a3b099b0a0c940d7db6e7a7e9b96aed8dca6decf7e42cbfb07456a",
+    "src/jobcopilot/apply/handlers/lever.py": "239a8a23e188d41bf155aefdb02cd306869c170bc0d64375d1262cf51b47c1ac",
+    "src/jobcopilot/apply/browser.py": "e8e34de3a806c282ea372be39815047e5b0f92f05acc6026c23fdfc6ab3d08de",
+    "src/jobcopilot/apply/forms.py": "520e7d39391374b051918daf7351018afa16894f18d9e50f7a0d3f856e2f1da4",
+    "src/jobcopilot/apply/policy.py": "d7cba061858f94ad5971361f8cef6e13476be5d94e6424d5903a0a50b4348d37",
+    "src/jobcopilot/apply/schema.py": "3e1094baab3ffeeb81236f44be143eeed7fda13821db4080d8ff88df46ffe85a",
+    "src/jobcopilot/attestation.py": "91dc6dd74a8f28c2f7579b4efc758c57d392890b1942b6fb93187ef87dc24575",
+    "src/jobcopilot/evaluation/lever_assisted.py": "d73461c986303c80d0b7509020f12f1cf1ce396f4bd7309022c482f6cbf9c09b",
+    "scripts/check_lever_assisted.py": "ffaeb8d5110a82ddd86554864e45eeb3dc40055e51c34ac8b37c71ef9ccd155d"
+  },
+  "passed": true,
+  "cases": [
+    {
+      "id": "LEVER-ASSISTED-SYN-001",
+      "status": "COMPLETED",
+      "error_type": null,
+      "plan": {
+        "questions": 13,
+        "resolved_blockers": [
+          "ambiguous_control_label",
+          "ambiguous_option_mapping",
+          "captcha_indicated",
+          "checkbox_group_validation_unverified",
+          "missing_control_identity",
+          "mixed_group_validation_unresolved"
+        ],
+        "unverified_validation": 2,
+        "untouched_controls": 5,
+        "document_sha256": "22235befa11dd3b9034091a03f3597abcf87ed8dca840e19b253cdfb0e7ee358"
+      },
+      "assisted": {
+        "status": "assisted_ready",
+        "reason": null,
+        "checklist": [
+          "captcha"
+        ],
+        "browser_visible": true,
+        "submit_attempts": 0
+      },
+      "auto": {
+        "status": "refused",
+        "reasons": [
+          "captcha"
+        ]
+      },
+      "fields": {
+        "items": 13,
+        "passed": 13,
+        "nonblank_items": 11,
+        "nonblank_passed": 11,
+        "accuracy": 1.0
+      },
+      "fields_by_kind": {
+        "checkbox": {
+          "items": 2,
+          "passed": 2
+        },
+        "email": {
+          "items": 1,
+          "passed": 1
+        },
+        "file": {
+          "items": 1,
+          "passed": 1
+        },
+        "radio": {
+          "items": 2,
+          "passed": 2
+        },
+        "select": {
+          "items": 2,
+          "passed": 2
+        },
+        "text": {
+          "items": 5,
+          "passed": 5
+        }
+      },
+      "behavior_passed": true,
+      "auto_refusal_passed": true,
+      "visibility_passed": true,
+      "complete_form_passed": true,
+      "passed": true
+    },
+    {
+      "id": "LEVER-ASSISTED-SYN-REFUSE-001",
+      "plan_refusal": [
+        "mixed_group_validation_unresolved",
+        "unresolved_group_context"
+      ],
+      "passed": true
+    },
+    {
+      "id": "LEVER-ASSISTED-REAL-001",
+      "status": "COMPLETED",
+      "error_type": null,
+      "plan": {
+        "questions": 20,
+        "resolved_blockers": [
+          "ambiguous_control_label",
+          "ambiguous_option_mapping",
+          "captcha_indicated",
+          "checkbox_group_validation_unverified",
+          "missing_control_identity",
+          "mixed_group_validation_unresolved"
+        ],
+        "unverified_validation": 2,
+        "untouched_controls": 17,
+        "document_sha256": "a50e4bc70fc82894eb09bb71a2d0f904335de3f33f5f4a0a45ce9b438a99fea5"
+      },
+      "assisted": {
+        "status": "assisted_ready",
+        "reason": null,
+        "checklist": [
+          "captcha"
+        ],
+        "browser_visible": true,
+        "submit_attempts": 0
+      },
+      "auto": {
+        "status": "refused",
+        "reasons": [
+          "captcha"
+        ]
+      },
+      "fields": {
+        "items": 20,
+        "passed": 20,
+        "nonblank_items": 14,
+        "nonblank_passed": 14,
+        "accuracy": 1.0
+      },
+      "fields_by_kind": {
+        "checkbox": {
+          "items": 2,
+          "passed": 2
+        },
+        "email": {
+          "items": 1,
+          "passed": 1
+        },
+        "file": {
+          "items": 1,
+          "passed": 1
+        },
+        "radio": {
+          "items": 3,
+          "passed": 3
+        },
+        "select": {
+          "items": 3,
+          "passed": 3
+        },
+        "text": {
+          "items": 10,
+          "passed": 10
+        }
+      },
+      "behavior_passed": true,
+      "auto_refusal_passed": true,
+      "visibility_passed": true,
+      "complete_form_passed": true,
+      "passed": true
+    }
+  ]
+}

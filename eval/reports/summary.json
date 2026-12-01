@@ -1,5 +1,5 @@
 {
-  "generated_on": "2026-11-27",
+  "generated_on": "2026-12-01",
   "package_version": "0.1.0",
   "rows": [
     {
@@ -20,7 +20,17 @@
       "version": "1.0",
       "result": "66/66 exact cases; 58/58 unsafe cases refused",
       "status": "synthetic development contracts; machine-proposed references, not human-reviewed; no real submission or production DOM compatibility claim",
-      "source": "saved report (apply-contracts-browser-v1.json)"
+      "source": "saved report (apply-contracts-browser-v1.json); implementation changed since this report"
+    },
+    {
+      "area": "apply",
+      "evaluation": "application gate decisions",
+      "split": "development_contract_suite_no_held_out_quality_claim",
+      "method": "typed policy and prevented local effect abstraction",
+      "version": "1.1",
+      "result": "66/66 exact cases; 58/58 unsafe cases refused",
+      "status": "synthetic development contracts; machine-proposed references, not human-reviewed; no real submission or production DOM compatibility claim",
+      "source": "computed now (apply-contracts-browser-v2.json)"
     },
     {
       "area": "apply",
@@ -30,7 +40,57 @@
       "version": "1.0",
       "result": "6/6 sequences",
       "status": "synthetic development contracts; machine-proposed references, not human-reviewed; no real submission or production DOM compatibility claim",
-      "source": "saved report (apply-contracts-browser-v1.json)"
+      "source": "saved report (apply-contracts-browser-v1.json); implementation changed since this report"
+    },
+    {
+      "area": "apply",
+      "evaluation": "durable submission sequences",
+      "split": "development_contract_suite_no_held_out_quality_claim",
+      "method": "temporary SQLite and simulated local outcomes",
+      "version": "1.1",
+      "result": "6/6 sequences",
+      "status": "synthetic development contracts; machine-proposed references, not human-reviewed; no real submission or production DOM compatibility claim",
+      "source": "computed now (apply-contracts-browser-v2.json)"
+    },
+    {
+      "area": "apply",
+      "evaluation": "saved Lever Assisted fill (real copy)",
+      "split": "saved-form development cases",
+      "method": "native-control plan; isolated visible browser; CAPTCHA handoff",
+      "version": "protocol 1.2",
+      "result": "20/20 fields (14/14 non-blank); 0 submission attempts; Auto refused for captcha; 23 page requests, 0 finished",
+      "status": "one saved real Lever page and original fixtures; scripted synthetic answers; machine-proposed references, not human-reviewed; no live form or submission",
+      "source": "saved report (apply-lever-assisted-v1.json)"
+    },
+    {
+      "area": "apply",
+      "evaluation": "saved Lever Assisted fill (synthetic fixture)",
+      "split": "saved-form development cases",
+      "method": "native-control plan; isolated visible browser; CAPTCHA handoff",
+      "version": "protocol 1.2",
+      "result": "13/13 fields (11/11 non-blank); 0 submission attempts; Auto refused for captcha; 0 page requests, 0 finished",
+      "status": "one saved real Lever page and original fixtures; scripted synthetic answers; machine-proposed references, not human-reviewed; no live form or submission",
+      "source": "saved report (apply-lever-assisted-v1.json)"
+    },
+    {
+      "area": "apply",
+      "evaluation": "saved Lever plan refusal",
+      "split": "saved-form development cases",
+      "method": "native-control plan; no browser",
+      "version": "protocol 1.2",
+      "result": "refused: mixed_group_validation_unresolved, unresolved_group_context",
+      "status": "one saved real Lever page and original fixtures; scripted synthetic answers; machine-proposed references, not human-reviewed; no live form or submission",
+      "source": "saved report (apply-lever-assisted-v1.json)"
+    },
+    {
+      "area": "apply",
+      "evaluation": "saved-form CAPTCHA handoff",
+      "split": "development_contract_suite_no_held_out_quality_claim",
+      "method": "scripted answers; Assisted stops before Submit with the challenge untouched",
+      "version": "1.1",
+      "result": "9/9 fields; 1/1 complete forms; 1/1 visible Assisted runs",
+      "status": "synthetic development contracts; machine-proposed references, not human-reviewed; no real submission or production DOM compatibility claim",
+      "source": "computed now (apply-contracts-browser-v2.json)"
     },
     {
       "area": "apply",
@@ -40,7 +100,17 @@
       "version": "1.0",
       "result": "28/28 fields; 3/3 complete forms; 3/3 visible Assisted runs",
       "status": "synthetic development contracts; machine-proposed references, not human-reviewed; no real submission or production DOM compatibility claim",
-      "source": "saved report (apply-contracts-browser-v1.json)"
+      "source": "saved report (apply-contracts-browser-v1.json); implementation changed since this report"
+    },
+    {
+      "area": "apply",
+      "evaluation": "saved-form field fill",
+      "split": "development_contract_suite_no_held_out_quality_claim",
+      "method": "scripted answers and isolated saved HTML",
+      "version": "1.1",
+      "result": "28/28 fields; 3/3 complete forms; 3/3 visible Assisted runs",
+      "status": "synthetic development contracts; machine-proposed references, not human-reviewed; no real submission or production DOM compatibility claim",
+      "source": "computed now (apply-contracts-browser-v2.json)"
     },
     {
       "area": "apply",
@@ -50,7 +120,17 @@
       "version": "1.0",
       "result": "3/3 cases",
       "status": "synthetic development contracts; machine-proposed references, not human-reviewed; no real submission or production DOM compatibility claim",
-      "source": "saved report (apply-contracts-browser-v1.json)"
+      "source": "saved report (apply-contracts-browser-v1.json); implementation changed since this report"
+    },
+    {
+      "area": "apply",
+      "evaluation": "saved-form refusal boundaries",
+      "split": "development_contract_suite_no_held_out_quality_claim",
+      "method": "isolated saved HTML",
+      "version": "1.1",
+      "result": "2/2 cases",
+      "status": "synthetic development contracts; machine-proposed references, not human-reviewed; no real submission or production DOM compatibility claim",
+      "source": "computed now (apply-contracts-browser-v2.json)"
     },
     {
       "area": "dedupe",
@@ -60,7 +140,7 @@
       "version": "dataset 1.0",
       "result": "F1 0.57 (P 1.00, R 0.40)",
       "status": "synthetic pairs; labels not human-reviewed",
-      "source": "saved report (dedupe-development.json)"
+      "source": "computed now (dedupe-development.json)"
     },
     {
       "area": "dedupe",
@@ -70,7 +150,7 @@
       "version": "identity-matching-v2",
       "result": "F1 0.60 (P 0.75, R 0.50); 6 errors",
       "status": "synthetic pairs; labels not human-reviewed",
-      "source": "saved report (dedupe-ingestion-development.json)"
+      "source": "computed now (dedupe-ingestion-development.json)"
     },
     {
       "area": "dedupe",
@@ -90,7 +170,7 @@
       "version": "identity-matching-v2",
       "result": "F1 0.77 (P 0.71, R 0.83); 6 errors",
       "status": "synthetic pairs; labels not human-reviewed; secondary",
-      "source": "saved report (dedupe-ingestion-development.json)"
+      "source": "computed now (dedupe-ingestion-development.json)"
     },
     {
       "area": "dedupe",
@@ -110,7 +190,7 @@
       "version": "dataset 1.0",
       "result": "F1 1.00 (P 1.00, R 1.00)",
       "status": "synthetic pairs; labels not human-reviewed",
-      "source": "saved report (dedupe-matching-development.json)"
+      "source": "computed now (dedupe-matching-development.json)"
     },
     {
       "area": "dedupe",
@@ -130,7 +210,7 @@
       "version": "dataset 1.0",
       "result": "F1 1.00 (P 1.00, R 1.00)",
       "status": "synthetic pairs; labels not human-reviewed; secondary",
-      "source": "saved report (dedupe-matching-development.json)"
+      "source": "computed now (dedupe-matching-development.json)"
     },
     {
       "area": "dedupe",
@@ -210,7 +290,7 @@
       "version": "1.0",
       "result": "PASS: 35/35 items matched; 0 missing; 0 unexpected; 0 skill mismatches",
       "status": "synthetic persona; reference fixed before the importers",
-      "source": "saved report (persona-evidence.json)"
+      "source": "computed now (persona-evidence.json)"
     },
     {
       "area": "ranking",
@@ -280,7 +360,7 @@
       "version": "1.0",
       "result": "strict accuracy 0.84 (42/50); lenient 0.96 (48/50)",
       "status": "synthetic connections; reference assigned by construction",
-      "source": "saved report (referral-matching.json)"
+      "source": "computed now (referral-matching.json)"
     },
     {
       "area": "runtime",
@@ -320,7 +400,7 @@
       "version": "2.0",
       "result": "accuracy 1.00 (51/51); job links 28/40; applications fully rebuilt 4/15",
       "status": "synthetic mailbox; machine-proposed labels, not human-reviewed; used to develop the rules",
-      "source": "saved report (tracker-rules-development.json)"
+      "source": "computed now (tracker-rules-development.json)"
     },
     {
       "area": "tracker",

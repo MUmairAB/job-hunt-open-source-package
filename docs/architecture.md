@@ -102,8 +102,9 @@ Job fetching, local model adapters, matching, mailbox tracking, drafting and
 optional speech have scoped measurements in the
 [evaluation summary](../eval/reports/summary.md). The local UI connects the same
 workspace operations. Application preparation and
-saved synthetic form checks are implemented; real-form compatibility and live
-submission remain pending. Backend quality and real GPU operation must be
+saved synthetic form checks are implemented. Assisted filling has been measured
+on one saved real Lever page; Greenhouse and Ashby pages, other Lever accounts
+and live submission remain pending. Backend quality and real GPU operation must be
 measured on Apple and NVIDIA hardware independently. CPU CI and simulated
 device tests do not establish those results. See
 [the evaluation strategy](evaluation.md).

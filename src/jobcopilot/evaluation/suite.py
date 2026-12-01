@@ -653,6 +653,53 @@ def _apply_rows(report: Mapping[str, Any], source: str) -> list[SummaryRow]:
     ]
 
 
+def _lever_assisted_rows(report: Mapping[str, Any], source: str) -> list[SummaryRow]:
+    """Report saved Lever fills per case, keeping request and handoff evidence visible."""
+    if report["schema_version"] != "1.0" or report["component"] != "apply-lever-assisted":
+        raise ValueError("Unknown Lever Assisted report shape")
+    activity = {item["case"]: item for item in report["page_activity"]}
+    rows = []
+    for case in report["cases"]:
+        if "plan_refusal" in case:
+            result = (
+                f"refused: {', '.join(case['plan_refusal'])}"
+                if case["passed"]
+                else f"FAIL: {case['plan_refusal']}"
+            )
+            evaluation, method = "saved Lever plan refusal", "native-control plan; no browser"
+        else:
+            fields, pages = case["fields"], activity.get(case["id"], {})
+            real = case["id"].startswith("LEVER-ASSISTED-REAL-")
+            evaluation = "saved Lever Assisted fill" + (
+                " (real copy)" if real else " (synthetic fixture)"
+            )
+            method = "native-control plan; isolated visible browser; CAPTCHA handoff"
+            result = (
+                f"{fields['passed']}/{fields['items']} fields "
+                f"({fields['nonblank_passed']}/{fields['nonblank_items']} non-blank); "
+                f"{case['assisted']['submit_attempts']} submission attempts; "
+                f"Auto {'refused' if case['auto_refusal_passed'] else 'NOT refused'} for captcha; "
+                f"{pages.get('attempted')} page requests, {pages.get('finished')} finished"
+                + ("" if case["passed"] else "; FAIL")
+            )
+        rows.append(
+            SummaryRow(
+                area="apply",
+                evaluation=evaluation,
+                split="saved-form development cases",
+                method=method,
+                version=f"protocol {report['protocol_version']}",
+                result=result,
+                status=(
+                    "one saved real Lever page and original fixtures; scripted synthetic answers; "
+                    "machine-proposed references, not human-reviewed; no live form or submission"
+                ),
+                source=source,
+            )
+        )
+    return rows
+
+
 def summarize_reports(
     reports: Mapping[str, Mapping[str, Any]], computed: frozenset[str] = frozenset()
 ) -> list[SummaryRow]:
@@ -677,6 +724,8 @@ def summarize_reports(
                 rows.append(_tracker_row(report, source))
             elif name.startswith("agent-"):
                 rows.append(_agent_row(report, source))
+            elif name.startswith("apply-lever-assisted-"):
+                rows.extend(_lever_assisted_rows(report, source))
             elif name.startswith("apply-"):
                 rows.extend(_apply_rows(report, source))
             elif name.startswith("voice-"):

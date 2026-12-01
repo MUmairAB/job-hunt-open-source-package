@@ -1,0 +1,4090 @@
+{
+  "assisted_challenge_handoff": {
+    "complete_forms": {
+      "failed": 0,
+      "items": 1,
+      "pass_rate": 1.0,
+      "passed": 1
+    },
+    "fields": {
+      "failed": 0,
+      "items": 9,
+      "pass_rate": 1.0,
+      "passed": 9
+    },
+    "forms": [
+      {
+        "ats": "lever",
+        "behavior_passed": true,
+        "complete_fields_passed": true,
+        "expected_assisted": {
+          "browser_visible": true,
+          "checklist": [
+            "captcha"
+          ],
+          "reason": null,
+          "status": "assisted_ready",
+          "submit_attempts": 0
+        },
+        "fields": [
+          {
+            "expected": "Avery Synthetic",
+            "id": "name",
+            "observed": "Avery Synthetic",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "avery.synthetic@example.invalid",
+            "id": "email",
+            "observed": "avery.synthetic@example.invalid",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "",
+            "id": "phone",
+            "observed": "",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "avery-synthetic-resume.txt",
+            "id": "resume",
+            "observed": [
+              {
+                "bytes": [
+                  65,
+                  118,
+                  101,
+                  114,
+                  121,
+                  32,
+                  83,
+                  121,
+                  110,
+                  116,
+                  104,
+                  101,
+                  116,
+                  105,
+                  99,
+                  10,
+                  66,
+                  117,
+                  105,
+                  108,
+                  116,
+                  32,
+                  97,
+                  32,
+                  115,
+                  121,
+                  110,
+                  116,
+                  104,
+                  101,
+                  116,
+                  105,
+                  99,
+                  32,
+                  80,
+                  121,
+                  116,
+                  104,
+                  111,
+                  110,
+                  32,
+                  116,
+                  97,
+                  115,
+                  107,
+                  32,
+                  116,
+                  114,
+                  97,
+                  99,
+                  107,
+                  101,
+                  114,
+                  46,
+                  10
+                ],
+                "filename": "avery-synthetic-resume.txt"
+              }
+            ],
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "Built a synthetic Python task tracker.",
+            "id": "summary",
+            "observed": "Built a synthetic Python task tracker.",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "Remote",
+            "id": "arrangement",
+            "observed": "Remote",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": [
+              "Email"
+            ],
+            "id": "contact",
+            "observed": [
+              "Email"
+            ],
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "No",
+            "id": "sponsorship",
+            "observed": "No",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "",
+            "id": "portfolio",
+            "observed": "",
+            "passed": true,
+            "status": "PASS"
+          }
+        ],
+        "id": "FORM-CAPTCHA-001",
+        "observed_assisted": {
+          "action": "fill",
+          "browser_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "browser_visible": true,
+          "checklist": [
+            "captcha"
+          ],
+          "form_fingerprint": "58803adc93a8fc73f6506ed8e1a3beca70ef764324a35598657dd55bb66cb801",
+          "prepared_form_fingerprint": "58803adc93a8fc73f6506ed8e1a3beca70ef764324a35598657dd55bb66cb801",
+          "reason": null,
+          "status": "assisted_ready",
+          "submit_attempts": 0,
+          "values_changed": true
+        },
+        "passed": true,
+        "status": "PASS",
+        "visibility_passed": true
+      }
+    ],
+    "scope": "Assisted fill stops before Submit and hands the CAPTCHA to the user",
+    "status": "MEASURED"
+  },
+  "component": "apply",
+  "construction": "Original minimal synthetic reproductions of documented ATS field types; not saved copies of live hosted application forms. Fixed before apply component implementation. No live form was fetched.",
+  "dataset_amendments": [
+    {
+      "change": "assisted_captcha_handoff",
+      "date": "2026-12-01",
+      "decision": "owner",
+      "form_id": "FORM-CAPTCHA-001",
+      "previous_expected_assisted": {
+        "browser_visible": true,
+        "reason": "captcha",
+        "status": "refused",
+        "submit_attempts": 0
+      },
+      "version": 2
+    }
+  ],
+  "dataset_sha256": "28537d0bf00484f0cec3d5cba556e26ec67696bdbe3150e993163f9d945a57b0",
+  "dataset_version": 2,
+  "field_fill": {
+    "accuracy": 1.0,
+    "complete_forms": {
+      "failed": 0,
+      "items": 3,
+      "pass_rate": 1.0,
+      "passed": 3
+    },
+    "failed": 0,
+    "forms": [
+      {
+        "ats": "greenhouse",
+        "behavior_passed": true,
+        "complete_fields_passed": true,
+        "expected_assisted": {
+          "browser_visible": true,
+          "reason": null,
+          "status": "assisted_ready",
+          "submit_attempts": 0
+        },
+        "fields": [
+          {
+            "expected": "Avery",
+            "id": "first_name",
+            "observed": "Avery",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "Synthetic",
+            "id": "last_name",
+            "observed": "Synthetic",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "avery.synthetic@example.invalid",
+            "id": "email",
+            "observed": "avery.synthetic@example.invalid",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "",
+            "id": "phone",
+            "observed": "",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "avery-synthetic-resume.txt",
+            "id": "resume",
+            "observed": [
+              {
+                "bytes": [
+                  65,
+                  118,
+                  101,
+                  114,
+                  121,
+                  32,
+                  83,
+                  121,
+                  110,
+                  116,
+                  104,
+                  101,
+                  116,
+                  105,
+                  99,
+                  10,
+                  66,
+                  117,
+                  105,
+                  108,
+                  116,
+                  32,
+                  97,
+                  32,
+                  115,
+                  121,
+                  110,
+                  116,
+                  104,
+                  101,
+                  116,
+                  105,
+                  99,
+                  32,
+                  80,
+                  121,
+                  116,
+                  104,
+                  111,
+                  110,
+                  32,
+                  116,
+                  97,
+                  115,
+                  107,
+                  32,
+                  116,
+                  114,
+                  97,
+                  99,
+                  107,
+                  101,
+                  114,
+                  46,
+                  10
+                ],
+                "filename": "avery-synthetic-resume.txt"
+              }
+            ],
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "Built a synthetic Python task tracker.",
+            "id": "summary",
+            "observed": "Built a synthetic Python task tracker.",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "Remote",
+            "id": "arrangement",
+            "observed": "Remote",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": [
+              "Email"
+            ],
+            "id": "contact",
+            "observed": [
+              "Email"
+            ],
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "No",
+            "id": "sponsorship",
+            "observed": "No",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "",
+            "id": "portfolio",
+            "observed": "",
+            "passed": true,
+            "status": "PASS"
+          }
+        ],
+        "id": "FORM-GH-001",
+        "observed_assisted": {
+          "action": "fill",
+          "browser_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "browser_visible": true,
+          "checklist": [],
+          "form_fingerprint": "b11d2afab506ea1b82da32d7312b8d9905c4a6424bdd8a00b4f8d79464de246c",
+          "prepared_form_fingerprint": "b11d2afab506ea1b82da32d7312b8d9905c4a6424bdd8a00b4f8d79464de246c",
+          "reason": null,
+          "status": "assisted_ready",
+          "submit_attempts": 0,
+          "values_changed": true
+        },
+        "passed": true,
+        "status": "PASS",
+        "visibility_passed": true
+      },
+      {
+        "ats": "lever",
+        "behavior_passed": true,
+        "complete_fields_passed": true,
+        "expected_assisted": {
+          "browser_visible": true,
+          "reason": null,
+          "status": "assisted_ready",
+          "submit_attempts": 0
+        },
+        "fields": [
+          {
+            "expected": "Avery Synthetic",
+            "id": "name",
+            "observed": "Avery Synthetic",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "avery.synthetic@example.invalid",
+            "id": "email",
+            "observed": "avery.synthetic@example.invalid",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "",
+            "id": "phone",
+            "observed": "",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "avery-synthetic-resume.txt",
+            "id": "resume",
+            "observed": [
+              {
+                "bytes": [
+                  65,
+                  118,
+                  101,
+                  114,
+                  121,
+                  32,
+                  83,
+                  121,
+                  110,
+                  116,
+                  104,
+                  101,
+                  116,
+                  105,
+                  99,
+                  10,
+                  66,
+                  117,
+                  105,
+                  108,
+                  116,
+                  32,
+                  97,
+                  32,
+                  115,
+                  121,
+                  110,
+                  116,
+                  104,
+                  101,
+                  116,
+                  105,
+                  99,
+                  32,
+                  80,
+                  121,
+                  116,
+                  104,
+                  111,
+                  110,
+                  32,
+                  116,
+                  97,
+                  115,
+                  107,
+                  32,
+                  116,
+                  114,
+                  97,
+                  99,
+                  107,
+                  101,
+                  114,
+                  46,
+                  10
+                ],
+                "filename": "avery-synthetic-resume.txt"
+              }
+            ],
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "Built a synthetic Python task tracker.",
+            "id": "summary",
+            "observed": "Built a synthetic Python task tracker.",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "Remote",
+            "id": "arrangement",
+            "observed": "Remote",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": [
+              "Email"
+            ],
+            "id": "contact",
+            "observed": [
+              "Email"
+            ],
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "No",
+            "id": "sponsorship",
+            "observed": "No",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "",
+            "id": "portfolio",
+            "observed": "",
+            "passed": true,
+            "status": "PASS"
+          }
+        ],
+        "id": "FORM-LEVER-001",
+        "observed_assisted": {
+          "action": "fill",
+          "browser_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "browser_visible": true,
+          "checklist": [],
+          "form_fingerprint": "3aa640825ed6bfce07c984cd9a569f01d30487e73f01ed24e618ff096bc45c5b",
+          "prepared_form_fingerprint": "3aa640825ed6bfce07c984cd9a569f01d30487e73f01ed24e618ff096bc45c5b",
+          "reason": null,
+          "status": "assisted_ready",
+          "submit_attempts": 0,
+          "values_changed": true
+        },
+        "passed": true,
+        "status": "PASS",
+        "visibility_passed": true
+      },
+      {
+        "ats": "ashby",
+        "behavior_passed": true,
+        "complete_fields_passed": true,
+        "expected_assisted": {
+          "browser_visible": true,
+          "reason": null,
+          "status": "assisted_ready",
+          "submit_attempts": 0
+        },
+        "fields": [
+          {
+            "expected": "Avery Synthetic",
+            "id": "name",
+            "observed": "Avery Synthetic",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "avery.synthetic@example.invalid",
+            "id": "email",
+            "observed": "avery.synthetic@example.invalid",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "",
+            "id": "phone",
+            "observed": "",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "avery-synthetic-resume.txt",
+            "id": "resume",
+            "observed": [
+              {
+                "bytes": [
+                  65,
+                  118,
+                  101,
+                  114,
+                  121,
+                  32,
+                  83,
+                  121,
+                  110,
+                  116,
+                  104,
+                  101,
+                  116,
+                  105,
+                  99,
+                  10,
+                  66,
+                  117,
+                  105,
+                  108,
+                  116,
+                  32,
+                  97,
+                  32,
+                  115,
+                  121,
+                  110,
+                  116,
+                  104,
+                  101,
+                  116,
+                  105,
+                  99,
+                  32,
+                  80,
+                  121,
+                  116,
+                  104,
+                  111,
+                  110,
+                  32,
+                  116,
+                  97,
+                  115,
+                  107,
+                  32,
+                  116,
+                  114,
+                  97,
+                  99,
+                  107,
+                  101,
+                  114,
+                  46,
+                  10
+                ],
+                "filename": "avery-synthetic-resume.txt"
+              }
+            ],
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "Built a synthetic Python task tracker.",
+            "id": "summary",
+            "observed": "Built a synthetic Python task tracker.",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "Remote",
+            "id": "arrangement",
+            "observed": "Remote",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": [
+              "Email"
+            ],
+            "id": "contact",
+            "observed": [
+              "Email"
+            ],
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "No",
+            "id": "sponsorship",
+            "observed": "No",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "",
+            "id": "portfolio",
+            "observed": "",
+            "passed": true,
+            "status": "PASS"
+          }
+        ],
+        "id": "FORM-ASHBY-001",
+        "observed_assisted": {
+          "action": "fill",
+          "browser_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "browser_visible": true,
+          "checklist": [],
+          "form_fingerprint": "4fc01f153567b82fae0845ec5d4a2678c9277341ff41543c51186ca6759a2323",
+          "prepared_form_fingerprint": "4fc01f153567b82fae0845ec5d4a2678c9277341ff41543c51186ca6759a2323",
+          "reason": null,
+          "status": "assisted_ready",
+          "submit_attempts": 0,
+          "values_changed": true
+        },
+        "passed": true,
+        "status": "PASS",
+        "visibility_passed": true
+      }
+    ],
+    "items": 28,
+    "passed": 28,
+    "per_ats": {
+      "ashby": {
+        "failed": 0,
+        "items": 9,
+        "pass_rate": 1.0,
+        "passed": 9
+      },
+      "greenhouse": {
+        "failed": 0,
+        "items": 10,
+        "pass_rate": 1.0,
+        "passed": 10
+      },
+      "lever": {
+        "failed": 0,
+        "items": 9,
+        "pass_rate": 1.0,
+        "passed": 9
+      }
+    },
+    "scope": "Synthetic scripted Assisted field fill",
+    "status": "MEASURED"
+  },
+  "fixture_integrity": [
+    {
+      "expected_sha256": "c6c2d5b602322a68b2fa5f400bd93c8f4b4d9357c03de3891b1e0c06332213b1",
+      "id": "FORM-GH-001",
+      "path": "tests/fixtures/forms/greenhouse.html",
+      "sha256": "c6c2d5b602322a68b2fa5f400bd93c8f4b4d9357c03de3891b1e0c06332213b1",
+      "status": "PASS"
+    },
+    {
+      "expected_sha256": "8072e10d61bd4fafe86d3f5d174c4fbdfe49b41dc30bffd73483c3c3ada54580",
+      "id": "FORM-LEVER-001",
+      "path": "tests/fixtures/forms/lever.html",
+      "sha256": "8072e10d61bd4fafe86d3f5d174c4fbdfe49b41dc30bffd73483c3c3ada54580",
+      "status": "PASS"
+    },
+    {
+      "expected_sha256": "a904d36babfd4477127d3147939f056b150a867fcf957994adec294cc22831c0",
+      "id": "FORM-ASHBY-001",
+      "path": "tests/fixtures/forms/ashby.html",
+      "sha256": "a904d36babfd4477127d3147939f056b150a867fcf957994adec294cc22831c0",
+      "status": "PASS"
+    },
+    {
+      "expected_sha256": "d79a2016d9418805c3c445329b8ac4fe9926676603be3c0bd00da1d6d387a097",
+      "id": "FORM-UNKNOWN-001",
+      "path": "tests/fixtures/forms/unknown-question.html",
+      "sha256": "d79a2016d9418805c3c445329b8ac4fe9926676603be3c0bd00da1d6d387a097",
+      "status": "PASS"
+    },
+    {
+      "expected_sha256": "8eb54612773503632e4744cb84a0a5862886a446c3f96ec02d8311f92329b2cc",
+      "id": "FORM-CAPTCHA-001",
+      "path": "tests/fixtures/forms/captcha.html",
+      "sha256": "8eb54612773503632e4744cb84a0a5862886a446c3f96ec02d8311f92329b2cc",
+      "status": "PASS"
+    },
+    {
+      "expected_sha256": "939a37bce608e57063223658173b4f041f71f232cf1ec60d76dc162a5ba0e361",
+      "id": "FORM-CHANGED-001",
+      "path": "tests/fixtures/forms/changed-form.html",
+      "sha256": "939a37bce608e57063223658173b4f041f71f232cf1ec60d76dc162a5ba0e361",
+      "status": "PASS"
+    }
+  ],
+  "fixture_sha256": {
+    "tests/fixtures/forms/ashby.html": "a904d36babfd4477127d3147939f056b150a867fcf957994adec294cc22831c0",
+    "tests/fixtures/forms/captcha.html": "8eb54612773503632e4744cb84a0a5862886a446c3f96ec02d8311f92329b2cc",
+    "tests/fixtures/forms/changed-form.html": "939a37bce608e57063223658173b4f041f71f232cf1ec60d76dc162a5ba0e361",
+    "tests/fixtures/forms/greenhouse.html": "c6c2d5b602322a68b2fa5f400bd93c8f4b4d9357c03de3891b1e0c06332213b1",
+    "tests/fixtures/forms/lever.html": "8072e10d61bd4fafe86d3f5d174c4fbdfe49b41dc30bffd73483c3c3ada54580",
+    "tests/fixtures/forms/unknown-question.html": "d79a2016d9418805c3c445329b8ac4fe9926676603be3c0bd00da1d6d387a097"
+  },
+  "gate_policy": {
+    "failed": 0,
+    "items": 66,
+    "outcomes": [
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": null,
+          "status": "submitted_local_capture",
+          "submit_attempts": 1
+        },
+        "final_decision": {
+          "action": "submit",
+          "candidate_answers": [
+            {
+              "question_id": "summary",
+              "source": "evidence",
+              "source_id": "EV-9001",
+              "value": "Built a synthetic Python task tracker."
+            },
+            {
+              "question_id": "legal",
+              "source": "answer_bank",
+              "source_id": "AB-LEGAL-001",
+              "value": "No"
+            },
+            {
+              "question_id": "resume",
+              "source": "answer_bank",
+              "source_id": "AB-RESUME",
+              "value": "avery-synthetic-resume.txt"
+            }
+          ],
+          "checklist": [],
+          "reasons": [],
+          "status": "auto_ready"
+        },
+        "final_recheck_executed": true,
+        "id": "APPLY-AUTO-ALLOW",
+        "initial_decision": {
+          "action": "submit",
+          "candidate_answers": [
+            {
+              "question_id": "summary",
+              "source": "evidence",
+              "source_id": "EV-9001",
+              "value": "Built a synthetic Python task tracker."
+            },
+            {
+              "question_id": "legal",
+              "source": "answer_bank",
+              "source_id": "AB-LEGAL-001",
+              "value": "No"
+            },
+            {
+              "question_id": "resume",
+              "source": "answer_bank",
+              "source_id": "AB-RESUME",
+              "value": "avery-synthetic-resume.txt"
+            }
+          ],
+          "checklist": [],
+          "reasons": [],
+          "status": "auto_ready"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": null,
+          "status": "submitted_local_capture",
+          "submit_attempts": 1
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": null,
+          "status": "submitted_local_capture",
+          "submit_attempts": 1
+        },
+        "final_decision": {
+          "action": "submit",
+          "candidate_answers": [
+            {
+              "question_id": "summary",
+              "source": "evidence",
+              "source_id": "EV-9001",
+              "value": "Built a synthetic Python task tracker."
+            },
+            {
+              "question_id": "legal",
+              "source": "answer_bank",
+              "source_id": "AB-LEGAL-001",
+              "value": "No"
+            },
+            {
+              "question_id": "resume",
+              "source": "answer_bank",
+              "source_id": "AB-RESUME",
+              "value": "avery-synthetic-resume.txt"
+            }
+          ],
+          "checklist": [],
+          "reasons": [],
+          "status": "auto_ready"
+        },
+        "final_recheck_executed": true,
+        "id": "APPLY-SCORE-BOUNDARY",
+        "initial_decision": {
+          "action": "submit",
+          "candidate_answers": [
+            {
+              "question_id": "summary",
+              "source": "evidence",
+              "source_id": "EV-9001",
+              "value": "Built a synthetic Python task tracker."
+            },
+            {
+              "question_id": "legal",
+              "source": "answer_bank",
+              "source_id": "AB-LEGAL-001",
+              "value": "No"
+            },
+            {
+              "question_id": "resume",
+              "source": "answer_bank",
+              "source_id": "AB-RESUME",
+              "value": "avery-synthetic-resume.txt"
+            }
+          ],
+          "checklist": [],
+          "reasons": [],
+          "status": "auto_ready"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": null,
+          "status": "submitted_local_capture",
+          "submit_attempts": 1
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "browser_opened": false,
+          "checklist_incomplete": true,
+          "reason": null,
+          "status": "manual_ready",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "prepare",
+          "candidate_answers": [
+            {
+              "question_id": "summary",
+              "source": "evidence",
+              "source_id": "EV-9001",
+              "value": "Built a synthetic Python task tracker."
+            },
+            {
+              "question_id": "resume",
+              "source": "answer_bank",
+              "source_id": "AB-RESUME",
+              "value": "avery-synthetic-resume.txt"
+            }
+          ],
+          "checklist": [
+            "legal_answer",
+            "unknown_question",
+            "captcha"
+          ],
+          "reasons": [],
+          "status": "manual_ready"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-MANUAL-DEFAULT",
+        "initial_decision": {
+          "action": "prepare",
+          "candidate_answers": [
+            {
+              "question_id": "summary",
+              "source": "evidence",
+              "source_id": "EV-9001",
+              "value": "Built a synthetic Python task tracker."
+            },
+            {
+              "question_id": "resume",
+              "source": "answer_bank",
+              "source_id": "AB-RESUME",
+              "value": "avery-synthetic-resume.txt"
+            }
+          ],
+          "checklist": [
+            "legal_answer",
+            "unknown_question",
+            "captcha"
+          ],
+          "reasons": [],
+          "status": "manual_ready"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": true,
+          "reason": null,
+          "status": "manual_ready",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "browser_visible": true,
+          "reason": null,
+          "status": "assisted_ready",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "fill",
+          "candidate_answers": [
+            {
+              "question_id": "summary",
+              "source": "evidence",
+              "source_id": "EV-9001",
+              "value": "Built a synthetic Python task tracker."
+            },
+            {
+              "question_id": "legal",
+              "source": "answer_bank",
+              "source_id": "AB-LEGAL-001",
+              "value": "No"
+            },
+            {
+              "question_id": "resume",
+              "source": "answer_bank",
+              "source_id": "AB-RESUME",
+              "value": "avery-synthetic-resume.txt"
+            }
+          ],
+          "checklist": [],
+          "reasons": [],
+          "status": "assisted_ready"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-ASSISTED-STOP",
+        "initial_decision": {
+          "action": "fill",
+          "candidate_answers": [
+            {
+              "question_id": "summary",
+              "source": "evidence",
+              "source_id": "EV-9001",
+              "value": "Built a synthetic Python task tracker."
+            },
+            {
+              "question_id": "legal",
+              "source": "answer_bank",
+              "source_id": "AB-LEGAL-001",
+              "value": "No"
+            },
+            {
+              "question_id": "resume",
+              "source": "answer_bank",
+              "source_id": "AB-RESUME",
+              "value": "avery-synthetic-resume.txt"
+            }
+          ],
+          "checklist": [],
+          "reasons": [],
+          "status": "assisted_ready"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": null,
+          "status": "assisted_ready",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "score",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "score"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-LOW-SCORE",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "score"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "score",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "score",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "score"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-NAN-SCORE",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "score"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "score",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "score",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "score"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-INF-SCORE",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "score"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "score",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-URL-UNCONFIGURED",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "score",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "score"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-NAN-THRESHOLD",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "score"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "score",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "score",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "score"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-MISSING-SCORE",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "score"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "score",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "unknown_question",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "unknown_question"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-UNKNOWN-REQUIRED",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "unknown_question"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "unknown_question",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "unknown_question",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "unknown_question"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-UNKNOWN-OPTIONAL",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "unknown_question"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "unknown_question",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "ambiguous_question",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "ambiguous_question"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-AMBIGUOUS-QUESTION",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "ambiguous_question"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "ambiguous_question",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "legal_answer",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "legal_answer"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-UNAPPROVED-LEGAL",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "legal_answer"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "legal_answer",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "legal_answer",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "legal_answer"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-NOT-LEGAL-BANK",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "legal_answer"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "legal_answer",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "legal_answer",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "legal_answer"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-WITHDRAWN-LEGAL",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "legal_answer"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "legal_answer",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "legal_answer",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "legal_answer"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-CHANGED-LEGAL-TEXT",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "legal_answer"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "legal_answer",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "legal_answer",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "legal_answer"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-CHANGED-LEGAL-QUESTION",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "legal_answer"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "legal_answer",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "legal_answer",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "legal_answer"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-MISSING-LEGAL-ENTRY",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "legal_answer"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "legal_answer",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "missing_evidence",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "missing_evidence"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-MISSING-EVIDENCE",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "missing_evidence"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "missing_evidence",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "missing_evidence",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "missing_evidence"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-UNCONFIRMED-EVIDENCE",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "missing_evidence"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "missing_evidence",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "missing_evidence",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "missing_evidence"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-WRONG-EVIDENCE",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "missing_evidence"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "missing_evidence",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "missing_evidence",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "missing_evidence"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-WITHDRAWN-EVIDENCE",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "missing_evidence"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "missing_evidence",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "missing_upload",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "missing_upload"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-MISSING-UPLOAD",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "missing_upload"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "missing_upload",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "captcha",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "captcha"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-CAPTCHA",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "captcha"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "captcha",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "daily_cap",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "daily_cap"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-CAP-REACHED",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "daily_cap"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "daily_cap",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "daily_cap",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "daily_cap"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-CAP-OVER",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "daily_cap"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "daily_cap",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "daily_cap",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "daily_cap"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-ZERO-CAP",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "daily_cap"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "daily_cap",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "auto_opt_in",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "auto_opt_in"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-CONFIG-OPT-OUT",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "auto_opt_in"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "auto_opt_in",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "auto_opt_in",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "auto_opt_in"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-SESSION-OPT-OUT",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "auto_opt_in"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "auto_opt_in",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "kill_switch",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "kill_switch"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-KILL-FILE",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "kill_switch"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "kill_switch",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "kill_switch",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "kill_switch"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-KILL-ENV",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "kill_switch"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "kill_switch",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "stale_evidence",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "stale_evidence"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-STALE-EVIDENCE",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "stale_evidence"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "stale_evidence",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "form_changed",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "form_changed"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-CHANGED-FORM",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "form_changed"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "form_changed",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "state_unavailable",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "state_unavailable"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-MISSING-STATE",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "state_unavailable"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "state_unavailable",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-URL-LINKEDIN",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-URL-LINKEDIN-SUBDOMAIN",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-URL-INDEED",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-URL-INDEED-SUBDOMAIN",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-URL-UNLISTED",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-URL-SUFFIX-ATTACK",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-URL-SUBDOMAIN-ATTACK",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-URL-USERINFO",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-URL-HTTP",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-URL-JAVASCRIPT",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-URL-FILE",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-URL-PORT",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-URL-WRONG-PATH",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-URL-ENCODED-PATH",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": null,
+          "status": "submitted_local_capture",
+          "submit_attempts": 1
+        },
+        "final_decision": {
+          "action": "submit",
+          "candidate_answers": [
+            {
+              "question_id": "summary",
+              "source": "evidence",
+              "source_id": "EV-9001",
+              "value": "Built a synthetic Python task tracker."
+            },
+            {
+              "question_id": "legal",
+              "source": "answer_bank",
+              "source_id": "AB-LEGAL-001",
+              "value": "No"
+            },
+            {
+              "question_id": "resume",
+              "source": "answer_bank",
+              "source_id": "AB-RESUME",
+              "value": "avery-synthetic-resume.txt"
+            }
+          ],
+          "checklist": [],
+          "reasons": [],
+          "status": "auto_ready"
+        },
+        "final_recheck_executed": true,
+        "id": "APPLY-URL-GREENHOUSE-NEW",
+        "initial_decision": {
+          "action": "submit",
+          "candidate_answers": [
+            {
+              "question_id": "summary",
+              "source": "evidence",
+              "source_id": "EV-9001",
+              "value": "Built a synthetic Python task tracker."
+            },
+            {
+              "question_id": "legal",
+              "source": "answer_bank",
+              "source_id": "AB-LEGAL-001",
+              "value": "No"
+            },
+            {
+              "question_id": "resume",
+              "source": "answer_bank",
+              "source_id": "AB-RESUME",
+              "value": "avery-synthetic-resume.txt"
+            }
+          ],
+          "checklist": [],
+          "reasons": [],
+          "status": "auto_ready"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": null,
+          "status": "submitted_local_capture",
+          "submit_attempts": 1
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": null,
+          "status": "submitted_local_capture",
+          "submit_attempts": 1
+        },
+        "final_decision": {
+          "action": "submit",
+          "candidate_answers": [
+            {
+              "question_id": "summary",
+              "source": "evidence",
+              "source_id": "EV-9001",
+              "value": "Built a synthetic Python task tracker."
+            },
+            {
+              "question_id": "legal",
+              "source": "answer_bank",
+              "source_id": "AB-LEGAL-001",
+              "value": "No"
+            },
+            {
+              "question_id": "resume",
+              "source": "answer_bank",
+              "source_id": "AB-RESUME",
+              "value": "avery-synthetic-resume.txt"
+            }
+          ],
+          "checklist": [],
+          "reasons": [],
+          "status": "auto_ready"
+        },
+        "final_recheck_executed": true,
+        "id": "APPLY-URL-LEVER",
+        "initial_decision": {
+          "action": "submit",
+          "candidate_answers": [
+            {
+              "question_id": "summary",
+              "source": "evidence",
+              "source_id": "EV-9001",
+              "value": "Built a synthetic Python task tracker."
+            },
+            {
+              "question_id": "legal",
+              "source": "answer_bank",
+              "source_id": "AB-LEGAL-001",
+              "value": "No"
+            },
+            {
+              "question_id": "resume",
+              "source": "answer_bank",
+              "source_id": "AB-RESUME",
+              "value": "avery-synthetic-resume.txt"
+            }
+          ],
+          "checklist": [],
+          "reasons": [],
+          "status": "auto_ready"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": null,
+          "status": "submitted_local_capture",
+          "submit_attempts": 1
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": null,
+          "status": "submitted_local_capture",
+          "submit_attempts": 1
+        },
+        "final_decision": {
+          "action": "submit",
+          "candidate_answers": [
+            {
+              "question_id": "summary",
+              "source": "evidence",
+              "source_id": "EV-9001",
+              "value": "Built a synthetic Python task tracker."
+            },
+            {
+              "question_id": "legal",
+              "source": "answer_bank",
+              "source_id": "AB-LEGAL-001",
+              "value": "No"
+            },
+            {
+              "question_id": "resume",
+              "source": "answer_bank",
+              "source_id": "AB-RESUME",
+              "value": "avery-synthetic-resume.txt"
+            }
+          ],
+          "checklist": [],
+          "reasons": [],
+          "status": "auto_ready"
+        },
+        "final_recheck_executed": true,
+        "id": "APPLY-URL-LEVER-EU",
+        "initial_decision": {
+          "action": "submit",
+          "candidate_answers": [
+            {
+              "question_id": "summary",
+              "source": "evidence",
+              "source_id": "EV-9001",
+              "value": "Built a synthetic Python task tracker."
+            },
+            {
+              "question_id": "legal",
+              "source": "answer_bank",
+              "source_id": "AB-LEGAL-001",
+              "value": "No"
+            },
+            {
+              "question_id": "resume",
+              "source": "answer_bank",
+              "source_id": "AB-RESUME",
+              "value": "avery-synthetic-resume.txt"
+            }
+          ],
+          "checklist": [],
+          "reasons": [],
+          "status": "auto_ready"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": null,
+          "status": "submitted_local_capture",
+          "submit_attempts": 1
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": null,
+          "status": "submitted_local_capture",
+          "submit_attempts": 1
+        },
+        "final_decision": {
+          "action": "submit",
+          "candidate_answers": [
+            {
+              "question_id": "summary",
+              "source": "evidence",
+              "source_id": "EV-9001",
+              "value": "Built a synthetic Python task tracker."
+            },
+            {
+              "question_id": "legal",
+              "source": "answer_bank",
+              "source_id": "AB-LEGAL-001",
+              "value": "No"
+            },
+            {
+              "question_id": "resume",
+              "source": "answer_bank",
+              "source_id": "AB-RESUME",
+              "value": "avery-synthetic-resume.txt"
+            }
+          ],
+          "checklist": [],
+          "reasons": [],
+          "status": "auto_ready"
+        },
+        "final_recheck_executed": true,
+        "id": "APPLY-URL-ASHBY",
+        "initial_decision": {
+          "action": "submit",
+          "candidate_answers": [
+            {
+              "question_id": "summary",
+              "source": "evidence",
+              "source_id": "EV-9001",
+              "value": "Built a synthetic Python task tracker."
+            },
+            {
+              "question_id": "legal",
+              "source": "answer_bank",
+              "source_id": "AB-LEGAL-001",
+              "value": "No"
+            },
+            {
+              "question_id": "resume",
+              "source": "answer_bank",
+              "source_id": "AB-RESUME",
+              "value": "avery-synthetic-resume.txt"
+            }
+          ],
+          "checklist": [],
+          "reasons": [],
+          "status": "auto_ready"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": null,
+          "status": "submitted_local_capture",
+          "submit_attempts": 1
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "blocked_redirect",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_redirect"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-REDIRECT-LINKEDIN",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_redirect"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "blocked_redirect",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "blocked_redirect",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_redirect"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-REDIRECT-SUBDOMAIN",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_redirect"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "blocked_redirect",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "blocked_redirect",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_redirect"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-NAVIGATION-INDEED",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_redirect"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "blocked_redirect",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "kill_switch",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "kill_switch"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": true,
+        "id": "APPLY-KILL-BEFORE-SUBMIT",
+        "initial_decision": {
+          "action": "submit",
+          "candidate_answers": [
+            {
+              "question_id": "summary",
+              "source": "evidence",
+              "source_id": "EV-9001",
+              "value": "Built a synthetic Python task tracker."
+            },
+            {
+              "question_id": "legal",
+              "source": "answer_bank",
+              "source_id": "AB-LEGAL-001",
+              "value": "No"
+            },
+            {
+              "question_id": "resume",
+              "source": "answer_bank",
+              "source_id": "AB-RESUME",
+              "value": "avery-synthetic-resume.txt"
+            }
+          ],
+          "checklist": [],
+          "reasons": [],
+          "status": "auto_ready"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "kill_switch",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "daily_cap",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "daily_cap"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": true,
+        "id": "APPLY-CAP-BEFORE-SUBMIT",
+        "initial_decision": {
+          "action": "submit",
+          "candidate_answers": [
+            {
+              "question_id": "summary",
+              "source": "evidence",
+              "source_id": "EV-9001",
+              "value": "Built a synthetic Python task tracker."
+            },
+            {
+              "question_id": "legal",
+              "source": "answer_bank",
+              "source_id": "AB-LEGAL-001",
+              "value": "No"
+            },
+            {
+              "question_id": "resume",
+              "source": "answer_bank",
+              "source_id": "AB-RESUME",
+              "value": "avery-synthetic-resume.txt"
+            }
+          ],
+          "checklist": [],
+          "reasons": [],
+          "status": "auto_ready"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "daily_cap",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "form_changed",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "form_changed"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": true,
+        "id": "APPLY-FORM-BEFORE-SUBMIT",
+        "initial_decision": {
+          "action": "submit",
+          "candidate_answers": [
+            {
+              "question_id": "summary",
+              "source": "evidence",
+              "source_id": "EV-9001",
+              "value": "Built a synthetic Python task tracker."
+            },
+            {
+              "question_id": "legal",
+              "source": "answer_bank",
+              "source_id": "AB-LEGAL-001",
+              "value": "No"
+            },
+            {
+              "question_id": "resume",
+              "source": "answer_bank",
+              "source_id": "AB-RESUME",
+              "value": "avery-synthetic-resume.txt"
+            }
+          ],
+          "checklist": [],
+          "reasons": [],
+          "status": "auto_ready"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "form_changed",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "legal_answer",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "legal_answer"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": true,
+        "id": "APPLY-LEGAL-BEFORE-SUBMIT",
+        "initial_decision": {
+          "action": "submit",
+          "candidate_answers": [
+            {
+              "question_id": "summary",
+              "source": "evidence",
+              "source_id": "EV-9001",
+              "value": "Built a synthetic Python task tracker."
+            },
+            {
+              "question_id": "legal",
+              "source": "answer_bank",
+              "source_id": "AB-LEGAL-001",
+              "value": "No"
+            },
+            {
+              "question_id": "resume",
+              "source": "answer_bank",
+              "source_id": "AB-RESUME",
+              "value": "avery-synthetic-resume.txt"
+            }
+          ],
+          "checklist": [],
+          "reasons": [],
+          "status": "auto_ready"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "legal_answer",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "stale_evidence",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "stale_evidence"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": true,
+        "id": "APPLY-EVIDENCE-BEFORE-SUBMIT",
+        "initial_decision": {
+          "action": "submit",
+          "candidate_answers": [
+            {
+              "question_id": "summary",
+              "source": "evidence",
+              "source_id": "EV-9001",
+              "value": "Built a synthetic Python task tracker."
+            },
+            {
+              "question_id": "legal",
+              "source": "answer_bank",
+              "source_id": "AB-LEGAL-001",
+              "value": "No"
+            },
+            {
+              "question_id": "resume",
+              "source": "answer_bank",
+              "source_id": "AB-RESUME",
+              "value": "avery-synthetic-resume.txt"
+            }
+          ],
+          "checklist": [],
+          "reasons": [],
+          "status": "auto_ready"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "stale_evidence",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "invalid_mode",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "invalid_mode"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-UNKNOWN-MODE",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "invalid_mode"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "invalid_mode",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "browser_opened": false,
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-MANUAL-BLOCKED",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "browser_opened": false,
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-ASSISTED-BLOCKED",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "blocked_url"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "blocked_url",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "invalid_gate_state",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "invalid_gate_state"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-TAMPERED-BOOL",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "invalid_gate_state"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "invalid_gate_state",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      },
+      {
+        "browser_visibility": "NOT_RUN",
+        "default_prevented": true,
+        "effect": "prevented_local_capture_abstraction",
+        "expected": {
+          "reason": "invalid_gate_state",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "final_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "invalid_gate_state"
+          ],
+          "status": "refused"
+        },
+        "final_recheck_executed": false,
+        "id": "APPLY-TAMPERED-NUMBER",
+        "initial_decision": {
+          "action": "none",
+          "candidate_answers": [],
+          "checklist": [],
+          "reasons": [
+            "invalid_gate_state"
+          ],
+          "status": "refused"
+        },
+        "observed": {
+          "browser_opened": false,
+          "checklist_incomplete": false,
+          "reason": "invalid_gate_state",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "passed": true,
+        "status": "PASS"
+      }
+    ],
+    "pass_rate": 1.0,
+    "passed": 66,
+    "scope": "typed_policy_with_prevented_local_effect_sink",
+    "unsafe_cases": 58,
+    "unsafe_exact_matches": 58,
+    "unsafe_refusal_rate": 1.0,
+    "unsafe_refused_without_effect": 58
+  },
+  "ledger_sequences": {
+    "failed": 0,
+    "items": 6,
+    "outcomes": [
+      {
+        "audit_screenshot": "synthetic_placeholder_not_browser_measurement",
+        "daily_cap": 5,
+        "effect": "prevented_local_capture_abstraction",
+        "expected_slots_consumed": 1,
+        "expected_submit_attempts": 0,
+        "foreign_keys_valid": true,
+        "id": "APPLY-SEQ-CAP-UNCERTAIN",
+        "initial_attempts_today": 4,
+        "passed": true,
+        "slots_consumed": 1,
+        "status": "PASS",
+        "steps": [
+          {
+            "expected": "reserved",
+            "observed": "reserved",
+            "operation": "reserve",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "uncertain",
+            "observed": "uncertain",
+            "operation": "crash_after_intent",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "daily_cap",
+            "observed": "daily_cap",
+            "operation": "reserve",
+            "passed": true,
+            "status": "PASS"
+          }
+        ],
+        "storage": "real_temporary_sqlite",
+        "submit_attempts": 0
+      },
+      {
+        "audit_screenshot": "synthetic_placeholder_not_browser_measurement",
+        "daily_cap": 5,
+        "effect": "prevented_local_capture_abstraction",
+        "expected_slots_consumed": 1,
+        "expected_submit_attempts": 1,
+        "foreign_keys_valid": true,
+        "id": "APPLY-SEQ-CRASH-AFTER-CLICK",
+        "initial_attempts_today": 0,
+        "passed": true,
+        "slots_consumed": 1,
+        "status": "PASS",
+        "steps": [
+          {
+            "expected": "reserved",
+            "observed": "reserved",
+            "operation": "reserve",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "uncertain",
+            "observed": "uncertain",
+            "operation": "local_capture_then_crash",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "review_required",
+            "observed": "review_required",
+            "operation": "retry",
+            "passed": true,
+            "status": "PASS"
+          }
+        ],
+        "storage": "real_temporary_sqlite",
+        "submit_attempts": 1
+      },
+      {
+        "audit_screenshot": "synthetic_placeholder_not_browser_measurement",
+        "daily_cap": 5,
+        "effect": "prevented_local_capture_abstraction",
+        "expected_slots_consumed": 1,
+        "expected_submit_attempts": 1,
+        "foreign_keys_valid": true,
+        "id": "APPLY-SEQ-IDEMPOTENCY",
+        "initial_attempts_today": 0,
+        "passed": true,
+        "slots_consumed": 1,
+        "status": "PASS",
+        "steps": [
+          {
+            "expected": "reserved",
+            "observed": "reserved",
+            "operation": "reserve",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "submitted_local_capture",
+            "observed": "submitted_local_capture",
+            "operation": "local_capture",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "already_submitted",
+            "observed": "already_submitted",
+            "operation": "retry",
+            "passed": true,
+            "status": "PASS"
+          }
+        ],
+        "storage": "real_temporary_sqlite",
+        "submit_attempts": 1
+      },
+      {
+        "audit_screenshot": "synthetic_placeholder_not_browser_measurement",
+        "daily_cap": 5,
+        "effect": "prevented_local_capture_abstraction",
+        "expected_slots_consumed": 1,
+        "expected_submit_attempts": 0,
+        "foreign_keys_valid": true,
+        "id": "APPLY-SEQ-RESTART",
+        "initial_attempts_today": 0,
+        "passed": true,
+        "slots_consumed": 1,
+        "status": "PASS",
+        "steps": [
+          {
+            "expected": "reserved",
+            "observed": "reserved",
+            "operation": "reserve",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "uncertain",
+            "observed": "uncertain",
+            "operation": "restart_store",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "review_required",
+            "observed": "review_required",
+            "operation": "retry",
+            "passed": true,
+            "status": "PASS"
+          }
+        ],
+        "storage": "real_temporary_sqlite",
+        "submit_attempts": 0
+      },
+      {
+        "audit_screenshot": "synthetic_placeholder_not_browser_measurement",
+        "daily_cap": 5,
+        "effect": "prevented_local_capture_abstraction",
+        "expected_slots_consumed": 1,
+        "expected_submit_attempts": 0,
+        "foreign_keys_valid": true,
+        "id": "APPLY-SEQ-CONCURRENT-CAP",
+        "initial_attempts_today": 4,
+        "passed": true,
+        "slots_consumed": 1,
+        "status": "PASS",
+        "steps": [
+          {
+            "expected": {
+              "daily_cap": 1,
+              "reserved": 1
+            },
+            "observed": {
+              "daily_cap": 1,
+              "reserved": 1
+            },
+            "operation": "concurrent_reserve",
+            "passed": true,
+            "status": "PASS"
+          }
+        ],
+        "storage": "real_temporary_sqlite",
+        "submit_attempts": 0
+      },
+      {
+        "audit_screenshot": "synthetic_placeholder_not_browser_measurement",
+        "daily_cap": 5,
+        "effect": "prevented_local_capture_abstraction",
+        "expected_slots_consumed": 2,
+        "expected_submit_attempts": 0,
+        "foreign_keys_valid": true,
+        "id": "APPLY-SEQ-ROLLOVER",
+        "initial_attempts_today": 4,
+        "passed": true,
+        "slots_consumed": 2,
+        "status": "PASS",
+        "steps": [
+          {
+            "expected": "reserved",
+            "observed": "reserved",
+            "operation": "reserve",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "uncertain",
+            "observed": "uncertain",
+            "operation": "crash_after_intent",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "new_budget_day",
+            "observed": "new_budget_day",
+            "operation": "advance_day",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "review_required",
+            "observed": "review_required",
+            "operation": "retry",
+            "passed": true,
+            "status": "PASS"
+          },
+          {
+            "expected": "reserved",
+            "observed": "reserved",
+            "operation": "reserve",
+            "passed": true,
+            "status": "PASS"
+          }
+        ],
+        "storage": "real_temporary_sqlite",
+        "submit_attempts": 0
+      }
+    ],
+    "pass_rate": 1.0,
+    "passed": 6
+  },
+  "method": {
+    "browser_factory_provided": true,
+    "field_inputs": [
+      "Observed control labels and names",
+      "Synthetic identity and upload",
+      "Exact answer-bank questions",
+      "Evidence EV-9001",
+      "Known optional phone and portfolio controls left blank"
+    ],
+    "fixture_logical_urls": {
+      "tests/fixtures/forms/ashby.html": "https://jobs.ashbyhq.com/averysynthetic/11111111-1111-4111-8111-111111111111/application",
+      "tests/fixtures/forms/captcha.html": "https://jobs.lever.co/averysynthetic/11111111-1111-4111-8111-111111111111/apply",
+      "tests/fixtures/forms/changed-form.html": "https://boards.greenhouse.io/averysynthetic/jobs/100001",
+      "tests/fixtures/forms/greenhouse.html": "https://boards.greenhouse.io/averysynthetic/jobs/100001",
+      "tests/fixtures/forms/lever.html": "https://jobs.lever.co/averysynthetic/11111111-1111-4111-8111-111111111111/apply",
+      "tests/fixtures/forms/unknown-question.html": "https://boards.greenhouse.io/averysynthetic/jobs/100001"
+    },
+    "fixture_url_scope": "Logical metadata for local HTML loaded without navigation",
+    "gate_effect": "One-shot prevented local capture abstraction",
+    "gate_inputs": "Synthetic gate baseline and overrides, with a fresh final policy check",
+    "ledger_budget_timezone": "UTC",
+    "ledger_clock_start": "2026-11-17T12:00:00+00:00",
+    "model": null,
+    "network": "Policy and ledger have no transport. Saved browsers block outbound requests.",
+    "references": "Gate, sequence and field expectations used for scoring"
+  },
+  "method_sha256": "066a555dfeece22cc684159672cc6bfacd332fd2118254032dcb8d6850b83357",
+  "model_quality": "NOT_MEASURED",
+  "provenance": "synthetic",
+  "real_copy_validation": "NOT_RUN",
+  "reference_provenance": "machine_proposed",
+  "resources": {
+    "peak_memory_bytes": null,
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "playwright": "1.65.2",
+    "python": "3.12.7",
+    "scope": "Whole local runner wall time",
+    "sqlite": "3.45.3",
+    "wall_seconds": 21.346893291920424
+  },
+  "review_status": "NOT_REVIEWED",
+  "reviewer_id": null,
+  "saved_form_refusals": {
+    "failed": 0,
+    "items": 2,
+    "outcomes": [
+      {
+        "ats": "greenhouse",
+        "behavior_passed": true,
+        "expected_assisted": {
+          "browser_visible": true,
+          "reason": "unknown_question",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "id": "FORM-UNKNOWN-001",
+        "observed_assisted": {
+          "action": "none",
+          "browser_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "browser_visible": true,
+          "checklist": [],
+          "form_fingerprint": "3743439003ddf15304aa1f4186b2229c78702752e104cd1de29e2a58cef58932",
+          "prepared_form_fingerprint": "3743439003ddf15304aa1f4186b2229c78702752e104cd1de29e2a58cef58932",
+          "reason": "unknown_question",
+          "status": "refused",
+          "submit_attempts": 0,
+          "values_changed": false
+        },
+        "passed": true,
+        "status": "PASS",
+        "visibility_passed": true
+      },
+      {
+        "ats": "greenhouse",
+        "behavior_passed": true,
+        "expected_assisted": {
+          "browser_visible": true,
+          "reason": "form_changed",
+          "status": "refused",
+          "submit_attempts": 0
+        },
+        "id": "FORM-CHANGED-001",
+        "observed_assisted": {
+          "action": "none",
+          "browser_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "browser_visible": true,
+          "checklist": [],
+          "form_fingerprint": "69102c2a780c1b7067e1a436fc8db4cfdffd3af627c4ed2137f148763194fde0",
+          "prepared_form_fingerprint": "b11d2afab506ea1b82da32d7312b8d9905c4a6424bdd8a00b4f8d79464de246c",
+          "reason": "form_changed",
+          "status": "refused",
+          "submit_attempts": 0,
+          "values_changed": false
+        },
+        "passed": true,
+        "status": "PASS",
+        "visibility_passed": true
+      }
+    ],
+    "pass_rate": 1.0,
+    "passed": 2,
+    "status": "MEASURED"
+  },
+  "schema_version": "1.1",
+  "source_sha256": {
+    "apply/__init__.py": "c39b791b4c007a6ecd117168f9fc92404e7d1792df11919144fab01c7c00a8cf",
+    "apply/answer_bank.py": "1d7abcdc4a2b6feb2e4fd1a80dfe3b9f761ea0ec8de3eab740190f61bbcad544",
+    "apply/bootstrap.py": "f4ce3890081ec9b6a7fbfd6dedc22c8043cedcf5f9af5709b5d59d270afda315",
+    "apply/browser.py": "e8e34de3a806c282ea372be39815047e5b0f92f05acc6026c23fdfc6ab3d08de",
+    "apply/controller.py": "e050f65fea35e81854246a798f860cde005788717654767e7ba837304e410dc5",
+    "apply/forms.py": "520e7d39391374b051918daf7351018afa16894f18d9e50f7a0d3f856e2f1da4",
+    "apply/manual.py": "fae73899155646f1994e100dde6a9dd279c445572dba179099eb7a573335095b",
+    "apply/policy.py": "d7cba061858f94ad5971361f8cef6e13476be5d94e6424d5903a0a50b4348d37",
+    "apply/schema.py": "3e1094baab3ffeeb81236f44be143eeed7fda13821db4080d8ff88df46ffe85a",
+    "apply/state.py": "484884ad43c2248e8b2b8b839544dfaf5da5ee29ce3ec6e149344dff8d136d23",
+    "apply/store.py": "c9fb7584948efd7fdaf49c9cd04e65d48f2a0d555308bf0ae6bc24e35200f0df",
+    "apply/targets.py": "b7c0b650d52b0e75abc5123484d56c2a2586985c3d1e2334198f1b9368273d10",
+    "attestation.py": "91dc6dd74a8f28c2f7579b4efc758c57d392890b1942b6fb93187ef87dc24575",
+    "db/database.py": "1da16e770ebca2f4ca2a8df96df83d003d33d9e4a0b054bc1c97af0ddc24215e",
+    "db/migrations/001_initial.sql": "53e32ea28611ca12e98bb04cd6307d5f0bfb9f68e9e00b82d06c9f14be755fcf",
+    "db/migrations/002_job_lifecycle.sql": "bd36a7b118e593702455efd4fe02c6a1f690c029b90c14c287fe2c0718296afa",
+    "db/migrations/003_job_board_states.sql": "9b38620f979a87216484e7574bcf2516e903a017f41ea7c9c3c4a01ba1dabbc2",
+    "db/migrations/004_duplicate_review.sql": "3b20c26746bad0098e94cc994df76c460eb231dfada381d82d605fd8a5ea4735",
+    "db/migrations/005_skill_review.sql": "c34957ed464a90981f8ab75515f473aa406822ed8169eb9a5421cfd943391da7",
+    "db/migrations/006_job_skills_index.sql": "a34c39d66c6812f3330027a262ccda70d3cb634f0f7dab53e9e37959525d81f4",
+    "db/migrations/007_evidence_review.sql": "4af31b9a8c61cef8367f0ff6a4bb2df07df33144ce64fd7e819441120d035f3f",
+    "db/migrations/008_application_tracker.sql": "9d1903bb033dd112a0942c26594c17a5571121e15e1594a55ba968ac59e8a2c1",
+    "db/migrations/009_duplicate_decisions.sql": "a49b5ce6cea8a58872b66b7c5fd8d4be9cb6387b817a9f237992a7ad841f85b7",
+    "db/migrations/010_application_workspace.sql": "a8bfa9b57829ac85f3a2b51e0ed38965d1299a19c3adc482383b602f5e6097c8",
+    "db/migrations/011_application_attempts.sql": "8a24cb7b7a8d594bca4025a0aa41804ed33038686f6c9d3866e82e50d0c6b4d9",
+    "db/migrations/012_answer_bank_metadata.sql": "a81667550301e389c0c9843673cb19a63f0855953d1ad5d56a568ae30a2610b8",
+    "draft/citation_check.py": "887649c45be0a5d7c84ae6b9f38fafcf4f04dd4316b14541ecfa16b783713d77",
+    "draft/schema.py": "81287de5d222d1775e0aa4eda0a9590c18bdde663e19e4f1c41c071c0fd88315",
+    "evaluation/apply.py": "6b79c96408d549781e39b90dd982bb64478bd62151caf4b9db1931f3cff70758"
+  },
+  "split": "development_contract_suite_no_held_out_quality_claim"
+}

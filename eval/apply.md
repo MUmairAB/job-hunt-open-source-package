@@ -207,6 +207,12 @@ these exposed development contracts, not model quality or real ATS compatibility
 The Assisted browser runs made zero submission attempts. The six positive Auto
 policy cases used the separate prevented local effect abstraction.
 
+The [1 December 2026 version 2 report](reports/apply-contracts-browser-v2.json)
+records 66/66 exact policy cases with 58/58 unsafe cases refused, 6/6 ledger
+sequences, 28/28 fields in 3/3 complete forms and visible runs, 9/9 fields in
+the CAPTCHA handoff form with zero submission attempts, and 2/2 saved-form
+refusals. It used the same browser setup.
+
 Default `jhc eval` leaves this evaluation unrun. `jhc eval --applications` runs
 policy and ledger checks without a browser. `--application-browser` explicitly
 opens isolated visible browsers on the saved synthetic files; see
