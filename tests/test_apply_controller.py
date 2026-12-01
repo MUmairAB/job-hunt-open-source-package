@@ -422,3 +422,30 @@ def install_boundary_change(case, state, page, connection, monkeypatch):
             raise sqlite3.OperationalError("Synthetic database close")
 
         monkeypatch.setattr(SQLiteApplicationLedger, "mark_submitted", fail_final_transition)
+
+
+def test_assisted_captcha_form_is_filled_for_user_handoff_without_any_attempt(tmp_path):
+    state = CaseState("CAPTCHA", URL)
+    session, page = make_session("CAPTCHA", URL, lambda: pytest.fail("Assisted captured"))
+    with SavedApplicationExercise(tmp_path, state.read, clock=state.clock) as exercise:
+        outcome = exercise.run(session, job_id=JOB_ID, requested_mode="assisted")
+        assert (outcome.status, outcome.reason, outcome.handoff) == (
+            "assisted_filled",
+            None,
+            ("captcha",),
+        )
+        assert page.captures == 0 and outcome.local_capture_count == 0
+        fixture = next(row for row in FIXTURES["forms"] if row["path"].endswith("captcha.html"))
+        written = {field["id"]: field["expected"] for field in fixture["fields"]}
+        assert session.values()["name"] == written["name"]
+        assert session.values()["sponsorship"] == written["sponsorship"]
+        with closing(connect_database(exercise.directory / "saved-form-exercise.sqlite3")) as db:
+            assert db.execute("SELECT COUNT(*) FROM application_attempts").fetchone()[0] == 0
+
+
+def test_basic_assisted_form_reports_no_handoff(tmp_path):
+    state = CaseState("ASSISTED", URL)
+    session, _ = make_session("ASSISTED", URL, lambda: pytest.fail("Assisted captured"))
+    with SavedApplicationExercise(tmp_path, state.read, clock=state.clock) as exercise:
+        outcome = exercise.run(session, job_id=JOB_ID, requested_mode="assisted")
+        assert (outcome.status, outcome.handoff) == ("assisted_filled", ())

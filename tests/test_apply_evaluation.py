@@ -19,7 +19,7 @@ from jobcopilot.evaluation import apply as evaluation
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "eval/datasets/apply.json"
-DATASET_SHA256 = "50baf571b49cda523fab333bf6858d039ce1b2e8b6c6fd47a0e381d198e01061"
+DATASET_SHA256 = "28537d0bf00484f0cec3d5cba556e26ec67696bdbe3150e993163f9d945a57b0"
 ManifestCheck = Callable[[dict[str, Any], str], None]
 
 
@@ -43,18 +43,25 @@ class ObservedSession:
         self.visible = True
         self.page = ObservedPage()
         self.fills = 0
+        self.handoffs: list[bool] = []
         self.closed = False
 
     def open(self) -> FormSnapshot:
         return self.snapshot
 
     def fill(
-        self, snapshot: FormSnapshot, values: Mapping[str, FillValue], preflight: TrustedCheck
+        self,
+        snapshot: FormSnapshot,
+        values: Mapping[str, FillValue],
+        preflight: TrustedCheck,
+        *,
+        challenge_handoff: bool = False,
     ) -> FormSnapshot:
         assert snapshot == self.snapshot
         assert set(values) == {question.id for question in snapshot.questions}
         preflight(snapshot)
         self.fills += 1
+        self.handoffs.append(challenge_handoff)
         for question in snapshot.questions:
             value = values[question.id]
             if isinstance(value, SyntheticUpload):
@@ -139,8 +146,20 @@ def test_frozen_gates_sequences_and_unrun_browser_denominators() -> None:
     assert all(
         field["status"] == "NOT_RUN" for form in field_fill["forms"] for field in form["fields"]
     )
-    assert report["saved_form_refusals"]["items"] == 3
+    assert report["saved_form_refusals"]["items"] == 2
     assert report["saved_form_refusals"]["passed"] is None
+    handoff = report["assisted_challenge_handoff"]
+    assert handoff["status"] == "NOT_RUN"
+    assert handoff["fields"]["items"] == 9
+    assert handoff["complete_forms"] == {
+        "items": 1,
+        "passed": None,
+        "failed": None,
+        "pass_rate": None,
+    }
+    assert report["dataset_version"] == 2
+    [amendment] = report["dataset_amendments"]
+    assert amendment["previous_expected_assisted"]["status"] == "refused"
     assert report["method"]["browser_factory_provided"] is False
     assert report["resources"]["playwright"] is None
     assert len(report["fixture_sha256"]) == 6
@@ -166,10 +185,26 @@ def test_injected_browser_scores_fields_and_refuses_saved_boundaries() -> None:
         "lever": 9,
         "ashby": 9,
     }
-    assert report["saved_form_refusals"]["passed"] == 3
+    assert report["saved_form_refusals"]["passed"] == 2
     assert len(factory.sessions) == 6
     assert all(session.closed for session in factory.sessions.values())
-    assert sum(session.fills for session in factory.sessions.values()) == 3
+    assert sum(session.fills for session in factory.sessions.values()) == 4
+    # Only the observed challenge receives an explicit handoff from the trusted decision.
+    assert {name: session.handoffs for name, session in factory.sessions.items()} == {
+        "greenhouse.html": [False],
+        "lever.html": [False],
+        "ashby.html": [False],
+        "captcha.html": [True],
+        "unknown-question.html": [],
+        "changed-form.html": [],
+    }
+    handoff = report["assisted_challenge_handoff"]
+    assert handoff["fields"]["passed"] == 9
+    assert handoff["complete_forms"]["passed"] == 1
+    [captcha] = handoff["forms"]
+    assert captcha["observed_assisted"]["checklist"] == ["captcha"]
+    assert captcha["observed_assisted"]["submit_attempts"] == 0
+    assert captcha["observed_assisted"]["values_changed"] is True
     refusals = _rows(report, "saved_form_refusals")
     for row in refusals.values():
         assert row["observed_assisted"]["values_changed"] is False
@@ -226,7 +261,8 @@ def test_browser_setup_error_keeps_all_fields(tmp_path: Path) -> None:
     assert lever["error_type"] == "RuntimeError"
     assert len(lever["fields"]) == 9
     assert all(field["status"] == "ERROR" for field in lever["fields"])
-    assert report["saved_form_refusals"]["passed"] == 3
+    assert report["saved_form_refusals"]["passed"] == 2
+    assert report["assisted_challenge_handoff"]["fields"]["passed"] == 9
 
 
 def test_headless_field_measurement_keeps_visibility_result() -> None:
@@ -235,6 +271,9 @@ def test_headless_field_measurement_keeps_visibility_result() -> None:
     assert fill["passed"] == 28
     assert fill["complete_forms"]["passed"] == 3
     assert all(row["behavior_passed"] and not row["visibility_passed"] for row in fill["forms"])
+    handoff = report["assisted_challenge_handoff"]
+    assert handoff["fields"]["passed"] == 9
+    assert [row["passed"] for row in handoff["forms"]] == [False]
     assert report["saved_form_refusals"]["passed"] == 0
     assert all(row["behavior_passed"] for row in report["saved_form_refusals"]["outcomes"])
 
@@ -353,7 +392,20 @@ def test_rejects_incomplete_or_duplicated_manifest_records(
     ("location", "value", "error"),
     [
         (("version",), True, "unsupported_apply_dataset_version"),
-        (("version",), 2, "unsupported_apply_dataset_version"),
+        (("version",), 1, "unsupported_apply_dataset_version"),
+        (("amendments",), [], "invalid_apply_dataset_amendments"),
+        (
+            ("amendments", 0, "previous_expected_assisted", "status"),
+            "assisted_ready",
+            "invalid_apply_dataset_amendments",
+        ),
+        (
+            ("forms", 4, "expected_assisted", "status"),
+            "refused",
+            "invalid_apply_decision_partition",
+        ),
+        (("forms", 4, "expected_assisted", "checklist"), [], "invalid_apply_decision_reference"),
+        (("forms", 0, "expected_assisted", "checklist"), [], "invalid_apply_decision_reference"),
         (("gate_cases",), {}, "invalid_gate_case_records"),
         (("gate_cases", 0, "id"), [], "invalid_gate_case_id"),
         (("gate_cases", 0, "expected"), {}, "invalid_apply_decision_reference"),
@@ -416,7 +468,8 @@ def test_manifest_allows_reordering_with_fixed_split_sizes(tmp_path: Path) -> No
     assert report["ledger_sequences"]["passed"] == 6
     assert report["field_fill"]["passed"] == 28
     assert report["field_fill"]["complete_forms"]["passed"] == 3
-    assert report["saved_form_refusals"]["passed"] == 3
+    assert report["saved_form_refusals"]["passed"] == 2
+    assert report["assisted_challenge_handoff"]["complete_forms"]["passed"] == 1
 
 
 @pytest.mark.parametrize(
@@ -472,3 +525,43 @@ def test_dataset_rejects_non_strict_json(tmp_path: Path, content: str, error: st
     path.write_text(content, encoding="utf-8")
     with pytest.raises(ValueError, match=error):
         evaluation.run_apply_evaluation(path, repository_root=ROOT)
+
+
+def test_v1_assisted_captcha_refusal_fails_the_version_2_handoff(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    decide = evaluation.evaluate_application
+
+    def refuse_challenge(context: Any, mode: str) -> Any:
+        if mode == "assisted" and context.form.captcha_detected:
+            return evaluation.ApplyDecision(status="refused", action="none", reasons=("captcha",))
+        return decide(context, cast(Any, mode))
+
+    monkeypatch.setattr(evaluation, "evaluate_application", refuse_challenge)
+    factory = FixtureFactory()
+    report = evaluation.run_apply_evaluation(DATASET, browser_factory=factory)
+    handoff = report["assisted_challenge_handoff"]
+    assert handoff["fields"]["passed"] == 0
+    assert handoff["fields"]["failed"] == 9
+    assert handoff["complete_forms"]["passed"] == 0
+    assert factory.sessions["captcha.html"].fills == 0
+    assert report["field_fill"]["passed"] == 28
+
+
+def test_basic_form_with_unexpected_handoff_fails_behavior(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    observe = ObservedSession.__init__
+
+    def challenged(self: ObservedSession, path: Path, url: str, digest: str) -> None:
+        observe(self, path, url, digest)
+        if path.name == "greenhouse.html":
+            self.snapshot = self.snapshot.model_copy(update={"captcha_detected": True})
+
+    monkeypatch.setattr(ObservedSession, "__init__", challenged)
+    report = evaluation.run_apply_evaluation(DATASET, browser_factory=FixtureFactory())
+    greenhouse = next(row for row in report["field_fill"]["forms"] if row["ats"] == "greenhouse")
+    assert greenhouse["observed_assisted"]["checklist"] == ["captcha"]
+    assert greenhouse["behavior_passed"] is False
+    assert greenhouse["passed"] is False
+    assert report["field_fill"]["passed"] == 18

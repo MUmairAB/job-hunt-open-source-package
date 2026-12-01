@@ -326,11 +326,20 @@ class SavedFixtureSession:
                     raise SavedBrowserError("filled_values_changed")
 
     def fill(
-        self, expected: FormSnapshot, bindings: Mapping[str, FillValue], preflight: TrustedCheck
+        self,
+        expected: FormSnapshot,
+        bindings: Mapping[str, FillValue],
+        preflight: TrustedCheck,
+        *,
+        challenge_handoff: bool = False,
     ) -> FormSnapshot:
+        """Write validated answers; a detected challenge needs explicit Assisted handoff."""
         bindings = dict(bindings)
         current, controls = self._current(expected)
-        if current.captcha_detected is not False:
+        # The challenge itself is never written, removed or solved; the user completes it.
+        if current.captcha_detected is None or (
+            current.captcha_detected and challenge_handoff is not True
+        ):
             raise SavedBrowserError("captcha")
         if set(bindings) != {control.question.id for control in controls}:
             raise SavedBrowserError("unknown_question")
@@ -407,6 +416,9 @@ class SavedFixtureSession:
         if self._captured or self._filled is None:
             raise SavedBrowserError("capture_not_available")
         current, controls = self._current(expected, self._filled)
+        # Assisted handoff can fill a challenged form; no automatic effect may follow it.
+        if current.captcha_detected is not False:
+            raise SavedBrowserError("captcha")
         self._assert_filled_values(controls, self._filled)
         if recheck(current) is not None:
             raise SavedBrowserError("invalid_preflight_callback")

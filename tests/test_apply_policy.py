@@ -425,6 +425,36 @@ def test_assisted_ignores_auto_score_cap_and_confirmation_but_never_submits() ->
     assert decision.action == "fill"
 
 
+def test_assisted_hands_detected_captcha_to_user_while_auto_refuses() -> None:
+    context = make_context()
+    challenged = replace_context(
+        context, form=context.form.model_copy(update={"captcha_detected": True})
+    )
+    assisted = evaluate_application(challenged, "assisted")
+    assert assisted.status == "assisted_ready" and assisted.action == "fill"
+    assert assisted.checklist == ("captcha",)
+    assert assisted.candidate_answers == evaluate_application(context, "assisted").candidate_answers
+    auto = evaluate_application(challenged, "auto")
+    assert auto.status == "refused" and auto.reasons == ("captcha",)
+    assert evaluate_application(context, "assisted").checklist == ()
+
+
+def test_assisted_challenge_handoff_never_overrides_other_refusals() -> None:
+    context = make_context()
+    unknown = replace_context(
+        context, form=context.form.model_copy(update={"captcha_detected": None})
+    )
+    assert evaluate_application(unknown, "assisted").reasons == ("state_unavailable",)
+    killed = replace_context(
+        context,
+        form=context.form.model_copy(update={"captcha_detected": True}),
+        kill_switch=context.kill_switch.model_copy(update={"environment_set": True}),
+    )
+    decision = evaluate_application(killed, "assisted")
+    assert decision.status == "refused" and decision.reasons == ("kill_switch",)
+    assert decision.checklist == ()
+
+
 def test_refusal_returns_no_partial_answers_and_all_failed_gates() -> None:
     context = make_context()
     context = replace_context(

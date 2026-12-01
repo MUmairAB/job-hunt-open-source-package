@@ -25,6 +25,7 @@ from jobcopilot.apply.policy import evaluate_application, is_permitted_url
 from jobcopilot.apply.schema import (
     AnswerBankEntry,
     AnswerBinding,
+    ApplyDecision,
     ApplyRecord,
     ApplySettings,
     FormSnapshot,
@@ -102,6 +103,7 @@ class SavedApplicationOutcome:
     reason: str | None = None
     local_capture_count: int | None = 0
     receipt_path: Path | None = None
+    handoff: tuple[ReasonCode, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -111,6 +113,7 @@ class _PreparedApplication:
     session_id: str
     answers: tuple[AnswerBinding, ...]
     fills: dict[str, FillValue]
+    handoff: tuple[ReasonCode, ...]
 
 
 class _Refusal(ValueError):
@@ -262,7 +265,7 @@ class SavedApplicationExercise:
         mode: ExerciseMode,
         prepared: _PreparedApplication | None = None,
         reservation: Reservation | None = None,
-    ) -> tuple[AnswerBinding, ...]:
+    ) -> ApplyDecision:
         ledger = (
             self._ledger.read_snapshot(state.job_id, state.apply_url)
             if reservation is None
@@ -300,7 +303,9 @@ class SavedApplicationExercise:
                 or _fill_values(form, decision.candidate_answers, state) != prepared.fills
             ):
                 raise _Refusal("stale_evidence")
-        return decision.candidate_answers
+            if decision.checklist != prepared.handoff:
+                raise _Refusal("form_changed")
+        return decision
 
     def _settle_failed_reservation(self, reservation: Reservation, *, started: bool) -> bool:
         try:
@@ -331,13 +336,15 @@ class SavedApplicationExercise:
             form = session.open()
             state = self._state(job_id, form, requested_mode)
             self._enroll(state)
-            answers = self._evaluate(state, form, requested_mode)
+            decision = self._evaluate(state, form, requested_mode)
+            answers = decision.candidate_answers
             prepared = _PreparedApplication(
                 form,
                 state.source_fingerprint,
                 state.session.session_id,
                 answers,
                 _fill_values(form, answers, state),
+                decision.checklist,
             )
 
             def before_fill(current: FormSnapshot) -> None:
@@ -345,9 +352,16 @@ class SavedApplicationExercise:
                     self._state(job_id, current, requested_mode), current, requested_mode, prepared
                 )
 
-            session.fill(form, prepared.fills, before_fill)
+            session.fill(
+                form,
+                prepared.fills,
+                before_fill,
+                challenge_handoff="captcha" in prepared.handoff,
+            )
             if requested_mode == "assisted":
-                return SavedApplicationOutcome(requested_mode, "assisted_filled")
+                return SavedApplicationOutcome(
+                    requested_mode, "assisted_filled", handoff=prepared.handoff
+                )
 
             directory = Path(mkdtemp(prefix="attempt-", dir=self.directory))
             artifacts = _save_before_capture(session, directory, prepared)

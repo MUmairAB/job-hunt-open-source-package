@@ -39,7 +39,7 @@ from jobcopilot.sources.boards import parse_greenhouse
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "eval" / "datasets" / "apply.json"
 FORM = ROOT / "tests" / "fixtures" / "forms" / "greenhouse.html"
-DATASET_SHA256 = "50baf571b49cda523fab333bf6858d039ce1b2e8b6c6fd47a0e381d198e01061"
+DATASET_SHA256 = "28537d0bf00484f0cec3d5cba556e26ec67696bdbe3150e993163f9d945a57b0"
 FORM_SHA256 = "c6c2d5b602322a68b2fa5f400bd93c8f4b4d9357c03de3891b1e0c06332213b1"
 LOGICAL_URL = "https://boards.greenhouse.io/averysynthetic/jobs/100001"
 LEGAL_QUESTION = "Will you require employer sponsorship for this role?"

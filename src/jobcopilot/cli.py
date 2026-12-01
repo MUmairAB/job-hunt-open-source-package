@@ -261,11 +261,8 @@ def evaluate(
             application_result = run_apply_evaluation(
                 (dataset_dir or default_dataset_dir()) / "apply.json", browser_factory=factory
             )
-            name = (
-                "apply-contracts-browser-v1.json"
-                if application_browser
-                else "apply-contracts-offline-v1.json"
-            )
+            kind = "browser" if application_browser else "offline"
+            name = f"apply-contracts-{kind}-v{application_result['dataset_version']}.json"
             computed[name] = application_result
         if live:
             settings = _read_configuration(config)
@@ -318,7 +315,13 @@ def evaluate(
                 for name, value in application_result[key].items()
                 if name not in {"outcomes", "forms"}
             }
-            for key in ("gate_policy", "ledger_sequences", "field_fill", "saved_form_refusals")
+            for key in (
+                "gate_policy",
+                "ledger_sequences",
+                "field_fill",
+                "assisted_challenge_handoff",
+                "saved_form_refusals",
+            )
         }
     typer.echo(json.dumps(report, indent=2, ensure_ascii=False))
     if application_result is not None and (
@@ -330,6 +333,11 @@ def evaluate(
             or application_result["saved_form_refusals"]["status"] != "MEASURED"
             or application_result["field_fill"]["failed"]
             or any(row["passed"] is not True for row in application_result["field_fill"]["forms"])
+            or application_result["assisted_challenge_handoff"]["status"] != "MEASURED"
+            or any(
+                row["passed"] is not True
+                for row in application_result["assisted_challenge_handoff"]["forms"]
+            )
             or application_result["saved_form_refusals"]["failed"]
         )
     ):

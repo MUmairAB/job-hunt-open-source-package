@@ -177,6 +177,22 @@ model revision, keep oracle references inaccessible to the method, and retain
 all failures. Do not modify these references to turn a failed run into a pass;
 version an amended protocol and retain the original outcomes.
 
+## Version 2 amendment
+
+Version 2, dated 1 December 2026, changes one expectation after an owner
+decision. Assisted no longer refuses `FORM-CAPTCHA-001`. It fills the safe
+answers, leaves the challenge untouched, stops before Submit with zero
+submission attempts and reports a `captcha` handoff. The dataset records the
+original version 1 expectation in `amendments`. Gate cases, sequences, forms,
+fields and oracle values are unchanged. Auto still refuses the CAPTCHA gate
+case `APPLY-CAPTCHA`, and a challenged form never permits a local capture.
+
+The 28-field denominator still covers the three basic forms. The CAPTCHA form's
+nine fields form a separate challenge-handoff metric with one complete-form
+check. A basic form passes only without a handoff, and the CAPTCHA form passes
+only with one. The saved-form refusal boundary now has two cases. The version 1
+report below remains a historical record of the previous expectation.
+
 ## Recorded execution
 
 The [27 November 2026 report](reports/apply-contracts-browser-v1.json) records

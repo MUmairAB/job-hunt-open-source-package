@@ -581,7 +581,7 @@ def _reviewed_draft_row(report: Mapping[str, Any], source: str) -> SummaryRow:
 
 def _apply_rows(report: Mapping[str, Any], source: str) -> list[SummaryRow]:
     """Distinguish policy simulation, durable storage and optional browser execution."""
-    if report["schema_version"] != "1.0" or report["component"] != "apply":
+    if report["schema_version"] not in {"1.0", "1.1"} or report["component"] != "apply":
         raise ValueError("Unknown application report shape")
     status = (
         "synthetic development contracts; machine-proposed references, not human-reviewed; "
@@ -621,6 +621,21 @@ def _apply_rows(report: Mapping[str, Any], source: str) -> list[SummaryRow]:
             else f"NOT_RUN ({refusals['items']} cases)",
         ),
     ]
+    # Schema 1.1 adds the Assisted CAPTCHA handoff; version 1.0 reports predate it.
+    if report["schema_version"] == "1.1":
+        handoff = report["assisted_challenge_handoff"]
+        handoff_fields = handoff["fields"]
+        outcomes.append(
+            (
+                "saved-form CAPTCHA handoff",
+                "scripted answers; Assisted stops before Submit with the challenge untouched",
+                f"{handoff_fields['passed']}/{handoff_fields['items']} fields; "
+                f"{handoff['complete_forms']['passed']}/{handoff['complete_forms']['items']} "
+                "complete forms"
+                if handoff["status"] == "MEASURED"
+                else f"NOT_RUN ({handoff_fields['items']} field expectations)",
+            )
+        )
     return [
         SummaryRow(
             area="apply",

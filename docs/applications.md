@@ -84,10 +84,12 @@ fact, synthetic approval flags and a generated text upload. Those flags represen
 test conditions, not personal approval.
 
 The browser run opens visible windows, fills the three basic synthetic forms and
-stops before Submit. The other three forms require refusal for CAPTCHA, unknown
-questions or a changed form. A hidden window, wrong field, missing upload,
-unexpected write or infrastructure failure remains a failure. Reports preserve
-all expected cases; failures produce a nonzero exit code.
+stops before Submit. It also fills the synthetic CAPTCHA form, leaves the
+challenge untouched and reports it for the user to complete. The remaining two
+forms require refusal for unknown questions or a changed form. A hidden window,
+wrong field, missing upload, unexpected write or infrastructure failure remains
+a failure. Reports preserve all expected cases; failures produce a nonzero exit
+code.
 
 To check the browser, current SQLite state and isolated application ledger
 together, run the [saved application integration check](../eval/apply-integration.md):
@@ -133,6 +135,12 @@ config opt-in, confirmation for the current session and an unset kill switch.
 CAPTCHA, changed state or missing state refuses automation. Trusted snapshots
 must be reconstructed from current local state; they are not client assertions
 or model-generated permissions.
+
+Assisted fills a form with a detected CAPTCHA only through an explicit challenge
+handoff. It never writes, removes or solves the challenge, stops before Submit
+and lists `captcha` for the user to complete. An unknown challenge state still
+refuses. The saved browser refuses a local capture whenever a challenge is
+detected, so a handed-off form cannot reach the Auto effect.
 
 The ledger records intent before an action, binds audit artifacts and exact
 answers, and checks the current cap and retry locks atomically. Imported evidence

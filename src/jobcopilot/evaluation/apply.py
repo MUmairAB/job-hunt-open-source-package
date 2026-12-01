@@ -55,6 +55,21 @@ _FIXTURE_URLS = {
     "ashby": "https://jobs.ashbyhq.com/averysynthetic/11111111-1111-4111-8111-111111111111/application",
 }
 _JOB_IDS = {"SYN-APP-001": 1, "SYN-APP-002": 2}
+_DATASET_VERSION = 2
+# Version 2 changes only the Assisted CAPTCHA expectation; the original stays recorded.
+_V2_AMENDMENT = {
+    "version": 2,
+    "date": "2026-12-01",
+    "decision": "owner",
+    "change": "assisted_captcha_handoff",
+    "form_id": "FORM-CAPTCHA-001",
+    "previous_expected_assisted": {
+        "status": "refused",
+        "reason": "captcha",
+        "browser_visible": True,
+        "submit_attempts": 0,
+    },
+}
 
 # Version 1 fixes case identities and scoring partitions independently of oracle values.
 _V1_PROVENANCE = {
@@ -240,13 +255,18 @@ def _string_list(value: object) -> bool:
     return isinstance(value, list) and all(isinstance(item, str) for item in value)
 
 
-def _check_decision_reference(value: object, status: str, extra_flags: Collection[str]) -> None:
+def _check_decision_reference(
+    value: object, status: str, extra_flags: Collection[str], checklist: list[str] | None = None
+) -> None:
     if not isinstance(value, dict) or set(value) != {
         "status",
         "reason",
         "submit_attempts",
         *extra_flags,
+        *(("checklist",) if checklist is not None else ()),
     }:
+        raise ValueError("invalid_apply_decision_reference")
+    if checklist is not None and value["checklist"] != checklist:
         raise ValueError("invalid_apply_decision_reference")
     if value["status"] != status:
         raise ValueError("invalid_apply_decision_partition")
@@ -371,10 +391,12 @@ def _check_form_manifest(data: Mapping[str, Any]) -> None:
             or len(record["sha256"]) != 64
         ):
             raise ValueError("invalid_fixture_reference")
+        handoff = kind == "captcha"
         _check_decision_reference(
             record.get("expected_assisted"),
-            "assisted_ready" if kind == "basic" else "refused",
+            "assisted_ready" if kind in {"basic", "captcha"} else "refused",
             ("browser_visible",),
+            ["captcha"] if handoff else None,
         )
         for field in _identified_records(record.get("fields"), fields, "form_field"):
             field_type = fields[field["id"]]
@@ -440,9 +462,15 @@ def _check_synthetic_inputs(data: Mapping[str, Any]) -> None:
         questions.add(question)
 
 
-def _check_v1_manifest(data: object) -> None:
-    if not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != 1:
+def _check_manifest(data: object) -> None:
+    if (
+        not isinstance(data, dict)
+        or type(data.get("version")) is not int
+        or data["version"] != _DATASET_VERSION
+    ):
         raise ValueError("unsupported_apply_dataset_version")
+    if data.get("amendments") != [_V2_AMENDMENT]:
+        raise ValueError("invalid_apply_dataset_amendments")
     _check_provenance(data)
     if data.get(
         "split"
@@ -1017,13 +1045,14 @@ def _observe_saved_form(
     before = _json_bytes(session.values())
     decision = evaluate_application(context, "assisted")
     if decision.status == "assisted_ready" and decision.action == "fill":
-        session.fill(snapshot, values, check)
+        session.fill(snapshot, values, check, challenge_handoff="captcha" in decision.checklist)
     actual = session.values()
     user_agent = session.page.evaluate("() => navigator.userAgent")
     observed = {
         "status": decision.status,
         "reason": decision.reason,
         "action": decision.action,
+        "checklist": list(decision.checklist),
         "browser_visible": session.visible,
         "submit_attempts": _capture_count(session),
         "values_changed": _json_bytes(actual) != before,
@@ -1074,7 +1103,7 @@ def _field_form(
         "observed_assisted": observed,
         "visibility_passed": visibility,
     }
-    if record["kind"] != "basic":
+    if record["kind"] not in {"basic", "captcha"}:
         behavior = behavior and not observed["values_changed"] and observed["action"] == "none"
         passed = behavior and visibility
         return result | {
@@ -1082,7 +1111,12 @@ def _field_form(
             "passed": passed,
             "behavior_passed": behavior,
         }
-    behavior = behavior and observed["action"] == "fill"
+    # A basic form passes only without a handoff; the CAPTCHA form only with one.
+    behavior = (
+        behavior
+        and observed["action"] == "fill"
+        and observed["checklist"] == expected.get("checklist", [])
+    )
     content = data["upload"]["content"].encode("utf-8")
     fields = []
     for field in record["fields"]:
@@ -1137,7 +1171,7 @@ def _browser_unavailable(
     }
     if error_type is not None:
         row["error_type"] = error_type
-    if record["kind"] == "basic":
+    if record["kind"] in {"basic", "captcha"}:
         row["fields"] = [
             {
                 "id": field["id"],
@@ -1224,8 +1258,9 @@ def _run_browser_cases(
     paths: dict[str, Path],
     data: dict[str, Any],
     factory: BrowserFactory | None,
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     basic: list[dict[str, Any]] = []
+    handoffs: list[dict[str, Any]] = []
     refusals: list[dict[str, Any]] = []
     greenhouse_fingerprint = None
     # Inspect the prepared Greenhouse form before the changed-form check.
@@ -1249,8 +1284,9 @@ def _run_browser_cases(
                     greenhouse_fingerprint = row["observed_assisted"]["form_fingerprint"]
             except Exception as error:
                 row = _browser_unavailable(record, "ERROR", error_type=type(error).__name__)
-        (basic if record["kind"] == "basic" else refusals).append(row)
-    return basic, refusals
+        groups = {"basic": basic, "captcha": handoffs}
+        groups.get(record["kind"], refusals).append(row)
+    return basic, handoffs, refusals
 
 
 def _pass_metrics(values: list[bool | None], measured: bool) -> dict[str, Any]:
@@ -1280,7 +1316,7 @@ def run_apply_evaluation(
         parse_constant=_finite_float,
         parse_float=_finite_float,
     )
-    _check_v1_manifest(data)
+    _check_manifest(data)
     if repository_root is None:
         bundled_root = dataset_path.parent.parent
         repository_root = (
@@ -1336,7 +1372,9 @@ def run_apply_evaluation(
                     ],
                 }
             )
-    field_rows, saved_refusals = _run_browser_cases(data["forms"], paths, inputs, browser_factory)
+    field_rows, handoff_rows, saved_refusals = _run_browser_cases(
+        data["forms"], paths, inputs, browser_factory
+    )
     fields = [field for row in field_rows for field in row["fields"]]
     measured = browser_factory is not None
     field_metrics = _pass_metrics([field["passed"] for field in fields], measured)
@@ -1369,10 +1407,11 @@ def run_apply_evaluation(
         "browser_factory_provided": measured,
     }
     return {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "component": "apply",
         "dataset_sha256": _digest(raw_dataset),
         "dataset_version": data["version"],
+        "dataset_amendments": data["amendments"],
         "provenance": data["provenance"],
         "reference_provenance": data["reference_provenance"],
         "review_status": data["review_status"],
@@ -1410,6 +1449,17 @@ def run_apply_evaluation(
             },
             "forms": field_rows,
             "scope": "Synthetic scripted Assisted field fill",
+        },
+        "assisted_challenge_handoff": {
+            "status": "MEASURED" if measured else "NOT_RUN",
+            "fields": _pass_metrics(
+                [field["passed"] for row in handoff_rows for field in row["fields"]], measured
+            ),
+            "complete_forms": _pass_metrics(
+                [row["complete_fields_passed"] for row in handoff_rows], measured
+            ),
+            "forms": handoff_rows,
+            "scope": "Assisted fill stops before Submit and hands the CAPTCHA to the user",
         },
         "saved_form_refusals": _pass_metrics([row["passed"] for row in saved_refusals], measured)
         | {"status": "MEASURED" if measured else "NOT_RUN", "outcomes": saved_refusals},

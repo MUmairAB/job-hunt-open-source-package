@@ -1,5 +1,20 @@
 {
-  "version": 1,
+  "version": 2,
+  "amendments": [
+    {
+      "version": 2,
+      "date": "2026-12-01",
+      "decision": "owner",
+      "change": "assisted_captcha_handoff",
+      "form_id": "FORM-CAPTCHA-001",
+      "previous_expected_assisted": {
+        "status": "refused",
+        "reason": "captcha",
+        "browser_visible": true,
+        "submit_attempts": 0
+      }
+    }
+  ],
   "provenance": "synthetic",
   "reference_provenance": "machine_proposed",
   "review_status": "NOT_REVIEWED",
@@ -591,8 +606,11 @@
         }
       ],
       "expected_assisted": {
-        "status": "refused",
-        "reason": "captcha",
+        "status": "assisted_ready",
+        "reason": null,
+        "checklist": [
+          "captcha"
+        ],
         "browser_visible": true,
         "submit_attempts": 0
       },

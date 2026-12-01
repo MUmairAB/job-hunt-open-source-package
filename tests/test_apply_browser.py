@@ -3,6 +3,7 @@
 import hashlib
 from pathlib import Path
 from types import SimpleNamespace
+from typing import cast
 
 import pytest
 
@@ -298,6 +299,46 @@ def test_removed_captcha_script_refuses_before_writes(tmp_path: Path) -> None:
     with pytest.raises(SavedBrowserError, match="captcha"):
         session.fill(snapshot, {"name": "Avery Synthetic"}, allow)
     assert "fill" not in page.operations
+
+
+CHALLENGED = BASIC.replace("</form>", '<div class="h-captcha"></div></form>')
+
+
+@pytest.mark.parametrize("handoff", [1, "true", None])
+def test_captcha_handoff_requires_an_actual_true_flag(tmp_path: Path, handoff: object) -> None:
+    session, page = session_for(tmp_path, CHALLENGED)
+    snapshot = session.open()
+    with pytest.raises(SavedBrowserError, match="captcha"):
+        session.fill(
+            snapshot, {"name": "Avery Synthetic"}, allow, challenge_handoff=cast(bool, handoff)
+        )
+    assert "fill" not in page.operations
+
+
+def test_assisted_handoff_fills_without_touching_challenge_and_refuses_capture(
+    tmp_path: Path,
+) -> None:
+    session, page = session_for(tmp_path, CHALLENGED)
+    snapshot = session.open()
+    assert snapshot.captcha_detected is True
+    session.fill(snapshot, {"name": "Avery Synthetic"}, allow, challenge_handoff=True)
+    assert page.fields["name"] == "Avery Synthetic"
+    assert 'class="h-captcha"' in page.content()
+    with pytest.raises(SavedBrowserError, match="^captcha$"):
+        session.capture_local(snapshot, allow)
+    assert page.captures == 0
+
+
+def test_removed_challenge_script_still_blocks_capture_after_handoff(tmp_path: Path) -> None:
+    session, page = session_for(
+        tmp_path, '<script src="https://other.invalid/hcaptcha.js"></script>' + BASIC
+    )
+    snapshot = session.open()
+    assert "hcaptcha.js" not in page.content()
+    session.fill(snapshot, {"name": "Avery Synthetic"}, allow, challenge_handoff=True)
+    with pytest.raises(SavedBrowserError, match="^captcha$"):
+        session.capture_local(snapshot, allow)
+    assert page.captures == 0
 
 
 def test_callback_must_raise_or_return_none(tmp_path: Path) -> None:

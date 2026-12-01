@@ -264,10 +264,14 @@ def evaluate_application(
         ):
             reasons.append("score")
     reasons.extend(answer_reasons)
+    handoff: list[ReasonCode] = []
     if context.form.captcha_detected is None:
         reasons.append("state_unavailable")
-    elif context.form.captcha_detected:
+    elif context.form.captcha_detected and requested_mode == "auto":
         reasons.append("captcha")
+    elif context.form.captcha_detected:
+        # Assisted stops before Submit, so the user completes the challenge.
+        handoff.append("captcha")
     if not context.kill_switch.available:
         reasons.append("state_unavailable")
     elif context.kill_switch.environment_set or context.kill_switch.file_set:
@@ -302,4 +306,5 @@ def evaluate_application(
         status="auto_ready" if requested_mode == "auto" else "assisted_ready",
         action="submit" if requested_mode == "auto" else "fill",
         candidate_answers=answers,
+        checklist=tuple(handoff),
     )
