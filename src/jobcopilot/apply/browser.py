@@ -77,17 +77,26 @@ class SavedPagePort(Protocol):
 
 
 class _HardenHTML(HTMLParser):
-    def __init__(self) -> None:
+    def __init__(self, local_ids: Mapping[int, str] | None = None) -> None:
         super().__init__(convert_charrefs=True)
         self.parts: list[str] = []
         self.script_depth = 0
         self.in_style = False
+        self.local_ids = dict(local_ids or {})
+        self.control_ordinal = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag == "script":
             self.script_depth += 1
         if self.script_depth:
             return
+        if tag in {"input", "select", "textarea", "button"}:
+            local_id = self.local_ids.get(self.control_ordinal)
+            self.control_ordinal += 1
+            if local_id is not None:
+                if any(key == "id" for key, _ in attrs):
+                    raise SavedBrowserError("local_id_conflict")
+                attrs = [*attrs, ("id", local_id)]
         if tag == "link":
             return
         if tag == "meta" and any(
@@ -132,9 +141,12 @@ class _HardenHTML(HTMLParser):
                 self.parts.append(html.escape(data))
 
 
-def harden_saved_html(source: str) -> str:
-    """Remove scripts and event handlers and put the blocking CSP first in the head."""
-    parser = _HardenHTML()
+def harden_saved_html(source: str, *, local_ids: Mapping[int, str] | None = None) -> str:
+    """Remove scripts and event handlers and put the blocking CSP first in the head.
+
+    `local_ids` adds an ID to the native control at each zero-based document position.
+    """
+    parser = _HardenHTML(local_ids)
     parser.feed(source)
     parser.close()
     return (
@@ -500,6 +512,10 @@ class SavedFixtureSession:
     def close(self) -> None:
         self.page.close()
         self._opened = False
+
+
+# Provider handlers validate planned answers with the same rules before any write.
+validate_fill_value = SavedFixtureSession._validate_value
 
 
 class _PlaywrightPage:

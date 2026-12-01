@@ -424,3 +424,16 @@ def test_blank_select_without_blank_option_refuses_before_writes(tmp_path: Path)
     with pytest.raises(SavedBrowserError, match="no_blank_option"):
         session.fill(snapshot, {"name": "Avery Synthetic", "q": ""}, allow)
     assert "fill" not in page.operations
+
+
+def test_hardening_adds_local_ids_by_native_control_position() -> None:
+    source = (
+        '<form><script><input name="ignored"></script><input name="a">'
+        '<select name="b"></select><textarea name="c"></textarea></form>'
+    )
+    hardened = harden_saved_html(source, local_ids={0: "local-a", 2: "local-c"})
+    assert '<input name="a" id="local-a">' in hardened
+    assert '<select name="b">' in hardened
+    assert '<textarea name="c" id="local-c">' in hardened
+    with pytest.raises(SavedBrowserError, match="local_id_conflict"):
+        harden_saved_html('<input id="existing">', local_ids={0: "local"})
