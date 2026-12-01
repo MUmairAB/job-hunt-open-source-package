@@ -244,7 +244,7 @@ def main() -> int:
     report = {
         "schema_version": "1.0",
         "component": "apply-lever-assisted",
-        "protocol_version": "1.1",
+        "protocol_version": "1.2",
         "protocol_sha256": digest(PROTOCOL.read_bytes()),
         "dataset_sha256": digest(DATASET.read_bytes()),
         "dataset_version": data["version"],

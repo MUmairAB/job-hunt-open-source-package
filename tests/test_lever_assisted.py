@@ -449,6 +449,16 @@ ATTESTATION = "I certify under penalty of perjury that my answers are true"
             'Current company <span class="required">✱</span>',
             f'Current company <img alt="{ATTESTATION}"><span class="required">✱</span>',
         ),
+        (
+            '<input type="text" name="name" required></div></label></li>',
+            f'<input type="text" name="name" required></div></label>'
+            f'<input type="button" value="{ATTESTATION}"></li>',
+        ),
+        (
+            '<input type="text" name="name" required></div></label></li>',
+            f'<input type="text" name="name" required></div></label>'
+            f'<button type="button">{ATTESTATION}</button></li>',
+        ),
     ],
 )
 def test_assistive_hidden_marker_and_attribute_disclosures_stay_bound(old: str, new: str) -> None:
