@@ -44,6 +44,11 @@ def main() -> None:
         action="store_true",
         help="Use NCCL instead of vLLM's custom all-reduce kernel across GPUs",
     )
+    parser.add_argument(
+        "--no-allreduce-fusion",
+        action="store_true",
+        help="Skip the compiled FlashInfer kernel that fuses all-reduce with RMSNorm",
+    )
     arguments = parser.parse_args()
     arguments.output_dir.mkdir(parents=True, exist_ok=False)
 
@@ -51,6 +56,10 @@ def main() -> None:
     from vllm import LLM, SamplingParams
 
     schema = json.loads(arguments.schema.read_text(encoding="utf-8"))
+    # vLLM fills only unset pass options with its defaults, so False here holds.
+    compilation = (
+        {"pass_config": {"fuse_allreduce_rms": False}} if arguments.no_allreduce_fusion else None
+    )
     started = time.time()
     llm = LLM(
         model=str(arguments.model),
@@ -59,6 +68,7 @@ def main() -> None:
         seed=0,
         trust_remote_code=False,
         disable_custom_all_reduce=arguments.nccl_all_reduce,
+        compilation_config=compilation,
     )
     loaded = time.time()
     settings = {
@@ -114,6 +124,7 @@ def main() -> None:
         "python": platform.python_version(),
         "tensor_parallel_size": arguments.tensor_parallel_size,
         "nccl_all_reduce": arguments.nccl_all_reduce,
+        "allreduce_rms_fusion": not arguments.no_allreduce_fusion,
         "max_model_len": arguments.max_model_len,
         "sampling": settings,
         "schema_sha256": hashlib.sha256(arguments.schema.read_bytes()).hexdigest(),

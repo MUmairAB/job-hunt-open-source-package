@@ -48,7 +48,11 @@ checks. Test companies share no posting with training.
 | Base | `qwen3:4b-instruct-2507-q4_K_M`, the installed Ollama tag | Local Ollama 0.40.16 |
 
 Before any teacher output existed, the runtime changed from vLLM 0.32.0 to
-0.25.0 because the cluster's package index lacks a 0.32.0 dependency. Model
+0.25.0 because the cluster's package index lacks a 0.32.0 dependency. Engine
+start-up then failed with illegal memory accesses in GPU communication kernels,
+so the teacher runs with NCCL all-reduce and without the FlashInfer kernel that
+fuses all-reduce with RMSNorm. These serving settings were also fixed before
+any teacher output existed. Model
 revisions are pinned: teacher `e156cb4efae43fbee1a1ab073f946a1377e6b969`,
 student `cdbee75f17c01a7cc42f958dc650907174af0554`. The base tag digest is
 recorded when first used. If the

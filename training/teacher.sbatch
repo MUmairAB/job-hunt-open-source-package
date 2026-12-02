@@ -22,4 +22,5 @@ python "$ROOT/code/teacher_vllm.py" \
   --inputs "$ROOT/data/train.jsonl" "$ROOT/data/validation.jsonl" "$ROOT/data/evaluation.jsonl" \
   --output-dir "$ROOT/out/teacher-v1" \
   --nccl-all-reduce \
+  --no-allreduce-fusion \
   ${JHC_TEACHER_LIMIT:+--limit "$JHC_TEACHER_LIMIT"}
