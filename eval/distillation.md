@@ -64,7 +64,12 @@ same settings. That decision is made before any teacher output is scored.
 Each prompt is the exact local extraction prompt, version `unique-quotes-v7`.
 A test checks that it equals the text that local extraction sends. The teacher
 uses chat formatting, temperature 0, constrained decoding with the generation
-schema, at most 2,048 output tokens and a 16,384-token context.
+schema, at most 2,048 output tokens and a 16,384-token context. The constraint
+allows no whitespace outside JSON strings, so output cannot loop on whitespace.
+The first run that loaded the engine reached its time limit with no output
+saved. Outputs are therefore written in chunks of 256 prompts, and a stopped job
+resumes after the last saved chunk. These settings were fixed before any
+teacher output existed.
 
 Every teacher output passes the same local validation as live extraction:
 quotes resolve uniquely to spans and the result matches the schema. Invalid
