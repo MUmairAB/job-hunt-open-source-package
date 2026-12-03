@@ -8,7 +8,8 @@
 # Submit with --account and --output for the allocation and project directory in use.
 set -euo pipefail
 ROOT=${JHC_M6_ROOT:?set JHC_M6_ROOT to the project directory}
-module load StdEnv/2023 python/3.12.4 arrow/24.0.0
+# The environment was built with these modules; opencv supplies numpy and packaging.
+module load StdEnv/2023 python/3.12.4 arrow/24.0.0 opencv/4.14.0
 source "$ROOT/env/train/bin/activate"
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1 DO_NOT_TRACK=1
 export XDG_CACHE_HOME="$ROOT/cache" HF_HOME="$ROOT/cache/huggingface" TRITON_CACHE_DIR="$ROOT/cache/triton"

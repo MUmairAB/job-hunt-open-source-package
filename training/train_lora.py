@@ -57,7 +57,8 @@ def main() -> None:
         num_train_epochs=2,
         learning_rate=1e-4,
         lr_scheduler_type="cosine",
-        warmup_ratio=0.03,
+        # Transformers 5 reads a value below 1 as a fraction of all steps.
+        warmup_steps=0.03,
         per_device_train_batch_size=1,
         per_device_eval_batch_size=1,
         gradient_accumulation_steps=16,
