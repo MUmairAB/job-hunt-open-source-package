@@ -164,6 +164,59 @@ maximum) and the peak resident memory of the Ollama runner, sampled during
 each student run. Teacher throughput on Fir is reported separately and is not
 comparable to Mac latency.
 
+## Results, 6 December 2026
+
+The method was frozen in commit `b1da89a`, and each model then ran once on the
+36 test postings. The [aggregate report](reports/distillation-v1.json) holds
+every count below; per-item scores stay private.
+
+**Labels and training.** The teacher labelled 1,705 postings in 6,457 seconds of
+generation, writing 1.35 million output tokens. Of the 1,563 training outputs,
+48 reached the 2,048-token limit and 13 failed validation, which left 1,502
+training examples. The validation subset kept 76 of 82, losing 6 outputs to the
+token limit. No example exceeded 12,288 tokens. Training took 2,008 seconds on
+one H100. Validation loss was 0.0217 after the first epoch and 0.0197 after the
+second, so the second-epoch adapter was selected.
+
+**Test split, 36 postings, 20 companies.** Failed items count as all missed.
+Latency and memory were measured on the Mac.
+
+| Model | Skill F1 (precision, recall) | Alias F1 | Seniority | Remote | Visa | Failed | Median / max seconds | Peak memory |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
+| Installed tag | 0.30 (0.27, 0.33) | 0.31 | 23 | 26 | 32 | 3 | 30 / 63 | 5.1 GB |
+| Converted base | 0.30 (0.28, 0.31) | 0.31 | 24 | 24 | 31 | 5 | 32 / 64 | 5.1 GB |
+| Fine-tuned student | 0.36 (0.28, 0.49) | 0.38 | 26 | 26 | 34 | 2 | 31 / 61 | 5.2 GB |
+| Teacher, 235B | 0.36 (0.30, 0.46) | 0.37 | 20 | 26 | 32 | 4 | not comparable | not comparable |
+
+Alias F1 matches common aliases and experience phrasing while keeping required
+and preferred skills apart. The categorical columns count exact matches out of
+36. Peak memory is the sampled resident memory of the Ollama model server;
+memory held in Metal buffers may not appear in it.
+
+Fine-tuning raised strict skill F1 over the converted base by 0.062, with a 95%
+paired bootstrap interval of 0.008 to 0.121. Against the installed tag the
+difference was 0.063 (0.006 to 0.128). Both intervals exclude zero, but their
+lower ends are close to it. The gain came from recall, which rose from 0.31 to
+0.49 as the student found 149 labelled skills instead of 95. Precision stayed at
+0.28 because it also proposed more skills the owner did not label (374 instead
+of 239). The student's strict F1 was within 0.004 of the teacher's. No interval
+was computed for that comparison, so the two cannot be ranked. Converting the
+base changed test F1 by less than 0.001. The three students, which share
+architecture and quantization, had similar latency and memory.
+
+Every failed student item reached the 2,048-token output limit, and so did all
+four teacher failures. The scorer first omitted the alias scores; they were
+added after the test run without changing any primary result.
+
+For context, the frozen Qwen2.5 14B method scored strict F1 0.38 on the same 36
+postings, with a median of 73 seconds per posting. That run used its own
+protocol, so it is not a paired comparison.
+
+**Development split, 24 postings.** Strict skill F1 was 0.46 for the installed
+tag, 0.41 for the converted base, 0.55 for the fine-tuned student and 0.46 for
+the teacher. Development companies also appear in training, so these scores are
+checks rather than evidence of generalization.
+
 ## Limits
 
 One seed, one teacher and one annotator's labels. The 36-item test split is

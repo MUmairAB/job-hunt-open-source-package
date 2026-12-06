@@ -1,5 +1,5 @@
 {
-  "generated_on": "2026-12-01",
+  "generated_on": "2026-12-06",
   "package_version": "0.1.0",
   "rows": [
     {
@@ -30,7 +30,7 @@
       "version": "1.1",
       "result": "66/66 exact cases; 58/58 unsafe cases refused",
       "status": "synthetic development contracts; machine-proposed references, not human-reviewed; no real submission or production DOM compatibility claim",
-      "source": "computed now (apply-contracts-browser-v2.json)"
+      "source": "saved report (apply-contracts-browser-v2.json)"
     },
     {
       "area": "apply",
@@ -50,7 +50,7 @@
       "version": "1.1",
       "result": "6/6 sequences",
       "status": "synthetic development contracts; machine-proposed references, not human-reviewed; no real submission or production DOM compatibility claim",
-      "source": "computed now (apply-contracts-browser-v2.json)"
+      "source": "saved report (apply-contracts-browser-v2.json)"
     },
     {
       "area": "apply",
@@ -90,7 +90,7 @@
       "version": "1.1",
       "result": "9/9 fields; 1/1 complete forms; 1/1 visible Assisted runs",
       "status": "synthetic development contracts; machine-proposed references, not human-reviewed; no real submission or production DOM compatibility claim",
-      "source": "computed now (apply-contracts-browser-v2.json)"
+      "source": "saved report (apply-contracts-browser-v2.json)"
     },
     {
       "area": "apply",
@@ -110,7 +110,7 @@
       "version": "1.1",
       "result": "28/28 fields; 3/3 complete forms; 3/3 visible Assisted runs",
       "status": "synthetic development contracts; machine-proposed references, not human-reviewed; no real submission or production DOM compatibility claim",
-      "source": "computed now (apply-contracts-browser-v2.json)"
+      "source": "saved report (apply-contracts-browser-v2.json)"
     },
     {
       "area": "apply",
@@ -130,7 +130,7 @@
       "version": "1.1",
       "result": "2/2 cases",
       "status": "synthetic development contracts; machine-proposed references, not human-reviewed; no real submission or production DOM compatibility claim",
-      "source": "computed now (apply-contracts-browser-v2.json)"
+      "source": "saved report (apply-contracts-browser-v2.json)"
     },
     {
       "area": "dedupe",
@@ -241,6 +241,86 @@
       "result": "20/20 reviewed; 0 unsupported claims reported",
       "status": "human review of synthetic outputs; one reviewer; no general writing-quality guarantee",
       "source": "saved report (drafts-owner-review-v1.json); implementation changed since this report"
+    },
+    {
+      "area": "extraction",
+      "evaluation": "distillation, owner-labelled postings",
+      "split": "development (24)",
+      "method": "converted: jhc-qwen3-4b-base-converted:v1",
+      "version": "distillation-v1",
+      "result": "skill F1 0.41 (P 0.37, R 0.48); seniority 19/24, remote 20/24, visa 22/24; 1 failed; median 29 s",
+      "status": "in-company check; training shares these companies",
+      "source": "saved report (distillation-v1.json)"
+    },
+    {
+      "area": "extraction",
+      "evaluation": "distillation, owner-labelled postings",
+      "split": "development (24)",
+      "method": "finetuned: jhc-qwen3-4b-finetuned:v1",
+      "version": "distillation-v1",
+      "result": "skill F1 0.55 (P 0.45, R 0.69); seniority 19/24, remote 22/24, visa 24/24; 0 failed; median 28 s",
+      "status": "in-company check; training shares these companies; F1 minus converted +0.13 [+0.05, +0.22]; F1 minus installed +0.09 [+0.02, +0.17]",
+      "source": "saved report (distillation-v1.json)"
+    },
+    {
+      "area": "extraction",
+      "evaluation": "distillation, owner-labelled postings",
+      "split": "development (24)",
+      "method": "installed: qwen3:4b-instruct-2507-q4_K_M",
+      "version": "distillation-v1",
+      "result": "skill F1 0.46 (P 0.40, R 0.53); seniority 21/24, remote 21/24, visa 23/24; 0 failed; median 32 s",
+      "status": "in-company check; training shares these companies",
+      "source": "saved report (distillation-v1.json)"
+    },
+    {
+      "area": "extraction",
+      "evaluation": "distillation, owner-labelled postings",
+      "split": "development (24)",
+      "method": "teacher: Qwen3-235B-A22B-Instruct-2507-FP8",
+      "version": "distillation-v1",
+      "result": "skill F1 0.46 (P 0.38, R 0.60); seniority 16/24, remote 21/24, visa 22/24; 2 failed",
+      "status": "in-company check; training shares these companies",
+      "source": "saved report (distillation-v1.json)"
+    },
+    {
+      "area": "extraction",
+      "evaluation": "distillation, owner-labelled postings",
+      "split": "test (36)",
+      "method": "converted: jhc-qwen3-4b-base-converted:v1",
+      "version": "distillation-v1",
+      "result": "skill F1 0.30 (P 0.28, R 0.31); seniority 24/36, remote 24/36, visa 31/36; 5 failed; median 32 s",
+      "status": "held out; scored once after the method was frozen",
+      "source": "saved report (distillation-v1.json)"
+    },
+    {
+      "area": "extraction",
+      "evaluation": "distillation, owner-labelled postings",
+      "split": "test (36)",
+      "method": "finetuned: jhc-qwen3-4b-finetuned:v1",
+      "version": "distillation-v1",
+      "result": "skill F1 0.36 (P 0.28, R 0.49); seniority 26/36, remote 26/36, visa 34/36; 2 failed; median 31 s",
+      "status": "held out; scored once after the method was frozen; F1 minus converted +0.06 [+0.01, +0.12]; F1 minus installed +0.06 [+0.01, +0.13]",
+      "source": "saved report (distillation-v1.json)"
+    },
+    {
+      "area": "extraction",
+      "evaluation": "distillation, owner-labelled postings",
+      "split": "test (36)",
+      "method": "installed: qwen3:4b-instruct-2507-q4_K_M",
+      "version": "distillation-v1",
+      "result": "skill F1 0.30 (P 0.27, R 0.33); seniority 23/36, remote 26/36, visa 32/36; 3 failed; median 30 s",
+      "status": "held out; scored once after the method was frozen",
+      "source": "saved report (distillation-v1.json)"
+    },
+    {
+      "area": "extraction",
+      "evaluation": "distillation, owner-labelled postings",
+      "split": "test (36)",
+      "method": "teacher: Qwen3-235B-A22B-Instruct-2507-FP8",
+      "version": "distillation-v1",
+      "result": "skill F1 0.36 (P 0.30, R 0.46); seniority 20/36, remote 26/36, visa 32/36; 4 failed",
+      "status": "held out; scored once after the method was frozen",
+      "source": "saved report (distillation-v1.json)"
     },
     {
       "area": "extraction",

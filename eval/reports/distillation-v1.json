@@ -1,0 +1,594 @@
+{
+  "report_version": "1.0",
+  "provenance": "owner_labelled_job_postings",
+  "protocol": "eval/distillation.md",
+  "protocol_version": "distillation-v1",
+  "frozen_commit": "b1da89ad47c0ecdc5696a66875fcb32e12dd188d",
+  "metric_definition": "Strict skill F1: skills match after Unicode, whitespace and case normalization only; failed items count as missed skills and incorrect categories.",
+  "split": "60 owner-labelled postings in a company-grouped split approved on 2026-11-14: 24 development items (15 companies), 36 test items (20 companies).",
+  "teacher": {
+    "model": "Qwen3-235B-A22B-Instruct-2507-FP8",
+    "revision": "e156cb4efae43fbee1a1ab073f946a1377e6b969",
+    "runtime": "vLLM 0.25.0 on one node with four H100 80 GB GPUs, tensor parallel 4",
+    "sampling": {
+      "temperature": 0.0,
+      "max_tokens": 2048,
+      "seed": 0,
+      "structured_output": "json schema",
+      "whitespace_outside_strings": false
+    },
+    "outputs": {
+      "evaluation": {
+        "items": 60,
+        "finish_reasons": {
+          "stop": 55,
+          "length": 5
+        },
+        "completion_tokens": 57452,
+        "generation_seconds": 279.8
+      },
+      "validation": {
+        "items": 82,
+        "finish_reasons": {
+          "length": 6,
+          "stop": 76
+        },
+        "completion_tokens": 64032,
+        "generation_seconds": 316.8
+      },
+      "train": {
+        "items": 1563,
+        "finish_reasons": {
+          "stop": 1515,
+          "length": 48
+        },
+        "completion_tokens": 1229736,
+        "generation_seconds": 5860.2
+      }
+    }
+  },
+  "training": {
+    "student": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "pool": "1,645 public postings from 31 employers after removing every test company and every evaluation posting or near-duplicate",
+    "examples": {
+      "train": {
+        "teacher_outputs": 1563,
+        "examples": 1502,
+        "excluded": {
+          "invalid_output": 13,
+          "unfinished_output": 48
+        }
+      },
+      "validation": {
+        "teacher_outputs": 82,
+        "examples": 76,
+        "excluded": {
+          "unfinished_output": 6
+        }
+      }
+    },
+    "excluded_over_length": {},
+    "lora": {
+      "rank": 16,
+      "alpha": 32,
+      "dropout": 0.05,
+      "target": "all linear projections"
+    },
+    "optimization": "learning rate 1e-4, cosine decay, 3% warmup, two epochs, effective batch 16, bf16, seed 20261201",
+    "validation_loss_by_epoch": [
+      0.02171,
+      0.01974
+    ],
+    "selected_epoch": 2,
+    "train_seconds": 2008,
+    "hardware": "one H100 80 GB GPU",
+    "versions": {
+      "python": "3.12.4",
+      "torch": "2.14.1",
+      "transformers": "5.24.1",
+      "peft": "0.21.3",
+      "trl": "1.7.1+computecanada"
+    }
+  },
+  "deployment": {
+    "merge": "LoRA merged in float32, saved in bfloat16",
+    "conversion": "llama.cpp 171527522610996f5f0acf12334e185156ca8f44, bf16 GGUF, Q4_K_M",
+    "models": {
+      "installed": {
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+      },
+      "converted": {
+        "model": "jhc-qwen3-4b-base-converted:v1",
+        "digest": "92f252c6b55f77a0f596bcf81aff5b1f87e1fca9bc2a0439875ab7be4c96560e"
+      },
+      "finetuned": {
+        "model": "jhc-qwen3-4b-finetuned:v1",
+        "digest": "17417e8737cadbfb5c4a2357ceef9f5a02441dbc6958e95b6f53c692de8483e1"
+      }
+    }
+  },
+  "platform": {
+    "hardware": "Apple M3 Pro, 18 GB unified memory",
+    "system": "Darwin",
+    "architecture": "arm64",
+    "runtime": "Ollama 0.40.16, 12,288-token context, one loaded model, one request",
+    "memory_scope": "Peak sampled resident set size of the Ollama model server; unified memory used by Metal buffers may not appear in it"
+  },
+  "failures": "Every failed student item on both splits reached the 2,048-token output limit. Teacher failures are counted by cause under each split.",
+  "secondary_metrics_note": "The scorer first omitted secondary skill scores; they were added after the test scoring, without changing any primary result.",
+  "development": {
+    "split": "development",
+    "items": 24,
+    "systems": {
+      "installed": {
+        "items": 24,
+        "failed_items": 0,
+        "skill_true_positive": 99,
+        "skill_false_positive": 147,
+        "skill_false_negative": 87,
+        "skill_precision": 0.4024390243902439,
+        "skill_recall": 0.532258064516129,
+        "skill_f1": 0.4583333333333333,
+        "categorical_correct": {
+          "seniority": 21,
+          "remote_type": 21,
+          "visa_sponsorship": 23
+        },
+        "kind": "student",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "report_sha256": "23473407aafa2c2629b55da64c777f12c2ae01787a11e0c3197b2fc44e8c3928",
+        "latency_seconds": {
+          "max": 155.8436027499847,
+          "median": 31.66281493694987,
+          "min": 14.74387808307074,
+          "total": 961.76205295627
+        },
+        "secondary_skill_metrics": {
+          "alias_any_list": {
+            "f1": 0.4907407407407407,
+            "false_negative": 80,
+            "false_positive": 140,
+            "precision": 0.43089430894308944,
+            "recall": 0.5698924731182796,
+            "true_positive": 106
+          },
+          "alias_per_list": {
+            "f1": 0.47685185185185186,
+            "false_negative": 83,
+            "false_positive": 143,
+            "precision": 0.4186991869918699,
+            "recall": 0.553763440860215,
+            "true_positive": 103
+          },
+          "strict_any_list": {
+            "f1": 0.4722222222222222,
+            "false_negative": 84,
+            "false_positive": 144,
+            "precision": 0.4146341463414634,
+            "recall": 0.5483870967741935,
+            "true_positive": 102
+          }
+        },
+        "inventory_digest": null,
+        "model_server_peak_rss_bytes": null
+      },
+      "converted": {
+        "items": 24,
+        "failed_items": 1,
+        "skill_true_positive": 89,
+        "skill_false_positive": 154,
+        "skill_false_negative": 97,
+        "skill_precision": 0.3662551440329218,
+        "skill_recall": 0.478494623655914,
+        "skill_f1": 0.4149184149184149,
+        "categorical_correct": {
+          "seniority": 19,
+          "remote_type": 20,
+          "visa_sponsorship": 22
+        },
+        "kind": "student",
+        "model": "jhc-qwen3-4b-base-converted:v1",
+        "model_digest": null,
+        "report_sha256": "7aeb9bd78acc92a6caf632fef0e8416edd09b2c0256fc4fc82c7cda4869a946d",
+        "latency_seconds": {
+          "max": 64.3077283330058,
+          "median": 29.117883042003086,
+          "min": 14.321399334003218,
+          "total": 764.1140862090688
+        },
+        "secondary_skill_metrics": {
+          "alias_any_list": {
+            "f1": 0.4619047619047619,
+            "false_negative": 89,
+            "false_positive": 137,
+            "precision": 0.41452991452991456,
+            "recall": 0.521505376344086,
+            "true_positive": 97
+          },
+          "alias_per_list": {
+            "f1": 0.44755244755244755,
+            "false_negative": 90,
+            "false_positive": 147,
+            "precision": 0.3950617283950617,
+            "recall": 0.5161290322580645,
+            "true_positive": 96
+          },
+          "strict_any_list": {
+            "f1": 0.4285714285714286,
+            "false_negative": 96,
+            "false_positive": 144,
+            "precision": 0.38461538461538464,
+            "recall": 0.4838709677419355,
+            "true_positive": 90
+          }
+        },
+        "inventory_digest": null,
+        "model_server_peak_rss_bytes": 4718903296
+      },
+      "finetuned": {
+        "items": 24,
+        "failed_items": 0,
+        "skill_true_positive": 128,
+        "skill_false_positive": 154,
+        "skill_false_negative": 58,
+        "skill_precision": 0.45390070921985815,
+        "skill_recall": 0.6881720430107527,
+        "skill_f1": 0.5470085470085471,
+        "categorical_correct": {
+          "seniority": 19,
+          "remote_type": 22,
+          "visa_sponsorship": 24
+        },
+        "kind": "student",
+        "model": "jhc-qwen3-4b-finetuned:v1",
+        "model_digest": "17417e8737cadbfb5c4a2357ceef9f5a02441dbc6958e95b6f53c692de8483e1",
+        "report_sha256": "344b1a3e7fc2b59c15ccaa2f345b6703e54d1b05a65bb79cc55ae3374be42f1a",
+        "latency_seconds": {
+          "max": 52.31150866599637,
+          "median": 28.12503799949627,
+          "min": 15.979514209000627,
+          "total": 696.1715388750017
+        },
+        "secondary_skill_metrics": {
+          "alias_any_list": {
+            "f1": 0.5811965811965811,
+            "false_negative": 50,
+            "false_positive": 146,
+            "precision": 0.48226950354609927,
+            "recall": 0.7311827956989247,
+            "true_positive": 136
+          },
+          "alias_per_list": {
+            "f1": 0.5598290598290598,
+            "false_negative": 55,
+            "false_positive": 151,
+            "precision": 0.4645390070921986,
+            "recall": 0.7043010752688172,
+            "true_positive": 131
+          },
+          "strict_any_list": {
+            "f1": 0.5683760683760684,
+            "false_negative": 53,
+            "false_positive": 149,
+            "precision": 0.4716312056737589,
+            "recall": 0.7150537634408602,
+            "true_positive": 133
+          }
+        },
+        "inventory_digest": null,
+        "model_server_peak_rss_bytes": 4959895552
+      },
+      "teacher": {
+        "items": 24,
+        "failed_items": 2,
+        "skill_true_positive": 111,
+        "skill_false_positive": 181,
+        "skill_false_negative": 75,
+        "skill_precision": 0.3801369863013699,
+        "skill_recall": 0.5967741935483871,
+        "skill_f1": 0.4644351464435147,
+        "categorical_correct": {
+          "seniority": 16,
+          "remote_type": 21,
+          "visa_sponsorship": 22
+        },
+        "kind": "teacher",
+        "outputs_sha256": "3f87fc82aa1363f34219c3edcbae4a522f67def9685978391eb2114861ceb780",
+        "failures": {
+          "length": 1,
+          "invalid": 1
+        },
+        "secondary_skill_metrics": {
+          "alias_per_list": {
+            "true_positive": 113,
+            "false_positive": 178,
+            "false_negative": 73,
+            "precision": 0.38831615120274915,
+            "recall": 0.6075268817204301,
+            "f1": 0.47379454926624737
+          },
+          "strict_any_list": {
+            "true_positive": 114,
+            "false_positive": 175,
+            "false_negative": 72,
+            "precision": 0.3944636678200692,
+            "recall": 0.6129032258064516,
+            "f1": 0.48000000000000004
+          },
+          "alias_any_list": {
+            "true_positive": 116,
+            "false_positive": 172,
+            "false_negative": 70,
+            "precision": 0.4027777777777778,
+            "recall": 0.6236559139784946,
+            "f1": 0.4894514767932489
+          }
+        }
+      }
+    },
+    "paired_bootstrap": [
+      {
+        "first": "converted",
+        "second": "finetuned",
+        "difference": 0.13209013209013215,
+        "interval_95": [
+          0.04954954954954954,
+          0.21993516844436356
+        ],
+        "resamples": 2000,
+        "seed": 20261201
+      },
+      {
+        "first": "installed",
+        "second": "finetuned",
+        "difference": 0.08867521367521375,
+        "interval_95": [
+          0.018040678595752535,
+          0.1654500604107933
+        ],
+        "resamples": 2000,
+        "seed": 20261201
+      }
+    ]
+  },
+  "test": {
+    "split": "test",
+    "items": 36,
+    "systems": {
+      "installed": {
+        "items": 36,
+        "failed_items": 3,
+        "skill_true_positive": 101,
+        "skill_false_positive": 274,
+        "skill_false_negative": 201,
+        "skill_precision": 0.2693333333333333,
+        "skill_recall": 0.3344370860927152,
+        "skill_f1": 0.2983751846381093,
+        "categorical_correct": {
+          "seniority": 23,
+          "remote_type": 26,
+          "visa_sponsorship": 32
+        },
+        "kind": "student",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "model_digest": null,
+        "report_sha256": "ee9c1d6352ac373cec19ee1608006f17581e5ebb5ffdc1667ba7c29f3ba47900",
+        "latency_seconds": {
+          "max": 63.322594790995936,
+          "median": 30.072618832993612,
+          "min": 11.695091125002364,
+          "total": 1224.4795632089372
+        },
+        "secondary_skill_metrics": {
+          "alias_any_list": {
+            "f1": 0.34678624813153963,
+            "false_negative": 186,
+            "false_positive": 251,
+            "precision": 0.31607629427792916,
+            "recall": 0.3841059602649007,
+            "true_positive": 116
+          },
+          "alias_per_list": {
+            "f1": 0.3131462333825702,
+            "false_negative": 196,
+            "false_positive": 269,
+            "precision": 0.2826666666666667,
+            "recall": 0.3509933774834437,
+            "true_positive": 106
+          },
+          "strict_any_list": {
+            "f1": 0.3313432835820896,
+            "false_negative": 191,
+            "false_positive": 257,
+            "precision": 0.3016304347826087,
+            "recall": 0.3675496688741722,
+            "true_positive": 111
+          }
+        },
+        "inventory_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "model_server_peak_rss_bytes": 5142872064
+      },
+      "converted": {
+        "items": 36,
+        "failed_items": 5,
+        "skill_true_positive": 95,
+        "skill_false_positive": 239,
+        "skill_false_negative": 207,
+        "skill_precision": 0.2844311377245509,
+        "skill_recall": 0.31456953642384106,
+        "skill_f1": 0.2987421383647799,
+        "categorical_correct": {
+          "seniority": 24,
+          "remote_type": 24,
+          "visa_sponsorship": 31
+        },
+        "kind": "student",
+        "model": "jhc-qwen3-4b-base-converted:v1",
+        "model_digest": null,
+        "report_sha256": "21245e037ea7e171eb9cd669b135c098b99d67191da4ec9810256ebefc100505",
+        "latency_seconds": {
+          "max": 63.75520833399787,
+          "median": 31.610583917004988,
+          "min": 14.072238833003212,
+          "total": 1252.9637687129289
+        },
+        "secondary_skill_metrics": {
+          "alias_any_list": {
+            "f1": 0.33280507131537246,
+            "false_negative": 197,
+            "false_positive": 224,
+            "precision": 0.3191489361702128,
+            "recall": 0.347682119205298,
+            "true_positive": 105
+          },
+          "alias_per_list": {
+            "f1": 0.3081761006289308,
+            "false_negative": 204,
+            "false_positive": 236,
+            "precision": 0.2934131736526946,
+            "recall": 0.32450331125827814,
+            "true_positive": 98
+          },
+          "strict_any_list": {
+            "f1": 0.32329635499207604,
+            "false_negative": 200,
+            "false_positive": 227,
+            "precision": 0.3100303951367781,
+            "recall": 0.33774834437086093,
+            "true_positive": 102
+          }
+        },
+        "inventory_digest": "92f252c6b55f77a0f596bcf81aff5b1f87e1fca9bc2a0439875ab7be4c96560e",
+        "model_server_peak_rss_bytes": 5114871808
+      },
+      "finetuned": {
+        "items": 36,
+        "failed_items": 2,
+        "skill_true_positive": 149,
+        "skill_false_positive": 374,
+        "skill_false_negative": 153,
+        "skill_precision": 0.28489483747609945,
+        "skill_recall": 0.49337748344370863,
+        "skill_f1": 0.3612121212121212,
+        "categorical_correct": {
+          "seniority": 26,
+          "remote_type": 26,
+          "visa_sponsorship": 34
+        },
+        "kind": "student",
+        "model": "jhc-qwen3-4b-finetuned:v1",
+        "model_digest": null,
+        "report_sha256": "5921dcb5306040f55cefd388505e97572c7afce4bd9309efa4529c15f93e7bfb",
+        "latency_seconds": {
+          "max": 61.45719029099564,
+          "median": 30.860582250003063,
+          "min": 16.031106750000617,
+          "total": 1228.028249873998
+        },
+        "secondary_skill_metrics": {
+          "alias_any_list": {
+            "f1": 0.39457459926017263,
+            "false_negative": 142,
+            "false_positive": 349,
+            "precision": 0.3143418467583497,
+            "recall": 0.5298013245033113,
+            "true_positive": 160
+          },
+          "alias_per_list": {
+            "f1": 0.37575757575757573,
+            "false_negative": 147,
+            "false_positive": 368,
+            "precision": 0.29636711281070743,
+            "recall": 0.5132450331125827,
+            "true_positive": 155
+          },
+          "strict_any_list": {
+            "f1": 0.37931034482758624,
+            "false_negative": 148,
+            "false_positive": 356,
+            "precision": 0.30196078431372547,
+            "recall": 0.5099337748344371,
+            "true_positive": 154
+          }
+        },
+        "inventory_digest": "17417e8737cadbfb5c4a2357ceef9f5a02441dbc6958e95b6f53c692de8483e1",
+        "model_server_peak_rss_bytes": 5156175872
+      },
+      "teacher": {
+        "items": 36,
+        "failed_items": 4,
+        "skill_true_positive": 139,
+        "skill_false_positive": 321,
+        "skill_false_negative": 163,
+        "skill_precision": 0.30217391304347824,
+        "skill_recall": 0.4602649006622517,
+        "skill_f1": 0.36482939632545935,
+        "categorical_correct": {
+          "seniority": 20,
+          "remote_type": 26,
+          "visa_sponsorship": 32
+        },
+        "kind": "teacher",
+        "outputs_sha256": "3f87fc82aa1363f34219c3edcbae4a522f67def9685978391eb2114861ceb780",
+        "failures": {
+          "length": 4,
+          "invalid": 0
+        },
+        "secondary_skill_metrics": {
+          "alias_per_list": {
+            "true_positive": 142,
+            "false_positive": 317,
+            "false_negative": 160,
+            "precision": 0.3093681917211329,
+            "recall": 0.47019867549668876,
+            "f1": 0.3731931668856767
+          },
+          "strict_any_list": {
+            "true_positive": 140,
+            "false_positive": 315,
+            "false_negative": 162,
+            "precision": 0.3076923076923077,
+            "recall": 0.46357615894039733,
+            "f1": 0.369881109643329
+          },
+          "alias_any_list": {
+            "true_positive": 143,
+            "false_positive": 311,
+            "false_negative": 159,
+            "precision": 0.31497797356828194,
+            "recall": 0.4735099337748344,
+            "f1": 0.37830687830687826
+          }
+        }
+      }
+    },
+    "paired_bootstrap": [
+      {
+        "first": "converted",
+        "second": "finetuned",
+        "difference": 0.06246998284734129,
+        "interval_95": [
+          0.0075989760896265635,
+          0.12103754761472874
+        ],
+        "resamples": 2000,
+        "seed": 20261201
+      },
+      {
+        "first": "installed",
+        "second": "finetuned",
+        "difference": 0.0628369365740119,
+        "interval_95": [
+          0.005847156980658241,
+          0.12756634004794148
+        ],
+        "resamples": 2000,
+        "seed": 20261201
+      }
+    ]
+  },
+  "limitations": "One seed, one teacher and one annotator's labels. The 36-item test split is small, so intervals are wide. Teacher labels are machine output, not human gold. Development companies also appear in training, so development scores are checks. Teacher throughput on the cluster is not comparable to Mac latency. Training postings and model weights stay private; no model is published."
+}

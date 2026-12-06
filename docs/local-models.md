@@ -150,3 +150,21 @@ ignoring whether a skill was listed as required or preferred raised it to 0.43.
 On development the same changes raised F1 from 0.52 to 0.64, partly because the
 alias rules were written from development errors. Most remaining test errors
 are skills the owner did not label and different choices of skill granularity.
+
+## Distilled student
+
+The [distillation protocol](../eval/distillation.md) fine-tuned
+Qwen3-4B-Instruct-2507 with a LoRA adapter on 1,502 public postings labelled by
+Qwen3-235B-A22B-Instruct-2507. Every test company was removed from the training
+pool first. The adapter was merged into the weights and quantized to Q4_K_M
+for Ollama. The unmodified base went through the same conversion as the
+comparison row.
+
+On the same 36 test postings, strict skill F1 was 0.36 for the fine-tuned
+student, 0.30 for the converted base and 0.36 for the teacher. The paired
+difference from the converted base was 0.062, with a 95% interval of 0.008 to
+0.121. The gain came from recall; precision stayed at 0.28. Median time per
+posting was 31 seconds on the same Mac. The frozen Qwen2.5 14B method scored
+0.38 at 73 seconds per posting, measured under its own protocol. The fine-tuned
+weights are not published. See the
+[aggregate report](../eval/reports/distillation-v1.json).
