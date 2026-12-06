@@ -97,10 +97,22 @@ A checkpoint is saved after each epoch. The checkpoint with the lower loss on
 the 82-posting validation subset is selected. Owner data plays no part in that
 choice, and no hyperparameter is tuned on it.
 
-The adapter is converted to GGUF with a pinned llama.cpp release and applied to
-the base Ollama tag. Base and fine-tuned rows therefore share identical
-quantized weights. The adapter was trained against bf16 weights, so this
-measures it as deployed on the quantized base.
+The selected adapter is merged into the base weights (in float32, saved in
+bf16). The merged model is converted to GGUF and quantized to Q4_K_M with
+llama.cpp at commit `171527522610996f5f0acf12334e185156ca8f44`, then imported
+into Ollama with the base tag's chat template and parameters. The unmodified
+base weights pass through the same conversion and quantization. The two
+students therefore differ only in the merged LoRA weights.
+
+### Amendment, 5 December 2026
+
+Version 1 applied the adapter to the installed base tag with an Ollama
+`ADAPTER` line, so that both rows would share identical quantized weights. The
+pinned Ollama 0.40.16 refuses this with "LoRA adapters are no longer
+supported". A throwaway adapter from a pipeline check showed this before
+training finished and before any fine-tuned output existed. The merged
+deployment above replaces it. A base row converted the same way joins the
+evaluation, and the installed tag stays as a reference row.
 
 ## Evaluation
 
@@ -109,16 +121,20 @@ output tokens, 180 seconds per item, temperature 0, seed 0, and the project
 Ollama daemon with a 12,288-token context and one loaded model. Teacher outputs
 are validated and scored by the same local code.
 
-1. Score base and fine-tuned students on the development split as a check.
-   Only a documented pipeline defect may change the method afterwards.
+1. Score the converted base and fine-tuned students on the development split
+   as a check. The installed tag was already checked there. Only a documented
+   pipeline defect may change the method afterwards.
 2. Commit the frozen method and record it.
-3. Score base, fine-tuned and teacher once on the test split.
+3. Score the installed base, converted base, fine-tuned student and teacher
+   once on the test split.
 
 The primary metric is strict skill F1 with failed items counted as all missed.
 Secondary results are the existing alias-based skill variants, exact seniority,
 remote type and visa sponsorship counts, and failed items. Per-item counts are
 kept privately. A paired bootstrap with 2,000 item resamples gives a 95%
-interval for the test F1 difference between fine-tuned and base.
+interval for the test F1 difference between the fine-tuned student and the
+converted base. This is the primary comparison. A second interval compares the
+fine-tuned student with the installed tag.
 
 On the Mac (Apple M3 Pro, 18 GB), the report adds per-item latency (median and
 maximum) and the peak resident memory of the Ollama runner, sampled during
