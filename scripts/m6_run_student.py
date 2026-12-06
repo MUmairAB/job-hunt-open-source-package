@@ -9,8 +9,10 @@ import json
 import subprocess
 import threading
 import time
+import urllib.request
 from pathlib import Path
 
+from jobcopilot.config import load_settings
 from jobcopilot.evaluation import owner_extraction
 
 # The project daemon may be started by a relative or absolute path to this directory.
@@ -38,6 +40,19 @@ def ollama_memory() -> tuple[int, int]:
     return model, total
 
 
+def installed_digest(config: Path) -> str | None:
+    """Return the configured model's digest from the local model inventory.
+
+    The extraction report omits its digest when an item fails before any
+    generation is verified, so the run records the inventory digest as well.
+    """
+    models = load_settings(config).models
+    with urllib.request.urlopen(f"{models.endpoint}/api/tags", timeout=10) as response:
+        inventory = json.load(response)["models"]
+    digests = [item["digest"] for item in inventory if item.get("name") == models.model]
+    return digests[0] if len(digests) == 1 else None
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True)
@@ -45,6 +60,7 @@ def main() -> None:
     parser.add_argument("--split", choices=("development", "test"), required=True)
     parser.add_argument("--output", type=Path, required=True)
     arguments = parser.parse_args()
+    digest_before = installed_digest(arguments.config)
     peaks = {"model_server_rss_bytes": 0, "project_ollama_rss_bytes": 0, "samples": 0}
     stop = threading.Event()
 
@@ -79,6 +95,8 @@ def main() -> None:
         stop.set()
         sampler.join()
     memory = peaks | {
+        "model_digest_before": digest_before,
+        "model_digest_after": installed_digest(arguments.config),
         "interval_seconds": 0.5,
         "scope": "Sampled resident set size of the project's Ollama processes; unified "
         "memory used by Metal buffers may not appear in it",

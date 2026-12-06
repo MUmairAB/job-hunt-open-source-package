@@ -114,6 +114,29 @@ training finished and before any fine-tuned output existed. The merged
 deployment above replaces it. A base row converted the same way joins the
 evaluation, and the installed tag stays as a reference row.
 
+### Conversion checks
+
+These checks ran before any student produced a test output.
+
+- Before quantization, the merged student differs from the converted base in
+  exactly the 252 projection matrices that carry the adapter, seven in each of
+  36 layers. Embeddings and norms are identical, and the two Q4_K_M files use
+  the same quantization type for every tensor.
+- The converted base and the installed tag have the same number of tensors of
+  each quantization type, but 16 tensors differ in whether they use Q4_K or
+  Q6_K. The newer converter also adds tokenizer and sampling metadata. On the
+  24 development prompts, both models count the same number of prompt tokens.
+- Ollama renders the installed tag with the chat template stored in its GGUF
+  file, and the imported models with the template copied from the tag's
+  Modelfile. For the evaluation request, one user turn with thinking disabled,
+  both templates and the training template give the same form:
+  `<|im_start|>user`, the prompt, `<|im_end|>`, then `<|im_start|>assistant`.
+
+The extraction report leaves out the model digest when an item fails before
+any generation is verified. Each run therefore also records the digest from the
+local model inventory before and after the run, and scoring refuses a run whose
+model changed.
+
 ## Evaluation
 
 Students run with the existing owner-extraction settings: one attempt, 2,048

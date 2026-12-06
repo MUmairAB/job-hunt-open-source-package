@@ -29,7 +29,7 @@ def main() -> None:
     parser.add_argument("--split", choices=("development", "test"), required=True)
     parser.add_argument("--student", action="append", default=[], metavar="NAME=REPORT")
     parser.add_argument("--teacher", metavar="NAME=OUTPUTS")
-    parser.add_argument("--pair", metavar="FIRST,SECOND")
+    parser.add_argument("--pair", action="append", default=[], metavar="FIRST,SECOND")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--public-output", type=Path)
     arguments = parser.parse_args()
@@ -65,6 +65,16 @@ def main() -> None:
             "report_sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest(),
             "latency_seconds": report["latency_seconds"],
         }
+        # The run record adds the inventory digest and the sampled peak memory.
+        run_path = Path(path).with_suffix(".memory.json")
+        if run_path.exists():
+            run = json.loads(run_path.read_text(encoding="utf-8"))
+            if run.get("model_digest_before") != run.get("model_digest_after"):
+                raise SystemExit(f"{name}_model_changed_during_run")
+            sources[name] |= {
+                "inventory_digest": run.get("model_digest_before"),
+                "model_server_peak_rss_bytes": run.get("model_server_rss_bytes"),
+            }
     if arguments.teacher:
         name, _, path = arguments.teacher.partition("=")
         outputs = {}
@@ -96,10 +106,14 @@ def main() -> None:
         "systems": {name: aggregate(scores) | sources[name] for name, scores in systems.items()},
     }
     if arguments.pair:
-        first, second = arguments.pair.split(",")
-        result["paired_bootstrap"] = {"first": first, "second": second} | paired_bootstrap(
-            systems[first], systems[second]
-        )
+        # Each pair resamples the same item indexes, since the seed is fixed.
+        result["paired_bootstrap"] = []
+        for pair in arguments.pair:
+            first, second = pair.split(",")
+            result["paired_bootstrap"].append(
+                {"first": first, "second": second}
+                | paired_bootstrap(systems[first], systems[second])
+            )
     private = result | {
         "per_item": {
             name: [score.__dict__ | {"categorical": dict(score.categorical)} for score in scores]
