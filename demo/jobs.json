@@ -204,7 +204,7 @@
       "title": "Junior Machine Learning Engineer",
       "location": "Remote (Canada)",
       "url": "https://jobs.example/j03/saltmarsh-energy-junior-machine-learning-engineer",
-      "text": "Saltmarsh Energy — Junior Machine Learning Engineer\nLocation: Remote (Canada). Fully remote within Canada.\nLevel: Junior.\nSaltmarsh Energy operates wind and solar sites across three provinces.\nWhat you will do: Clean sensor data and ship models that predict turbine output.\nExperience: at least 1 year in a similar role.\nRequirements: Python; pandas; scikit-learn.\nNice to have: Docker; AWS.\nPay: $80,000 to $95,000 CAD per year.\nThis posting is synthetic demo data; Saltmarsh Energy is a fictional employer.",
+      "text": "Saltmarsh Energy — Junior Machine Learning Engineer\nLocation: Remote (Canada). Fully remote within Canada.\nLevel: Junior.\nSaltmarsh Energy operates wind and solar sites across three provinces.\nWhat you will do: Clean sensor data and ship models that predict turbine output.\nExperience: at least 1 year in a similar role.\nRequirements: Python; pandas; scikit-learn.\nNice to have: Docker; AWS; Tableau.\nPay: $80,000 to $95,000 CAD per year.\nThis posting is synthetic demo data; Saltmarsh Energy is a fictional employer.",
       "labels": {
         "title": {
           "value": "Junior Machine Learning Engineer",
@@ -273,6 +273,12 @@
             "value": "AWS",
             "span": {
               "quote": "AWS"
+            }
+          },
+          {
+            "value": "Tableau",
+            "span": {
+              "quote": "Tableau"
             }
           }
         ],
@@ -1373,7 +1379,7 @@
       "title": "Machine Learning Engineer",
       "location": "Toronto, ON",
       "url": "https://jobs.example/j17/saffronvale-foods-machine-learning-engineer",
-      "text": "Saffronvale Foods — Machine Learning Engineer\nLocation: Toronto, ON. On site five days a week.\nLevel: Intermediate.\nSaffronvale Foods produces packaged meals for grocery chains.\nWhat you will do: Forecast production needs and reduce waste on the factory floor.\nExperience: 2+ yrs in a similar role.\nRequirements: Python; scikit-learn; SQL; AWS.\nNice to have: SageMaker.\nThis posting is synthetic demo data; Saffronvale Foods is a fictional employer.",
+      "text": "Saffronvale Foods — Machine Learning Engineer\nLocation: Toronto, ON. On site five days a week.\nLevel: Intermediate.\nSaffronvale Foods produces packaged meals for grocery chains.\nWhat you will do: Forecast production needs and reduce waste on the factory floor.\nExperience: 2+ yrs in a similar role.\nRequirements: Python; scikit-learn; SQL; AWS.\nNice to have: SageMaker; Kafka.\nThis posting is synthetic demo data; Saffronvale Foods is a fictional employer.",
       "labels": {
         "title": {
           "value": "Machine Learning Engineer",
@@ -1442,6 +1448,12 @@
             "value": "SageMaker",
             "span": {
               "quote": "SageMaker"
+            }
+          },
+          {
+            "value": "Kafka",
+            "span": {
+              "quote": "Kafka"
             }
           }
         ],
@@ -1717,7 +1729,7 @@
       "title": "Machine Learning Engineer, Document AI",
       "location": "Toronto, ON",
       "url": "https://jobs.example/j21/foliant-machine-learning-engineer-document-ai",
-      "text": "Foliant — Machine Learning Engineer, Document AI\nLocation: Toronto, ON. Hybrid: three days a week in the office.\nLevel: Intermediate.\nFoliant reads invoices and contracts for accounting firms.\nWhat you will do: Improve the models that pull fields out of scanned documents.\nExperience: 2-4 years in a similar role.\nRequirements: Python; Natural language processing; PyTorch.\nNice to have: Hugging Face.\nThis posting is synthetic demo data; Foliant is a fictional employer.",
+      "text": "Foliant — Machine Learning Engineer, Document AI\nLocation: Toronto, ON. Hybrid: three days a week in the office.\nLevel: Intermediate.\nFoliant reads invoices and contracts for accounting firms.\nWhat you will do: Improve the models that pull fields out of scanned documents.\nExperience: 2-4 years in a similar role.\nRequirements: Python; Natural language processing; PyTorch.\nNice to have: Hugging Face; ONNX.\nThis posting is synthetic demo data; Foliant is a fictional employer.",
       "labels": {
         "title": {
           "value": "Machine Learning Engineer, Document AI",
@@ -1780,6 +1792,12 @@
             "value": "Hugging Face",
             "span": {
               "quote": "Hugging Face"
+            }
+          },
+          {
+            "value": "ONNX",
+            "span": {
+              "quote": "ONNX"
             }
           }
         ],
@@ -1956,7 +1974,7 @@
       "title": "Machine Learning Engineer",
       "location": "Toronto, ON (Hybrid)",
       "url": "https://jobs.example/j24/brambleway-learning-machine-learning-engineer",
-      "text": "Brambleway Learning — Machine Learning Engineer\nLocation: Toronto, ON (Hybrid). Hybrid: three days a week in the office.\nLevel: Junior.\nBrambleway Learning offers online tutoring for high-school students.\nWhat you will do: Build models that recommend practice questions and grade short answers.\nExperience: 1-2 years in a similar role.\nRequirements: Python; Natural language processing; scikit-learn.\nNice to have: AWS.\nPay: $85,000 to $100,000 CAD per year.\nThis posting is synthetic demo data; Brambleway Learning is a fictional employer.",
+      "text": "Brambleway Learning — Machine Learning Engineer\nLocation: Toronto, ON (Hybrid). Hybrid: three days a week in the office.\nLevel: Junior.\nBrambleway Learning offers online tutoring for high-school students.\nWhat you will do: Build models that recommend practice questions and grade short answers.\nExperience: 1-2 years in a similar role.\nRequirements: Python; Natural language processing; scikit-learn.\nNice to have: AWS; Experimentation.\nPay: $85,000 to $100,000 CAD per year.\nThis posting is synthetic demo data; Brambleway Learning is a fictional employer.",
       "labels": {
         "title": {
           "value": "Machine Learning Engineer",
@@ -2019,6 +2037,12 @@
             "value": "AWS",
             "span": {
               "quote": "AWS"
+            }
+          },
+          {
+            "value": "Experimentation",
+            "span": {
+              "quote": "Experimentation"
             }
           }
         ],
@@ -2437,7 +2461,7 @@
       "title": "Machine Learning Engineer, Risk Models",
       "location": "Toronto, ON",
       "url": "https://jobs.example/j30/oakhollow-credit-union-machine-learning-engineer-risk-models",
-      "text": "Oakhollow Credit Union — Machine Learning Engineer, Risk Models\nLocation: Toronto, ON. Hybrid: three days a week in the office.\nLevel: Intermediate.\nOakhollow Credit Union serves 90,000 members in Ontario.\nWhat you will do: Build and document credit-risk models that meet regulatory review.\nExperience: two to four years in a similar role.\nRequirements: Python; XGBoost; SQL.\nNice to have: MLflow; Airflow.\nPay: $100,000 to $125,000 CAD per year.\nWe cannot sponsor work permits for this role.\nThis posting is synthetic demo data; Oakhollow Credit Union is a fictional employer.",
+      "text": "Oakhollow Credit Union — Machine Learning Engineer, Risk Models\nLocation: Toronto, ON. Hybrid: three days a week in the office.\nLevel: Intermediate.\nOakhollow Credit Union serves 90,000 members in Ontario.\nWhat you will do: Build and document credit-risk models that meet regulatory review.\nExperience: two to four years in a similar role.\nRequirements: Python; XGBoost; SQL; Statistics.\nNice to have: MLflow; Airflow.\nPay: $100,000 to $125,000 CAD per year.\nWe cannot sponsor work permits for this role.\nThis posting is synthetic demo data; Oakhollow Credit Union is a fictional employer.",
       "labels": {
         "title": {
           "value": "Machine Learning Engineer, Risk Models",
@@ -2495,6 +2519,12 @@
             "value": "SQL",
             "span": {
               "quote": "SQL"
+            }
+          },
+          {
+            "value": "Statistics",
+            "span": {
+              "quote": "Statistics"
             }
           }
         ],
