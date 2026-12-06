@@ -19,13 +19,16 @@ ROLE_WORDS = re.compile(
     r"\b(engineer|scientist|analyst|developer|accountant|manager|designer|specialist"
     r"|architect|researcher|consultant|technician|ingenieur|ingenieure)\b"
 )
-TITLE_PATTERNS = (
+SUBJECT_PATTERNS = (
     re.compile(r"^indeed application: (.+)$", re.IGNORECASE),
     re.compile(r"application received: (.+)$", re.IGNORECASE),
-    re.compile(
-        r"\bfor (?:the )?((?:(?!\bfor\b)[^.\n]){2,100}?) (?:position|role|opening)\b", re.IGNORECASE
-    ),
 )
+# "for the X position" also matches "for applying to the X position", so its
+# capture keeps only the role named after the last determiner.
+SENTENCE_PATTERN = re.compile(
+    r"\bfor (?:the )?((?:(?!\bfor\b)[^.\n]){2,100}?) (?:position|role|opening)\b", re.IGNORECASE
+)
+DETERMINER = re.compile(r"\b(?:the|our|a|an)\s+", re.IGNORECASE)
 ABBREVIATIONS = {"ml": "machine learning", "ai": "artificial intelligence", "sr": "senior"}
 
 
@@ -49,12 +52,22 @@ def _title_forms(title: str) -> list[str]:
     return [form for form in (_words(item) for item in forms) if form.strip()]
 
 
+def _role_phrase(text: str) -> str | None:
+    """Drop lead-in words such as "applying to the"; keep only text naming a role."""
+    starts = [0, *(match.end() for match in DETERMINER.finditer(text))]
+    for start in reversed(starts):
+        if ROLE_WORDS.search(_words(text[start:])):
+            return text[start:]
+    return None
+
+
 def stated_title(message: MailMessage) -> str | None:
     """Extract a role explicitly named by the email."""
-    for pattern in TITLE_PATTERNS:
+    for pattern in (*SUBJECT_PATTERNS, SENTENCE_PATTERN):
         found = pattern.search(message.subject) or pattern.search(message.body_text[:2000])
         if found:
-            return " ".join(found.group(1).split())[:160]
+            title = " ".join(found.group(1).split())[:160]
+            return title if pattern is not SENTENCE_PATTERN else _role_phrase(title)
     return None
 
 

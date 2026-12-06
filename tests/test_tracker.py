@@ -17,7 +17,7 @@ from jobcopilot.evaluation.tracker import (
     write_mbox,
 )
 from jobcopilot.runtime import GenerationResult
-from jobcopilot.tracker.link import JobRef, link_message
+from jobcopilot.tracker.link import JobRef, link_message, stated_title
 from jobcopilot.tracker.mbox import MailMessage, read_mbox
 from jobcopilot.tracker.model import rules_then_model
 from jobcopilot.tracker.rules import classify, context_keys, is_job_related
@@ -140,6 +140,33 @@ def test_linking_uses_employer_and_longest_title() -> None:
         mail("Update", "Thanks for applying."), sender_address="hr@mapleledger.example"
     )
     assert link_message(domain, jobs) is None
+
+
+@pytest.mark.parametrize(
+    "body,title",
+    [
+        (
+            "Thank you for applying to the Machine Learning Engineer, Fraud Detection position.",
+            "Machine Learning Engineer, Fraud Detection",
+        ),
+        ("Thanks for your interest in our Data Scientist role.", "Data Scientist"),
+        ("Your application for the Senior ML Engineer role.", "Senior ML Engineer"),
+        ("We are hiring for the following position: analyst.", None),
+    ],
+)
+def test_stated_title_drops_lead_in_words(body: str, title: str | None) -> None:
+    assert stated_title(mail("Update", body)) == title
+
+
+def test_lead_in_words_do_not_block_a_link() -> None:
+    jobs = [
+        JobRef("1", "Copperwren AI", "Machine Learning Engineer"),
+        JobRef("2", "Copperwren AI", "Data Scientist"),
+    ]
+    message = mail(
+        "Copperwren AI", "Thank you for applying to the Machine Learning Engineer position."
+    )
+    assert link_message(message, jobs) == jobs[0]
 
 
 def test_company_guesses() -> None:

@@ -478,7 +478,7 @@
       "split": "development (51)",
       "method": "rules-v1",
       "version": "2.0",
-      "result": "accuracy 1.00 (51/51); job links 28/40; applications fully rebuilt 4/15",
+      "result": "accuracy 1.00 (51/51); job links 40/40; applications fully rebuilt 10/15",
       "status": "synthetic mailbox; machine-proposed labels, not human-reviewed; used to develop the rules",
       "source": "computed now (tracker-rules-development.json)"
     },
@@ -510,7 +510,7 @@
       "version": "2.0",
       "result": "accuracy 0.82 (40/49); job links 23/38; applications fully rebuilt 5/15",
       "status": "synthetic mailbox; machine-proposed labels, not human-reviewed; exploratory on a previously used test split",
-      "source": "saved report (tracker-rules-runtime-test.json)"
+      "source": "saved report (tracker-rules-runtime-test.json); implementation changed since this report"
     },
     {
       "area": "voice",

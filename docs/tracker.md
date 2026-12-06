@@ -21,7 +21,7 @@ Each stored email gets one label: `received` (an application was submitted or ac
 
 ## Applications
 
-The tracker links application email to a stored job when both employer and title have positive support. Otherwise it can join a unique compatible application in the thread, match an earlier application at the same employer with a compatible title, or start a new application named by the employer the email states. A generic message in a thread containing multiple applications stays unresolved and does not change either status. `jhc track unresolved` lists those messages' IDs, subjects, dates and labels for review, without their bodies. Manual link resolution is not yet implemented.
+The tracker links application email to a stored job when both employer and title have positive support. A title stated in a phrase such as "for the Data Scientist role" counts only when it contains a role word such as engineer, scientist or analyst; lead-in words such as "applying to the" are dropped. Otherwise it can join a unique compatible application in the thread, match an earlier application at the same employer with a compatible title, or start a new application named by the employer the email states. A generic message in a thread containing multiple applications stays unresolved and does not change either status. `jhc track unresolved` lists those messages' IDs, subjects, dates and labels for review, without their bodies. Manual link resolution is not yet implemented.
 
 An application's status is the label of its latest linked event. `jhc track reminders` lists open applications (not rejected and without an offer) with no new event for `follow_up_days` days, 14 by default; set it in `[tracker]` or pass `--days`.
 
