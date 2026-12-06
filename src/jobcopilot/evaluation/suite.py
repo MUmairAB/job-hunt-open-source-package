@@ -249,6 +249,51 @@ def _synthetic_rows(report: Mapping[str, Any], source: str) -> list[SummaryRow]:
     ]
 
 
+def _distillation_rows(report: Mapping[str, Any], source: str) -> list[SummaryRow]:
+    """Give each student and the teacher one row per split, with paired differences."""
+    if report["report_version"] != "1.0" or report["provenance"] != "owner_labelled_job_postings":
+        raise ValueError("Unknown distillation report shape")
+    rows = []
+    for split, status in (
+        ("test", "held out; scored once after the method was frozen"),
+        ("development", "in-company check; training shares these companies"),
+    ):
+        part = report[split]
+        differences: dict[str, str] = {}
+        for pair in part.get("paired_bootstrap", []):
+            low, high = pair["interval_95"]
+            differences[pair["second"]] = (
+                differences.get(pair["second"], "")
+                + f"; F1 minus {pair['first']} {pair['difference']:+.2f} [{low:+.2f}, {high:+.2f}]"
+            )
+        for name, system in part["systems"].items():
+            model = report["teacher"]["model"] if system["kind"] == "teacher" else system["model"]
+            categories = ", ".join(
+                f"{category.split('_')[0]} {correct}/{system['items']}"
+                for category, correct in system["categorical_correct"].items()
+            )
+            result = (
+                f"skill F1 {system['skill_f1']:.2f} "
+                f"(P {system['skill_precision']:.2f}, R {system['skill_recall']:.2f}); "
+                f"{categories}; {system['failed_items']} failed"
+            )
+            if "latency_seconds" in system:
+                result += f"; median {system['latency_seconds']['median']:.0f} s"
+            rows.append(
+                SummaryRow(
+                    area="extraction",
+                    evaluation="distillation, owner-labelled postings",
+                    split=f"{split} ({part['items']})",
+                    method=f"{name}: {model}",
+                    version=str(report["protocol_version"]),
+                    result=result,
+                    status=status + differences.get(name, ""),
+                    source=source,
+                )
+            )
+    return rows
+
+
 def _other_rows(name: str, report: Mapping[str, Any], source: str) -> list[SummaryRow]:
     if name == "source-coverage.json":
         result = (
@@ -718,6 +763,8 @@ def summarize_reports(
                 rows.extend(_dedupe_rows(name, report, source))
             elif name.startswith("extraction-owner-"):
                 rows.extend(_owner_rows(report, source))
+            elif name.startswith("distillation-"):
+                rows.extend(_distillation_rows(report, source))
             elif name.startswith("ranking-persona-"):
                 rows.extend(_ranking_rows(report, source))
             elif name.startswith("tracker-"):

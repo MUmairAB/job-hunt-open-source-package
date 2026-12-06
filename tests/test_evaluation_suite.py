@@ -186,6 +186,61 @@ def test_summary_marks_computed_unknown_and_malformed_reports() -> None:
     )
 
 
+def _distillation_system(kind: str, f1: float, model: str | None = None) -> dict[str, Any]:
+    system: dict[str, Any] = {
+        "kind": kind,
+        "items": 4,
+        "failed_items": 1,
+        "skill_f1": f1,
+        "skill_precision": 0.5,
+        "skill_recall": 0.75,
+        "categorical_correct": {"seniority": 3, "remote_type": 4},
+    }
+    if model is not None:
+        system |= {"model": model, "latency_seconds": {"median": 20.4}}
+    return system
+
+
+def test_distillation_summary_keeps_both_paired_differences_and_split_status() -> None:
+    split = {
+        "items": 4,
+        "systems": {
+            "base": _distillation_system("student", 0.4, "synthetic:4b"),
+            "tuned": _distillation_system("student", 0.6, "synthetic-tuned:4b"),
+            "teacher": _distillation_system("teacher", 0.5),
+        },
+        "paired_bootstrap": [
+            {"first": "base", "second": "tuned", "difference": 0.2, "interval_95": [0.05, 0.3]},
+            {"first": "teacher", "second": "tuned", "difference": 0.1, "interval_95": [-0.1, 0.2]},
+        ],
+    }
+    report = {
+        "report_version": "1.0",
+        "provenance": "owner_labelled_job_postings",
+        "protocol_version": "distillation-v1",
+        "teacher": {"model": "synthetic-teacher"},
+        "test": split,
+        "development": split | {"paired_bootstrap": []},
+    }
+    rows = {
+        (row.split, row.method): row for row in summarize_reports({"distillation-v1.json": report})
+    }
+    tuned = rows[("test (4)", "tuned: synthetic-tuned:4b")]
+    assert tuned.result == (
+        "skill F1 0.60 (P 0.50, R 0.75); seniority 3/4, remote 4/4; 1 failed; median 20 s"
+    )
+    assert tuned.status == (
+        "held out; scored once after the method was frozen"
+        "; F1 minus base +0.20 [+0.05, +0.30]; F1 minus teacher +0.10 [-0.10, +0.20]"
+    )
+    teacher = rows[("development (4)", "teacher: synthetic-teacher")]
+    assert teacher.result.endswith("1 failed")
+    assert teacher.status == "in-company check; training shares these companies"
+    assert len(rows) == 6
+    unknown = summarize_reports({"distillation-v1.json": report | {"report_version": "2.0"}})
+    assert [row.status for row in unknown] == ["report shape not recognized"]
+
+
 def test_markdown_escapes_cell_separators_and_records_generation() -> None:
     rows = summarize_reports({"bad|name.json": {}})
     text = render_markdown(rows, "2026-11-15", "0.1.0")

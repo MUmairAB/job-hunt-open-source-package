@@ -14,7 +14,11 @@ from typing import Any
 
 from jobcopilot.evaluation.distillation import parse_generation
 from jobcopilot.evaluation.distillation_scores import aggregate, paired_bootstrap, score_item
-from jobcopilot.evaluation.owner_extraction import load_owner_references, prediction_values
+from jobcopilot.evaluation.owner_extraction import (
+    load_owner_references,
+    prediction_values,
+    score_skill_variants,
+)
 
 
 def write_private(path: Path, value: object) -> None:
@@ -64,6 +68,7 @@ def main() -> None:
             "model_digest": report["model_digest"],
             "report_sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest(),
             "latency_seconds": report["latency_seconds"],
+            "secondary_skill_metrics": report["secondary_skill_metrics"],
         }
         # The run record adds the inventory digest and the sampled peak memory.
         run_path = Path(path).with_suffix(".memory.json")
@@ -83,22 +88,31 @@ def main() -> None:
                 record = json.loads(line)
                 outputs[record["job_id"]] = record
         scores = []
+        extractions: dict[str, object] = {}
+        failures = {"length": 0, "invalid": 0}
         for reference in references:
             record = outputs[job_ids[reference.identifier]]
             values = None
-            if record["finish_reason"] == "stop":
+            extractions[reference.identifier] = None
+            if record["finish_reason"] != "stop":
+                failures["length"] += 1
+            else:
                 try:
                     extraction = parse_generation(reference.text, record["text"])
                     values = prediction_values({reference.identifier: extraction})[
                         reference.identifier
                     ]
+                    extractions[reference.identifier] = extraction
                 except (ValueError, TypeError, RecursionError):
-                    values = None
+                    failures["invalid"] += 1
             scores.append(score_item(reference, values))
         systems[name] = scores
         sources[name] = {
             "kind": "teacher",
             "outputs_sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest(),
+            "failures": failures,
+            # The same secondary scorer the student runner applies to its predictions.
+            "secondary_skill_metrics": score_skill_variants(references, extractions),
         }
     result: dict[str, Any] = {
         "split": arguments.split,
