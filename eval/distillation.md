@@ -178,6 +178,16 @@ token limit. No example exceeded 12,288 tokens. Training took 2,008 seconds on
 one H100. Validation loss was 0.0217 after the first epoch and 0.0197 after the
 second, so the second-epoch adapter was selected.
 
+**Separation.** A check of the two files that trained the student found no
+evaluation posting in them, and no posting from any of the 20 test companies,
+compared by company record and by normalized name. No training posting shares
+normalized text, or company and title, with an evaluation posting. Each
+training prompt equals the extraction prompt rebuilt from its stored posting
+text. The highest five-word-shingle Jaccard similarity between a training
+posting and a test posting is 0.012. With development postings it is 0.498,
+just under the 0.5 exclusion threshold, as development companies stay in the
+pool.
+
 **Test split, 36 postings, 20 companies.** Failed items count as all missed.
 Latency and memory were measured on the Mac.
 

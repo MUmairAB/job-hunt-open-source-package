@@ -155,7 +155,7 @@ are skills the owner did not label and different choices of skill granularity.
 
 The [distillation protocol](../eval/distillation.md) fine-tuned
 Qwen3-4B-Instruct-2507 with a LoRA adapter on 1,502 public postings labelled by
-Qwen3-235B-A22B-Instruct-2507. Every test company was removed from the training
+Qwen3-235B-A22B-Instruct-2507 in FP8. Every test company was removed from the training
 pool first. The adapter was merged into the weights and quantized to Q4_K_M
 for Ollama. The unmodified base went through the same conversion as the
 comparison row.
