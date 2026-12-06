@@ -63,21 +63,24 @@ fetched or automated; user exports and pasted text are supported inputs.
 ## Application boundaries
 
 ```mermaid
-flowchart TD
-  Sources[Permitted job sources] --> Ingest[Normalize and deduplicate]
-  Ingest --> Extract[Typed extraction with source spans]
-  Profile[Profile and exports] --> Evidence[Evidence records]
+flowchart LR
+  Boards[Public ATS boards] --> Ingest[Normalize and deduplicate]
+  Pasted[Pasted posting text] --> Ingest
+  Ingest --> Extract[Extract fields with exact quotes]
+  Profile[CV, LinkedIn export, GitHub, portfolio, notes] --> Evidence[Evidence you confirm]
+  Mail[Mailbox export] --> Tracker[Label email and link applications]
   Extract --> Store[(SQLite)]
   Evidence --> Store
-  Mail[Mailbox export] --> Tracker[Application tracker]
   Tracker --> Store
-  Store --> Tools[Matching, gaps, referrals and drafting]
-  Tools --> Interface[CLI and local web UI]
-  Voice[Optional local voice] <--> Interface
-  Tools --> Gates[Application modes and safety gates]
-  Backends[Local runtime adapters] --- Extract
-  Backends --- Tools
-  Backends --- Voice
+  Store --> Match[Match, gaps, referrals, digest]
+  Store --> Assist[Assistant and cited drafts]
+  Match --> Interface[CLI and local web UI]
+  Assist --> Interface
+  Interface --> Apply[Manual packets and gated form filling]
+  Models[Local models through Ollama] -.-> Extract
+  Models -.-> Match
+  Models -.-> Assist
+  Speech[Optional local speech] -.-> Interface
 ```
 
 All personal claims in drafts require supporting evidence. Application preparation
@@ -99,9 +102,9 @@ needs it; no vector library is required for the initial scaffold.
 ## Verification status
 
 Job fetching, local model adapters, matching, mailbox tracking, drafting and
-optional speech have scoped measurements in the
-[evaluation summary](../eval/reports/summary.md). The local UI connects the same
-workspace operations. Application preparation and
+optional speech have scoped measurements; the [results](results.md) collect
+them, and the [evaluation summary](../eval/reports/summary.md) lists every
+report. The local UI connects the same workspace operations. Application preparation and
 saved synthetic form checks are implemented. Assisted filling has been measured
 on one saved real Lever page; Greenhouse and Ashby pages, other Lever accounts
 and live submission remain pending. Backend quality and real GPU operation must be
