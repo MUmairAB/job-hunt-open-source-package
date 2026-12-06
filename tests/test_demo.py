@@ -1,0 +1,77 @@
+"""Check that the demo workspace builds offline from the bundled synthetic data."""
+
+import json
+from pathlib import Path
+
+import pytest
+from typer.testing import CliRunner
+
+from jobcopilot import demo
+from jobcopilot.cli import app
+from jobcopilot.demo import DemoError, build_demo, demo_data
+from jobcopilot.evaluation.distillation import parse_generation
+
+
+def test_demo_labels_quote_their_postings() -> None:
+    document = json.loads((demo_data() / "jobs.json").read_text(encoding="utf-8"))
+    assert document["provenance"] == "synthetic" and len(document["jobs"]) == 30
+    for job in document["jobs"]:
+        rejected: list[str] = []
+        parse_generation(job["text"], json.dumps(job["labels"]), rejected)
+        assert rejected == [], job["key"]
+        assert "fictional employer" in job["text"] and ".example/" in job["url"]
+
+
+def test_demo_builds_a_workspace_the_commands_can_use(tmp_path: Path) -> None:
+    summary = build_demo(tmp_path / "demo")
+    assert (summary.jobs, summary.evidence, summary.connections) == (30, 35, 56)
+    assert summary.emails > 0 and summary.applications > 0
+    config = str(summary.config)
+    runner = CliRunner()
+    for command in (
+        ["match", "--config", config, "--limit", "5"],
+        ["gaps", "--config", config],
+        ["track", "list", "--config", config],
+        ["digest", "--config", config],
+    ):
+        result = runner.invoke(app, command)
+        assert result.exit_code == 0, (command, result.output)
+    referrals = runner.invoke(
+        app, ["referrals", "find", str(summary.example_job), "--config", config]
+    )
+    assert referrals.exit_code == 0 and "Nadia Benali" in referrals.output
+
+
+def test_demo_refuses_a_directory_with_files(tmp_path: Path) -> None:
+    keep = tmp_path / "notes.txt"
+    keep.write_text("keep", encoding="utf-8")
+    with pytest.raises(FileExistsError):
+        build_demo(tmp_path)
+    assert [path.name for path in tmp_path.iterdir()] == ["notes.txt"]
+
+
+@pytest.mark.parametrize("exists", [False, True])
+def test_failed_demo_leaves_no_partial_workspace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, exists: bool
+) -> None:
+    def fail(*args: object) -> None:
+        raise DemoError("broken demo data")
+
+    monkeypatch.setattr(demo, "_import_candidate", fail)
+    target = tmp_path / "demo"
+    if exists:
+        target.mkdir()
+    with pytest.raises(DemoError):
+        build_demo(target)
+    assert target.exists() == exists and not (exists and any(target.iterdir()))
+
+
+def test_demo_command_prints_next_steps_and_refuses_reuse(tmp_path: Path) -> None:
+    runner = CliRunner()
+    target = tmp_path / "demo"
+    first = runner.invoke(app, ["demo", str(target)])
+    assert first.exit_code == 0, first.output
+    assert "synthetic data only" in first.output
+    assert f"jhc match --config {target.as_posix()}/config.toml" in first.output
+    second = runner.invoke(app, ["demo", str(target)])
+    assert second.exit_code == 2 and "new or empty directory" in second.output

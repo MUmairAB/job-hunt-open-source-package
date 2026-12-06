@@ -1,0 +1,2527 @@
+{
+  "version": "1.0",
+  "provenance": "synthetic",
+  "review_status": "not_human_reviewed",
+  "description": "Synthetic postings for the demo workspace. Every employer, posting and pay range is fictional. Labels were written with the postings in the extraction output form (values with exact quotes); they are demo data, not model output or human-reviewed references.",
+  "extractor_version": "demo-authored-labels-v1",
+  "jobs": [
+    {
+      "key": "J01",
+      "company": "Orchard Grocers",
+      "title": "Machine Learning Scientist, Demand Forecasting",
+      "location": "Mississauga, ON",
+      "url": "https://jobs.example/j01/orchard-grocers-machine-learning-scientist-demand-forecasting",
+      "text": "Orchard Grocers — Machine Learning Scientist, Demand Forecasting\nLocation: Mississauga, ON. Hybrid: three days a week in the office.\nLevel: Intermediate.\nOrchard Grocers runs 140 neighbourhood stores and plans stock for each one every night.\nWhat you will do: Build weekly demand forecasts per store and explain errors to the planning team.\nExperience: 3+ years in a similar role.\nRequirements: Python; SQL; Statistics; scikit-learn.\nNice to have: Spark; Airflow.\nPay: $98,000 to $125,000 CAD per year.\nThis posting is synthetic demo data; Orchard Grocers is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Machine Learning Scientist, Demand Forecasting",
+          "span": {
+            "quote": "Machine Learning Scientist, Demand Forecasting"
+          }
+        },
+        "seniority": {
+          "value": "intermediate",
+          "span": {
+            "quote": "Level: Intermediate"
+          }
+        },
+        "locations": [
+          {
+            "value": "Mississauga, ON",
+            "span": {
+              "quote": "Mississauga, ON"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "hybrid",
+          "span": {
+            "quote": "Hybrid: three days a week in the office"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 3,
+          "maximum": null,
+          "span": {
+            "quote": "3+ years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "SQL",
+            "span": {
+              "quote": "SQL"
+            }
+          },
+          {
+            "value": "Statistics",
+            "span": {
+              "quote": "Statistics"
+            }
+          },
+          {
+            "value": "scikit-learn",
+            "span": {
+              "quote": "scikit-learn"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "Spark",
+            "span": {
+              "quote": "Spark"
+            }
+          },
+          {
+            "value": "Airflow",
+            "span": {
+              "quote": "Airflow"
+            }
+          }
+        ],
+        "salary": {
+          "minimum": 98000,
+          "maximum": 125000,
+          "currency": "CAD",
+          "period": "year",
+          "span": {
+            "quote": "$98,000 to $125,000 CAD per year"
+          }
+        }
+      }
+    },
+    {
+      "key": "J02",
+      "company": "Maple Ledger",
+      "title": "Machine Learning Engineer, Fraud Detection",
+      "location": "Toronto, ON",
+      "url": "https://jobs.example/j02/maple-ledger-machine-learning-engineer-fraud-detection",
+      "text": "Maple Ledger — Machine Learning Engineer, Fraud Detection\nLocation: Toronto, ON. Hybrid: three days a week in the office.\nLevel: Intermediate.\nMaple Ledger provides accounting and payment software to small businesses.\nWhat you will do: Train and monitor card-fraud models that score transactions in real time.\nExperience: 2 to 4 years in a similar role.\nRequirements: Python; XGBoost; SQL; AWS.\nNice to have: MLflow; Airflow.\nPay: $105,000 to $130,000 CAD per year.\nWe cannot sponsor work permits for this role.\nThis posting is synthetic demo data; Maple Ledger is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Machine Learning Engineer, Fraud Detection",
+          "span": {
+            "quote": "Machine Learning Engineer, Fraud Detection"
+          }
+        },
+        "seniority": {
+          "value": "intermediate",
+          "span": {
+            "quote": "Level: Intermediate"
+          }
+        },
+        "locations": [
+          {
+            "value": "Toronto, ON",
+            "span": {
+              "quote": "Toronto, ON"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "hybrid",
+          "span": {
+            "quote": "Hybrid: three days a week in the office"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "no",
+          "span": {
+            "quote": "We cannot sponsor work permits for this role"
+          }
+        },
+        "years_experience": {
+          "minimum": 2,
+          "maximum": 4,
+          "span": {
+            "quote": "2 to 4 years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "XGBoost",
+            "span": {
+              "quote": "XGBoost"
+            }
+          },
+          {
+            "value": "SQL",
+            "span": {
+              "quote": "SQL"
+            }
+          },
+          {
+            "value": "AWS",
+            "span": {
+              "quote": "AWS"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "MLflow",
+            "span": {
+              "quote": "MLflow"
+            }
+          },
+          {
+            "value": "Airflow",
+            "span": {
+              "quote": "Airflow"
+            }
+          }
+        ],
+        "salary": {
+          "minimum": 105000,
+          "maximum": 130000,
+          "currency": "CAD",
+          "period": "year",
+          "span": {
+            "quote": "$105,000 to $130,000 CAD per year"
+          }
+        }
+      }
+    },
+    {
+      "key": "J03",
+      "company": "Saltmarsh Energy",
+      "title": "Junior Machine Learning Engineer",
+      "location": "Remote (Canada)",
+      "url": "https://jobs.example/j03/saltmarsh-energy-junior-machine-learning-engineer",
+      "text": "Saltmarsh Energy — Junior Machine Learning Engineer\nLocation: Remote (Canada). Fully remote within Canada.\nLevel: Junior.\nSaltmarsh Energy operates wind and solar sites across three provinces.\nWhat you will do: Clean sensor data and ship models that predict turbine output.\nExperience: at least 1 year in a similar role.\nRequirements: Python; pandas; scikit-learn.\nNice to have: Docker; AWS.\nPay: $80,000 to $95,000 CAD per year.\nThis posting is synthetic demo data; Saltmarsh Energy is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Junior Machine Learning Engineer",
+          "span": {
+            "quote": "Junior Machine Learning Engineer"
+          }
+        },
+        "seniority": {
+          "value": "junior",
+          "span": {
+            "quote": "Level: Junior"
+          }
+        },
+        "locations": [
+          {
+            "value": "Remote (Canada)",
+            "span": {
+              "quote": "Remote (Canada)"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "remote",
+          "span": {
+            "quote": "Fully remote within Canada"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 1,
+          "maximum": null,
+          "span": {
+            "quote": "at least 1 year"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "pandas",
+            "span": {
+              "quote": "pandas"
+            }
+          },
+          {
+            "value": "scikit-learn",
+            "span": {
+              "quote": "scikit-learn"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "Docker",
+            "span": {
+              "quote": "Docker"
+            }
+          },
+          {
+            "value": "AWS",
+            "span": {
+              "quote": "AWS"
+            }
+          }
+        ],
+        "salary": {
+          "minimum": 80000,
+          "maximum": 95000,
+          "currency": "CAD",
+          "period": "year",
+          "span": {
+            "quote": "$80,000 to $95,000 CAD per year"
+          }
+        }
+      }
+    },
+    {
+      "key": "J04",
+      "company": "Northwind Analytics",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON (Hybrid)",
+      "url": "https://jobs.example/j04/northwind-analytics-machine-learning-engineer",
+      "text": "Northwind Analytics — Machine Learning Engineer\nLocation: Toronto, ON (Hybrid). Hybrid: three days a week in the office.\nLevel: Intermediate.\nNorthwind Analytics builds forecasting tools for regional retailers.\nWhat you will do: Turn research prototypes into reliable model services with tests and monitoring.\nExperience: 3 years in a similar role.\nRequirements: Python; PyTorch; Docker; FastAPI.\nNice to have: Kubernetes; MLflow.\nThis posting is synthetic demo data; Northwind Analytics is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Machine Learning Engineer",
+          "span": {
+            "quote": "Machine Learning Engineer"
+          }
+        },
+        "seniority": {
+          "value": "intermediate",
+          "span": {
+            "quote": "Level: Intermediate"
+          }
+        },
+        "locations": [
+          {
+            "value": "Toronto, ON (Hybrid)",
+            "span": {
+              "quote": "Toronto, ON (Hybrid)"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "hybrid",
+          "span": {
+            "quote": "Hybrid: three days a week in the office"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 3,
+          "maximum": null,
+          "span": {
+            "quote": "3 years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "PyTorch",
+            "span": {
+              "quote": "PyTorch"
+            }
+          },
+          {
+            "value": "Docker",
+            "span": {
+              "quote": "Docker"
+            }
+          },
+          {
+            "value": "FastAPI",
+            "span": {
+              "quote": "FastAPI"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "Kubernetes",
+            "span": {
+              "quote": "Kubernetes"
+            }
+          },
+          {
+            "value": "MLflow",
+            "span": {
+              "quote": "MLflow"
+            }
+          }
+        ],
+        "salary": null
+      }
+    },
+    {
+      "key": "J05",
+      "company": "Northwind Analytics",
+      "title": "Senior Machine Learning Engineer",
+      "location": "Toronto, ON (Hybrid)",
+      "url": "https://jobs.example/j05/northwind-analytics-senior-machine-learning-engineer",
+      "text": "Northwind Analytics — Senior Machine Learning Engineer\nLocation: Toronto, ON (Hybrid). Hybrid: three days a week in the office.\nLevel: Senior.\nOur platform group supports every modelling team at the company.\nWhat you will do: Lead the design of distributed training and mentor other engineers.\nExperience: 6+ years in a similar role.\nRequirements: Python; PyTorch; Kubernetes; Ray.\nNice to have: CUDA.\nPay: $150,000 to $185,000 CAD per year.\nThis posting is synthetic demo data; Northwind Analytics is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Senior Machine Learning Engineer",
+          "span": {
+            "quote": "Senior Machine Learning Engineer"
+          }
+        },
+        "seniority": {
+          "value": "senior",
+          "span": {
+            "quote": "Level: Senior"
+          }
+        },
+        "locations": [
+          {
+            "value": "Toronto, ON (Hybrid)",
+            "span": {
+              "quote": "Toronto, ON (Hybrid)"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "hybrid",
+          "span": {
+            "quote": "Hybrid: three days a week in the office"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 6,
+          "maximum": null,
+          "span": {
+            "quote": "6+ years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "PyTorch",
+            "span": {
+              "quote": "PyTorch"
+            }
+          },
+          {
+            "value": "Kubernetes",
+            "span": {
+              "quote": "Kubernetes"
+            }
+          },
+          {
+            "value": "Ray",
+            "span": {
+              "quote": "Ray"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "CUDA",
+            "span": {
+              "quote": "CUDA"
+            }
+          }
+        ],
+        "salary": {
+          "minimum": 150000,
+          "maximum": 185000,
+          "currency": "CAD",
+          "period": "year",
+          "span": {
+            "quote": "$150,000 to $185,000 CAD per year"
+          }
+        }
+      }
+    },
+    {
+      "key": "J06",
+      "company": "Quill Health",
+      "title": "Machine Learning Engineer, Clinical NLP",
+      "location": "Toronto, ON (Hybrid)",
+      "url": "https://jobs.example/j06/quill-health-machine-learning-engineer-clinical-nlp",
+      "text": "Quill Health — Machine Learning Engineer, Clinical NLP\nLocation: Toronto, ON (Hybrid). Hybrid: three days a week in the office.\nLevel: Intermediate.\nQuill Health helps clinics turn free-text notes into structured records.\nWhat you will do: Fine-tune transformer models on clinical text and measure them with clinicians.\nExperience: 2+ years in a similar role.\nRequirements: Python; Natural language processing; Hugging Face; PyTorch.\nNice to have: AWS; Docker.\nPay: $110,000 to $135,000 CAD per year.\nThis posting is synthetic demo data; Quill Health is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Machine Learning Engineer, Clinical NLP",
+          "span": {
+            "quote": "Machine Learning Engineer, Clinical NLP"
+          }
+        },
+        "seniority": {
+          "value": "intermediate",
+          "span": {
+            "quote": "Level: Intermediate"
+          }
+        },
+        "locations": [
+          {
+            "value": "Toronto, ON (Hybrid)",
+            "span": {
+              "quote": "Toronto, ON (Hybrid)"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "hybrid",
+          "span": {
+            "quote": "Hybrid: three days a week in the office"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 2,
+          "maximum": null,
+          "span": {
+            "quote": "2+ years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "Natural language processing",
+            "span": {
+              "quote": "Natural language processing"
+            }
+          },
+          {
+            "value": "Hugging Face",
+            "span": {
+              "quote": "Hugging Face"
+            }
+          },
+          {
+            "value": "PyTorch",
+            "span": {
+              "quote": "PyTorch"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "AWS",
+            "span": {
+              "quote": "AWS"
+            }
+          },
+          {
+            "value": "Docker",
+            "span": {
+              "quote": "Docker"
+            }
+          }
+        ],
+        "salary": {
+          "minimum": 110000,
+          "maximum": 135000,
+          "currency": "CAD",
+          "period": "year",
+          "span": {
+            "quote": "$110,000 to $135,000 CAD per year"
+          }
+        }
+      }
+    },
+    {
+      "key": "J07",
+      "company": "Quill Health",
+      "title": "Machine Learning Engineer, Medical Imaging",
+      "location": "Toronto, ON (Hybrid)",
+      "url": "https://jobs.example/j07/quill-health-machine-learning-engineer-medical-imaging",
+      "text": "Quill Health — Machine Learning Engineer, Medical Imaging\nLocation: Toronto, ON (Hybrid). Hybrid: three days a week in the office.\nLevel: Intermediate.\nOur imaging team reviews ultrasound and X-ray studies with partner hospitals.\nWhat you will do: Develop segmentation models and validate them against radiologist reads.\nExperience: three years in a similar role.\nRequirements: Python; PyTorch; Computer vision.\nNice to have: OpenCV; ONNX.\nThis posting is synthetic demo data; Quill Health is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Machine Learning Engineer, Medical Imaging",
+          "span": {
+            "quote": "Machine Learning Engineer, Medical Imaging"
+          }
+        },
+        "seniority": {
+          "value": "intermediate",
+          "span": {
+            "quote": "Level: Intermediate"
+          }
+        },
+        "locations": [
+          {
+            "value": "Toronto, ON (Hybrid)",
+            "span": {
+              "quote": "Toronto, ON (Hybrid)"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "hybrid",
+          "span": {
+            "quote": "Hybrid: three days a week in the office"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 3,
+          "maximum": null,
+          "span": {
+            "quote": "three years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "PyTorch",
+            "span": {
+              "quote": "PyTorch"
+            }
+          },
+          {
+            "value": "Computer vision",
+            "span": {
+              "quote": "Computer vision"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "OpenCV",
+            "span": {
+              "quote": "OpenCV"
+            }
+          },
+          {
+            "value": "ONNX",
+            "span": {
+              "quote": "ONNX"
+            }
+          }
+        ],
+        "salary": null
+      }
+    },
+    {
+      "key": "J08",
+      "company": "Harborlight Media",
+      "title": "Machine Learning Engineer, Recommendations",
+      "location": "Toronto, ON (Remote)",
+      "url": "https://jobs.example/j08/harborlight-media-machine-learning-engineer-recommendations",
+      "text": "Harborlight Media — Machine Learning Engineer, Recommendations\nLocation: Toronto, ON (Remote). Fully remote within Canada.\nLevel: Intermediate.\nHarborlight Media streams podcasts and audiobooks to two million listeners.\nWhat you will do: Improve the home-page recommendations and run online experiments.\nExperience: two to four years in a similar role.\nRequirements: Python; Recommendation systems; Spark; SQL.\nNice to have: TensorFlow.\nThis posting is synthetic demo data; Harborlight Media is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Machine Learning Engineer, Recommendations",
+          "span": {
+            "quote": "Machine Learning Engineer, Recommendations"
+          }
+        },
+        "seniority": {
+          "value": "intermediate",
+          "span": {
+            "quote": "Level: Intermediate"
+          }
+        },
+        "locations": [
+          {
+            "value": "Toronto, ON (Remote)",
+            "span": {
+              "quote": "Toronto, ON (Remote)"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "remote",
+          "span": {
+            "quote": "Fully remote within Canada"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 2,
+          "maximum": 4,
+          "span": {
+            "quote": "two to four years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "Recommendation systems",
+            "span": {
+              "quote": "Recommendation systems"
+            }
+          },
+          {
+            "value": "Spark",
+            "span": {
+              "quote": "Spark"
+            }
+          },
+          {
+            "value": "SQL",
+            "span": {
+              "quote": "SQL"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "TensorFlow",
+            "span": {
+              "quote": "TensorFlow"
+            }
+          }
+        ],
+        "salary": null
+      }
+    },
+    {
+      "key": "J09",
+      "company": "Ironwood Systems",
+      "title": "Machine Learning Engineer",
+      "location": "Kitchener, ON",
+      "url": "https://jobs.example/j09/ironwood-systems-machine-learning-engineer",
+      "text": "Ironwood Systems — Machine Learning Engineer\nLocation: Kitchener, ON. On site five days a week.\nLevel: Intermediate.\nIronwood Systems makes inspection cameras for manufacturing lines.\nWhat you will do: Build defect-detection models that run on factory hardware.\nExperience: 2 years in a similar role.\nRequirements: Python; C++; Computer vision.\nNice to have: OpenCV.\nThis posting is synthetic demo data; Ironwood Systems is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Machine Learning Engineer",
+          "span": {
+            "quote": "Machine Learning Engineer"
+          }
+        },
+        "seniority": {
+          "value": "intermediate",
+          "span": {
+            "quote": "Level: Intermediate"
+          }
+        },
+        "locations": [
+          {
+            "value": "Kitchener, ON",
+            "span": {
+              "quote": "Kitchener, ON"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "onsite",
+          "span": {
+            "quote": "On site five days a week"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 2,
+          "maximum": null,
+          "span": {
+            "quote": "2 years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "C++",
+            "span": {
+              "quote": "C++"
+            }
+          },
+          {
+            "value": "Computer vision",
+            "span": {
+              "quote": "Computer vision"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "OpenCV",
+            "span": {
+              "quote": "OpenCV"
+            }
+          }
+        ],
+        "salary": null
+      }
+    },
+    {
+      "key": "J10",
+      "company": "Larkspur Payments",
+      "title": "Machine Learning Engineer II",
+      "location": "Toronto, ON",
+      "url": "https://jobs.example/j10/larkspur-payments-machine-learning-engineer-ii",
+      "text": "Larkspur Payments — Machine Learning Engineer II\nLocation: Toronto, ON. On site five days a week.\nLevel: Intermediate.\nLarkspur Payments processes online payments for Canadian merchants.\nWhat you will do: Own the chargeback-risk model from features to deployment.\nExperience: 3 or more years in a similar role.\nRequirements: Python; SQL; XGBoost; Docker.\nNice to have: Kafka.\nPay: $115,000 to $140,000 CAD per year.\nThis posting is synthetic demo data; Larkspur Payments is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Machine Learning Engineer II",
+          "span": {
+            "quote": "Machine Learning Engineer II"
+          }
+        },
+        "seniority": {
+          "value": "intermediate",
+          "span": {
+            "quote": "Level: Intermediate"
+          }
+        },
+        "locations": [
+          {
+            "value": "Toronto, ON",
+            "span": {
+              "quote": "Toronto, ON"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "onsite",
+          "span": {
+            "quote": "On site five days a week"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 3,
+          "maximum": null,
+          "span": {
+            "quote": "3 or more years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "SQL",
+            "span": {
+              "quote": "SQL"
+            }
+          },
+          {
+            "value": "XGBoost",
+            "span": {
+              "quote": "XGBoost"
+            }
+          },
+          {
+            "value": "Docker",
+            "span": {
+              "quote": "Docker"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "Kafka",
+            "span": {
+              "quote": "Kafka"
+            }
+          }
+        ],
+        "salary": {
+          "minimum": 115000,
+          "maximum": 140000,
+          "currency": "CAD",
+          "period": "year",
+          "span": {
+            "quote": "$115,000 to $140,000 CAD per year"
+          }
+        }
+      }
+    },
+    {
+      "key": "J11",
+      "company": "Granite Rail",
+      "title": "Machine Learning Engineer, Operations",
+      "location": "Toronto, ON",
+      "url": "https://jobs.example/j11/granite-rail-machine-learning-engineer-operations",
+      "text": "Granite Rail — Machine Learning Engineer, Operations\nLocation: Toronto, ON. Hybrid: three days a week in the office.\nLevel: Intermediate.\nGranite Rail moves freight between Ontario and Quebec.\nWhat you will do: Predict delays and help dispatchers plan crews.\nExperience: 2+ years in a similar role.\nRequirements: Python; SQL; Airflow.\nNice to have: Azure.\nThis posting is synthetic demo data; Granite Rail is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Machine Learning Engineer, Operations",
+          "span": {
+            "quote": "Machine Learning Engineer, Operations"
+          }
+        },
+        "seniority": {
+          "value": "intermediate",
+          "span": {
+            "quote": "Level: Intermediate"
+          }
+        },
+        "locations": [
+          {
+            "value": "Toronto, ON",
+            "span": {
+              "quote": "Toronto, ON"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "hybrid",
+          "span": {
+            "quote": "Hybrid: three days a week in the office"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 2,
+          "maximum": null,
+          "span": {
+            "quote": "2+ years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "SQL",
+            "span": {
+              "quote": "SQL"
+            }
+          },
+          {
+            "value": "Airflow",
+            "span": {
+              "quote": "Airflow"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "Azure",
+            "span": {
+              "quote": "Azure"
+            }
+          }
+        ],
+        "salary": null
+      }
+    },
+    {
+      "key": "J12",
+      "company": "Starling Telecom",
+      "title": "Machine Learning Developer",
+      "location": "Toronto, ON (Hybrid)",
+      "url": "https://jobs.example/j12/starling-telecom-machine-learning-developer",
+      "text": "Starling Telecom — Machine Learning Developer\nLocation: Toronto, ON (Hybrid). Hybrid: three days a week in the office.\nLevel: Junior.\nStarling Telecom serves home internet customers in Ontario.\nWhat you will do: Build churn and network-fault models with the analytics team.\nExperience: 1 to 3 years in a similar role.\nRequirements: Python; TensorFlow; SQL.\nNice to have: Spark.\nPay: $85,000 to $100,000 CAD per year.\nThis posting is synthetic demo data; Starling Telecom is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Machine Learning Developer",
+          "span": {
+            "quote": "Machine Learning Developer"
+          }
+        },
+        "seniority": {
+          "value": "junior",
+          "span": {
+            "quote": "Level: Junior"
+          }
+        },
+        "locations": [
+          {
+            "value": "Toronto, ON (Hybrid)",
+            "span": {
+              "quote": "Toronto, ON (Hybrid)"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "hybrid",
+          "span": {
+            "quote": "Hybrid: three days a week in the office"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 1,
+          "maximum": 3,
+          "span": {
+            "quote": "1 to 3 years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "TensorFlow",
+            "span": {
+              "quote": "TensorFlow"
+            }
+          },
+          {
+            "value": "SQL",
+            "span": {
+              "quote": "SQL"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "Spark",
+            "span": {
+              "quote": "Spark"
+            }
+          }
+        ],
+        "salary": {
+          "minimum": 85000,
+          "maximum": 100000,
+          "currency": "CAD",
+          "period": "year",
+          "span": {
+            "quote": "$85,000 to $100,000 CAD per year"
+          }
+        }
+      }
+    },
+    {
+      "key": "J13",
+      "company": "Boréal Intelligence",
+      "title": "Ingénieur·e en apprentissage automatique (Machine Learning Engineer)",
+      "location": "Montréal, QC (Hybrid)",
+      "url": "https://jobs.example/j13/boréal-intelligence-ingénieur-e-en-apprentissage-automatique-machine-learning-engineer",
+      "text": "Boréal Intelligence — Ingénieur·e en apprentissage automatique (Machine Learning Engineer)\nLocation: Montréal, QC (Hybrid). Hybrid: three days a week in the office.\nLevel: Intermediate.\nBoréal Intelligence builds AI tools for retailers in Quebec; French and English are both used daily.\nWhat you will do: Design and deploy vision and language models for store operations.\nExperience: 3 years in a similar role.\nRequirements: Python; PyTorch.\nNice to have: Kubernetes.\nThis posting is synthetic demo data; Boréal Intelligence is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Ingénieur·e en apprentissage automatique (Machine Learning Engineer)",
+          "span": {
+            "quote": "Ingénieur·e en apprentissage automatique (Machine Learning Engineer)"
+          }
+        },
+        "seniority": {
+          "value": "intermediate",
+          "span": {
+            "quote": "Level: Intermediate"
+          }
+        },
+        "locations": [
+          {
+            "value": "Montréal, QC (Hybrid)",
+            "span": {
+              "quote": "Montréal, QC (Hybrid)"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "hybrid",
+          "span": {
+            "quote": "Hybrid: three days a week in the office"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 3,
+          "maximum": null,
+          "span": {
+            "quote": "3 years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "PyTorch",
+            "span": {
+              "quote": "PyTorch"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "Kubernetes",
+            "span": {
+              "quote": "Kubernetes"
+            }
+          }
+        ],
+        "salary": null
+      }
+    },
+    {
+      "key": "J14",
+      "company": "Tamarack Security",
+      "title": "Machine Learning Engineer, Threat Detection",
+      "location": "Remote (Canada)",
+      "url": "https://jobs.example/j14/tamarack-security-machine-learning-engineer-threat-detection",
+      "text": "Tamarack Security — Machine Learning Engineer, Threat Detection\nLocation: Remote (Canada). Fully remote within Canada.\nLevel: Intermediate.\nTamarack Security monitors cloud accounts for suspicious behaviour.\nWhat you will do: Build anomaly-detection models over login and network events.\nExperience: 3+ yrs in a similar role.\nRequirements: Python; SQL; Docker.\nNice to have: Kubernetes; Go.\nPay: $120,000 to $145,000 CAD per year.\nWe cannot sponsor work permits for this role.\nThis posting is synthetic demo data; Tamarack Security is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Machine Learning Engineer, Threat Detection",
+          "span": {
+            "quote": "Machine Learning Engineer, Threat Detection"
+          }
+        },
+        "seniority": {
+          "value": "intermediate",
+          "span": {
+            "quote": "Level: Intermediate"
+          }
+        },
+        "locations": [
+          {
+            "value": "Remote (Canada)",
+            "span": {
+              "quote": "Remote (Canada)"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "remote",
+          "span": {
+            "quote": "Fully remote within Canada"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "no",
+          "span": {
+            "quote": "We cannot sponsor work permits for this role"
+          }
+        },
+        "years_experience": {
+          "minimum": 3,
+          "maximum": null,
+          "span": {
+            "quote": "3+ yrs"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "SQL",
+            "span": {
+              "quote": "SQL"
+            }
+          },
+          {
+            "value": "Docker",
+            "span": {
+              "quote": "Docker"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "Kubernetes",
+            "span": {
+              "quote": "Kubernetes"
+            }
+          },
+          {
+            "value": "Go",
+            "span": {
+              "quote": "Go"
+            }
+          }
+        ],
+        "salary": {
+          "minimum": 120000,
+          "maximum": 145000,
+          "currency": "CAD",
+          "period": "year",
+          "span": {
+            "quote": "$120,000 to $145,000 CAD per year"
+          }
+        }
+      }
+    },
+    {
+      "key": "J15",
+      "company": "Cedarline Logistics",
+      "title": "Applied ML Engineer",
+      "location": "Mississauga, ON (Hybrid)",
+      "url": "https://jobs.example/j15/cedarline-logistics-applied-ml-engineer",
+      "text": "Cedarline Logistics — Applied ML Engineer\nLocation: Mississauga, ON (Hybrid). Hybrid: three days a week in the office.\nLevel: Intermediate.\nCedarline Logistics runs warehouses for online retailers.\nWhat you will do: Optimize picking routes and forecast parcel volumes.\nExperience: 2 years or more in a similar role.\nRequirements: Python; PyTorch; MLflow.\nNice to have: Databricks.\nThis posting is synthetic demo data; Cedarline Logistics is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Applied ML Engineer",
+          "span": {
+            "quote": "Applied ML Engineer"
+          }
+        },
+        "seniority": {
+          "value": "intermediate",
+          "span": {
+            "quote": "Level: Intermediate"
+          }
+        },
+        "locations": [
+          {
+            "value": "Mississauga, ON (Hybrid)",
+            "span": {
+              "quote": "Mississauga, ON (Hybrid)"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "hybrid",
+          "span": {
+            "quote": "Hybrid: three days a week in the office"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 2,
+          "maximum": null,
+          "span": {
+            "quote": "2 years or more"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "PyTorch",
+            "span": {
+              "quote": "PyTorch"
+            }
+          },
+          {
+            "value": "MLflow",
+            "span": {
+              "quote": "MLflow"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "Databricks",
+            "span": {
+              "quote": "Databricks"
+            }
+          }
+        ],
+        "salary": null
+      }
+    },
+    {
+      "key": "J16",
+      "company": "Glenmoor Property Group",
+      "title": "Junior Data Scientist",
+      "location": "Toronto, ON",
+      "url": "https://jobs.example/j16/glenmoor-property-group-junior-data-scientist",
+      "text": "Glenmoor Property Group — Junior Data Scientist\nLocation: Toronto, ON. On site five days a week.\nLevel: Junior.\nGlenmoor Property Group manages rental buildings across the GTA.\nWhat you will do: Analyse maintenance requests and build simple prediction models.\nExperience: 1 year in a similar role.\nRequirements: Python; SQL; pandas; Statistics.\nNice to have: Tableau.\nPay: $70,000 to $82,000 CAD per year.\nThis posting is synthetic demo data; Glenmoor Property Group is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Junior Data Scientist",
+          "span": {
+            "quote": "Junior Data Scientist"
+          }
+        },
+        "seniority": {
+          "value": "junior",
+          "span": {
+            "quote": "Level: Junior"
+          }
+        },
+        "locations": [
+          {
+            "value": "Toronto, ON",
+            "span": {
+              "quote": "Toronto, ON"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "onsite",
+          "span": {
+            "quote": "On site five days a week"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 1,
+          "maximum": null,
+          "span": {
+            "quote": "1 year"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "SQL",
+            "span": {
+              "quote": "SQL"
+            }
+          },
+          {
+            "value": "pandas",
+            "span": {
+              "quote": "pandas"
+            }
+          },
+          {
+            "value": "Statistics",
+            "span": {
+              "quote": "Statistics"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "Tableau",
+            "span": {
+              "quote": "Tableau"
+            }
+          }
+        ],
+        "salary": {
+          "minimum": 70000,
+          "maximum": 82000,
+          "currency": "CAD",
+          "period": "year",
+          "span": {
+            "quote": "$70,000 to $82,000 CAD per year"
+          }
+        }
+      }
+    },
+    {
+      "key": "J17",
+      "company": "Saffronvale Foods",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON",
+      "url": "https://jobs.example/j17/saffronvale-foods-machine-learning-engineer",
+      "text": "Saffronvale Foods — Machine Learning Engineer\nLocation: Toronto, ON. On site five days a week.\nLevel: Intermediate.\nSaffronvale Foods produces packaged meals for grocery chains.\nWhat you will do: Forecast production needs and reduce waste on the factory floor.\nExperience: 2+ yrs in a similar role.\nRequirements: Python; scikit-learn; SQL; AWS.\nNice to have: SageMaker.\nThis posting is synthetic demo data; Saffronvale Foods is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Machine Learning Engineer",
+          "span": {
+            "quote": "Machine Learning Engineer"
+          }
+        },
+        "seniority": {
+          "value": "intermediate",
+          "span": {
+            "quote": "Level: Intermediate"
+          }
+        },
+        "locations": [
+          {
+            "value": "Toronto, ON",
+            "span": {
+              "quote": "Toronto, ON"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "onsite",
+          "span": {
+            "quote": "On site five days a week"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 2,
+          "maximum": null,
+          "span": {
+            "quote": "2+ yrs"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "scikit-learn",
+            "span": {
+              "quote": "scikit-learn"
+            }
+          },
+          {
+            "value": "SQL",
+            "span": {
+              "quote": "SQL"
+            }
+          },
+          {
+            "value": "AWS",
+            "span": {
+              "quote": "AWS"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "SageMaker",
+            "span": {
+              "quote": "SageMaker"
+            }
+          }
+        ],
+        "salary": null
+      }
+    },
+    {
+      "key": "J18",
+      "company": "Pinecrest Robotics",
+      "title": "Computer Vision Engineer",
+      "location": "Waterloo, ON",
+      "url": "https://jobs.example/j18/pinecrest-robotics-computer-vision-engineer",
+      "text": "Pinecrest Robotics — Computer Vision Engineer\nLocation: Waterloo, ON. On site five days a week.\nLevel: Intermediate.\nPinecrest Robotics builds autonomous carts for hospitals.\nWhat you will do: Write real-time perception code that runs on embedded GPUs.\nExperience: 3 years in a similar role.\nRequirements: C++; CUDA; Computer vision.\nNice to have: TensorRT.\nThis posting is synthetic demo data; Pinecrest Robotics is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Computer Vision Engineer",
+          "span": {
+            "quote": "Computer Vision Engineer"
+          }
+        },
+        "seniority": {
+          "value": "intermediate",
+          "span": {
+            "quote": "Level: Intermediate"
+          }
+        },
+        "locations": [
+          {
+            "value": "Waterloo, ON",
+            "span": {
+              "quote": "Waterloo, ON"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "onsite",
+          "span": {
+            "quote": "On site five days a week"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 3,
+          "maximum": null,
+          "span": {
+            "quote": "3 years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "C++",
+            "span": {
+              "quote": "C++"
+            }
+          },
+          {
+            "value": "CUDA",
+            "span": {
+              "quote": "CUDA"
+            }
+          },
+          {
+            "value": "Computer vision",
+            "span": {
+              "quote": "Computer vision"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "TensorRT",
+            "span": {
+              "quote": "TensorRT"
+            }
+          }
+        ],
+        "salary": null
+      }
+    },
+    {
+      "key": "J19",
+      "company": "Copperwren AI",
+      "title": "Machine Learning Engineer, LLM Applications",
+      "location": "Toronto, ON (Remote)",
+      "url": "https://jobs.example/j19/copperwren-ai-machine-learning-engineer-llm-applications",
+      "text": "Copperwren AI — Machine Learning Engineer, LLM Applications\nLocation: Toronto, ON (Remote). Fully remote within Canada.\nLevel: Intermediate.\nCopperwren AI builds assistants that answer questions over company documents.\nWhat you will do: Design retrieval pipelines, evaluate answers and ship them behind APIs.\nExperience: 2+ years in a similar role.\nRequirements: Python; Large language models; Retrieval-augmented generation; LangChain.\nNice to have: FastAPI; Docker.\nPay: $115,000 to $140,000 CAD per year.\nThis posting is synthetic demo data; Copperwren AI is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Machine Learning Engineer, LLM Applications",
+          "span": {
+            "quote": "Machine Learning Engineer, LLM Applications"
+          }
+        },
+        "seniority": {
+          "value": "intermediate",
+          "span": {
+            "quote": "Level: Intermediate"
+          }
+        },
+        "locations": [
+          {
+            "value": "Toronto, ON (Remote)",
+            "span": {
+              "quote": "Toronto, ON (Remote)"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "remote",
+          "span": {
+            "quote": "Fully remote within Canada"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 2,
+          "maximum": null,
+          "span": {
+            "quote": "2+ years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "Large language models",
+            "span": {
+              "quote": "Large language models"
+            }
+          },
+          {
+            "value": "Retrieval-augmented generation",
+            "span": {
+              "quote": "Retrieval-augmented generation"
+            }
+          },
+          {
+            "value": "LangChain",
+            "span": {
+              "quote": "LangChain"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "FastAPI",
+            "span": {
+              "quote": "FastAPI"
+            }
+          },
+          {
+            "value": "Docker",
+            "span": {
+              "quote": "Docker"
+            }
+          }
+        ],
+        "salary": {
+          "minimum": 115000,
+          "maximum": 140000,
+          "currency": "CAD",
+          "period": "year",
+          "span": {
+            "quote": "$115,000 to $140,000 CAD per year"
+          }
+        }
+      }
+    },
+    {
+      "key": "J20",
+      "company": "Brightfield Retail",
+      "title": "MLOps Engineer",
+      "location": "Toronto, ON (Hybrid)",
+      "url": "https://jobs.example/j20/brightfield-retail-mlops-engineer",
+      "text": "Brightfield Retail — MLOps Engineer\nLocation: Toronto, ON (Hybrid). Hybrid: three days a week in the office.\nLevel: Intermediate.\nBrightfield Retail sells home goods online and in 60 stores.\nWhat you will do: Run the model registry, deployment pipelines and monitoring.\nExperience: 3 years in a similar role.\nRequirements: Python; Docker; Kubernetes; MLflow; CI/CD.\nNice to have: Terraform; AWS.\nThis posting is synthetic demo data; Brightfield Retail is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "MLOps Engineer",
+          "span": {
+            "quote": "MLOps Engineer"
+          }
+        },
+        "seniority": {
+          "value": "intermediate",
+          "span": {
+            "quote": "Level: Intermediate"
+          }
+        },
+        "locations": [
+          {
+            "value": "Toronto, ON (Hybrid)",
+            "span": {
+              "quote": "Toronto, ON (Hybrid)"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "hybrid",
+          "span": {
+            "quote": "Hybrid: three days a week in the office"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 3,
+          "maximum": null,
+          "span": {
+            "quote": "3 years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "Docker",
+            "span": {
+              "quote": "Docker"
+            }
+          },
+          {
+            "value": "Kubernetes",
+            "span": {
+              "quote": "Kubernetes"
+            }
+          },
+          {
+            "value": "MLflow",
+            "span": {
+              "quote": "MLflow"
+            }
+          },
+          {
+            "value": "CI/CD",
+            "span": {
+              "quote": "CI/CD"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "Terraform",
+            "span": {
+              "quote": "Terraform"
+            }
+          },
+          {
+            "value": "AWS",
+            "span": {
+              "quote": "AWS"
+            }
+          }
+        ],
+        "salary": null
+      }
+    },
+    {
+      "key": "J21",
+      "company": "Foliant",
+      "title": "Machine Learning Engineer, Document AI",
+      "location": "Toronto, ON",
+      "url": "https://jobs.example/j21/foliant-machine-learning-engineer-document-ai",
+      "text": "Foliant — Machine Learning Engineer, Document AI\nLocation: Toronto, ON. Hybrid: three days a week in the office.\nLevel: Intermediate.\nFoliant reads invoices and contracts for accounting firms.\nWhat you will do: Improve the models that pull fields out of scanned documents.\nExperience: 2-4 years in a similar role.\nRequirements: Python; Natural language processing; PyTorch.\nNice to have: Hugging Face.\nThis posting is synthetic demo data; Foliant is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Machine Learning Engineer, Document AI",
+          "span": {
+            "quote": "Machine Learning Engineer, Document AI"
+          }
+        },
+        "seniority": {
+          "value": "intermediate",
+          "span": {
+            "quote": "Level: Intermediate"
+          }
+        },
+        "locations": [
+          {
+            "value": "Toronto, ON",
+            "span": {
+              "quote": "Toronto, ON"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "hybrid",
+          "span": {
+            "quote": "Hybrid: three days a week in the office"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 2,
+          "maximum": 4,
+          "span": {
+            "quote": "2-4 years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "Natural language processing",
+            "span": {
+              "quote": "Natural language processing"
+            }
+          },
+          {
+            "value": "PyTorch",
+            "span": {
+              "quote": "PyTorch"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "Hugging Face",
+            "span": {
+              "quote": "Hugging Face"
+            }
+          }
+        ],
+        "salary": null
+      }
+    },
+    {
+      "key": "J22",
+      "company": "Fernwood Labs",
+      "title": "Research Engineer, Machine Learning",
+      "location": "Toronto, ON",
+      "url": "https://jobs.example/j22/fernwood-labs-research-engineer-machine-learning",
+      "text": "Fernwood Labs — Research Engineer, Machine Learning\nLocation: Toronto, ON. On site five days a week.\nLevel: Senior.\nFernwood Labs studies new training methods; a PhD and publication record are expected.\nWhat you will do: Run large-scale experiments and co-author papers.\nExperience: 5+ years in a similar role.\nRequirements: Python; JAX; PyTorch.\nNice to have: Reinforcement learning.\nThis posting is synthetic demo data; Fernwood Labs is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Research Engineer, Machine Learning",
+          "span": {
+            "quote": "Research Engineer, Machine Learning"
+          }
+        },
+        "seniority": {
+          "value": "senior",
+          "span": {
+            "quote": "Level: Senior"
+          }
+        },
+        "locations": [
+          {
+            "value": "Toronto, ON",
+            "span": {
+              "quote": "Toronto, ON"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "onsite",
+          "span": {
+            "quote": "On site five days a week"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 5,
+          "maximum": null,
+          "span": {
+            "quote": "5+ years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "JAX",
+            "span": {
+              "quote": "JAX"
+            }
+          },
+          {
+            "value": "PyTorch",
+            "span": {
+              "quote": "PyTorch"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "Reinforcement learning",
+            "span": {
+              "quote": "Reinforcement learning"
+            }
+          }
+        ],
+        "salary": null
+      }
+    },
+    {
+      "key": "J23",
+      "company": "Lakeshore Insurance Group",
+      "title": "Data Scientist, Machine Learning",
+      "location": "Toronto, ON",
+      "url": "https://jobs.example/j23/lakeshore-insurance-group-data-scientist-machine-learning",
+      "text": "Lakeshore Insurance Group — Data Scientist, Machine Learning\nLocation: Toronto, ON. Hybrid: three days a week in the office.\nLevel: Intermediate.\nLakeshore Insurance Group sells home and auto insurance in Ontario.\nWhat you will do: Price policies and detect suspicious claims.\nExperience: 3+ years in a similar role.\nRequirements: Python; SQL; XGBoost; Statistics.\nNice to have: Spark.\nPay: $100,000 to $120,000 CAD per year.\nThis posting is synthetic demo data; Lakeshore Insurance Group is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Data Scientist, Machine Learning",
+          "span": {
+            "quote": "Data Scientist, Machine Learning"
+          }
+        },
+        "seniority": {
+          "value": "intermediate",
+          "span": {
+            "quote": "Level: Intermediate"
+          }
+        },
+        "locations": [
+          {
+            "value": "Toronto, ON",
+            "span": {
+              "quote": "Toronto, ON"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "hybrid",
+          "span": {
+            "quote": "Hybrid: three days a week in the office"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 3,
+          "maximum": null,
+          "span": {
+            "quote": "3+ years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "SQL",
+            "span": {
+              "quote": "SQL"
+            }
+          },
+          {
+            "value": "XGBoost",
+            "span": {
+              "quote": "XGBoost"
+            }
+          },
+          {
+            "value": "Statistics",
+            "span": {
+              "quote": "Statistics"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "Spark",
+            "span": {
+              "quote": "Spark"
+            }
+          }
+        ],
+        "salary": {
+          "minimum": 100000,
+          "maximum": 120000,
+          "currency": "CAD",
+          "period": "year",
+          "span": {
+            "quote": "$100,000 to $120,000 CAD per year"
+          }
+        }
+      }
+    },
+    {
+      "key": "J24",
+      "company": "Brambleway Learning",
+      "title": "Machine Learning Engineer",
+      "location": "Toronto, ON (Hybrid)",
+      "url": "https://jobs.example/j24/brambleway-learning-machine-learning-engineer",
+      "text": "Brambleway Learning — Machine Learning Engineer\nLocation: Toronto, ON (Hybrid). Hybrid: three days a week in the office.\nLevel: Junior.\nBrambleway Learning offers online tutoring for high-school students.\nWhat you will do: Build models that recommend practice questions and grade short answers.\nExperience: 1-2 years in a similar role.\nRequirements: Python; Natural language processing; scikit-learn.\nNice to have: AWS.\nPay: $85,000 to $100,000 CAD per year.\nThis posting is synthetic demo data; Brambleway Learning is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Machine Learning Engineer",
+          "span": {
+            "quote": "Machine Learning Engineer"
+          }
+        },
+        "seniority": {
+          "value": "junior",
+          "span": {
+            "quote": "Level: Junior"
+          }
+        },
+        "locations": [
+          {
+            "value": "Toronto, ON (Hybrid)",
+            "span": {
+              "quote": "Toronto, ON (Hybrid)"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "hybrid",
+          "span": {
+            "quote": "Hybrid: three days a week in the office"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 1,
+          "maximum": 2,
+          "span": {
+            "quote": "1-2 years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "Natural language processing",
+            "span": {
+              "quote": "Natural language processing"
+            }
+          },
+          {
+            "value": "scikit-learn",
+            "span": {
+              "quote": "scikit-learn"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "AWS",
+            "span": {
+              "quote": "AWS"
+            }
+          }
+        ],
+        "salary": {
+          "minimum": 85000,
+          "maximum": 100000,
+          "currency": "CAD",
+          "period": "year",
+          "span": {
+            "quote": "$85,000 to $100,000 CAD per year"
+          }
+        }
+      }
+    },
+    {
+      "key": "J25",
+      "company": "Bluefin Travel",
+      "title": "Machine Learning Engineer, Search Ranking",
+      "location": "Remote (Canada)",
+      "url": "https://jobs.example/j25/bluefin-travel-machine-learning-engineer-search-ranking",
+      "text": "Bluefin Travel — Machine Learning Engineer, Search Ranking\nLocation: Remote (Canada). Fully remote within Canada.\nLevel: Intermediate.\nBluefin Travel helps people book trips across North America.\nWhat you will do: Improve hotel search ranking with learning-to-rank models.\nExperience: 3 years in a similar role.\nRequirements: Python; PyTorch; Elasticsearch.\nNice to have: Spark.\nThis posting is synthetic demo data; Bluefin Travel is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Machine Learning Engineer, Search Ranking",
+          "span": {
+            "quote": "Machine Learning Engineer, Search Ranking"
+          }
+        },
+        "seniority": {
+          "value": "intermediate",
+          "span": {
+            "quote": "Level: Intermediate"
+          }
+        },
+        "locations": [
+          {
+            "value": "Remote (Canada)",
+            "span": {
+              "quote": "Remote (Canada)"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "remote",
+          "span": {
+            "quote": "Fully remote within Canada"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 3,
+          "maximum": null,
+          "span": {
+            "quote": "3 years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "PyTorch",
+            "span": {
+              "quote": "PyTorch"
+            }
+          },
+          {
+            "value": "Elasticsearch",
+            "span": {
+              "quote": "Elasticsearch"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "Spark",
+            "span": {
+              "quote": "Spark"
+            }
+          }
+        ],
+        "salary": null
+      }
+    },
+    {
+      "key": "J26",
+      "company": "Silverbirch Bank",
+      "title": "AI Engineer, Customer Analytics",
+      "location": "Toronto, ON",
+      "url": "https://jobs.example/j26/silverbirch-bank-ai-engineer-customer-analytics",
+      "text": "Silverbirch Bank — AI Engineer, Customer Analytics\nLocation: Toronto, ON. Hybrid: three days a week in the office.\nLevel: Intermediate.\nSilverbirch Bank serves retail customers across Canada.\nWhat you will do: Build assistants that summarise customer conversations for advisors.\nExperience: 2+ years in a similar role.\nRequirements: Python; Large language models; SQL; Azure.\nNice to have: LangChain.\nPay: $110,000 to $135,000 CAD per year.\nWe cannot sponsor work permits for this role.\nThis posting is synthetic demo data; Silverbirch Bank is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "AI Engineer, Customer Analytics",
+          "span": {
+            "quote": "AI Engineer, Customer Analytics"
+          }
+        },
+        "seniority": {
+          "value": "intermediate",
+          "span": {
+            "quote": "Level: Intermediate"
+          }
+        },
+        "locations": [
+          {
+            "value": "Toronto, ON",
+            "span": {
+              "quote": "Toronto, ON"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "hybrid",
+          "span": {
+            "quote": "Hybrid: three days a week in the office"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "no",
+          "span": {
+            "quote": "We cannot sponsor work permits for this role"
+          }
+        },
+        "years_experience": {
+          "minimum": 2,
+          "maximum": null,
+          "span": {
+            "quote": "2+ years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "Large language models",
+            "span": {
+              "quote": "Large language models"
+            }
+          },
+          {
+            "value": "SQL",
+            "span": {
+              "quote": "SQL"
+            }
+          },
+          {
+            "value": "Azure",
+            "span": {
+              "quote": "Azure"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "LangChain",
+            "span": {
+              "quote": "LangChain"
+            }
+          }
+        ],
+        "salary": {
+          "minimum": 110000,
+          "maximum": 135000,
+          "currency": "CAD",
+          "period": "year",
+          "span": {
+            "quote": "$110,000 to $135,000 CAD per year"
+          }
+        }
+      }
+    },
+    {
+      "key": "J27",
+      "company": "Lumen Atlas",
+      "title": "Applied Scientist I, Machine Learning",
+      "location": "Toronto, ON",
+      "url": "https://jobs.example/j27/lumen-atlas-applied-scientist-i-machine-learning",
+      "text": "Lumen Atlas — Applied Scientist I, Machine Learning\nLocation: Toronto, ON. On site five days a week.\nLevel: Junior.\nLumen Atlas maps retail foot traffic from anonymized signals.\nWhat you will do: Design experiments and models that estimate store visits.\nExperience: 1+ years in a similar role.\nRequirements: Python; PyTorch; Statistics; Experimentation.\nNice to have: Spark.\nThis posting is synthetic demo data; Lumen Atlas is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Applied Scientist I, Machine Learning",
+          "span": {
+            "quote": "Applied Scientist I, Machine Learning"
+          }
+        },
+        "seniority": {
+          "value": "junior",
+          "span": {
+            "quote": "Level: Junior"
+          }
+        },
+        "locations": [
+          {
+            "value": "Toronto, ON",
+            "span": {
+              "quote": "Toronto, ON"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "onsite",
+          "span": {
+            "quote": "On site five days a week"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 1,
+          "maximum": null,
+          "span": {
+            "quote": "1+ years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "PyTorch",
+            "span": {
+              "quote": "PyTorch"
+            }
+          },
+          {
+            "value": "Statistics",
+            "span": {
+              "quote": "Statistics"
+            }
+          },
+          {
+            "value": "Experimentation",
+            "span": {
+              "quote": "Experimentation"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "Spark",
+            "span": {
+              "quote": "Spark"
+            }
+          }
+        ],
+        "salary": null
+      }
+    },
+    {
+      "key": "J28",
+      "company": "Kestrel Mobility",
+      "title": "Perception Machine Learning Engineer",
+      "location": "Ottawa, ON",
+      "url": "https://jobs.example/j28/kestrel-mobility-perception-machine-learning-engineer",
+      "text": "Kestrel Mobility — Perception Machine Learning Engineer\nLocation: Ottawa, ON. On site five days a week.\nLevel: Intermediate.\nKestrel Mobility develops driver-assistance software for delivery vans.\nWhat you will do: Train perception models for cameras and lidar.\nExperience: 3 years in a similar role.\nRequirements: C++; PyTorch; Computer vision.\nNice to have: CUDA.\nThis posting is synthetic demo data; Kestrel Mobility is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Perception Machine Learning Engineer",
+          "span": {
+            "quote": "Perception Machine Learning Engineer"
+          }
+        },
+        "seniority": {
+          "value": "intermediate",
+          "span": {
+            "quote": "Level: Intermediate"
+          }
+        },
+        "locations": [
+          {
+            "value": "Ottawa, ON",
+            "span": {
+              "quote": "Ottawa, ON"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "onsite",
+          "span": {
+            "quote": "On site five days a week"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 3,
+          "maximum": null,
+          "span": {
+            "quote": "3 years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "C++",
+            "span": {
+              "quote": "C++"
+            }
+          },
+          {
+            "value": "PyTorch",
+            "span": {
+              "quote": "PyTorch"
+            }
+          },
+          {
+            "value": "Computer vision",
+            "span": {
+              "quote": "Computer vision"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "CUDA",
+            "span": {
+              "quote": "CUDA"
+            }
+          }
+        ],
+        "salary": null
+      }
+    },
+    {
+      "key": "J29",
+      "company": "Riverbend Fabrication",
+      "title": "Machine Learning Engineer, Predictive Maintenance",
+      "location": "Hamilton, ON",
+      "url": "https://jobs.example/j29/riverbend-fabrication-machine-learning-engineer-predictive-maintenance",
+      "text": "Riverbend Fabrication — Machine Learning Engineer, Predictive Maintenance\nLocation: Hamilton, ON. On site five days a week.\nLevel: Intermediate.\nRiverbend Fabrication makes steel parts for the auto industry.\nWhat you will do: Predict machine failures from vibration and temperature data.\nExperience: two years in a similar role.\nRequirements: Python; SQL; scikit-learn.\nNice to have: Azure.\nThis posting is synthetic demo data; Riverbend Fabrication is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Machine Learning Engineer, Predictive Maintenance",
+          "span": {
+            "quote": "Machine Learning Engineer, Predictive Maintenance"
+          }
+        },
+        "seniority": {
+          "value": "intermediate",
+          "span": {
+            "quote": "Level: Intermediate"
+          }
+        },
+        "locations": [
+          {
+            "value": "Hamilton, ON",
+            "span": {
+              "quote": "Hamilton, ON"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "onsite",
+          "span": {
+            "quote": "On site five days a week"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "unknown"
+        },
+        "years_experience": {
+          "minimum": 2,
+          "maximum": null,
+          "span": {
+            "quote": "two years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "SQL",
+            "span": {
+              "quote": "SQL"
+            }
+          },
+          {
+            "value": "scikit-learn",
+            "span": {
+              "quote": "scikit-learn"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "Azure",
+            "span": {
+              "quote": "Azure"
+            }
+          }
+        ],
+        "salary": null
+      }
+    },
+    {
+      "key": "J30",
+      "company": "Oakhollow Credit Union",
+      "title": "Machine Learning Engineer, Risk Models",
+      "location": "Toronto, ON",
+      "url": "https://jobs.example/j30/oakhollow-credit-union-machine-learning-engineer-risk-models",
+      "text": "Oakhollow Credit Union — Machine Learning Engineer, Risk Models\nLocation: Toronto, ON. Hybrid: three days a week in the office.\nLevel: Intermediate.\nOakhollow Credit Union serves 90,000 members in Ontario.\nWhat you will do: Build and document credit-risk models that meet regulatory review.\nExperience: two to four years in a similar role.\nRequirements: Python; XGBoost; SQL.\nNice to have: MLflow; Airflow.\nPay: $100,000 to $125,000 CAD per year.\nWe cannot sponsor work permits for this role.\nThis posting is synthetic demo data; Oakhollow Credit Union is a fictional employer.",
+      "labels": {
+        "title": {
+          "value": "Machine Learning Engineer, Risk Models",
+          "span": {
+            "quote": "Machine Learning Engineer, Risk Models"
+          }
+        },
+        "seniority": {
+          "value": "intermediate",
+          "span": {
+            "quote": "Level: Intermediate"
+          }
+        },
+        "locations": [
+          {
+            "value": "Toronto, ON",
+            "span": {
+              "quote": "Toronto, ON"
+            }
+          }
+        ],
+        "remote_type": {
+          "value": "hybrid",
+          "span": {
+            "quote": "Hybrid: three days a week in the office"
+          }
+        },
+        "visa_sponsorship": {
+          "value": "no",
+          "span": {
+            "quote": "We cannot sponsor work permits for this role"
+          }
+        },
+        "years_experience": {
+          "minimum": 2,
+          "maximum": 4,
+          "span": {
+            "quote": "two to four years"
+          }
+        },
+        "must_have_skills": [
+          {
+            "value": "Python",
+            "span": {
+              "quote": "Python"
+            }
+          },
+          {
+            "value": "XGBoost",
+            "span": {
+              "quote": "XGBoost"
+            }
+          },
+          {
+            "value": "SQL",
+            "span": {
+              "quote": "SQL"
+            }
+          }
+        ],
+        "nice_to_have_skills": [
+          {
+            "value": "MLflow",
+            "span": {
+              "quote": "MLflow"
+            }
+          },
+          {
+            "value": "Airflow",
+            "span": {
+              "quote": "Airflow"
+            }
+          }
+        ],
+        "salary": {
+          "minimum": 100000,
+          "maximum": 125000,
+          "currency": "CAD",
+          "period": "year",
+          "span": {
+            "quote": "$100,000 to $125,000 CAD per year"
+          }
+        }
+      }
+    }
+  ]
+}

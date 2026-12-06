@@ -26,6 +26,7 @@ from jobcopilot.db import (
     latest_schema_version,
     migrate_database,
 )
+from jobcopilot.demo import build_demo
 from jobcopilot.evaluation import validate_datasets
 from jobcopilot.evaluation.extraction import build_synthetic_report
 from jobcopilot.evaluation.suite import (
@@ -184,6 +185,41 @@ def initialize(config: ConfigOption = None) -> None:
         )
         raise typer.Exit(code=2) from None
     typer.echo(f"Database is ready (schema {schema_version}).")
+
+
+@app.command("demo")
+def demo(
+    directory: Annotated[
+        Path, typer.Argument(help="New or empty directory for the demo workspace.")
+    ] = Path("jhc-demo"),
+) -> None:
+    """Build a demo workspace from synthetic data; no network or model is used."""
+    try:
+        summary = build_demo(directory)
+    except OSError:
+        typer.echo(
+            "Cannot build the demo; choose a new or empty directory you can write to.", err=True
+        )
+        raise typer.Exit(code=2) from None
+    except (sqlite3.Error, ValueError):
+        typer.echo("Cannot build the demo; the bundled demo data did not import.", err=True)
+        raise typer.Exit(code=1) from None
+    config = summary.config.as_posix()
+    typer.echo(
+        f"Demo workspace ready in {directory.as_posix()} (synthetic data only).\n"
+        f"  {summary.jobs} postings at fictional employers, with fields from demo labels\n"
+        f"  {summary.evidence} evidence items for the fictional candidate Avery Synthetic, "
+        "marked confirmed\n"
+        f"  {summary.connections} connections; {summary.emails} job-related emails "
+        f"tracked as {summary.applications} applications\n\n"
+        "Try:\n"
+        f"  jhc match --config {config} --limit 5\n"
+        f"  jhc gaps --config {config}\n"
+        f"  jhc referrals find {summary.example_job} --config {config}\n"
+        f"  jhc track list --config {config}\n"
+        f"  jhc digest --config {config}\n"
+        f"  jhc serve --config {config}"
+    )
 
 
 @app.command("eval")

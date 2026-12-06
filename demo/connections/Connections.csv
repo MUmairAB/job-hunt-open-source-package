@@ -1,0 +1,10 @@
+Notes:
+"Synthetic connections at the fictional employers in demo/jobs.json. Every person and profile link is fictional."
+
+First Name,Last Name,URL,Email Address,Company,Position,Connected On
+Nadia,Benali,https://linkedin.example.invalid/in/demo-01,,Copperwren AI,Engineering Manager,12 Jan 2025
+Hannah,Lindqvist,https://linkedin.example.invalid/in/demo-02,,Quill Health,Technical Recruiter,03 Mar 2026
+Priya,Raman,https://linkedin.example.invalid/in/demo-03,,Northwind Analytics Inc.,Talent Partner,19 Sep 2025
+Ines,Duarte,https://linkedin.example.invalid/in/demo-04,,Tamarack Security,Recruiting Lead,07 Jul 2026
+Sasha,Moreau,https://linkedin.example.invalid/in/demo-05,,Oakhollow Credit Union,Senior Data Scientist,22 Apr 2024
+Dev,Arora,https://linkedin.example.invalid/in/demo-06,,Bluefin Travel Ltd.,Machine Learning Engineer,15 Nov 2023

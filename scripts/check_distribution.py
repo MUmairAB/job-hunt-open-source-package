@@ -30,7 +30,9 @@ SOURCE_ROOTS = {
     ".gitignore",
     "PKG-INFO",
 }
-PERSONA_FIXTURES = {
+DEMO_FIXTURES = {
+    "demo/jobs.json",
+    "demo/connections/Connections.csv",
     "demo/persona/brief.md",
     "demo/persona/cv.md",
     "demo/persona/evidence-reference.json",
@@ -137,6 +139,10 @@ from jobcopilot.workspace import Workspace
 application = create_app(Workspace(load_settings()))
 assert application.openapi_url is None
 assert not Path('data').exists()
+from jobcopilot.demo import build_demo
+demo = build_demo(Path('demo-workspace'))
+assert demo.jobs == 30 and demo.applications > 0
+assert load_settings(demo.config).match.extractor_version == 'demo-authored-labels-v1'
 for asset in ('index.html', 'app.js', 'style.css'):
     assert resources.files('jobcopilot.ui').joinpath('assets', asset).is_file()
 selection = select_device(Device.CPU, BackendCapabilities('smoke', (Device.CPU,)))
@@ -149,7 +155,7 @@ print('Isolated wheel smoke check passed:', __version__)
 def check_source(source: Path) -> None:
     """Reject files outside the declared source release roots."""
     expected_prefix = source.name.removesuffix(".tar.gz")
-    found_persona: set[str] = set()
+    found_demo: set[str] = set()
     with tarfile.open(source) as archive:
         for member in archive.getmembers():
             parts = PurePosixPath(member.name).parts
@@ -164,12 +170,12 @@ def check_source(source: Path) -> None:
                 raise ValueError(f"Unexpected source archive member: {member.name}")
             relative = PurePosixPath(*parts[1:]).as_posix()
             if parts[1] == "demo":
-                if relative not in PERSONA_FIXTURES:
+                if relative not in DEMO_FIXTURES:
                     raise ValueError(f"Unexpected demo fixture: {member.name}")
-                found_persona.add(relative)
-    missing = PERSONA_FIXTURES - found_persona
+                found_demo.add(relative)
+    missing = DEMO_FIXTURES - found_demo
     if missing:
-        raise ValueError(f"Missing synthetic persona fixtures: {', '.join(sorted(missing))}")
+        raise ValueError(f"Missing synthetic demo fixtures: {', '.join(sorted(missing))}")
 
 
 def check_wheel(wheel: Path) -> None:
@@ -223,6 +229,11 @@ def check_wheel(wheel: Path) -> None:
         dedupe = json.loads(archive.read("jobcopilot/evaluation/datasets/dedupe.json"))
         if dedupe["provenance"] != "synthetic" or len(dedupe["pairs"]) != 100:
             raise ValueError("Bundled dedupe references do not match the expected contract")
+        demo = json.loads(archive.read("jobcopilot/demo_data/jobs.json"))
+        if demo["provenance"] != "synthetic" or len(demo["jobs"]) != 30:
+            raise ValueError("Bundled demo postings do not match the expected contract")
+        for fixture in DEMO_FIXTURES - {"demo/jobs.json"}:
+            archive.read(f"jobcopilot/demo_data/{fixture.removeprefix('demo/')}")
 
 
 def check_install(wheel: Path) -> None:
