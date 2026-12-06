@@ -8,8 +8,10 @@ from typer.testing import CliRunner
 
 from jobcopilot import demo
 from jobcopilot.cli import app
+from jobcopilot.config import load_settings
 from jobcopilot.demo import DemoError, build_demo, demo_data
 from jobcopilot.evaluation.distillation import parse_generation
+from jobcopilot.workspace import Workspace
 
 
 def test_demo_labels_quote_their_postings() -> None:
@@ -40,6 +42,11 @@ def test_demo_builds_a_workspace_the_commands_can_use(tmp_path: Path) -> None:
         app, ["referrals", "find", str(summary.example_job), "--config", config]
     )
     assert referrals.exit_code == 0 and "Nadia Benali" in referrals.output
+    workspace = Workspace(load_settings(summary.config))
+    assert len(workspace.jobs("", 50)) == 30 and len(workspace.evidence()) == 35
+    assert workspace.job(summary.example_job)["match"] is not None
+    assert "Copperwren AI" in workspace.digest()
+    assert workspace.tracker()["applications"]
 
 
 def test_demo_refuses_a_directory_with_files(tmp_path: Path) -> None:
