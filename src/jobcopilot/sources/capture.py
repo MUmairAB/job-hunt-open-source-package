@@ -9,12 +9,14 @@ import json
 import re
 from dataclasses import dataclass
 from html import unescape
-from typing import Literal
+from typing import Annotated, Literal
 from urllib.parse import urlsplit, urlunsplit
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from jobcopilot.sources.boards import html_to_text
+from jobcopilot.sources.models import RawPosting, validate_reference_url
+from jobcopilot.sources.paste import import_pasted_text
 
 MAX_PAGE_TEXT = 200_000
 MAX_STRUCTURED_BLOCKS = 10
@@ -38,7 +40,21 @@ class CapturedPage(BaseModel):
     site_name: str = Field(default="", max_length=300)
     selection: str = Field(default="", max_length=MAX_PAGE_TEXT)
     text: str = Field(default="", max_length=MAX_PAGE_TEXT)
-    json_ld: list[str] = Field(default_factory=list, max_length=MAX_STRUCTURED_BLOCKS)
+    json_ld: list[Annotated[str, Field(max_length=MAX_PAGE_TEXT)]] = Field(
+        default_factory=list, max_length=MAX_STRUCTURED_BLOCKS
+    )
+
+
+class ReviewedPosting(BaseModel):
+    """Hold the fields the user reviewed in the extension before saving."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    url: str = Field(min_length=1, max_length=2048)
+    title: str = Field(min_length=1, max_length=300)
+    company: str = Field(min_length=1, max_length=300)
+    location: str = Field(default="", max_length=300)
+    text: str = Field(min_length=1, max_length=MAX_PAGE_TEXT)
 
 
 @dataclass(frozen=True)
@@ -193,4 +209,28 @@ def read_captured_page(page: CapturedPage) -> PostingPreview:
         text=text,
         text_source=text_source,
         structured_data=posting is not None,
+    )
+
+
+def reviewed_raw_posting(fields: ReviewedPosting) -> RawPosting:
+    """Build a pasted-text posting from reviewed fields; the address is never fetched.
+
+    A LinkedIn or Indeed address is accepted here only as a reference typed or
+    pasted by the user, as with `jhc import-text`.
+    """
+    try:
+        url = validate_reference_url(fields.url.strip())
+        parts = urlsplit(url)
+    except ValueError:
+        raise CaptureError("Saving needs the posting's https address.") from None
+    url = urlunsplit((parts.scheme, parts.netloc, parts.path or "/", parts.query, ""))
+    title = _clean_line(fields.title, 300)
+    company = _clean_line(fields.company, 300)
+    if not title or not company:
+        raise CaptureError("Enter the job title and the employer.")
+    text = _clean_text(fields.text)
+    if len(text) < MIN_POSTING_TEXT:
+        raise CaptureError("Add the posting text; it is too short to save.")
+    return import_pasted_text(
+        text, url=url, title=title, company=company, location=_clean_line(fields.location, 300)
     )

@@ -33,6 +33,8 @@ from jobcopilot.draft.schema import (
     DraftRequest,
 )
 from jobcopilot.graph.skills import build_graph
+from jobcopilot.ingest.normalize import canonicalize_url
+from jobcopilot.ingest.repository import ingest_postings
 from jobcopilot.llm.ollama import OllamaGenerator
 from jobcopilot.llm.session import PinnedGenerator
 from jobcopilot.match.facts import extractor_versions, load_job_facts
@@ -40,7 +42,15 @@ from jobcopilot.match.gaps import gap_report
 from jobcopilot.match.referrals import referrers_for_company
 from jobcopilot.match.scorer import rank_jobs
 from jobcopilot.runtime import Generator
+from jobcopilot.sources.capture import (
+    CapturedPage,
+    CaptureError,
+    ReviewedPosting,
+    read_captured_page,
+    reviewed_raw_posting,
+)
 from jobcopilot.tracker.store import follow_ups, list_unresolved_messages
+from jobcopilot.ui.pairing import authorize_extension, redeem_pairing_code
 from jobcopilot.voice import VoiceService
 from jobcopilot.voice.adapters import EspeakSynthesizer, WhisperCppTranscriber
 
@@ -178,6 +188,74 @@ class Workspace:
                 )[0]
             )
             return item
+
+    def pair_extension(self, code: str, origin: str) -> str:
+        """Redeem a pairing code for the extension at this origin."""
+        with self._connection(write=True) as connection:
+            return redeem_pairing_code(connection, code, origin)
+
+    def authorize_extension(self, token: str, origin: str) -> bool:
+        """Accept a paired extension token from its own origin."""
+        with self._connection(write=True) as connection:
+            return authorize_extension(connection, token, origin)
+
+    def extension_job(self, job_id: int) -> dict[str, Any]:
+        """Summarize one saved job's fit and contacts for the extension popup."""
+        with self._connection() as connection:
+            item = self._job(connection, job_id)
+            facts = load_job_facts(connection, [job_id], self._version(connection))
+            result = rank_jobs(
+                facts, build_graph(connection, facts), self.settings.target, self.settings.match
+            )[0]
+            referrers = referrers_for_company(connection, item["company_id"], True)
+        return {
+            "job_id": job_id,
+            "title": item["title"],
+            "company": item["company"],
+            "location": item["location"],
+            "url": item["url_canonical"],
+            "status": item["status"],
+            "extracted": facts[0].extracted,
+            "match": asdict(result),
+            "referrers": [asdict(referrer) for referrer in referrers[:10]],
+        }
+
+    def preview_capture(self, page: CapturedPage) -> dict[str, Any]:
+        """Read a captured tab and report whether its address is already saved."""
+        preview = read_captured_page(page)
+        saved = None
+        try:
+            canonical = canonicalize_url(preview.url)
+        except ValueError:
+            canonical = None
+        if canonical is not None:
+            with self._connection() as connection:
+                row = connection.execute(
+                    "SELECT id FROM jobs WHERE url_canonical = ?", (canonical,)
+                ).fetchone()
+            saved = None if row is None else self.extension_job(int(row[0]))
+        return {"preview": asdict(preview), "saved": saved}
+
+    def save_posting(self, fields: ReviewedPosting) -> dict[str, Any]:
+        """Store reviewed fields through the pasted-text import and summarize the job."""
+        posting = reviewed_raw_posting(fields)
+        with self._connection(write=True) as connection:
+            try:
+                ingest_postings(connection, [posting])
+                connection.commit()
+            except BaseException:
+                connection.rollback()
+                raise
+            row = connection.execute(
+                "SELECT job_sources.job_id FROM job_sources JOIN raw_postings "
+                "ON raw_postings.id = job_sources.raw_posting_id "
+                "WHERE raw_postings.source = 'paste' AND raw_postings.source_id = ? "
+                "ORDER BY raw_postings.id DESC LIMIT 1",
+                (posting.source_id,),
+            ).fetchone()
+        if row is None:
+            raise CaptureError("The posting was not saved; check its address, title and employer.")
+        return self.extension_job(int(row[0]))
 
     def application_packet(self, job_id: int) -> dict[str, Any]:
         """Collect current application drafts for manual review."""

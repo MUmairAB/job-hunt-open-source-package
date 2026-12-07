@@ -5,6 +5,7 @@ import hmac
 import ipaddress
 import json
 import secrets
+import sqlite3
 import threading
 from collections.abc import Callable
 from pathlib import Path
@@ -17,9 +18,16 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from jobcopilot import __version__
+from jobcopilot.sources.capture import CapturedPage, CaptureError, ReviewedPosting
+from jobcopilot.ui.pairing import PairingError, is_extension_origin
+
 ASSETS = Path(__file__).with_name("assets")
 MAX_JSON_BYTES = 32_768
 MAX_AUDIO_BYTES = 1_920_044
+# A captured page carries visible text, a selection and structured data.
+MAX_CAPTURE_BYTES = 3_000_000
+EXTENSION_PREFIX = "/api/extension/"
 
 
 class UiBackend(Protocol):
@@ -37,6 +45,11 @@ class UiBackend(Protocol):
     def digest(self) -> str: ...
     def transcribe(self, audio: bytes, cancel: threading.Event) -> dict[str, Any]: ...
     def synthesize(self, run_id: str, cancel: threading.Event) -> bytes: ...
+    def pair_extension(self, code: str, origin: str) -> str: ...
+    def authorize_extension(self, token: str, origin: str) -> bool: ...
+    def extension_job(self, job_id: int) -> dict[str, Any]: ...
+    def preview_capture(self, page: CapturedPage) -> dict[str, Any]: ...
+    def save_posting(self, fields: ReviewedPosting) -> dict[str, Any]: ...
 
 
 class Question(BaseModel):
@@ -49,6 +62,11 @@ class DraftRequest(BaseModel):
     job_id: int = Field(gt=0)
     kind: str = Field(pattern=r"^(cover_letter|cv_bullet|why_company|short_answer)$")
     question: str = Field(default="", max_length=8000)
+
+
+class PairingRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    code: str = Field(min_length=1, max_length=32)
 
 
 class SpeechRequest(BaseModel):
@@ -77,10 +95,10 @@ async def _body(request: Request, maximum: int) -> bytes:
     return bytes(content)
 
 
-async def _json(request: Request, schema: type[BaseModel]) -> Any:
+async def _json(request: Request, schema: type[BaseModel], maximum: int = MAX_JSON_BYTES) -> Any:
     if request.headers.get("content-type", "").split(";")[0] != "application/json":
         raise HTTPException(415, "Use application/json.")
-    raw = await _body(request, MAX_JSON_BYTES)
+    raw = await _body(request, maximum)
     try:
         return schema.model_validate(json.loads(raw))
     except (ValueError, ValidationError):
@@ -108,6 +126,18 @@ async def _voice[T](request: Request, function: Callable[[threading.Event], T]) 
         cancel.set()
 
 
+async def _extension_reply(function: Callable[..., dict[str, Any]], *arguments: Any) -> Response:
+    """Run an extension request off the event loop and return only safe messages."""
+    try:
+        return JSONResponse(await asyncio.to_thread(function, *arguments))
+    except CaptureError as error:
+        return JSONResponse({"detail": str(error)}, 422)
+    except (ValueError, sqlite3.Error):
+        return JSONResponse(
+            {"detail": "Local request could not be completed; check the workspace."}, 409
+        )
+
+
 def create_app(backend: UiBackend, session_token: str | None = None) -> FastAPI:
     """Create a loopback-only app with a fresh browser-session capability."""
     token = session_token or secrets.token_urlsafe(32)
@@ -131,7 +161,19 @@ def create_app(backend: UiBackend, session_token: str | None = None) -> FastAPI:
         host = request.headers.get("host", "")
         origin = request.headers.get("origin")
         rejected = not _loopback_host(host)
-        if origin:
+        if request.url.path.startswith(EXTENSION_PREFIX):
+            # Extension routes accept only a paired extension, never a web page or
+            # the browser session token; pairing itself needs only the extension origin.
+            rejected = rejected or not is_extension_origin(origin)
+            if not rejected and request.url.path != EXTENSION_PREFIX + "pair":
+                supplied = request.headers.get("x-jhc-extension", "")
+                try:
+                    rejected = not await asyncio.to_thread(
+                        backend.authorize_extension, supplied, str(origin)
+                    )
+                except (OSError, ValueError, sqlite3.Error):
+                    rejected = True
+        elif origin:
             try:
                 parsed = urlsplit(origin)
                 rejected = (
@@ -142,7 +184,9 @@ def create_app(backend: UiBackend, session_token: str | None = None) -> FastAPI:
                 )
             except ValueError:
                 rejected = True
-        if request.url.path.startswith("/api"):
+        if request.url.path.startswith("/api") and not request.url.path.startswith(
+            EXTENSION_PREFIX
+        ):
             supplied = request.headers.get("x-jhc-session", "")
             rejected = rejected or not hmac.compare_digest(supplied.encode(), token.encode())
         if rejected:
@@ -253,5 +297,39 @@ def create_app(backend: UiBackend, session_token: str | None = None) -> FastAPI:
         if len(audio) > 20_000_000:
             raise HTTPException(413)
         return Response(audio, media_type="audio/wav")
+
+    @app.post("/api/extension/pair")
+    async def extension_pair(request: Request) -> Response:
+        fields = await _json(request, PairingRequest)
+        origin = request.headers.get("origin", "")
+        try:
+            paired = await asyncio.to_thread(backend.pair_extension, fields.code, origin)
+        except PairingError as error:
+            return JSONResponse({"detail": str(error)}, 403)
+        except (OSError, ValueError, sqlite3.Error):
+            return JSONResponse(
+                {"detail": "Local request could not be completed; check the workspace."}, 409
+            )
+        return JSONResponse({"token": paired})
+
+    @app.get("/api/extension/status")
+    def extension_status() -> dict[str, Any]:
+        return {"connected": True, "version": __version__}
+
+    @app.post("/api/extension/preview")
+    async def extension_preview(request: Request) -> Response:
+        page = await _json(request, CapturedPage, MAX_CAPTURE_BYTES)
+        return await _extension_reply(backend.preview_capture, page)
+
+    @app.post("/api/extension/jobs")
+    async def extension_save(request: Request) -> Response:
+        fields = await _json(request, ReviewedPosting, MAX_CAPTURE_BYTES)
+        return await _extension_reply(backend.save_posting, fields)
+
+    @app.get("/api/extension/jobs/{job_id}")
+    async def extension_job(job_id: int) -> Response:
+        if job_id < 1:
+            raise HTTPException(422)
+        return await _extension_reply(backend.extension_job, job_id)
 
     return app
