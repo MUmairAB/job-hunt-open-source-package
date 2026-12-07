@@ -2,7 +2,7 @@
 // Page text is untrusted, so everything is rendered with textContent.
 
 import { DEFAULT_SERVER, ServerError, forgetPairing, loadSettings, pair, request } from "./api.js";
-import { captureTab, isBlockedUrl, isWebPage } from "./capture.js";
+import { BLOCKED_MESSAGE, captureTab, isBlockedUrl, isWebPage } from "./capture.js";
 
 const SOURCES = {
   structured_data: "Read from the page's structured job data. Check the fields before saving.",
@@ -122,9 +122,7 @@ export async function start(tab) {
   }
   const address = tab && tab.url;
   if (!isWebPage(address)) return showPaste("Open a job posting page, or paste a posting here.");
-  if (isBlockedUrl(address)) {
-    return showPaste("Job-Hunt Copilot does not read LinkedIn or Indeed pages. Paste the posting text here instead.");
-  }
+  if (isBlockedUrl(address)) return showPaste(BLOCKED_MESSAGE);
   say("Reading this page…");
   let reply;
   try {

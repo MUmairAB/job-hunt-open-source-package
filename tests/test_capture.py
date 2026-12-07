@@ -1,6 +1,7 @@
 """Verify posting fields read from a page captured by the browser extension."""
 
 import json
+import time
 
 import pytest
 from pydantic import ValidationError
@@ -10,6 +11,7 @@ from jobcopilot.sources.capture import (
     CapturedPage,
     CaptureError,
     is_blocked_host,
+    markup_text,
     read_captured_page,
 )
 
@@ -183,6 +185,11 @@ def test_page_with_too_little_text_is_refused() -> None:
         "secure.indeed.com",
         "indeed.co.uk",
         "WWW.INDEED.CA.",
+        "www-linkedin-com.translate.goog",
+        "www-indeed-com.translate.goog",
+        "www-linkedin-com.cdn.ampproject.org",
+        "\uff4c\uff49\uff4e\uff4b\uff45\uff44\uff49\uff4e.com",
+        "linkedin\u3002com",
     ],
 )
 def test_linkedin_and_indeed_pages_are_never_read(host: str) -> None:
@@ -196,6 +203,71 @@ def test_linkedin_and_indeed_pages_are_never_read(host: str) -> None:
 )
 def test_other_hosts_are_allowed(host: str) -> None:
     assert not is_blocked_host(host)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://web.archive.org/web/2026/https://www.linkedin.com/jobs/view/1",
+        "https://web.archive.org/web/2026/https%3A%2F%2Fca.indeed.com%2Fviewjob",
+        "https://proxy.example.org/fetch?u=lnkd.in/abc",
+    ],
+)
+def test_copies_of_linkedin_and_indeed_pages_are_never_read(url: str) -> None:
+    with pytest.raises(CaptureError, match="LinkedIn or Indeed"):
+        read_captured_page(CapturedPage(url=url, text="x" * 100))
+
+
+def test_markup_text_keeps_text_and_line_breaks() -> None:
+    source = (
+        "<p>Build <b>pipelines</b> &amp; tools.</p><ul><li>Python</li></ul>"
+        "<script>if (a<b) {}</script><style>p{}</style><!-- note -->"
+        "<!DOCTYPE x>pay < 50k"
+    )
+    assert markup_text(source).split() == ["Build", "pipelines", "&", "tools.", "Python"] + [
+        "pay",
+        "<",
+        "50k",
+    ]
+    assert markup_text("<p>Role</p><![ x").split()[0] == "Role"
+
+
+@pytest.mark.parametrize(
+    "description",
+    [
+        "<p>Role</p><![ x",
+        "<a" * 99_000,
+        "<!--" * 49_000,
+        "<a" * 99_000 + ">",
+        "<script>" * 24_000,
+        "</" * 99_000,
+    ],
+)
+def test_hostile_descriptions_are_read_quickly(description: str) -> None:
+    started = time.monotonic()
+    preview = read_captured_page(
+        CapturedPage(
+            url="https://example.org/jobs/4",
+            json_ld=[_ld(title="Role", description=description)],
+            text="Role at Example. Build services in Python for a small platform team.",
+        )
+    )
+    assert time.monotonic() - started < 2
+    assert preview.title == "Role"
+
+
+def test_selection_wins_over_structured_text_and_names_the_role() -> None:
+    selected = "Platform Engineer\nBuild Kubernetes services and Python libraries for teams."
+    preview = read_captured_page(
+        CapturedPage(
+            url="https://example.org/jobs/5",
+            title="Careers at Example",
+            selection=selected,
+            json_ld=[_ld(hiringOrganization="Example", description="Hidden text " * 20)],
+        )
+    )
+    assert preview.text == selected and preview.text_source == "selection"
+    assert (preview.title, preview.company) == ("Platform Engineer", "Example")
 
 
 @pytest.mark.parametrize(

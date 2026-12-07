@@ -8,7 +8,7 @@ from typer.testing import CliRunner
 
 from jobcopilot import __version__
 from jobcopilot.cli import app
-from jobcopilot.sources.capture import BLOCKED_DOMAINS
+from jobcopilot.sources.capture import BLOCKED_HOST, BLOCKED_REFERENCE
 from jobcopilot.ui.extension import extension_directory
 
 EXTENSION = Path(__file__).parents[1] / "extension"
@@ -34,11 +34,11 @@ def test_scripts_render_text_and_load_no_remote_code() -> None:
     assert re.findall(r"<script[^>]*>", page) == ['<script type="module" src="popup.js">']
 
 
-def test_blocked_domains_match_the_server() -> None:
+def test_blocked_patterns_match_the_server() -> None:
     capture = (EXTENSION / "capture.js").read_text(encoding="utf-8")
-    listed = re.search(r"BLOCKED_DOMAINS = \[([^\]]*)\]", capture)
-    assert listed is not None
-    assert tuple(re.findall(r'"([^"]+)"', listed.group(1))) == BLOCKED_DOMAINS
+    for name, pattern in (("BLOCKED_HOST", BLOCKED_HOST), ("BLOCKED_REFERENCE", BLOCKED_REFERENCE)):
+        found = re.search(rf"const {name} = /(.+)/;", capture)
+        assert found is not None and found.group(1) == pattern.pattern, name
 
 
 def test_cli_prints_the_folder_to_load() -> None:

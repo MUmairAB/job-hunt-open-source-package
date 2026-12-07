@@ -7,14 +7,14 @@ and every value is treated as untrusted data.
 
 import json
 import re
+import unicodedata
 from dataclasses import dataclass
 from html import unescape
 from typing import Annotated, Literal
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import unquote, urlsplit, urlunsplit
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from jobcopilot.sources.boards import html_to_text
 from jobcopilot.sources.models import RawPosting, validate_reference_url
 from jobcopilot.sources.paste import import_pasted_text
 
@@ -23,7 +23,18 @@ MAX_STRUCTURED_BLOCKS = 10
 MIN_POSTING_TEXT = 50
 # Structured data deeper than this is not a posting this reader understands.
 MAX_STRUCTURED_DEPTH = 8
-BLOCKED_DOMAINS = ("linkedin.com", "lnkd.in", "indeed.com")
+# A LinkedIn or Indeed label followed by another label: linkedin.com, ca.indeed.com,
+# indeed.co.uk, and proxy hosts such as www-linkedin-com.translate.goog. The
+# extension uses the same two patterns.
+BLOCKED_HOST = re.compile(r"(?:^|[.-])(?:linkedin|indeed)[.-]|(?:^|[.-])lnkd[.-]in(?:[.-]|$)")
+# A LinkedIn or Indeed address inside the path or query, as in archived copies.
+BLOCKED_REFERENCE = re.compile(r"(?<![a-z0-9])(?:linkedin|indeed|lnkd)\.[a-z]{2}")
+BLOCK_TAGS = frozenset(
+    {"p", "div", "br", "li", "ul", "ol", "h1", "h2", "h3", "h4", "h5", "h6"}
+    | {"section", "article", "blockquote", "tr", "td", "th", "hr"}
+)
+HIDDEN_TAGS = frozenset({"script", "style"})
+TAG_NAME = re.compile(r"/?([A-Za-z][A-Za-z0-9]*)")
 
 
 class CaptureError(ValueError):
@@ -74,13 +85,16 @@ class PostingPreview:
 
 
 def is_blocked_host(host: str) -> bool:
-    """Return whether a host belongs to LinkedIn or Indeed, which are never read."""
-    host = host.casefold().rstrip(".")
-    labels = host.split(".")
-    if any(host == domain or host.endswith("." + domain) for domain in BLOCKED_DOMAINS):
-        return True
-    # Indeed and LinkedIn also run country domains such as indeed.ca or linkedin.cn.
-    return any(label in {"indeed", "linkedin"} for label in labels[:-1])
+    """Return whether a host belongs to, or proxies, LinkedIn or Indeed."""
+    host = unicodedata.normalize("NFKC", host)
+    for dot in ("\u3002", "\uff0e", "\uff61"):
+        host = host.replace(dot, ".")
+    return BLOCKED_HOST.search(host.casefold().rstrip(".")) is not None
+
+
+def _carries_blocked_address(path_and_query: str) -> bool:
+    lowered = path_and_query.casefold()
+    return any(BLOCKED_REFERENCE.search(form) is not None for form in (lowered, unquote(lowered)))
 
 
 def posting_url(url: str) -> str:
@@ -92,7 +106,7 @@ def posting_url(url: str) -> str:
         raise CaptureError("Open a job posting page served over http or https.") from None
     if parts.scheme not in {"http", "https"} or not host or parts.username or parts.password:
         raise CaptureError("Open a job posting page served over http or https.")
-    if is_blocked_host(host):
+    if is_blocked_host(host) or _carries_blocked_address(f"{parts.path}?{parts.query}"):
         raise CaptureError(
             "Job-Hunt Copilot does not read LinkedIn or Indeed pages; paste the text instead."
         )
@@ -166,6 +180,54 @@ def _location(posting: dict[str, object]) -> str | None:
     return "; ".join(dict.fromkeys(named)) or None
 
 
+def markup_text(value: str) -> str:
+    """Turn description markup into text in a single pass.
+
+    Hostile markup must not stall the local server, so this reads the string
+    once instead of using a full HTML parser. Block elements start new lines;
+    scripts, styles, comments and declarations are dropped.
+    """
+    lowered = value.lower()
+    parts: list[str] = []
+    index, closing, length = 0, -1, len(value)
+    while index < length:
+        start = value.find("<", index)
+        if start < 0:
+            parts.append(value[index:])
+            break
+        parts.append(value[index:start])
+        if value.startswith("<!--", start):
+            end = value.find("-->", start + 4)
+            if end < 0:
+                break
+            index = end + 3
+            continue
+        if closing < start:
+            closing = value.find(">", start + 1)
+        if closing < 0:
+            # No tag can end after this point, so the rest is text.
+            parts.append(value[start:])
+            break
+        name = TAG_NAME.match(value, start + 1)
+        if name is None and value[start + 1 : start + 2] not in {"!", "?"}:
+            parts.append("<")
+            index = start + 1
+            continue
+        index = closing + 1
+        if name is None:
+            continue
+        tag = name.group(1).lower()
+        if tag in HIDDEN_TAGS and not name.group(0).startswith("/"):
+            end = lowered.find("</" + tag, index)
+            if end < 0:
+                break
+            end = value.find(">", end)
+            index = length if end < 0 else end + 1
+        elif tag in BLOCK_TAGS:
+            parts.append("\n")
+    return unescape("".join(parts))
+
+
 def _description(posting: dict[str, object]) -> str:
     value = posting.get("description")
     if not isinstance(value, str):
@@ -173,7 +235,8 @@ def _description(posting: dict[str, object]) -> str:
     # Some boards entity-encode the description HTML; decode one layer first.
     if "<" not in value and "&lt;" in value:
         value = unescape(value)
-    return _clean_text(html_to_text(value))
+    lines = (re.sub(r"[^\S\n]+", " ", line).strip() for line in markup_text(value).splitlines())
+    return _clean_text("\n".join(line for line in lines if line))
 
 
 def _employer_in_page_title(page_title: str, title: str | None) -> str | None:
@@ -206,20 +269,24 @@ def read_captured_page(page: CapturedPage) -> PostingPreview:
         location = _location(posting)
         description = _description(posting)
     text_source: Literal["structured_data", "selection", "page"]
-    if len(description) >= MIN_POSTING_TEXT:
-        text, text_source = description, "structured_data"
-    elif len(selection := _clean_text(page.selection)) >= MIN_POSTING_TEXT:
+    # A selection is the user's own choice, so it wins over hidden structured text.
+    if len(selection := _clean_text(page.selection)) >= MIN_POSTING_TEXT:
         text, text_source = selection, "selection"
+    elif len(description) >= MIN_POSTING_TEXT:
+        text, text_source = description, "structured_data"
     elif len(section := _clean_text(page.section_text)) >= MIN_POSTING_TEXT:
         text, text_source = section, "page"
     else:
         text, text_source = _clean_text(page.text), "page"
     if len(text) < MIN_POSTING_TEXT:
         raise CaptureError("No posting text found; select the posting text or paste it.")
+    # A selected posting usually starts with the role, which beats a generic tab title.
+    first_line, _, rest = text.partition("\n") if text_source == "selection" else ("", "", "")
     title = (
         title
         or _clean_line(page.meta_title, 300)
         or _clean_line(page.heading, 300)
+        or (_clean_line(first_line, 300) if rest and len(first_line) <= 120 else None)
         or _clean_line(page.title, 300)
     )
     company = (
