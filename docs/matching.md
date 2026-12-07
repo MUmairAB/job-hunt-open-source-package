@@ -68,7 +68,7 @@ The skills graph behind coverage connects jobs, employers, skills, evidence and 
 
 ## Gap report
 
-`jhc gaps` uses the jobs marked interested, or the top 20 matches that pass the filters when none are marked. For each approved skill those jobs require, it counts the jobs and suggests one action:
+`jhc gaps` and the daily digest use the top 20 matches that pass the filters. Jobs labelled interested in storage take their place when such labels exist, but no command sets those labels yet. For each approved skill those jobs require, it counts the jobs and suggests one action:
 
 | Action | When |
 | --- | --- |

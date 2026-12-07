@@ -45,7 +45,11 @@ def test_demo_builds_a_workspace_the_commands_can_use(tmp_path: Path) -> None:
     workspace = Workspace(load_settings(summary.config))
     assert len(workspace.jobs("", 50)) == 30 and len(workspace.evidence()) == 35
     assert workspace.job(summary.example_job)["match"] is not None
-    assert "Copperwren AI" in workspace.digest()
+    digest = workspace.digest()
+    assert "Copperwren AI" in digest
+    # With no jobs labelled interested, gaps come from the top matches, as in `jhc gaps`.
+    gaps = digest.split("## Skill gaps across your top matches\n", 1)[1].split("\n\n", 1)[0]
+    assert gaps.startswith("- ") and "jobs;" in gaps
     assert workspace.tracker()["applications"]
 
 

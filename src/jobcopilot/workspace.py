@@ -595,6 +595,13 @@ class Workspace:
                     "SELECT job_id FROM user_labels WHERE label='interested'"
                 )
             }
+            # Without jobs labelled interested, use the top matches that pass the
+            # filters, as `jhc gaps` does.
+            heading = "## Skill gaps across interested jobs"
+            if not interested:
+                heading = "## Skill gaps across your top matches"
+                passing = [item["id"] for item in jobs if item["match"]["passed_filters"]]
+                interested = set(passing[:20])
             gaps = gap_report(
                 [item for item in facts if item.job_id in interested],
                 build_graph(connection, facts),
@@ -604,7 +611,7 @@ class Workspace:
                 f"- {_markdown(item['title'])} at {_markdown(item['company'])} (job {item['id']})"
                 for item in jobs[:10]
             )
-            lines.extend(["", "## Skill gaps across interested jobs"])
+            lines.extend(["", heading])
             lines.extend(
                 f"- {_markdown(item.skill)}: {item.jobs} jobs; {_markdown(item.action)}"
                 for item in gaps
