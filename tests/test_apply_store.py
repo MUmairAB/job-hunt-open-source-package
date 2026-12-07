@@ -59,9 +59,13 @@ def setup(tmp_path):
     form = tmp_path / "form.html"
     screenshot = tmp_path / "screenshot.png"
     answers = tmp_path / "answers.json"
-    form.write_text("<form>Synthetic</form>")
+    form.write_text("<form>Synthetic</form>", encoding="utf-8", newline="\n")
     screenshot.write_bytes(b"Synthetic screenshot")
-    answers.write_text(json.dumps({"name": "Avery Synthetic", "contact": ["Email"]}))
+    answers.write_text(
+        json.dumps({"name": "Avery Synthetic", "contact": ["Email"]}),
+        encoding="utf-8",
+        newline="\n",
+    )
     artifacts = AuditArtifacts(form, screenshot, answers)
     yield path, connection, clock, ledger, artifacts
     connection.close()
@@ -120,7 +124,7 @@ def import_receipt(connection, *, advance_status=False):
 
 
 @pytest.mark.parametrize(
-    "case", json.loads(DATASET.read_text())["sequence_cases"], ids=lambda c: c["id"]
+    "case", json.loads(DATASET.read_text(encoding="utf-8"))["sequence_cases"], ids=lambda c: c["id"]
 )
 def test_frozen_operation_sequences(setup, case):
     """Execute every frozen sequence against real temporary SQLite connections."""
@@ -242,7 +246,9 @@ def test_query_form_answer_session_and_host_changes_cannot_bypass_uncertainty(se
     original = reserve(ledger, artifacts)
     ledger.mark_uncertain(original)
     clock.now += timedelta(days=1)
-    artifacts.form_snapshot.write_text("<form>Changed cosmetic fields</form>")
+    artifacts.form_snapshot.write_text(
+        "<form>Changed cosmetic fields</form>", encoding="utf-8", newline="\n"
+    )
     with pytest.raises(LedgerRefusal, match="review_required"):
         reserve(ledger, artifacts, target_url=TARGET + "?tracking=new#fragment", session_id="other")
     with pytest.raises(LedgerRefusal, match="review_required"):
@@ -282,7 +288,7 @@ def test_daily_budget_normalizes_aware_time_to_utc(setup):
 
 def test_missing_external_or_mismatched_audit_files_refuse(setup, tmp_path):
     _, connection, _, ledger, artifacts = setup
-    artifacts.answers.write_text('{"name":"Different answer"}')
+    artifacts.answers.write_text('{"name":"Different answer"}', encoding="utf-8", newline="\n")
     with pytest.raises(LedgerRefusal, match="invalid_answers_artifact"):
         reserve(ledger, artifacts)
     missing = replace(artifacts, form_snapshot=tmp_path / "missing")
@@ -325,7 +331,9 @@ def test_upgrade_populated_version_ten_preserves_all_references(tmp_path, monkey
     migration_root.mkdir()
     packaged = database_module.MIGRATIONS_DIRECTORY
     for source in sorted(packaged.glob("*.sql"))[:10]:
-        (migration_root / source.name).write_text(source.read_text())
+        (migration_root / source.name).write_text(
+            source.read_text(encoding="utf-8"), encoding="utf-8", newline="\n"
+        )
     monkeypatch.setattr(database_module, "MIGRATIONS_DIRECTORY", migration_root)
     connection = connect_database(tmp_path / "upgrade.sqlite3")
     try:
@@ -348,7 +356,9 @@ def test_upgrade_populated_version_ten_preserves_all_references(tmp_path, monkey
             for table in ("applications", "application_events", "submissions")
         }
         migration = packaged / "011_application_attempts.sql"
-        (migration_root / migration.name).write_text(migration.read_text())
+        (migration_root / migration.name).write_text(
+            migration.read_text(encoding="utf-8"), encoding="utf-8", newline="\n"
+        )
         assert migrate_database(connection) == 11
         for table, rows in original.items():
             assert [tuple(row) for row in connection.execute(f"SELECT * FROM {table}")] == rows
@@ -383,7 +393,9 @@ def test_artifact_changes_cannot_be_submitted(setup, phase):
     handle = reserve(ledger, artifacts)
     if phase == "after_action":
         ledger.mark_action_started(handle, daily_cap=5)
-    artifacts.form_snapshot.write_text("<form>Replaced after reservation</form>")
+    artifacts.form_snapshot.write_text(
+        "<form>Replaced after reservation</form>", encoding="utf-8", newline="\n"
+    )
     with pytest.raises(LedgerRefusal, match="audit_artifact_changed"):
         if phase == "before_action":
             ledger.mark_action_started(handle, daily_cap=5)
@@ -622,7 +634,7 @@ def test_reserved_recheck_rejects_invalid_or_unprepared_handles(setup, state):
     elif state == "clock_backwards":
         clock.now -= timedelta(seconds=1)
     elif state == "artifact_changed":
-        artifacts.answers.write_text('{"name":"Changed"}')
+        artifacts.answers.write_text('{"name":"Changed"}', encoding="utf-8", newline="\n")
     with pytest.raises(LedgerRefusal):
         ledger.read_snapshot_for_reservation(handle)
 

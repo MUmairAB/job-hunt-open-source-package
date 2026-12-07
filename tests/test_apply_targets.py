@@ -15,7 +15,9 @@ from jobcopilot.ingest import ingest_postings
 from jobcopilot.sources.boards import parse_ashby, parse_greenhouse, parse_lever
 from jobcopilot.sources.models import RawPosting
 
-DATASET = json.loads((Path(__file__).parents[1] / "eval/datasets/apply-targets.json").read_text())
+DATASET = json.loads(
+    (Path(__file__).parents[1] / "eval/datasets/apply-targets.json").read_text(encoding="utf-8")
+)
 NOW = datetime(2026, 11, 27, tzinfo=UTC)
 NEXT_DAY = NOW + timedelta(days=1)
 

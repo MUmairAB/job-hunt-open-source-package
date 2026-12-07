@@ -40,7 +40,7 @@ def exercise_session(tmp_path):
         'type="file" required></form>'
     )
     path = tmp_path / "saved-form.html"
-    path.write_text(source)
+    path.write_text(source, encoding="utf-8", newline="\n")
     page = FakePage()
     return SavedFixtureSession(path, URL, hashlib.sha256(source.encode()).hexdigest(), page), page
 

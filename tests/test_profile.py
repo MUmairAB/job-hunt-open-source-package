@@ -479,7 +479,9 @@ def test_upgrade_keeps_existing_evidence_pending(
     earlier = tmp_path / "migrations"
     earlier.mkdir()
     for path in sorted(database.MIGRATIONS_DIRECTORY.glob("00[1-6]_*.sql")):
-        (earlier / path.name).write_text(path.read_text())
+        (earlier / path.name).write_text(
+            path.read_text(encoding="utf-8"), encoding="utf-8", newline="\n"
+        )
     storage = tmp_path / "upgrade.sqlite3"
     with monkeypatch.context() as patch:
         patch.setattr(database, "MIGRATIONS_DIRECTORY", earlier)
@@ -596,7 +598,9 @@ def test_github_fixture_names_cannot_escape_or_disagree(tmp_path: Path, name: st
                     "html_url": "https://example.invalid",
                 }
             ]
-        )
+        ),
+        encoding="utf-8",
+        newline="\n",
     )
     with pytest.raises(EvidenceError, match="malformed"):
         read_github_fixtures(root)
@@ -621,10 +625,12 @@ def test_github_fixtures_reject_symlinks_outside_root(
                     "html_url": "https://example.invalid",
                 }
             ]
-        )
+        ),
+        encoding="utf-8",
+        newline="\n",
     )
     outside = tmp_path / ("outside." + suffix)
-    outside.write_text(content)
+    outside.write_text(content, encoding="utf-8", newline="\n")
     (root / folder / ("safe-repo." + suffix)).symlink_to(outside)
     with pytest.raises(EvidenceError, match="inside"):
         read_github_fixtures(root)

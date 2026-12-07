@@ -275,7 +275,9 @@ def test_upgrade_preserves_existing_jobs_as_open(
     initial = tmp_path / "migrations"
     initial.mkdir()
     (initial / "001_initial.sql").write_text(
-        (database.MIGRATIONS_DIRECTORY / "001_initial.sql").read_text()
+        (database.MIGRATIONS_DIRECTORY / "001_initial.sql").read_text(encoding="utf-8"),
+        encoding="utf-8",
+        newline="\n",
     )
     path = tmp_path / "upgrade.sqlite3"
     with monkeypatch.context() as patch:
@@ -299,7 +301,11 @@ def test_upgrade_from_job_level_counts_backfills_board_states(
     earlier = tmp_path / "migrations"
     earlier.mkdir()
     for name in ("001_initial.sql", "002_job_lifecycle.sql"):
-        (earlier / name).write_text((database.MIGRATIONS_DIRECTORY / name).read_text())
+        (earlier / name).write_text(
+            (database.MIGRATIONS_DIRECTORY / name).read_text(encoding="utf-8"),
+            encoding="utf-8",
+            newline="\n",
+        )
     path = tmp_path / "upgrade.sqlite3"
     with monkeypatch.context() as patch:
         patch.setattr(database, "MIGRATIONS_DIRECTORY", earlier)
@@ -499,7 +505,11 @@ def test_upgrade_does_not_copy_a_shared_counter_to_every_board(
     earlier = tmp_path / "migrations"
     earlier.mkdir()
     for name in ("001_initial.sql", "002_job_lifecycle.sql"):
-        (earlier / name).write_text((database.MIGRATIONS_DIRECTORY / name).read_text())
+        (earlier / name).write_text(
+            (database.MIGRATIONS_DIRECTORY / name).read_text(encoding="utf-8"),
+            encoding="utf-8",
+            newline="\n",
+        )
     path = tmp_path / "upgrade.sqlite3"
     with monkeypatch.context() as patch:
         patch.setattr(database, "MIGRATIONS_DIRECTORY", earlier)

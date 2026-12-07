@@ -247,7 +247,11 @@ def test_upgrade_to_duplicate_review_keeps_existing_links(
     earlier = tmp_path / "migrations"
     earlier.mkdir()
     for name in ("001_initial.sql", "002_job_lifecycle.sql", "003_job_board_states.sql"):
-        (earlier / name).write_text((database.MIGRATIONS_DIRECTORY / name).read_text())
+        (earlier / name).write_text(
+            (database.MIGRATIONS_DIRECTORY / name).read_text(encoding="utf-8"),
+            encoding="utf-8",
+            newline="\n",
+        )
     path = tmp_path / "upgrade.sqlite3"
     with monkeypatch.context() as patch:
         patch.setattr(database, "MIGRATIONS_DIRECTORY", earlier)
@@ -329,7 +333,9 @@ def test_review_commands_ask_for_an_upgrade_on_older_storage(
     earlier = tmp_path / "migrations"
     earlier.mkdir()
     initial = database.MIGRATIONS_DIRECTORY / "001_initial.sql"
-    (earlier / initial.name).write_text(initial.read_text())
+    (earlier / initial.name).write_text(
+        initial.read_text(encoding="utf-8"), encoding="utf-8", newline="\n"
+    )
     storage = tmp_path / "jobcopilot.sqlite3"
     with monkeypatch.context() as patch:
         patch.setattr(database, "MIGRATIONS_DIRECTORY", earlier)

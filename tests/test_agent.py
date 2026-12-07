@@ -32,7 +32,9 @@ class ScriptedGenerator:
 def tools(tmp_path: Path) -> Iterator[ToolRegistry]:
     connection = connect_database(tmp_path / "synthetic.sqlite3")
     migrate_database(connection)
-    load_question_records(connection, json.loads((DATASETS / "records.json").read_text()))
+    load_question_records(
+        connection, json.loads((DATASETS / "records.json").read_text(encoding="utf-8"))
+    )
     yield ToolRegistry(SQLiteToolContext(connection))
     connection.close()
 
@@ -241,7 +243,7 @@ def test_evaluation_scores_wrong_record_selections_without_aborting() -> None:
 def test_runtime_has_no_evaluator_imports() -> None:
     root = Path(__file__).resolve().parents[1] / "src/jobcopilot/agent"
     for path in root.glob("*.py"):
-        source = path.read_text()
+        source = path.read_text(encoding="utf-8")
         assert "evaluation" not in source and "questions.json" not in source
 
 
@@ -292,7 +294,7 @@ def test_retry_can_recover_to_valid_selection(tools: ToolRegistry) -> None:
 def test_every_reference_operation_is_computable_by_runtime() -> None:
     # References are evaluator-only inputs to this scripted harness contract test.
     # This is not a language-model measurement.
-    items = json.loads((DATASETS / "questions.json").read_text())["items"]
+    items = json.loads((DATASETS / "questions.json").read_text(encoding="utf-8"))["items"]
     responses: list[dict[str, Any]] = []
     selections = {
         "jobs": "ids",

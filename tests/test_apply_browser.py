@@ -133,7 +133,7 @@ class FakePage:
 
 def session_for(tmp_path: Path, source: str = BASIC) -> tuple[SavedFixtureSession, FakePage]:
     path = tmp_path / "form.html"
-    path.write_text(source)
+    path.write_text(source, encoding="utf-8", newline="\n")
     page = FakePage()
     session = SavedFixtureSession(path, URL, hashlib.sha256(path.read_bytes()).hexdigest(), page)
     return session, page
@@ -149,7 +149,7 @@ def refuse(snapshot: FormSnapshot) -> None:
 
 def test_hash_checked_before_browser_access(tmp_path: Path) -> None:
     path = tmp_path / "form.html"
-    path.write_text(BASIC)
+    path.write_text(BASIC, encoding="utf-8", newline="\n")
     page = FakePage()
     with pytest.raises(SavedBrowserError, match="fixture_hash_mismatch"):
         SavedFixtureSession(path, URL, "0" * 64, page)

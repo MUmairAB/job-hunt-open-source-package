@@ -1,6 +1,7 @@
 """Check the ranking split, metrics and bootstrap with a synthetic packet."""
 
 import math
+import os
 from contextlib import closing
 from pathlib import Path
 from typing import Any
@@ -178,7 +179,8 @@ def test_freezing_pins_settings_code_and_a_single_test_run(tmp_path: Path) -> No
 
 
 def test_evaluation_copy_handles_odd_paths_and_refuses_rejected_evidence(tmp_path: Path) -> None:
-    source = tmp_path / "run#1?.sqlite3"
+    # Windows forbids "?" in file names; "%3F" still must not be decoded as a URI escape.
+    source = tmp_path / ("run#1 %3F.sqlite3" if os.name == "nt" else "run#1?.sqlite3")
     with closing(connect_database(source)) as connection:
         migrate_database(connection)
         import_persona(connection)
@@ -287,7 +289,7 @@ def test_test_attempt_is_consumed_only_after_preflight(
     database = tmp_path / "source.sqlite3"
     target_path = tmp_path / "target.toml"
     target_text = '[target]\nroles = ["Python Engineer"]\n'
-    target_path.write_text(target_text)
+    target_path.write_text(target_text, encoding="utf-8", newline="\n")
     items = []
     with closing(connect_database(database)) as connection:
         migrate_database(connection)
@@ -375,11 +377,11 @@ def test_test_attempt_is_consumed_only_after_preflight(
             marker=marker,
         )
 
-    target_path.write_text(target_text + "# changed\n")
+    target_path.write_text(target_text + "# changed\n", encoding="utf-8", newline="\n")
     with pytest.raises(RankingEvaluationError, match="Target settings changed"):
         run()
     assert not marker.exists()
-    target_path.write_text(target_text)
+    target_path.write_text(target_text, encoding="utf-8", newline="\n")
     with closing(connect_database(database)) as connection:
         connection.execute(
             "INSERT INTO job_fields(job_id, field, value, span_start, span_end, extractor_version) "

@@ -260,7 +260,7 @@ def test_deadline_and_adapter_error() -> None:
 
 
 def test_predefined_twenty_requests_have_nonempty_fixture_outputs() -> None:
-    packet = json.loads(Path("eval/datasets/drafts.json").read_text())
+    packet = json.loads(Path("eval/datasets/drafts.json").read_text(encoding="utf-8"))
     assert packet["review_status"] == "NOT_REVIEWED"
     assert packet["reference_provenance"] == "machine_proposed"
     assert len(packet["requests"]) == 20

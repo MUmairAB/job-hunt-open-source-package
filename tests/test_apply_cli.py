@@ -33,7 +33,7 @@ def test_summary_distinguishes_policy_storage_and_unrun_browser(application_repo
 
 def test_summary_keeps_recorded_version_1_browser_report_without_handoff_row():
     path = Path(__file__).resolve().parents[1] / "eval/reports/apply-contracts-browser-v1.json"
-    saved = json.loads(path.read_text())
+    saved = json.loads(path.read_text(encoding="utf-8"))
     rows = summarize_reports({path.name: saved})
     results = {row.evaluation: row.result for row in rows}
     assert "saved-form CAPTCHA handoff" not in results
@@ -89,7 +89,7 @@ def test_failed_application_contracts_are_saved_and_return_nonzero(
     )
     result = CliRunner().invoke(app, ["eval", "--applications", "--reports-dir", str(tmp_path)])
     assert result.exit_code == 1, result.output
-    saved = json.loads((tmp_path / "apply-contracts-offline-v2.json").read_text())
+    saved = json.loads((tmp_path / "apply-contracts-offline-v2.json").read_text(encoding="utf-8"))
     assert saved["gate_policy"]["failed"] == 1
 
 
@@ -144,7 +144,7 @@ def test_invisible_form_fails_browser_cli_even_when_every_field_is_correct(
         app, ["eval", "--application-browser", "--reports-dir", str(tmp_path)]
     )
     assert result.exit_code == 1, result.output
-    saved = json.loads((tmp_path / "apply-contracts-browser-v2.json").read_text())
+    saved = json.loads((tmp_path / "apply-contracts-browser-v2.json").read_text(encoding="utf-8"))
     assert saved["field_fill"]["passed"] == 28
     assert saved["field_fill"]["forms"][1]["passed"] is False
     row = next(

@@ -81,8 +81,10 @@ def test_upgrade_populated_schema_preserves_evidence(
     """Preserve linked evidence through upgrades and roll back failed changes."""
     migration_directory = tmp_path / "migrations"
     migration_directory.mkdir()
-    initial_schema = (database.MIGRATIONS_DIRECTORY / "001_initial.sql").read_text()
-    (migration_directory / "001_initial.sql").write_text(initial_schema)
+    initial_schema = (database.MIGRATIONS_DIRECTORY / "001_initial.sql").read_text(encoding="utf-8")
+    (migration_directory / "001_initial.sql").write_text(
+        initial_schema, encoding="utf-8", newline="\n"
+    )
     monkeypatch.setattr(database, "MIGRATIONS_DIRECTORY", migration_directory)
     with closing(connect_database(tmp_path / "synthetic.sqlite3")) as connection:
         migrate_database(connection)
@@ -92,7 +94,9 @@ def test_upgrade_populated_schema_preserves_evidence(
         connection.commit()
         (migration_directory / "002_evidence_review.sql").write_text(
             "ALTER TABLE evidence ADD COLUMN reviewed INTEGER NOT NULL DEFAULT 0 "
-            "CHECK (reviewed IN (0, 1));"
+            "CHECK (reviewed IN (0, 1));",
+            encoding="utf-8",
+            newline="\n",
         )
         assert migrate_database(connection) == 2
         assert tuple(connection.execute("SELECT * FROM evidence_skills").fetchone()) == (
@@ -104,7 +108,9 @@ def test_upgrade_populated_schema_preserves_evidence(
         (migration_directory / "003_broken.sql").write_text(
             "ALTER TABLE evidence ADD COLUMN temporary_value TEXT;"
             "UPDATE evidence SET text = 'changed';"
-            "INSERT INTO missing_table VALUES (1);"
+            "INSERT INTO missing_table VALUES (1);",
+            encoding="utf-8",
+            newline="\n",
         )
         with pytest.raises(sqlite3.OperationalError):
             migrate_database(connection)
@@ -139,7 +145,9 @@ def test_failed_initial_migration_is_atomic(
     migration_directory = tmp_path / "migrations"
     migration_directory.mkdir()
     (migration_directory / "001_broken.sql").write_text(
-        "CREATE TABLE example (id INTEGER PRIMARY KEY); INSERT INTO missing VALUES (1);"
+        "CREATE TABLE example (id INTEGER PRIMARY KEY); INSERT INTO missing VALUES (1);",
+        encoding="utf-8",
+        newline="\n",
     )
     monkeypatch.setattr(database, "MIGRATIONS_DIRECTORY", migration_directory)
     with closing(connect_database(tmp_path / "synthetic.sqlite3")) as connection:
@@ -203,7 +211,9 @@ def test_tracker_upgrade_preserves_populated_applications_or_rolls_back(
     migration_directory.mkdir()
     packaged = database.MIGRATIONS_DIRECTORY
     for migration in sorted(packaged.glob("00[1-7]_*.sql")):
-        (migration_directory / migration.name).write_text(migration.read_text())
+        (migration_directory / migration.name).write_text(
+            migration.read_text(encoding="utf-8"), encoding="utf-8", newline="\n"
+        )
     monkeypatch.setattr(database, "MIGRATIONS_DIRECTORY", migration_directory)
     with closing(connect_database(tmp_path / "synthetic.sqlite3")) as connection:
         assert migrate_database(connection) == 7
@@ -218,10 +228,12 @@ def test_tracker_upgrade_preserves_populated_applications_or_rolls_back(
             table: [tuple(row) for row in connection.execute(f"SELECT * FROM {table} ORDER BY id")]
             for table in ("applications", "application_events", "submissions", "emails")
         }
-        migration = (packaged / "008_application_tracker.sql").read_text()
+        migration = (packaged / "008_application_tracker.sql").read_text(encoding="utf-8")
         if invalid_final_reference:
             migration += "\nUPDATE submissions SET application_id = 999;"
-        (migration_directory / "008_application_tracker.sql").write_text(migration)
+        (migration_directory / "008_application_tracker.sql").write_text(
+            migration, encoding="utf-8", newline="\n"
+        )
         if invalid_final_reference:
             with pytest.raises(sqlite3.IntegrityError, match="invalid foreign key"):
                 migrate_database(connection)
@@ -256,6 +268,8 @@ def test_tracker_upgrade_preserves_populated_applications_or_rolls_back(
         connection.rollback()
         if invalid_final_reference:
             (migration_directory / "008_application_tracker.sql").write_text(
-                (packaged / "008_application_tracker.sql").read_text()
+                (packaged / "008_application_tracker.sql").read_text(encoding="utf-8"),
+                encoding="utf-8",
+                newline="\n",
             )
             assert migrate_database(connection) == 8

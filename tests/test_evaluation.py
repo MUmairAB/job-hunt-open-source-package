@@ -78,7 +78,7 @@ def test_reject_corrupted_datasets(tmp_path: Path, mutation: str) -> None:
         document["items"][1]["split"] = "test"
     elif mutation == "visa":
         document["items"][1]["labels"][-1]["value"] = "no"
-    path.write_text(json.dumps(document))
+    path.write_text(json.dumps(document), encoding="utf-8", newline="\n")
     with pytest.raises(DatasetError):
         validate_datasets(destination)
 
@@ -90,7 +90,7 @@ def test_records_are_used_to_verify_expected_answers(tmp_path: Path) -> None:
     path = destination / "records.json"
     records = json.loads(path.read_text(encoding="utf-8"))
     records["jobs"][0]["status"] = "closed"
-    path.write_text(json.dumps(records))
+    path.write_text(json.dumps(records), encoding="utf-8", newline="\n")
     with pytest.raises(DatasetError, match="Reference answer mismatch"):
         validate_datasets(destination)
 
@@ -109,10 +109,10 @@ def test_unrelated_approved_legal_answer_does_not_answer_sponsorship(tmp_path: P
             "approved_by_user": True,
         }
     ]
-    path.write_text(json.dumps(records))
+    path.write_text(json.dumps(records), encoding="utf-8", newline="\n")
     assert validate_datasets(destination)["validation_status"] == "PASS"
     records["answer_bank"][0]["question_pattern"] = "sponsorship"
-    path.write_text(json.dumps(records))
+    path.write_text(json.dumps(records), encoding="utf-8", newline="\n")
     with pytest.raises(DatasetError, match="Reference answer mismatch"):
         validate_datasets(destination)
 
@@ -135,7 +135,7 @@ def test_reject_unsafe_fixture_url_forms(tmp_path: Path, url: str) -> None:
     path = destination / "postings.json"
     document = json.loads(path.read_text(encoding="utf-8"))
     document["items"][0]["url"] = url
-    path.write_text(json.dumps(document))
+    path.write_text(json.dumps(document), encoding="utf-8", newline="\n")
     with pytest.raises(DatasetError) as failure:
         validate_datasets(destination)
     assert "secret" not in str(failure.value)
@@ -154,7 +154,11 @@ def test_normalize_malformed_fixture_errors(tmp_path: Path, mutation: str) -> No
         document["items"] = "private fixture content"
     elif mutation == "invalid_span":
         document["items"][0]["labels"][0]["span"]["start"] = "private fixture content"
-    path.write_text("private fixture content" if mutation == "bad_json" else json.dumps(document))
+    path.write_text(
+        "private fixture content" if mutation == "bad_json" else json.dumps(document),
+        encoding="utf-8",
+        newline="\n",
+    )
     with pytest.raises(DatasetError) as failure:
         validate_datasets(destination)
     assert "private fixture content" not in str(failure.value)

@@ -250,7 +250,9 @@ def test_upgrade_versions_existing_job_skills(
     earlier = tmp_path / "migrations"
     earlier.mkdir()
     for path in sorted(database.MIGRATIONS_DIRECTORY.glob("00[1-4]_*.sql")):
-        (earlier / path.name).write_text(path.read_text())
+        (earlier / path.name).write_text(
+            path.read_text(encoding="utf-8"), encoding="utf-8", newline="\n"
+        )
     storage = tmp_path / "upgrade.sqlite3"
     with monkeypatch.context() as patch:
         patch.setattr(database, "MIGRATIONS_DIRECTORY", earlier)

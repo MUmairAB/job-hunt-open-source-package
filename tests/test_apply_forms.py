@@ -26,9 +26,11 @@ BASIC = '<form><label for="name">Full name</label><input id="name" name="name" r
 
 @pytest.mark.parametrize("filename", ["greenhouse.html", "lever.html", "ashby.html"])
 def test_inspector_preserves_frozen_logical_questions(filename: str) -> None:
-    dataset = json.loads((FORM_ROOT.parents[2] / "eval" / "datasets" / "apply.json").read_text())
+    dataset = json.loads(
+        (FORM_ROOT.parents[2] / "eval" / "datasets" / "apply.json").read_text(encoding="utf-8")
+    )
     reference = next(form for form in dataset["forms"] if form["path"].endswith(filename))
-    snapshot = inspect_saved_form((FORM_ROOT / filename).read_text(), URL)
+    snapshot = inspect_saved_form((FORM_ROOT / filename).read_text(encoding="utf-8"), URL)
     assert snapshot.captcha_detected is False
     assert len(snapshot.questions) == len(reference["fields"])
     for question, expected in zip(snapshot.questions, reference["fields"], strict=True):
@@ -73,7 +75,7 @@ def test_bound_help_and_unbound_attestation_are_preserved() -> None:
 def test_special_forms_expose_refusal_conditions(
     filename: str, questions: int, captcha: bool
 ) -> None:
-    snapshot = inspect_saved_form((FORM_ROOT / filename).read_text(), URL)
+    snapshot = inspect_saved_form((FORM_ROOT / filename).read_text(encoding="utf-8"), URL)
     assert len(snapshot.questions) == questions
     assert snapshot.captcha_detected is captcha
 

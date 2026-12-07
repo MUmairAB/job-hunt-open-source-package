@@ -24,7 +24,7 @@ from jobcopilot.attestation import contains_attestation
 from jobcopilot.evaluation import lever_assisted
 
 ROOT = Path(__file__).resolve().parents[1]
-DATASET = json.loads((ROOT / "eval/datasets/apply-lever-assisted.json").read_text())
+DATASET = json.loads((ROOT / "eval/datasets/apply-lever-assisted.json").read_text(encoding="utf-8"))
 FIXTURES = {record["id"]: record for record in DATASET["fixtures"]}
 
 
@@ -49,7 +49,7 @@ def test_frozen_fixture_hashes_and_answer_reference_membership() -> None:
 
 
 POSITIVE = FIXTURES["LEVER-ASSISTED-SYN-001"]
-SOURCE = (ROOT / POSITIVE["path"]).read_text()
+SOURCE = (ROOT / POSITIVE["path"]).read_text(encoding="utf-8")
 URL = POSITIVE["logical_url"]
 UPLOAD = SyntheticUpload(
     DATASET["upload"]["filename"],

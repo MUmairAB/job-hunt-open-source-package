@@ -180,7 +180,7 @@ def test_packet_output_stays_private_and_never_overwrites(settings, tmp_path):
     packet = prepare_manual_packet(settings, 1)
     path = settings.data_dir / "applications" / "packet.json"
     assert write_manual_packet(packet, path, settings.data_dir) == path
-    assert json.loads(path.read_text())["mode"] == "manual"
+    assert json.loads(path.read_text(encoding="utf-8"))["mode"] == "manual"
     with pytest.raises(FileExistsError):
         write_manual_packet(packet, path, settings.data_dir)
     with pytest.raises(ValueError, match="private"):

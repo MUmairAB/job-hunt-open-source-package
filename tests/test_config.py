@@ -20,7 +20,7 @@ def test_defaults_do_not_create_data(tmp_path: Path, monkeypatch: pytest.MonkeyP
 
 def test_config_parent_is_default_data_directory(tmp_path: Path) -> None:
     path = tmp_path / "config.toml"
-    path.write_text('[email]\nexport_path = "mail.mbox"\n')
+    path.write_text('[email]\nexport_path = "mail.mbox"\n', encoding="utf-8", newline="\n")
     settings = load_settings(path)
     assert settings.data_dir == tmp_path
     assert settings.database_path == tmp_path / "jobcopilot.sqlite3"
@@ -29,7 +29,9 @@ def test_config_parent_is_default_data_directory(tmp_path: Path) -> None:
 
 def test_explicit_paths_use_config_parent(tmp_path: Path) -> None:
     path = tmp_path / "config.toml"
-    path.write_text('data_dir = "private"\ndatabase_path = "custom.sqlite3"\n')
+    path.write_text(
+        'data_dir = "private"\ndatabase_path = "custom.sqlite3"\n', encoding="utf-8", newline="\n"
+    )
     settings = load_settings(path)
     assert settings.data_dir == tmp_path / "private"
     assert settings.database_path == tmp_path / "custom.sqlite3"

@@ -22,9 +22,9 @@ from jobcopilot.db import connect_database, migrate_database
 from jobcopilot.evaluation.apply import _evidence, _fixture_inputs
 
 ROOT = Path(__file__).resolve().parents[1]
-CONTRACT = json.loads((ROOT / "eval/datasets/apply-controller.json").read_text())
+CONTRACT = json.loads((ROOT / "eval/datasets/apply-controller.json").read_text(encoding="utf-8"))
 FIXTURES = json.loads(
-    (ROOT / "eval/datasets" / CONTRACT["baseline"]["fixture_manifest"]).read_text()
+    (ROOT / "eval/datasets" / CONTRACT["baseline"]["fixture_manifest"]).read_text(encoding="utf-8")
 )
 CASES = {case["id"].removeprefix("CONTROLLER-"): case for case in CONTRACT["cases"]}
 NOW = datetime.fromisoformat(CONTRACT["baseline"]["clock_utc"])
@@ -210,7 +210,7 @@ def assert_successful_audit(exercise, outcome, connection, page):
     attempt = connection.execute(
         "SELECT * FROM application_attempts WHERE job_id=?", (JOB_ID,)
     ).fetchone()
-    receipt = json.loads(outcome.receipt_path.read_text())
+    receipt = json.loads(outcome.receipt_path.read_text(encoding="utf-8"))
     assert receipt["event"] == "prevented_saved_form_capture"
     assert receipt["mode"] == "auto"
     assert receipt["acknowledged_at_utc"] == NOW.isoformat()
@@ -222,11 +222,13 @@ def assert_successful_audit(exercise, outcome, connection, page):
     assert (
         Path(attempt["outcome_screenshot_path"]) == directory / receipt["outcome_screenshot_path"]
     )
-    assert "Avery Synthetic" in (directory / receipt["outcome_snapshot_path"]).read_text()
+    assert "Avery Synthetic" in (directory / receipt["outcome_snapshot_path"]).read_text(
+        encoding="utf-8"
+    )
     assert (
         directory / receipt["outcome_screenshot_path"]
     ).read_bytes() == b"synthetic PNG placeholder"
-    exact_answers = json.loads((directory / receipt["answers_path"]).read_text())
+    exact_answers = json.loads((directory / receipt["answers_path"]).read_text(encoding="utf-8"))
     assert exact_answers == expected_answers()
     assert exact_answers == json.loads(attempt["answers_json"])
     assert receipt["upload_fingerprints"] == expected_upload_fingerprints()
@@ -268,7 +270,9 @@ def test_capture_receipt_binds_upload_without_a_mutable_sidecar(tmp_path, monkey
         if mutation == "remove":
             sidecar.unlink(missing_ok=True)
         else:
-            sidecar.write_text('{"resume":{"sha256":"synthetic replacement"}}')
+            sidecar.write_text(
+                '{"resume":{"sha256":"synthetic replacement"}}', encoding="utf-8", newline="\n"
+            )
         return handle
 
     monkeypatch.setattr(SQLiteApplicationLedger, "reserve_auto", change_legacy_manifest)
@@ -277,7 +281,7 @@ def test_capture_receipt_binds_upload_without_a_mutable_sidecar(tmp_path, monkey
     with SavedApplicationExercise(tmp_path, state.read, clock=state.clock) as exercise:
         outcome = exercise.run(session, job_id=JOB_ID, requested_mode="auto")
         assert outcome.status == "submitted_local_capture" and page.captures == 1
-        receipt = json.loads(outcome.receipt_path.read_text())
+        receipt = json.loads(outcome.receipt_path.read_text(encoding="utf-8"))
         assert receipt["upload_fingerprints"] == expected_upload_fingerprints()
         assert "upload_fingerprints_path" not in receipt
 
@@ -402,7 +406,9 @@ def install_boundary_change(case, state, page, connection, monkeypatch):
         if case == "ROLLOVER":
             state.now += timedelta(days=1)
         if case == "AUDIT-TAMPER":
-            arguments["artifacts"].form_snapshot.write_text("Synthetic tampered form")
+            arguments["artifacts"].form_snapshot.write_text(
+                "Synthetic tampered form", encoding="utf-8", newline="\n"
+            )
         return handle
 
     if case in {"FORM-CHANGED", "VALUE-CHANGED", "ROLLOVER", "AUDIT-TAMPER"}:

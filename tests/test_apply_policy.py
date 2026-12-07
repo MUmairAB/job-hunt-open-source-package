@@ -23,7 +23,9 @@ from jobcopilot.apply.schema import (
 )
 from jobcopilot.draft.schema import DraftEvidence
 
-DATASET = json.loads((Path(__file__).parents[1] / "eval/datasets/apply.json").read_text())
+DATASET = json.loads(
+    (Path(__file__).parents[1] / "eval/datasets/apply.json").read_text(encoding="utf-8")
+)
 NOW = datetime(2026, 11, 17, 12, tzinfo=UTC)
 HASH = "a" * 64
 OTHER_HASH = "b" * 64

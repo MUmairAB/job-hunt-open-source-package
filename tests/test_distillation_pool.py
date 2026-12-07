@@ -29,7 +29,11 @@ def write_packet(path: Path, items: list[dict[str, object]], status: str = "APPR
                 "labels": {"must_have_skills": ["Owner label that must stay unread"]},
             }
         )
-    path.write_text(json.dumps({"split_review_status": status, "items": packet_items}))
+    path.write_text(
+        json.dumps({"split_review_status": status, "items": packet_items}),
+        encoding="utf-8",
+        newline="\n",
+    )
 
 
 def write_database(path: Path, jobs: list[tuple[int, str, str, str]]) -> None:
@@ -110,12 +114,12 @@ def test_held_out_packet_must_be_approved_and_intact(tmp_path: Path, change: str
         [{"job_id": 1, "company": "Dev", "split": "development", "text": posting("held")}],
         status="PENDING" if change == "status" else "APPROVED",
     )
-    data = json.loads(packet.read_text())
+    data = json.loads(packet.read_text(encoding="utf-8"))
     if change == "hash":
         data["items"][0]["source_text"] += " altered"
     if change == "split":
         data["items"][0]["split"] = "train"
-    packet.write_text(json.dumps(data))
+    packet.write_text(json.dumps(data), encoding="utf-8", newline="\n")
     with pytest.raises(ValueError):
         distillation.load_held_out(packet)
 

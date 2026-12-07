@@ -581,7 +581,7 @@ def test_lever_assisted_report_summarizes_each_case_with_request_evidence() -> N
     report = json.loads(
         (
             Path(__file__).resolve().parents[1] / "eval/reports/apply-lever-assisted-v1.json"
-        ).read_text()
+        ).read_text(encoding="utf-8")
     )
     rows = {
         row.evaluation: row for row in summarize_reports({"apply-lever-assisted-v1.json": report})

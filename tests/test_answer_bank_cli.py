@@ -22,9 +22,9 @@ def setup(tmp_path):
     with connect_database(settings.database_path) as connection:
         migrate_database(connection)
     config = root / "config.toml"
-    config.write_text("")
+    config.write_text("", encoding="utf-8", newline="\n")
     answer = root / "answer.txt"
-    answer.write_text(ANSWER)
+    answer.write_text(ANSWER, encoding="utf-8", newline="\n")
     return settings, config, answer
 
 
@@ -88,7 +88,7 @@ def test_answer_file_boundary_rejects_before_writing(setup, tmp_path, kind):
     settings, config, answer = setup
     if kind == "outside":
         answer = tmp_path / "outside.txt"
-        answer.write_text(ANSWER)
+        answer.write_text(ANSWER, encoding="utf-8", newline="\n")
     elif kind == "symlink":
         alias = answer.with_name("alias.txt")
         alias.symlink_to(answer)
@@ -102,7 +102,7 @@ def test_answer_file_boundary_rejects_before_writing(setup, tmp_path, kind):
 
 def test_checkbox_json_requires_an_explicit_choices_flag(setup):
     settings, config, answer = setup
-    answer.write_text('["Paper Moon", "Café Sketch"]')
+    answer.write_text('["Paper Moon", "Café Sketch"]', encoding="utf-8", newline="\n")
     result = invoke(config, "save", QUESTION, "--answer-file", str(answer), "--choices")
     assert result.exit_code == 0, result.output
     saved = LocalAnswerBank(settings).get(QUESTION, include_answer=True)
@@ -112,9 +112,9 @@ def test_checkbox_json_requires_an_explicit_choices_flag(setup):
 
 def test_missing_storage_is_not_created(tmp_path):
     config = tmp_path / "config.toml"
-    config.write_text("")
+    config.write_text("", encoding="utf-8", newline="\n")
     answer = tmp_path / "answer.txt"
-    answer.write_text(ANSWER)
+    answer.write_text(ANSWER, encoding="utf-8", newline="\n")
     result = invoke(config, "save", QUESTION, "--answer-file", str(answer))
     assert result.exit_code == 2 and not (tmp_path / "jobcopilot.sqlite3").exists()
 
@@ -122,7 +122,9 @@ def test_missing_storage_is_not_created(tmp_path):
 def test_deeply_nested_choice_file_has_a_redacted_failure(setup):
     settings, config, answer = setup
     private_text = "Fictional private review phrase"
-    answer.write_text("[" * 10000 + json.dumps(private_text) + "]" * 10000)
+    answer.write_text(
+        "[" * 10000 + json.dumps(private_text) + "]" * 10000, encoding="utf-8", newline="\n"
+    )
     result = invoke(config, "save", QUESTION, "--answer-file", str(answer), "--choices")
     assert result.exit_code == 2
     assert result.exception is not None and not isinstance(result.exception, RecursionError)

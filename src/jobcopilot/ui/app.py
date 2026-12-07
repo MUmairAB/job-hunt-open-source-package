@@ -223,14 +223,14 @@ def create_app(backend: UiBackend, session_token: str | None = None) -> FastAPI:
 
     @app.get("/", response_class=HTMLResponse)
     def index() -> str:
-        return (ASSETS / "index.html").read_text().replace("SESSION_TOKEN", token)
+        return (ASSETS / "index.html").read_text(encoding="utf-8").replace("SESSION_TOKEN", token)
 
     @app.get("/assets/{name}")
     def asset(name: str) -> Response:
         if name not in {"app.js", "style.css"}:
             raise HTTPException(404)
         media = "text/javascript" if name.endswith(".js") else "text/css"
-        return Response((ASSETS / name).read_text(), media_type=media)
+        return Response((ASSETS / name).read_text(encoding="utf-8"), media_type=media)
 
     @app.get("/api/session")
     def session() -> dict[str, Any]:

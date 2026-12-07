@@ -29,10 +29,12 @@ from jobcopilot.sources.boards import parse_lever
 from jobcopilot.sources.transport import SourceTransportError, validate_public_addresses
 
 DATASETS = Path(__file__).resolve().parents[1] / "eval/datasets"
-CONTRACT = json.loads((DATASETS / "apply-hosted-transport.json").read_text())
+CONTRACT = json.loads((DATASETS / "apply-hosted-transport.json").read_text(encoding="utf-8"))
 CASES = {case["id"]: case for case in CONTRACT["cases"]}
 TARGET_FIXTURE = CONTRACT["baseline"]["target"]
-TARGET = json.loads((DATASETS / TARGET_FIXTURE["manifest"]).read_text())["baselines"]["lever"]
+TARGET = json.loads((DATASETS / TARGET_FIXTURE["manifest"]).read_text(encoding="utf-8"))[
+    "baselines"
+]["lever"]
 APPLICATION_URL = TARGET["expected_url"]
 HOST = urlsplit(APPLICATION_URL).netloc
 RESOURCE_URL = f"https://{HOST}/synthetic-test-only/asset"

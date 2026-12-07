@@ -301,7 +301,7 @@ def test_populated_v9_upgrade_preserves_history(tmp_path):
     path = tmp_path / "legacy.sqlite3"
     with connect_database(path) as connection:
         for migration in sorted(MIGRATIONS_DIRECTORY.glob("*.sql"))[:9]:
-            _execute_migration(connection, migration.read_text())
+            _execute_migration(connection, migration.read_text(encoding="utf-8"))
         connection.execute("PRAGMA user_version=9")
         connection.execute("INSERT INTO agent_runs VALUES('old','old question',1)")
         connection.execute(

@@ -86,7 +86,11 @@ def test_initialize_configured_database_preserves_existing_evidence(tmp_path: Pa
 def test_configuration_errors_do_not_echo_private_values(tmp_path: Path) -> None:
     """Reject invalid settings without displaying credentials or tracebacks."""
     path = tmp_path / "config.toml"
-    path.write_text('[models]\nendpoint = "https://private-value@remote.invalid"\n')
+    path.write_text(
+        '[models]\nendpoint = "https://private-value@remote.invalid"\n',
+        encoding="utf-8",
+        newline="\n",
+    )
     result = CliRunner().invoke(app, ["config-check", "--config", str(path)])
     assert result.exit_code == 2
     assert "private-value" not in result.output
