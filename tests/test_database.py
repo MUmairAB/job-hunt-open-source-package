@@ -53,6 +53,8 @@ def test_initialize_and_repeat_migrations(tmp_path: Path) -> None:
             "board_observations",
             "job_board_states",
             "duplicate_candidates",
+            "extension_pairing_codes",
+            "extension_clients",
         }
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
         indexes = {row[1] for row in connection.execute("PRAGMA index_list(job_skills)")}

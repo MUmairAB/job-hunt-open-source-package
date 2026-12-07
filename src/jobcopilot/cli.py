@@ -1576,6 +1576,75 @@ def daily_digest(
         raise typer.Exit(code=2) from None
 
 
+extension_app = typer.Typer(
+    help="Pair the Chrome extension with the local interface.", no_args_is_help=True
+)
+app.add_typer(extension_app, name="extension")
+
+
+def _extension_storage(settings: Settings) -> sqlite3.Connection:
+    """Open existing storage at the current schema for extension pairing."""
+    connection = connect_database(settings.database_path, must_exist=True)
+    try:
+        migrate_database(connection)
+    except BaseException:
+        connection.close()
+        raise
+    return connection
+
+
+@extension_app.command("pair")
+def extension_pair(config: ConfigOption = None) -> None:
+    """Print a one-time code that pairs the extension; it ends after ten minutes."""
+    from jobcopilot.ui.pairing import create_pairing_code
+
+    settings = _read_configuration(config)
+    try:
+        with closing(_extension_storage(settings)) as connection:
+            code = create_pairing_code(connection)
+    except (OSError, ValueError, sqlite3.Error):
+        typer.echo("Cannot create a pairing code; run `jhc init` or `jhc demo` first.", err=True)
+        raise typer.Exit(code=2) from None
+    typer.echo(f"Pairing code: {code}")
+    typer.echo("Enter it in the extension within 10 minutes, while `jhc serve` is running.")
+
+
+@extension_app.command("list")
+def extension_list(config: ConfigOption = None) -> None:
+    """List paired extensions, including revoked ones."""
+    from jobcopilot.ui.pairing import list_extension_clients
+
+    settings = _read_configuration(config)
+    try:
+        with closing(_extension_storage(settings)) as connection:
+            clients = list_extension_clients(connection)
+    except (OSError, ValueError, sqlite3.Error):
+        typer.echo("Cannot read paired extensions; check storage.", err=True)
+        raise typer.Exit(code=2) from None
+    typer.echo(json.dumps([asdict(client) for client in clients], indent=2))
+
+
+@extension_app.command("revoke")
+def extension_revoke(
+    client_id: Annotated[int, typer.Argument(min=1, help="Client ID from jhc extension list.")],
+    config: ConfigOption = None,
+) -> None:
+    """Revoke a paired extension so its token stops working."""
+    from jobcopilot.ui.pairing import revoke_extension_client
+
+    settings = _read_configuration(config)
+    try:
+        with closing(_extension_storage(settings)) as connection:
+            revoked = revoke_extension_client(connection, client_id)
+    except (OSError, ValueError, sqlite3.Error):
+        typer.echo("Cannot revoke the extension; check storage.", err=True)
+        raise typer.Exit(code=2) from None
+    if not revoked:
+        typer.echo(f"No active paired extension has ID {client_id}.", err=True)
+        raise typer.Exit(code=1)
+    typer.echo(f"Revoked paired extension {client_id}.")
+
+
 @app.command("serve")
 def serve_local(
     port: Annotated[int, typer.Option(min=1024, max=65535)] = 8765,
