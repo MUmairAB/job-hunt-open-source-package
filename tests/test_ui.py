@@ -95,6 +95,26 @@ def request(path: str, *, backend: Backend | None = None, **kwargs: Any) -> http
     return offline_run(run)
 
 
+@pytest.mark.parametrize(
+    ("path", "headers", "status"),
+    [
+        ("/", {"Sec-Fetch-Site": "none", "Sec-Fetch-Mode": "navigate"}, 200),
+        ("/", {"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": "navigate"}, 200),
+        ("/", {"Sec-Fetch-Site": "none", "Sec-Fetch-Mode": "cors"}, 403),
+        ("/", {"Sec-Fetch-Site": "same-origin", "Sec-Fetch-Mode": "no-cors"}, 403),
+        ("/api/jobs", {**HEADERS, "Sec-Fetch-Site": "same-origin"}, 200),
+        ("/api/jobs", {**HEADERS, "Sec-Fetch-Site": "none"}, 403),
+        ("/api/jobs", {**HEADERS, "Sec-Fetch-Site": "same-site"}, 403),
+        ("/api/jobs", {**HEADERS, "Sec-Fetch-Site": "cross-site"}, 403),
+    ],
+)
+def test_capability_page_and_session_api_require_their_browser_context(
+    path: str, headers: dict[str, str], status: int
+) -> None:
+    """Keep other browser extensions from fetching the page that carries the capability."""
+    assert request(path, headers=headers).status_code == status
+
+
 @pytest.mark.parametrize("host", ["example.com", "127.0.0.1.example.com", "0.0.0.0", "192.168.1.2"])
 def test_reject_nonloopback_hosts(host: str) -> None:
     assert request("/", headers={"Host": host}).status_code == 403

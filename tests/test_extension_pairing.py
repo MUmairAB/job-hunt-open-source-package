@@ -107,6 +107,26 @@ def test_malformed_codes_count_as_wrong_guesses(connection: sqlite3.Connection, 
     )
 
 
+def test_pairing_again_replaces_the_extensions_earlier_token(
+    connection: sqlite3.Connection,
+) -> None:
+    first = redeem_pairing_code(connection, create_pairing_code(connection, START), ORIGIN, START)
+    other = redeem_pairing_code(
+        connection, create_pairing_code(connection, START), OTHER_ORIGIN, START
+    )
+    second = redeem_pairing_code(connection, create_pairing_code(connection, START), ORIGIN, START)
+    assert not authorize_extension(connection, first, ORIGIN, START)
+    assert authorize_extension(connection, second, ORIGIN, START)
+    assert authorize_extension(connection, other, OTHER_ORIGIN, START)
+
+
+def test_finding_a_client_does_not_write(connection: sqlite3.Connection) -> None:
+    token = redeem_pairing_code(connection, create_pairing_code(connection, START), ORIGIN, START)
+    assert pairing.find_extension_client(connection, token, ORIGIN) == 1
+    assert not connection.in_transaction
+    assert list_extension_clients(connection)[0].last_used_at is None
+
+
 def test_revoked_token_stops_working(connection: sqlite3.Connection) -> None:
     token = redeem_pairing_code(connection, create_pairing_code(connection, START), ORIGIN, START)
     [client] = list_extension_clients(connection)
@@ -135,6 +155,8 @@ def test_cli_pairs_lists_and_revokes(tmp_path: Path) -> None:
     assert revoked.exit_code == 0 and "Revoked" in revoked.output
     again = runner.invoke(app, ["extension", "revoke", "1", "--config", str(demo.config)])
     assert again.exit_code == 1
+    huge = runner.invoke(app, ["extension", "revoke", str(2**64), "--config", str(demo.config)])
+    assert huge.exit_code == 2 and "Traceback" not in huge.output
 
 
 def test_cli_pairing_needs_existing_storage(tmp_path: Path) -> None:

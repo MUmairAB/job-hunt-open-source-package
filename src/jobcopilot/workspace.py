@@ -51,7 +51,8 @@ from jobcopilot.sources.capture import (
 )
 from jobcopilot.tracker.store import follow_ups, list_unresolved_messages
 from jobcopilot.ui.pairing import (
-    authorize_extension,
+    find_extension_client,
+    record_extension_use,
     redeem_pairing_code,
     revoke_extension_token,
 )
@@ -87,12 +88,14 @@ class Workspace:
         self._busy = threading.Lock()
 
     @contextmanager
-    def _connection(self, *, write: bool = False) -> Iterator[sqlite3.Connection]:
+    def _connection(
+        self, *, write: bool = False, migrate: bool = True
+    ) -> Iterator[sqlite3.Connection]:
         connection = connect_database(
             self.settings.database_path, read_only=not write, must_exist=True
         )
         try:
-            if write:
+            if write and migrate:
                 migrate_database(connection)
             elif get_database_version(connection) != latest_schema_version():
                 raise ValueError("Initialize or upgrade the local database first")
@@ -193,19 +196,26 @@ class Workspace:
             )
             return item
 
+    # Extension requests never migrate storage: `jhc serve` and `jhc init` do that,
+    # and an unpaired caller must not be able to change the schema.
     def pair_extension(self, code: str, origin: str) -> str:
         """Redeem a pairing code for the extension at this origin."""
-        with self._connection(write=True) as connection:
+        with self._connection(write=True, migrate=False) as connection:
             return redeem_pairing_code(connection, code, origin)
 
     def authorize_extension(self, token: str, origin: str) -> bool:
         """Accept a paired extension token from its own origin."""
-        with self._connection(write=True) as connection:
-            return authorize_extension(connection, token, origin)
+        with self._connection() as connection:
+            client_id = find_extension_client(connection, token, origin)
+        if client_id is None:
+            return False
+        with self._connection(write=True, migrate=False) as connection:
+            record_extension_use(connection, client_id)
+        return True
 
     def unpair_extension(self, token: str, origin: str) -> bool:
         """Revoke the calling extension's own token."""
-        with self._connection(write=True) as connection:
+        with self._connection(write=True, migrate=False) as connection:
             return revoke_extension_token(connection, token, origin)
 
     def extension_job(self, job_id: int) -> dict[str, Any]:
@@ -248,7 +258,10 @@ class Workspace:
     def save_posting(self, fields: ReviewedPosting) -> dict[str, Any]:
         """Store reviewed fields through the pasted-text import and summarize the job."""
         posting = reviewed_raw_posting(fields)
-        with self._connection(write=True) as connection:
+        # Fail before writing when matching cannot summarize the saved job.
+        with self._connection() as connection:
+            self._version(connection)
+        with self._connection(write=True, migrate=False) as connection:
             try:
                 ingest_postings(connection, [posting])
                 connection.commit()

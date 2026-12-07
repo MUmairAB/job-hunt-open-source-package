@@ -102,8 +102,23 @@ def start_popup(popup: Any, tab: dict[str, Any] | int) -> str:
     return str(popup.get_attribute("body", "data-state"))
 
 
+def page_reader() -> tuple[str, str, str]:
+    """Return the extension's in-page reader and its two blocked-address patterns."""
+    source = (EXTENSION / "capture.js").read_text(encoding="utf-8")
+    start = source.index("function readPage(")
+    reader = source[start : source.index("\n}\n", start) + 2]
+    patterns = [
+        re.search(rf"const {name} = /(.+)/;", source)
+        for name in ("BLOCKED_HOST", "BLOCKED_REFERENCE")
+    ]
+    assert all(patterns)
+    return reader, *(found.group(1) for found in patterns if found)  # type: ignore[return-value]
+
+
 def test_extension_pairs_captures_saves_and_shows_fit(tmp_path: Path) -> None:
-    sync_api = pytest.importorskip("playwright.sync_api")
+    # Fail, rather than skip, when --run-browser is given without the browser extra.
+    from playwright import sync_api
+
     demo = build_demo(tmp_path / "demo")
     database = demo.config.parent / "jobcopilot.sqlite3"
     port = free_port()
@@ -210,6 +225,35 @@ def test_extension_pairs_captures_saves_and_shows_fit(tmp_path: Path) -> None:
                 blocked = {"id": tab_id, "url": "https://www.linkedin.com/jobs/view/1"}
                 assert start_popup(popup, blocked) == "paste"
                 assert "LinkedIn or Indeed" in popup.inner_text("#message")
+
+                # The page reader refuses LinkedIn even if a tab moves there after a click.
+                context.route(
+                    "https://www.linkedin.com/**",
+                    lambda route: route.fulfill(
+                        body=(PAGES / "greenhouse-style.html").read_text(encoding="utf-8"),
+                        content_type="text/html",
+                    ),
+                )
+                linkedin = context.new_page()
+                linkedin.goto("https://www.linkedin.com/jobs/view/1")
+                reader, host_pattern, reference_pattern = page_reader()
+                arguments = json.dumps([200000, host_pattern, reference_pattern])[1:-1]
+                assert linkedin.evaluate(f"({reader})({arguments})") == {"blocked": True}
+                linkedin.close()
+
+                # Another extension's page cannot fetch the workspace page and its capability,
+                # while the workspace itself still loads in a tab.
+                assert (
+                    popup.evaluate(
+                        "async (address) => (await fetch(address)).status",
+                        f"http://127.0.0.1:{port}/",
+                    )
+                    == 403
+                )
+                workspace = context.new_page()
+                workspace.goto(f"http://127.0.0.1:{port}/")
+                workspace.wait_for_selector("#job-list > *")
+                workspace.close()
 
                 popup.click("#unpair")
                 popup.wait_for_selector('body[data-state="setup"]')

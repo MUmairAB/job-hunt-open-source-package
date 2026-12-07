@@ -149,10 +149,9 @@ def test_capture_preview_save_and_reopen_show_fit_and_contacts(client: Client) -
 
     again = client.send("POST", "/api/extension/preview", json=_capture())
     assert again.json()["saved"]["job_id"] == job["job_id"]
+    assert again.json()["saved"]["referrers"] == job["referrers"]
     resaved = client.send("POST", "/api/extension/jobs", json=_reviewed(text=fields["text"]))
     assert resaved.json()["job_id"] == job["job_id"]
-    reopened = client.send("POST", "/api/extension/job", json={"job_id": job["job_id"]})
-    assert reopened.json()["referrers"] == job["referrers"]
 
 
 def test_pasted_reference_to_linkedin_is_saved_but_never_captured(client: Client) -> None:
@@ -237,17 +236,49 @@ def test_revoked_extension_is_refused(client: Client) -> None:
     assert client.send("POST", "/api/extension/status").status_code == 403
 
 
-def test_oversized_capture_and_unknown_jobs_are_refused(client: Client) -> None:
+def test_oversized_and_malformed_captures_explain_what_to_do(client: Client) -> None:
     oversized = client.send(
         "POST",
         "/api/extension/preview",
         content=b'{"url": "' + b"x" * MAX_CAPTURE_BYTES + b'"}',
         headers={"Content-Type": "application/json"},
     )
-    assert oversized.status_code == 413
-    unknown = client.send("POST", "/api/extension/job", json={"job_id": 9999})
-    assert unknown.status_code == 409 and "Unknown" not in unknown.text
-    assert client.send("POST", "/api/extension/preview", json={"url": 3}).status_code == 422
+    assert oversized.status_code == 413 and "select the posting" in oversized.json()["detail"]
+    malformed = client.send("POST", "/api/extension/preview", json={"url": 3})
+    assert malformed.status_code == 422 and "paste the posting" in malformed.json()["detail"]
+    assert client.send("POST", "/api/extension/job", json={"job_id": 1}).status_code == 404
+
+
+def test_save_refuses_before_writing_when_matching_cannot_summarize(tmp_path: Path) -> None:
+    config = build_demo(tmp_path / "demo").config
+    pinned = 'extractor_version = "demo-authored-labels-v1"\n'
+    text = config.read_text(encoding="utf-8")
+    assert pinned in text
+    config.write_text(text.replace(pinned, ""), encoding="utf-8")
+    client = Client(config)
+    with closing(connect_database(client.database, must_exist=True)) as connection:
+        connection.execute(
+            "INSERT INTO job_fields(job_id, field, value, span_start, span_end, extractor_version)"
+            " VALUES (1, 'seniority', '\"mid\"', 0, 0, 'second-version')"
+        )
+        connection.commit()
+    client.pair()
+    assert client.send("POST", "/api/extension/jobs", json=_reviewed()).status_code == 409
+    with closing(connect_database(client.database, must_exist=True)) as connection:
+        assert connection.execute("SELECT COUNT(*) FROM jobs").fetchone()[0] == 30
+
+
+def test_unpaired_requests_never_migrate_storage(client: Client) -> None:
+    with closing(connect_database(client.database, must_exist=True)) as connection:
+        latest = connection.execute("PRAGMA user_version").fetchone()[0]
+        connection.execute(f"PRAGMA user_version = {latest - 1}")
+    for token in ("made-up-token-of-a-plausible-length", client.token):
+        response = client.send("POST", "/api/extension/status", token=token)
+        assert response.status_code == 503
+    pairing = client.send("POST", "/api/extension/pair", json={"code": "ABCD-EFGH"})
+    assert pairing.status_code == 409
+    with closing(connect_database(client.database, must_exist=True)) as connection:
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == latest - 1
 
 
 def test_missing_storage_refuses_extension_requests(tmp_path: Path) -> None:

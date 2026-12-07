@@ -108,6 +108,11 @@ def redeem_pairing_code(
             "UPDATE extension_pairing_codes SET redeemed_at = ? WHERE id = ?",
             (current, active["id"]),
         )
+        # Pairing again replaces the extension's earlier token instead of adding one.
+        connection.execute(
+            "UPDATE extension_clients SET revoked_at = ? WHERE origin = ? AND revoked_at IS NULL",
+            (current, origin),
+        )
         connection.execute(
             "INSERT INTO extension_clients(origin, token_hash, created_at) VALUES (?, ?, ?)",
             (origin, _digest(token), current),
@@ -120,25 +125,39 @@ def redeem_pairing_code(
     return token
 
 
-def authorize_extension(
-    connection: sqlite3.Connection, token: str, origin: str, now: datetime | None = None
-) -> bool:
-    """Accept an unrevoked token only from the extension origin that paired it."""
+def find_extension_client(connection: sqlite3.Connection, token: str, origin: str) -> int | None:
+    """Return the unrevoked client that paired this token from this origin, without writing."""
     if not is_extension_origin(origin) or not isinstance(token, str) or not token.isascii():
-        return False
+        return None
     if not 20 <= len(token) <= 100:
-        return False
+        return None
     row = connection.execute(
         "SELECT id, origin FROM extension_clients WHERE token_hash = ? AND revoked_at IS NULL",
         (_digest(token),),
     ).fetchone()
     if row is None or not secrets.compare_digest(str(row["origin"]), origin):
-        return False
+        return None
+    return int(row["id"])
+
+
+def record_extension_use(
+    connection: sqlite3.Connection, client_id: int, now: datetime | None = None
+) -> None:
+    """Note when a paired extension last made a request."""
     with connection:
         connection.execute(
-            "UPDATE extension_clients SET last_used_at = ? WHERE id = ?",
-            (_stamp(now), row["id"]),
+            "UPDATE extension_clients SET last_used_at = ? WHERE id = ?", (_stamp(now), client_id)
         )
+
+
+def authorize_extension(
+    connection: sqlite3.Connection, token: str, origin: str, now: datetime | None = None
+) -> bool:
+    """Accept an unrevoked token only from the extension origin that paired it."""
+    client_id = find_extension_client(connection, token, origin)
+    if client_id is None:
+        return False
+    record_extension_use(connection, client_id, now)
     return True
 
 

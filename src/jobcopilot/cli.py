@@ -1638,7 +1638,9 @@ def extension_list(config: ConfigOption = None) -> None:
 
 @extension_app.command("revoke")
 def extension_revoke(
-    client_id: Annotated[int, typer.Argument(min=1, help="Client ID from jhc extension list.")],
+    client_id: Annotated[
+        int, typer.Argument(min=1, max=2**63 - 1, help="Client ID from jhc extension list.")
+    ],
     config: ConfigOption = None,
 ) -> None:
     """Revoke a paired extension so its token stops working."""

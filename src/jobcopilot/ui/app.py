@@ -48,7 +48,6 @@ class UiBackend(Protocol):
     def pair_extension(self, code: str, origin: str) -> str: ...
     def authorize_extension(self, token: str, origin: str) -> bool: ...
     def unpair_extension(self, token: str, origin: str) -> bool: ...
-    def extension_job(self, job_id: int) -> dict[str, Any]: ...
     def preview_capture(self, page: CapturedPage) -> dict[str, Any]: ...
     def save_posting(self, fields: ReviewedPosting) -> dict[str, Any]: ...
 
@@ -63,11 +62,6 @@ class DraftRequest(BaseModel):
     job_id: int = Field(gt=0)
     kind: str = Field(pattern=r"^(cover_letter|cv_bullet|why_company|short_answer)$")
     question: str = Field(default="", max_length=8000)
-
-
-class JobRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-    job_id: int = Field(gt=0)
 
 
 class PairingRequest(BaseModel):
@@ -194,11 +188,18 @@ def create_app(backend: UiBackend, session_token: str | None = None) -> FastAPI:
                 )
             except ValueError:
                 rejected = True
+        # Browsers label each request with Sec-Fetch headers. The page that carries
+        # the session capability must be a navigation, and session API calls must come
+        # from that page; this keeps other extensions from fetching the capability.
+        fetch_site = request.headers.get("sec-fetch-site")
+        if request.url.path == "/" and fetch_site is not None:
+            rejected = rejected or request.headers.get("sec-fetch-mode") != "navigate"
         if request.url.path.startswith("/api") and not request.url.path.startswith(
             EXTENSION_PREFIX
         ):
             supplied = request.headers.get("x-jhc-session", "")
             rejected = rejected or not hmac.compare_digest(supplied.encode(), token.encode())
+            rejected = rejected or fetch_site not in {None, "same-origin"}
         if rejected:
             response: Response = JSONResponse({"detail": "Local session access required."}, 403)
         elif unavailable:
@@ -229,7 +230,13 @@ def create_app(backend: UiBackend, session_token: str | None = None) -> FastAPI:
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, error: StarletteHTTPException) -> JSONResponse:
-        return JSONResponse({"detail": "Local request could not be completed."}, error.status_code)
+        detail = "Local request could not be completed."
+        if request.url.path.startswith(EXTENSION_PREFIX):
+            detail = {
+                413: "The page is too large to send; select the posting text and try again.",
+                422: "The page could not be read; paste the posting instead.",
+            }.get(error.status_code, detail)
+        return JSONResponse({"detail": detail}, error.status_code)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, error: RequestValidationError) -> JSONResponse:
@@ -345,10 +352,5 @@ def create_app(backend: UiBackend, session_token: str | None = None) -> FastAPI:
     async def extension_save(request: Request) -> Response:
         fields = await _json(request, ReviewedPosting, MAX_CAPTURE_BYTES)
         return await _extension_reply(backend.save_posting, fields)
-
-    @app.post("/api/extension/job")
-    async def extension_job(request: Request) -> Response:
-        fields = await _json(request, JobRequest)
-        return await _extension_reply(backend.extension_job, fields.job_id)
 
     return app
