@@ -3,7 +3,7 @@
 This page collects the measured results for each evaluation area, with baselines
 where one was run. Each number comes from a report in
 [`eval/reports/`](../eval/reports/), except the Chrome extension checks, which come
-from its browser test and a one-off live check described on the
+from its browser test and an unsaved spot check described on the
 [extension page](extension.md). The [evaluation summary](../eval/reports/summary.md)
 lists every report, including development runs not shown here. Results as of
 7 December 2026.
@@ -28,7 +28,7 @@ these sets, not as estimates of performance on another person's job search.
 | Apply gates | 66 synthetic gate cases | unsafe cases refused (target 100%) | 58/58 | not applicable |
 | Apply forms | 3 synthetic forms and 1 saved real Lever page | fields filled correctly | 28/28 and 20/20 | not applicable |
 | Voice | 15 held-out synthetic speech clips | word error rate | 0.24, whisper.cpp base.en on CPU | none run |
-| Chrome extension | 7 synthetic pages; 3 live public postings | fields captured as expected | 6/6 postings and 1 refusal; title and employer 3/3 | not applicable |
+| Chrome extension | 6 synthetic postings and 1 sign-in page | correct title; correct employer | 6/6; 5/6; sign-in page refused | not applicable |
 
 ## Agent questions
 
@@ -144,13 +144,14 @@ Whether a spoken request completes the intended task was not measured. Details:
 
 The extension reads the open tab and the server turns it into posting fields.
 A browser test loaded the unpacked extension in Chromium 159 against a demo
-workspace: on seven synthetic pages it reported the expected title, employer,
-location and text source for all six postings, and refused the sign-in page.
-Once, on 7 December 2026, the same page reader ran on one current public posting
-from each of a Greenhouse, a Lever and an Ashby board: all three gave the correct
-title and employer, and two of the three also gave the location. These are
-checks of the capture fallbacks, not an accuracy estimate. Details:
-[Chrome extension](extension.md).
+workspace. On six synthetic postings it found the correct title for all six and
+the correct employer for five; the sixth names its employer only in a generic
+tab title. It refused a sign-in page with no posting. A spot check on
+7 December 2026, not saved as a report, read one current public posting from
+each of a Greenhouse, a Lever and an Ashby board: all three gave the correct
+title and employer, and two of the three gave the location. Neither check is an
+accuracy estimate, and reading other sites through the toolbar button is not
+tested automatically. Details: [Chrome extension](extension.md).
 
 ## Portability, privacy and system measurements
 

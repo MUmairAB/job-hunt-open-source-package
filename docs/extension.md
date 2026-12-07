@@ -32,22 +32,23 @@ untested. The extension is not published in the Chrome Web Store.
    **Pair**.
 
 A code works once and only for 10 minutes. Five wrong codes end it, and a new
-code ends any earlier unused one.
+code ends any earlier unused one. Pairing the same extension again replaces its
+earlier token.
 
 ## Save a posting
 
 Open a posting and click the toolbar button. The extension reads the tab once,
 then shows the employer, title, location, address and text for you to check and
-edit before you choose **Save job**. It prefers the page's structured job data
+edit before you choose **Save job**. Text you select before clicking comes
+first. Otherwise the extension prefers the page's structured job data
 (schema.org `JobPosting`), which many applicant-tracking boards publish. Without
 it, the extension takes:
 
-- the title from the page's `og:title` metadata, its first heading or the tab
-  title;
+- the title from the page's `og:title` metadata, its first heading, the first
+  line of a selection of several lines, or the tab title;
 - the employer from the `og:site_name` metadata or a tab title such as "Job
   Application for Platform Engineer at Example Company";
-- the text from your selection, made before clicking, then the page's
-  description section, then all visible text.
+- the text from the page's description section, then all visible text.
 
 Saving uses the same path as `jhc import-text`, so a posting you save again
 updates the same job. Saved postings need an `https` address. Each address is a
@@ -61,8 +62,10 @@ the same address shows its current fit.
 
 **Paste the posting instead** clears the form so you can paste text and type the
 details yourself. Use it on LinkedIn and Indeed: the extension never reads their
-pages, including their country domains and `lnkd.in` links, but you may paste a
-posting from them as text, with its address as a reference.
+pages, including their country domains, `lnkd.in` links, translation and AMP
+proxies, and archived copies whose address contains theirs. It checks the address
+again inside the page before reading anything. You may still paste a posting
+from them as text, with its address as a reference.
 
 ## Privacy and boundaries
 
@@ -74,8 +77,11 @@ posting from them as text, with its address as a reference.
   size and parses it; the popup displays it as plain text.
 - Pairing stores a random token in the extension's local storage and only its
   SHA-256 hash in the workspace database. The token is accepted only from the
-  extension that paired, and only on the extension's own routes; it cannot open
-  the browser workspace or any other route. Web pages cannot use those routes.
+  extension that paired, and only on the extension's own routes; it opens no
+  other route. Web pages cannot use those routes, and requests from an unpaired
+  caller never change the database.
+- Other installed extensions are outside this boundary. An extension that may
+  read every site can read an open workspace tab, as it can any other page.
 - **Unpair** in the popup revokes the token while `jhc serve` is running;
   otherwise it only removes the token from the extension and says so.
   `jhc extension list` shows paired extensions and `jhc extension revoke ID`
@@ -85,25 +91,34 @@ The extension does not extract fields, draft text or fill application forms.
 
 ## Checks
 
-An optional browser test loads the unpacked extension in Chromium against a
-local server on a demo workspace. It pairs the extension, reads seven synthetic
-pages, saves a posting, and checks the fit, contacts, the LinkedIn refusal and
-unpairing:
+An optional browser test loads the unpacked extension in Chromium against the
+local web server, built as `jhc serve` builds it, on a demo workspace. It pairs
+the extension, reads seven synthetic pages, saves a posting, and checks the fit,
+contacts, the LinkedIn refusals and unpairing. It also checks that an extension
+page cannot fetch the workspace page while the workspace still loads in a tab.
+The test needs the optional `browser` dependencies:
 
 ```sh
+uv sync --locked --extra browser
 uv run playwright install chromium
 uv run pytest --run-browser tests/test_extension_browser.py
 ```
 
-The test opens the popup in a tab and drives it there, because the toolbar click
-cannot be automated. On the synthetic pages, capture reported the expected
-title, employer, location and text source for all six postings and refused the
+The synthetic pages are served from `127.0.0.1`, which the extension may already
+read, and the test opens the popup in a tab and drives it there. The toolbar
+click, and with it reading other sites through `activeTab`, is not tested
+automatically. On the six synthetic postings, capture found the correct title
+for all six and the correct employer for five; the sixth names its employer only
+in a generic tab title, so the employer is left for the user. It refused the
 sign-in page.
 
-On 7 December 2026 the same page reader ran once on one current public posting
-from each of a Greenhouse, a Lever and an Ashby board in the bundled directory.
-All three gave the correct title and employer and left the application form out
-of the text. The Lever and Ashby pages published structured job data, including
-the location; the Greenhouse page did not, so its location was left for the user
-to enter. Three pages show that the fallbacks work on current board layouts;
-they are not a measure of accuracy across sites.
+On 7 December 2026, three current public postings were spot-checked, one from
+each of a Greenhouse, a Lever and an Ashby board in the bundled directory. Each
+posting was found through its board's public API, opened in Chromium, and read
+with the extension's page reader directly rather than through the toolbar
+button; the results were not saved as a report. All three gave the correct title
+and employer and left the application form out of the text. The Lever and Ashby
+pages published structured job data, including the location; the Greenhouse
+page did not, so its location was left for the user to enter. Three pages show
+that the fallbacks work on current board layouts; they are not a measure of
+accuracy across sites.

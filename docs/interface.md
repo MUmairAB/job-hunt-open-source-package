@@ -6,7 +6,9 @@ Run the local server with `jhc serve` and open the loopback address printed by t
 
 Each server instance creates a random session capability, included in the initial HTML and sent in an API header. API requests require that capability. Non-loopback Host headers and mismatched Origin headers are rejected. Responses disable caching, framing, and third-party resources. The capability guards against cross-site browser requests; it is not an account system or protection against other software already running as the same local user. The service is not designed for remote hosting.
 
-The [Chrome extension](extension.md) uses separate routes under `/api/extension/` with its own paired token. The session capability does not open those routes, and the extension token does not open the workspace.
+When a browser labels its requests with Sec-Fetch headers, the page that carries the capability must be loaded by navigation, and API requests must come from that page. This keeps other browser extensions from fetching the capability, but an extension allowed to read every site can still read an open workspace tab.
+
+The [Chrome extension](extension.md) uses separate routes under `/api/extension/` with its own paired token. The session capability does not open those routes, and the extension token opens no other route.
 
 Imported job descriptions, evidence, citations, and assistant answers render as text. Original source links accept HTTP and HTTPS only, open through an explicit click, and send no referrer. Draft review shows sentence support status and citation snapshots. Read both the statement and its source before copying an answer into an application.
 

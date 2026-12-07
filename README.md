@@ -267,7 +267,8 @@ uv run jhc eval --reports-dir eval/reports
 
 Add `--include-test` to also score the held-out synthetic deduplication pairs;
 leave it off while changing a method. `uv run pytest --run-browser` also runs
-the Chrome extension test, after `uv run playwright install chromium`. `--live` also runs the synthetic postings
+the Chrome extension test, after `uv sync --locked --extra browser` and
+`uv run playwright install chromium`. `--live` also runs the synthetic postings
 through the configured local model. See the
 [evaluation strategy](docs/evaluation.md) and the [fixture rubric](eval/README.md).
 
