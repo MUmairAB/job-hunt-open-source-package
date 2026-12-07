@@ -125,7 +125,7 @@ def _reviewed(**fields: Any) -> dict[str, Any]:
 
 
 def test_capture_preview_save_and_reopen_show_fit_and_contacts(client: Client) -> None:
-    status = client.send("GET", "/api/extension/status")
+    status = client.send("POST", "/api/extension/status")
     assert status.status_code == 200 and status.json()["connected"] is True
     preview = client.send("POST", "/api/extension/preview", json=_capture())
     assert preview.status_code == 200, preview.text
@@ -151,7 +151,7 @@ def test_capture_preview_save_and_reopen_show_fit_and_contacts(client: Client) -
     assert again.json()["saved"]["job_id"] == job["job_id"]
     resaved = client.send("POST", "/api/extension/jobs", json=_reviewed(text=fields["text"]))
     assert resaved.json()["job_id"] == job["job_id"]
-    reopened = client.send("GET", f"/api/extension/jobs/{job['job_id']}")
+    reopened = client.send("POST", "/api/extension/job", json={"job_id": job["job_id"]})
     assert reopened.json()["referrers"] == job["referrers"]
 
 
@@ -180,16 +180,17 @@ def test_save_explains_fields_that_cannot_be_saved(
 
 def test_extension_routes_refuse_web_pages_and_unpaired_callers(client: Client) -> None:
     path = "/api/extension/status"
+    assert client.send("POST", path, origin=None).status_code == 403
     assert client.send("GET", path, origin=None).status_code == 403
-    assert client.send("GET", path, origin="http://127.0.0.1:8765").status_code == 403
-    assert client.send("GET", path, origin="https://evil.example").status_code == 403
-    assert client.send("GET", path, origin="chrome-extension://" + "d" * 32).status_code == 403
-    assert client.send("GET", path, token="wrong-token-of-plausible-length").status_code == 403
+    assert client.send("POST", path, origin="http://127.0.0.1:8765").status_code == 403
+    assert client.send("POST", path, origin="https://evil.example").status_code == 403
+    assert client.send("POST", path, origin="chrome-extension://" + "d" * 32).status_code == 403
+    assert client.send("POST", path, token="wrong-token-of-plausible-length").status_code == 403
     session_only = client.send(
-        "GET", path, token="", headers={"X-JHC-Session": SESSION, "X-JHC-Extension": ""}
+        "POST", path, token="", headers={"X-JHC-Session": SESSION, "X-JHC-Extension": ""}
     )
     assert session_only.status_code == 403
-    assert client.send("GET", path, headers={"Host": "example.com"}).status_code == 403
+    assert client.send("POST", path, headers={"Host": "example.com"}).status_code == 403
     web_pairing = client.send(
         "POST", "/api/extension/pair", origin="http://127.0.0.1:8765", json={"code": "ABCD-EFGH"}
     )
@@ -221,11 +222,19 @@ def test_pairing_errors_are_safe_and_codes_are_single_use(tmp_path: Path) -> Non
     assert client.send("POST", "/api/extension/pair", json={"code": code}).status_code == 403
 
 
+def test_extension_can_unpair_itself(client: Client) -> None:
+    other = client.send("DELETE", "/api/extension/pairing", origin="chrome-extension://" + "e" * 32)
+    assert other.status_code == 403
+    unpaired = client.send("DELETE", "/api/extension/pairing")
+    assert unpaired.status_code == 200 and unpaired.json() == {"revoked": True}
+    assert client.send("POST", "/api/extension/status").status_code == 403
+
+
 def test_revoked_extension_is_refused(client: Client) -> None:
     with closing(connect_database(client.database, must_exist=True)) as connection:
         [paired] = list_extension_clients(connection)
         revoke_extension_client(connection, paired.id)
-    assert client.send("GET", "/api/extension/status").status_code == 403
+    assert client.send("POST", "/api/extension/status").status_code == 403
 
 
 def test_oversized_capture_and_unknown_jobs_are_refused(client: Client) -> None:
@@ -236,7 +245,7 @@ def test_oversized_capture_and_unknown_jobs_are_refused(client: Client) -> None:
         headers={"Content-Type": "application/json"},
     )
     assert oversized.status_code == 413
-    unknown = client.send("GET", "/api/extension/jobs/9999")
+    unknown = client.send("POST", "/api/extension/job", json={"job_id": 9999})
     assert unknown.status_code == 409 and "Unknown" not in unknown.text
     assert client.send("POST", "/api/extension/preview", json={"url": 3}).status_code == 422
 
@@ -245,6 +254,7 @@ def test_missing_storage_refuses_extension_requests(tmp_path: Path) -> None:
     client = Client(build_demo(tmp_path / "demo").config)
     client.pair()
     client.database.unlink()
-    assert client.send("GET", "/api/extension/status").status_code == 403
+    unavailable = client.send("POST", "/api/extension/status")
+    assert unavailable.status_code == 503 and "jhc serve" in unavailable.json()["detail"]
     with pytest.raises(sqlite3.OperationalError):
         connect_database(client.database, must_exist=True)

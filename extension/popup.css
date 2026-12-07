@@ -1,0 +1,60 @@
+:root {
+  color-scheme: light dark;
+  --accent: #2563eb;
+  --muted: #6b7280;
+  --problem: #b91c1c;
+}
+
+body {
+  width: 360px;
+  margin: 0;
+  padding: 12px 14px;
+  font: 13px/1.45 system-ui, sans-serif;
+}
+
+h1 { font-size: 15px; margin: 0 0 8px; }
+h2 { font-size: 14px; margin: 8px 0 2px; }
+h3 { font-size: 12px; margin: 12px 0 4px; text-transform: uppercase; color: var(--muted); }
+p { margin: 4px 0; }
+ul { margin: 0; padding-left: 18px; }
+li { margin: 2px 0; }
+code { font-size: 12px; }
+
+label { display: block; margin: 8px 0 0; font-weight: 600; }
+input, textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 2px;
+  padding: 5px 6px;
+  font: inherit;
+  font-weight: 400;
+}
+textarea { resize: vertical; }
+
+button {
+  margin-top: 10px;
+  padding: 6px 12px;
+  font: inherit;
+  border: 0;
+  border-radius: 4px;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.6; cursor: default; }
+button.link { padding: 0; background: none; color: var(--accent); text-decoration: underline; }
+
+.note, .detail { color: var(--muted); }
+#message:empty { display: none; }
+#message.problem { color: var(--problem); }
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+footer button.link { margin: 0; }

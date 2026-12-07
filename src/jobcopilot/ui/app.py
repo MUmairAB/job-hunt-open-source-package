@@ -47,6 +47,7 @@ class UiBackend(Protocol):
     def synthesize(self, run_id: str, cancel: threading.Event) -> bytes: ...
     def pair_extension(self, code: str, origin: str) -> str: ...
     def authorize_extension(self, token: str, origin: str) -> bool: ...
+    def unpair_extension(self, token: str, origin: str) -> bool: ...
     def extension_job(self, job_id: int) -> dict[str, Any]: ...
     def preview_capture(self, page: CapturedPage) -> dict[str, Any]: ...
     def save_posting(self, fields: ReviewedPosting) -> dict[str, Any]: ...
@@ -62,6 +63,11 @@ class DraftRequest(BaseModel):
     job_id: int = Field(gt=0)
     kind: str = Field(pattern=r"^(cover_letter|cv_bullet|why_company|short_answer)$")
     question: str = Field(default="", max_length=8000)
+
+
+class JobRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    job_id: int = Field(gt=0)
 
 
 class PairingRequest(BaseModel):
@@ -161,9 +167,12 @@ def create_app(backend: UiBackend, session_token: str | None = None) -> FastAPI:
         host = request.headers.get("host", "")
         origin = request.headers.get("origin")
         rejected = not _loopback_host(host)
+        unavailable = False
         if request.url.path.startswith(EXTENSION_PREFIX):
             # Extension routes accept only a paired extension, never a web page or
             # the browser session token; pairing itself needs only the extension origin.
+            # Chrome omits Origin from an extension's GET requests, so every route is a
+            # POST or DELETE and always carries the origin the token is bound to.
             rejected = rejected or not is_extension_origin(origin)
             if not rejected and request.url.path != EXTENSION_PREFIX + "pair":
                 supplied = request.headers.get("x-jhc-extension", "")
@@ -172,7 +181,8 @@ def create_app(backend: UiBackend, session_token: str | None = None) -> FastAPI:
                         backend.authorize_extension, supplied, str(origin)
                     )
                 except (OSError, ValueError, sqlite3.Error):
-                    rejected = True
+                    # A missing or outdated workspace is not a pairing problem.
+                    unavailable = True
         elif origin:
             try:
                 parsed = urlsplit(origin)
@@ -191,6 +201,10 @@ def create_app(backend: UiBackend, session_token: str | None = None) -> FastAPI:
             rejected = rejected or not hmac.compare_digest(supplied.encode(), token.encode())
         if rejected:
             response: Response = JSONResponse({"detail": "Local session access required."}, 403)
+        elif unavailable:
+            response = JSONResponse(
+                {"detail": "The local workspace is unavailable; check jhc serve."}, 503
+            )
         else:
             try:
                 response = await call_next(request)
@@ -312,7 +326,13 @@ def create_app(backend: UiBackend, session_token: str | None = None) -> FastAPI:
             )
         return JSONResponse({"token": paired})
 
-    @app.get("/api/extension/status")
+    @app.delete("/api/extension/pairing")
+    async def extension_unpair(request: Request) -> dict[str, bool]:
+        supplied = request.headers.get("x-jhc-extension", "")
+        origin = request.headers.get("origin", "")
+        return {"revoked": await asyncio.to_thread(backend.unpair_extension, supplied, origin)}
+
+    @app.post("/api/extension/status")
     def extension_status() -> dict[str, Any]:
         return {"connected": True, "version": __version__}
 
@@ -326,10 +346,9 @@ def create_app(backend: UiBackend, session_token: str | None = None) -> FastAPI:
         fields = await _json(request, ReviewedPosting, MAX_CAPTURE_BYTES)
         return await _extension_reply(backend.save_posting, fields)
 
-    @app.get("/api/extension/jobs/{job_id}")
-    async def extension_job(job_id: int) -> Response:
-        if job_id < 1:
-            raise HTTPException(422)
-        return await _extension_reply(backend.extension_job, job_id)
+    @app.post("/api/extension/job")
+    async def extension_job(request: Request) -> Response:
+        fields = await _json(request, JobRequest)
+        return await _extension_reply(backend.extension_job, fields.job_id)
 
     return app

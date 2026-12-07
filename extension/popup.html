@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Job-Hunt Copilot</title>
+<link rel="stylesheet" href="popup.css">
+<script type="module" src="popup.js"></script>
+</head>
+<body data-state="loading">
+<header><h1>Job-Hunt Copilot</h1></header>
+<p id="message" role="status"></p>
+
+<section id="setup" hidden>
+  <p>Pair this extension with Job-Hunt Copilot on this computer. Start <code>jhc serve</code>, run <code>jhc extension pair</code> in another terminal, and enter the code it prints.</p>
+  <form id="setup-form">
+    <label>Server address <input id="server" autocomplete="off" spellcheck="false"></label>
+    <label>Pairing code <input id="code" autocomplete="off" spellcheck="false" placeholder="ABCD-EFGH"></label>
+    <button type="submit">Pair</button>
+  </form>
+</section>
+
+<section id="review" hidden>
+  <p id="review-note" class="note"></p>
+  <form id="review-form">
+    <label>Job title <input id="title" required maxlength="300"></label>
+    <label>Employer <input id="company" required maxlength="300"></label>
+    <label>Location <input id="location" maxlength="300"></label>
+    <label>Posting address <input id="url" required maxlength="2048" spellcheck="false"></label>
+    <label>Posting text <textarea id="text" required rows="6"></textarea></label>
+    <button type="submit">Save job</button>
+  </form>
+  <button type="button" id="paste" class="link">Paste the posting instead</button>
+</section>
+
+<section id="job" hidden>
+  <h2 id="job-heading"></h2>
+  <p id="job-title"></p>
+  <p id="fit"></p>
+  <p id="scan-note" class="note" hidden></p>
+  <h3>Matched skills</h3>
+  <ul id="matched"></ul>
+  <h3>Missing skills</h3>
+  <ul id="missing"></ul>
+  <h3>Filters</h3>
+  <ul id="filters"></ul>
+  <h3>People you know there</h3>
+  <ul id="referrers"></ul>
+</section>
+
+<footer>
+  <a id="workspace" href="http://127.0.0.1:8765/" target="_blank" rel="noreferrer">Open workspace</a>
+  <button type="button" id="unpair" class="link" hidden>Unpair</button>
+</footer>
+</body>
+</html>

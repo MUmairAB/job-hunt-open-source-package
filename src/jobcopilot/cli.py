@@ -1609,6 +1609,18 @@ def extension_pair(config: ConfigOption = None) -> None:
     typer.echo("Enter it in the extension within 10 minutes, while `jhc serve` is running.")
 
 
+@extension_app.command("path")
+def extension_path() -> None:
+    """Print the folder to load in Chrome with Developer mode on."""
+    from jobcopilot.ui.extension import extension_directory
+
+    directory = extension_directory()
+    if not (directory / "manifest.json").is_file():
+        typer.echo("The extension files are missing from this installation.", err=True)
+        raise typer.Exit(code=2)
+    typer.echo(directory)
+
+
 @extension_app.command("list")
 def extension_list(config: ConfigOption = None) -> None:
     """List paired extensions, including revoked ones."""

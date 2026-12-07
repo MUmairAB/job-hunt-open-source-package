@@ -1,0 +1,11 @@
+{
+  "description": "Synthetic pages for the extension browser test, with the fields capture should report. Every employer and address is fictional.",
+  "pages": {
+    "greenhouse-style.html": {"title": "Machine Learning Engineer, Evaluation", "company": "Copperwren AI", "location": "Toronto, ON, Canada", "source": "structured_data"},
+    "lever-style.html": {"title": "Data Scientist, Forecasting", "company": "Northwind Analytics", "location": "Halifax, NS, CA; Remote", "source": "structured_data"},
+    "ashby-style.html": {"title": "Applied Scientist, Search", "company": "Juniper Ridge Labs", "location": "Montreal, QC, Canada", "source": "structured_data"},
+    "company-page.html": {"title": "Data Analyst | Harborline Logistics", "company": "Harborline Logistics", "location": "", "source": "page"},
+    "selection-page.html": {"title": "Careers at Saltmarsh Health", "company": "", "location": "", "source": "selection", "select": "#posting"},
+    "sign-in.html": {"error": "No posting text found"}
+  }
+}

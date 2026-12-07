@@ -159,6 +159,20 @@ def list_extension_clients(connection: sqlite3.Connection) -> list[ExtensionClie
     ]
 
 
+def revoke_extension_token(
+    connection: sqlite3.Connection, token: str, origin: str, now: datetime | None = None
+) -> bool:
+    """Revoke the paired extension that presents this token from its own origin."""
+    if not authorize_extension(connection, token, origin, now):
+        return False
+    with connection:
+        connection.execute(
+            "UPDATE extension_clients SET revoked_at = ? WHERE token_hash = ?",
+            (_stamp(now), _digest(token)),
+        )
+    return True
+
+
 def revoke_extension_client(
     connection: sqlite3.Connection, client_id: int, now: datetime | None = None
 ) -> bool:

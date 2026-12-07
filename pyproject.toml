@@ -46,6 +46,7 @@ packages = ["src/jobcopilot"]
 "demo/jobs.json" = "jobcopilot/demo_data/jobs.json"
 "demo/connections" = "jobcopilot/demo_data/connections"
 "demo/persona" = "jobcopilot/demo_data/persona"
+"extension" = "jobcopilot/extension"
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -59,6 +60,7 @@ include = [
   "/demo/persona/**",
   "/demo/jobs.json",
   "/demo/connections/**",
+  "/extension/**",
   "/pyproject.toml",
   "/uv.lock",
   "/README.md",
@@ -73,6 +75,7 @@ addopts = "-ra --strict-markers --disable-socket"
 markers = [
   "live: explicitly enabled read-only live integration checks",
   "hardware: explicitly enabled real model and device benchmarks",
+  "browser: explicitly enabled checks that start a local Chromium with the extension",
 ]
 
 [tool.ruff]

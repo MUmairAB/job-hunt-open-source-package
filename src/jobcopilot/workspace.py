@@ -50,7 +50,11 @@ from jobcopilot.sources.capture import (
     reviewed_raw_posting,
 )
 from jobcopilot.tracker.store import follow_ups, list_unresolved_messages
-from jobcopilot.ui.pairing import authorize_extension, redeem_pairing_code
+from jobcopilot.ui.pairing import (
+    authorize_extension,
+    redeem_pairing_code,
+    revoke_extension_token,
+)
 from jobcopilot.voice import VoiceService
 from jobcopilot.voice.adapters import EspeakSynthesizer, WhisperCppTranscriber
 
@@ -198,6 +202,11 @@ class Workspace:
         """Accept a paired extension token from its own origin."""
         with self._connection(write=True) as connection:
             return authorize_extension(connection, token, origin)
+
+    def unpair_extension(self, token: str, origin: str) -> bool:
+        """Revoke the calling extension's own token."""
+        with self._connection(write=True) as connection:
+            return revoke_extension_token(connection, token, origin)
 
     def extension_job(self, job_id: int) -> dict[str, Any]:
         """Summarize one saved job's fit and contacts for the extension popup."""

@@ -21,6 +21,7 @@ SOURCE_ROOTS = {
     "scripts",
     "training",
     "demo",
+    "extension",
     "pyproject.toml",
     "uv.lock",
     "README.md",
@@ -55,6 +56,7 @@ DEMO_FIXTURES = {
     "demo/persona/notes/mentoring.md",
     "demo/persona/mail/persona.mbox",
 }
+EXTENSION_FILES = {"manifest.json", "popup.html", "popup.css", "popup.js", "api.js", "capture.js"}
 SMOKE_CODE = """
 from contextlib import closing
 import hashlib
@@ -84,6 +86,11 @@ with closing(connect_database(Path('smoke.sqlite3'))) as connection:
     assert 'board_observations' in tables
     assert 'application_attempts' in tables
     assert 'answer_bank_metadata' in tables
+    assert 'extension_clients' in tables
+from jobcopilot.ui.extension import extension_directory
+assert sorted(path.name for path in extension_directory().iterdir()) == [
+    'api.js', 'capture.js', 'manifest.json', 'popup.css', 'popup.html', 'popup.js'
+]
 from jobcopilot.apply.answer_bank import LocalAnswerBank
 bank = LocalAnswerBank(Settings(data_dir=Path.cwd(), database_path=Path('smoke.sqlite3')))
 question = 'May the fictional workshop display the mock sample?'
@@ -156,6 +163,7 @@ def check_source(source: Path) -> None:
     """Reject files outside the declared source release roots."""
     expected_prefix = source.name.removesuffix(".tar.gz")
     found_demo: set[str] = set()
+    found_extension: set[str] = set()
     with tarfile.open(source) as archive:
         for member in archive.getmembers():
             parts = PurePosixPath(member.name).parts
@@ -173,6 +181,12 @@ def check_source(source: Path) -> None:
                 if relative not in DEMO_FIXTURES:
                     raise ValueError(f"Unexpected demo fixture: {member.name}")
                 found_demo.add(relative)
+            if parts[1] == "extension":
+                if len(parts) != 3 or parts[2] not in EXTENSION_FILES:
+                    raise ValueError(f"Unexpected extension file: {member.name}")
+                found_extension.add(parts[2])
+    if found_extension != EXTENSION_FILES:
+        raise ValueError("Source archive is missing extension files")
     missing = DEMO_FIXTURES - found_demo
     if missing:
         raise ValueError(f"Missing synthetic demo fixtures: {', '.join(sorted(missing))}")
@@ -234,6 +248,14 @@ def check_wheel(wheel: Path) -> None:
             raise ValueError("Bundled demo postings do not match the expected contract")
         for fixture in DEMO_FIXTURES - {"demo/jobs.json"}:
             archive.read(f"jobcopilot/demo_data/{fixture.removeprefix('demo/')}")
+        bundled = {
+            PurePosixPath(name).name
+            for name in archive.namelist()
+            if PurePosixPath(name).parent == PurePosixPath("jobcopilot/extension")
+        }
+        manifest = json.loads(archive.read("jobcopilot/extension/manifest.json"))
+        if bundled != EXTENSION_FILES or manifest["host_permissions"] != ["http://127.0.0.1/*"]:
+            raise ValueError("Bundled extension files do not match the expected contract")
 
 
 def check_install(wheel: Path) -> None:
