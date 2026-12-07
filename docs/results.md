@@ -156,10 +156,7 @@ tested automatically. Details: [Chrome extension](extension.md).
 ## Portability, privacy and system measurements
 
 Continuous integration runs the offline test suite on Ubuntu, macOS and Windows
-with Python 3.12 and 3.14. On the first public version it passed on Ubuntu and
-macOS and failed on Windows, where checked-out line endings and default text
-encodings differed. Those causes are fixed and the suite passes locally on
-macOS; a hosted Windows run of the fix is pending. Those tests use fixtures
+with Python 3.12 and 3.14; all six jobs passed on 7 December 2026. Those tests use fixtures
 and fake adapters; they do not run a model. Models were measured on one Apple M3
 Pro with 18 GB of memory. The distillation teacher ran on four NVIDIA H100 GPUs
 and the fine-tuning on one, but the application's own runtime has not been
