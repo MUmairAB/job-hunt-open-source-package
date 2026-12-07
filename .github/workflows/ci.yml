@@ -16,7 +16,8 @@ jobs:
   checks:
     name: ${{ matrix.os }} / Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    # Hosted macOS runners can be scarce; give those jobs time to get one.
+    timeout-minutes: ${{ startsWith(matrix.os, 'macos') && 45 || 15 }}
     strategy:
       fail-fast: false
       matrix:
