@@ -10,6 +10,35 @@ command submits an application.
 The project is in early development. Assistant and speech quality remain
 experimental; see the [results](docs/results.md).
 
+## See it working
+
+[![Title frame of the demo video: Job-Hunt Copilot, a local job-search assistant](docs/images/demo-poster.png)](docs/media/demo.mp4)
+
+The [2½-minute demo video](docs/media/demo.mp4) (MP4, 10 MB) walks through the
+whole flow on the synthetic demo workspace: building it, ranking jobs, finding
+a referral, the web workspace and the Chrome extension. Everything shown is
+fictional. The narration uses the open-source Kokoro-82M voice (Apache-2.0).
+
+<table>
+<tr>
+<td width="50%"><a href="docs/images/workspace-jobs.png"><img src="docs/images/workspace-jobs.png" alt="Web workspace, Jobs view: job 19, Machine Learning Engineer, LLM Applications at Copperwren AI, with matched skills such as Python and the evidence IDs behind them"></a><br>Each match lists the evidence behind every skill.</td>
+<td width="50%"><a href="docs/images/workspace-filter.png"><img src="docs/images/workspace-filter.png" alt="Fit for job 28 at Kestrel Mobility in Ottawa: the location filter fails and the missing skills C++, Computer vision and CUDA are listed"></a><br>Failed filters and missing skills are shown, not hidden.</td>
+</tr>
+<tr>
+<td width="50%"><a href="docs/images/workspace-evidence.png"><img src="docs/images/workspace-evidence.png" alt="Profile and evidence view with confirmed evidence cards EV-001 to EV-006 from the fictional candidate's CV"></a><br>Evidence comes from your own files, and you confirm it.</td>
+<td width="50%"><a href="docs/images/workspace-tracker.png"><img src="docs/images/workspace-tracker.png" alt="Application tracker grouping the fictional candidate's applications by status: rejection, received, assessment and interview"></a><br>Applications rebuilt from a mailbox export.</td>
+</tr>
+<tr>
+<td width="50%"><a href="docs/images/workspace-digest.png"><img src="docs/images/workspace-digest.png" alt="Daily digest listing saved roles, skill gaps across the top matches, referral possibilities and follow-ups"></a><br>A daily digest of roles, gaps, referrals and follow-ups.</td>
+<td width="50%"><a href="docs/images/terminal-match.png"><img src="docs/images/terminal-match.png" alt="Terminal output of jhc match for the demo workspace, showing the top three ranked synthetic jobs with matched skills and evidence IDs"></a><br>The same results from the command line.</td>
+</tr>
+</table>
+
+[![The synthetic Copperwren AI posting next to the extension popup after saving it as job 31, with fit score, matched skills, filters and the contact Nadia Benali](docs/images/extension-popup.png)](docs/images/extension-popup.png)
+
+The [Chrome extension](docs/extension.md) saves the posting in the open tab and
+shows its fit and the people you know at the employer.
+
 ## Install
 
 Job-Hunt Copilot needs Python 3.12 or later. The easiest route is
