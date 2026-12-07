@@ -1,0 +1,190 @@
+"""Verify posting fields read from a page captured by the browser extension."""
+
+import json
+
+import pytest
+from pydantic import ValidationError
+
+from jobcopilot.sources.capture import (
+    MAX_PAGE_TEXT,
+    CapturedPage,
+    CaptureError,
+    is_blocked_host,
+    read_captured_page,
+)
+
+DESCRIPTION = (
+    "<p>Build evaluation pipelines for retrieval systems.</p>"
+    "<ul><li>Python and PyTorch</li><li>SQL</li></ul>"
+    "<script>alert('ignored')</script><style>p{}</style>"
+)
+
+
+def _ld(**fields: object) -> str:
+    return json.dumps({"@context": "https://schema.org", "@type": "JobPosting", **fields})
+
+
+def test_structured_data_supplies_every_field() -> None:
+    preview = read_captured_page(
+        CapturedPage(
+            url="https://boards.example.org/acme/jobs/42?gh_src=x#apply",
+            title="Job Application for ML Engineer at Acme",
+            json_ld=[
+                _ld(
+                    title="Machine Learning Engineer &amp; Researcher",
+                    hiringOrganization={"@type": "Organization", "name": "Acme Robotics"},
+                    jobLocation={
+                        "@type": "Place",
+                        "address": {
+                            "addressLocality": "Fredericton",
+                            "addressRegion": "NB",
+                            "addressCountry": {"name": "Canada"},
+                        },
+                    },
+                    description=DESCRIPTION.replace("<", "&lt;").replace(">", "&gt;"),
+                )
+            ],
+            text="Navigation Apply now " * 10,
+        )
+    )
+    assert preview.url == "https://boards.example.org/acme/jobs/42?gh_src=x"
+    assert preview.title == "Machine Learning Engineer & Researcher"
+    assert preview.company == "Acme Robotics"
+    assert preview.location == "Fredericton, NB, Canada"
+    assert preview.text == (
+        "Build evaluation pipelines for retrieval systems.\nPython and PyTorch\nSQL"
+    )
+    assert preview.text_source == "structured_data" and preview.structured_data
+
+
+def test_graph_type_lists_string_organizations_and_remote_locations() -> None:
+    graph = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "WebPage", "name": "Careers"},
+            {
+                "@type": ["Thing", "http://schema.org/JobPosting"],
+                "name": "Data Scientist",
+                "hiringOrganization": "Northwind Analytics",
+                "jobLocation": [
+                    {"address": {"addressLocality": "Toronto", "addressCountry": "CA"}},
+                    {"address": "Halifax, NS"},
+                ],
+                "jobLocationType": "TELECOMMUTE",
+                "description": DESCRIPTION,
+            },
+        ],
+    }
+    preview = read_captured_page(
+        CapturedPage(url="https://careers.example.org/ds", json_ld=["{not json", json.dumps(graph)])
+    )
+    assert (preview.title, preview.company) == ("Data Scientist", "Northwind Analytics")
+    assert preview.location == "Toronto, CA; Halifax, NS; Remote"
+
+
+def test_page_without_structured_data_uses_selection_then_page_text() -> None:
+    posting = "Senior Analyst. You will model demand with Python and SQL for a retail team."
+    selected = read_captured_page(
+        CapturedPage(
+            url="https://example.org/jobs/1",
+            title="  Senior Analyst | Example Retail ",
+            site_name="Example Retail",
+            selection=posting,
+            text="Home About " + posting,
+        )
+    )
+    assert (selected.title, selected.company, selected.location) == (
+        "Senior Analyst | Example Retail",
+        "Example Retail",
+        None,
+    )
+    assert selected.text == posting and selected.text_source == "selection"
+    assert not selected.structured_data
+    whole = read_captured_page(
+        CapturedPage(url="https://example.org/jobs/1", selection="short", text=posting)
+    )
+    assert whole.text == posting and whole.text_source == "page"
+
+
+def test_short_structured_description_falls_back_but_keeps_its_fields() -> None:
+    preview = read_captured_page(
+        CapturedPage(
+            url="https://example.org/jobs/2",
+            json_ld=[_ld(title="ML Engineer", hiringOrganization="Acme", description="Apply.")],
+            text="ML Engineer at Acme. Train ranking models in Python and ship them to users.",
+        )
+    )
+    assert (preview.title, preview.company, preview.text_source) == ("ML Engineer", "Acme", "page")
+
+
+def test_page_with_too_little_text_is_refused() -> None:
+    with pytest.raises(CaptureError, match="No posting text found"):
+        read_captured_page(CapturedPage(url="https://example.org/", text="Sign in"))
+
+
+@pytest.mark.parametrize(
+    "host",
+    [
+        "linkedin.com",
+        "www.linkedin.com",
+        "ca.linkedin.com",
+        "linkedin.cn",
+        "lnkd.in",
+        "indeed.com",
+        "ca.indeed.com",
+        "secure.indeed.com",
+        "indeed.co.uk",
+        "WWW.INDEED.CA.",
+    ],
+)
+def test_linkedin_and_indeed_pages_are_never_read(host: str) -> None:
+    assert is_blocked_host(host)
+    with pytest.raises(CaptureError, match="LinkedIn or Indeed"):
+        read_captured_page(CapturedPage(url=f"https://{host}/jobs/view/1", text="x" * 100))
+
+
+@pytest.mark.parametrize(
+    "host", ["boards.greenhouse.io", "jobs.lever.co", "jobs.ashbyhq.com", "notlinkedin.com"]
+)
+def test_other_hosts_are_allowed(host: str) -> None:
+    assert not is_blocked_host(host)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "chrome://extensions",
+        "file:///srv/postings/posting.html",
+        "javascript:alert(1)",
+        "ftp://example.org/job",
+        "https://user:secret@example.org/job",
+        "https://[::1/job",
+    ],
+)
+def test_pages_other_than_http_postings_are_refused(url: str) -> None:
+    with pytest.raises(CaptureError, match="http or https"):
+        read_captured_page(CapturedPage(url=url, text="x" * 100))
+
+
+def test_capture_fields_are_bounded() -> None:
+    with pytest.raises(ValidationError):
+        CapturedPage.model_validate({"url": "https://example.org", "html": "<p>"})
+    with pytest.raises(ValidationError):
+        CapturedPage(url="https://example.org", json_ld=["{}"] * 11)
+    with pytest.raises(ValidationError):
+        CapturedPage(url="https://example.org", text="x" * (MAX_PAGE_TEXT + 1))
+
+
+def test_deeply_nested_structured_data_is_ignored() -> None:
+    nested = "[" * 5000 + "]" * 5000
+    deep = {"@graph": {"@graph": {"@graph": {"@graph": {"@graph": {"@graph": {}}}}}}}
+    for _ in range(5):
+        deep = {"@graph": deep}
+    preview = read_captured_page(
+        CapturedPage(
+            url="https://example.org/jobs/3",
+            json_ld=[nested, json.dumps(deep)],
+            text="Platform engineer building Python services and Kubernetes tooling.",
+        )
+    )
+    assert not preview.structured_data and preview.text_source == "page"

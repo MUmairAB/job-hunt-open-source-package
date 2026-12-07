@@ -1,0 +1,196 @@
+"""Read posting fields from a page the user captured in the browser extension.
+
+The extension sends what the open tab already shows: its address, title,
+structured data, selected text and visible text. Nothing here fetches the page,
+and every value is treated as untrusted data.
+"""
+
+import json
+import re
+from dataclasses import dataclass
+from html import unescape
+from typing import Literal
+from urllib.parse import urlsplit, urlunsplit
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from jobcopilot.sources.boards import html_to_text
+
+MAX_PAGE_TEXT = 200_000
+MAX_STRUCTURED_BLOCKS = 10
+MIN_POSTING_TEXT = 50
+# Structured data deeper than this is not a posting this reader understands.
+MAX_STRUCTURED_DEPTH = 8
+BLOCKED_DOMAINS = ("linkedin.com", "lnkd.in", "indeed.com")
+
+
+class CaptureError(ValueError):
+    """Report a captured page that cannot become a posting; the message is safe to show."""
+
+
+class CapturedPage(BaseModel):
+    """Hold what the extension read from one open tab."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    url: str = Field(min_length=1, max_length=2048)
+    title: str = Field(default="", max_length=1000)
+    site_name: str = Field(default="", max_length=300)
+    selection: str = Field(default="", max_length=MAX_PAGE_TEXT)
+    text: str = Field(default="", max_length=MAX_PAGE_TEXT)
+    json_ld: list[str] = Field(default_factory=list, max_length=MAX_STRUCTURED_BLOCKS)
+
+
+@dataclass(frozen=True)
+class PostingPreview:
+    """Describe the posting fields offered to the user for review before saving."""
+
+    url: str
+    title: str | None
+    company: str | None
+    location: str | None
+    text: str
+    text_source: Literal["structured_data", "selection", "page"]
+    structured_data: bool
+
+
+def is_blocked_host(host: str) -> bool:
+    """Return whether a host belongs to LinkedIn or Indeed, which are never read."""
+    host = host.casefold().rstrip(".")
+    labels = host.split(".")
+    if any(host == domain or host.endswith("." + domain) for domain in BLOCKED_DOMAINS):
+        return True
+    # Indeed and LinkedIn also run country domains such as indeed.ca or linkedin.cn.
+    return any(label in {"indeed", "linkedin"} for label in labels[:-1])
+
+
+def posting_url(url: str) -> str:
+    """Return an http(s) page address without its fragment, refusing blocked hosts."""
+    try:
+        parts = urlsplit(url.strip())
+        host = parts.hostname
+    except ValueError:
+        raise CaptureError("Open a job posting page served over http or https.") from None
+    if parts.scheme not in {"http", "https"} or not host or parts.username or parts.password:
+        raise CaptureError("Open a job posting page served over http or https.")
+    if is_blocked_host(host):
+        raise CaptureError(
+            "Job-Hunt Copilot does not read LinkedIn or Indeed pages; paste the text instead."
+        )
+    return urlunsplit((parts.scheme, parts.netloc, parts.path or "/", parts.query, ""))
+
+
+def _clean_line(value: object, maximum: int) -> str | None:
+    if not isinstance(value, str):
+        return None
+    text = re.sub(r"\s+", " ", unescape(value)).strip()
+    return text[:maximum] or None
+
+
+def _clean_text(value: str) -> str:
+    lines = [re.sub(r"[^\S\n]+", " ", line).strip() for line in value.splitlines()]
+    text = "\n".join(lines)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()[:MAX_PAGE_TEXT]
+
+
+def _is_posting(node: dict[str, object]) -> bool:
+    kind = node.get("@type")
+    kinds = kind if isinstance(kind, list) else [kind]
+    return any(isinstance(item, str) and item.rsplit("/", 1)[-1] == "JobPosting" for item in kinds)
+
+
+def _postings(value: object, depth: int = 0) -> list[dict[str, object]]:
+    """Find JobPosting objects in one JSON-LD document, including @graph lists."""
+    if depth > MAX_STRUCTURED_DEPTH:
+        return []
+    if isinstance(value, list):
+        return [found for item in value for found in _postings(item, depth + 1)]
+    if not isinstance(value, dict):
+        return []
+    if _is_posting(value):
+        return [value]
+    return _postings(value.get("@graph"), depth + 1)
+
+
+def _organization(value: object) -> str | None:
+    if isinstance(value, list):
+        value = value[0] if value else None
+    if isinstance(value, dict):
+        value = value.get("name")
+    return _clean_line(value, 300)
+
+
+def _place(value: object) -> str | None:
+    if not isinstance(value, dict):
+        return None
+    address = value.get("address")
+    if isinstance(address, str):
+        return _clean_line(address, 200)
+    if not isinstance(address, dict):
+        return _clean_line(value.get("name"), 200)
+    country = address.get("addressCountry")
+    if isinstance(country, dict):
+        country = country.get("name")
+    parts = [_clean_line(address.get(key), 100) for key in ("addressLocality", "addressRegion")] + [
+        _clean_line(country, 100)
+    ]
+    return ", ".join(part for part in parts if part) or None
+
+
+def _location(posting: dict[str, object]) -> str | None:
+    places = posting.get("jobLocation")
+    places = places if isinstance(places, list) else [places]
+    named = [place for item in places[:10] if (place := _place(item))]
+    remote = posting.get("jobLocationType")
+    if isinstance(remote, str) and remote.upper() == "TELECOMMUTE":
+        named.append("Remote")
+    return "; ".join(dict.fromkeys(named)) or None
+
+
+def _description(posting: dict[str, object]) -> str:
+    value = posting.get("description")
+    if not isinstance(value, str):
+        return ""
+    # Some boards entity-encode the description HTML; decode one layer first.
+    if "<" not in value and "&lt;" in value:
+        value = unescape(value)
+    return _clean_text(html_to_text(value))
+
+
+def read_captured_page(page: CapturedPage) -> PostingPreview:
+    """Turn a captured tab into reviewable posting fields, preferring structured data."""
+    url = posting_url(page.url)
+    posting: dict[str, object] | None = None
+    for block in page.json_ld:
+        try:
+            found = _postings(json.loads(block))
+        except (ValueError, RecursionError):
+            continue
+        if found:
+            posting = found[0]
+            break
+    title = company = location = None
+    description = ""
+    if posting is not None:
+        title = _clean_line(posting.get("title"), 300) or _clean_line(posting.get("name"), 300)
+        company = _organization(posting.get("hiringOrganization"))
+        location = _location(posting)
+        description = _description(posting)
+    text_source: Literal["structured_data", "selection", "page"]
+    if len(description) >= MIN_POSTING_TEXT:
+        text, text_source = description, "structured_data"
+    elif len(selection := _clean_text(page.selection)) >= MIN_POSTING_TEXT:
+        text, text_source = selection, "selection"
+    else:
+        text, text_source = _clean_text(page.text), "page"
+    if len(text) < MIN_POSTING_TEXT:
+        raise CaptureError("No posting text found; select the posting text or paste it.")
+    return PostingPreview(
+        url=url,
+        title=title or _clean_line(page.title, 300),
+        company=company or _clean_line(page.site_name, 300),
+        location=location,
+        text=text,
+        text_source=text_source,
+        structured_data=posting is not None,
+    )
