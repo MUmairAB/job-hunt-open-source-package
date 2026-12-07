@@ -168,11 +168,17 @@ class Workspace:
     def jobs(self, query: str, limit: int) -> list[dict[str, Any]]:
         if len(query) > 200 or type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError("Invalid job search")
+        wanted = query.casefold()
         with self._connection() as connection:
             return [
                 item
                 for item in self._jobs(connection)
-                if query.casefold() in item["title"].casefold()
+                if wanted in item["title"].casefold()
+                or wanted in item["company"].casefold()
+                or any(
+                    wanted in skill["skill"].casefold()
+                    for skill in (*item["match"]["matched"], *item["match"]["missing"])
+                )
             ][:limit]
 
     def _job(self, connection: sqlite3.Connection, job_id: int) -> dict[str, Any]:

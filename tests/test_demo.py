@@ -45,6 +45,11 @@ def test_demo_builds_a_workspace_the_commands_can_use(tmp_path: Path) -> None:
     workspace = Workspace(load_settings(summary.config))
     assert len(workspace.jobs("", 50)) == 30 and len(workspace.evidence()) == 35
     assert workspace.job(summary.example_job)["match"] is not None
+    # The search box looks in titles, employers and required skills.
+    assert {item["company"] for item in workspace.jobs("copperwren", 50)} == {"Copperwren AI"}
+    by_skill = workspace.jobs("kubernetes", 50)
+    assert by_skill and not any("kubernetes" in item["title"].casefold() for item in by_skill)
+    assert workspace.jobs("no such role or skill", 50) == []
     digest = workspace.digest()
     assert "Copperwren AI" in digest
     # With no jobs labelled interested, gaps come from the top matches, as in `jhc gaps`.
