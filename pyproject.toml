@@ -6,10 +6,24 @@ build-backend = "hatchling.build"
 name = "job-hunt-copilot"
 version = "0.1.0"
 description = "Local job-search tools with evidence-based matching and application preparation"
-readme = "README.md"
+readme = "docs/pypi.md"
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
+keywords = ["job search", "local llm", "ollama", "resume", "job matching", "privacy"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Environment :: Web Environment",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Office/Business",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
 dependencies = [
     "fastapi>=0.163,<1",
     "networkx>=3.4,<4",
@@ -17,6 +31,12 @@ dependencies = [
     "typer>=0.15,<1",
     "uvicorn>=0.54,<1",
 ]
+
+[project.urls]
+Homepage = "https://github.com/MUmairAB/job-hunt-open-source-package"
+Documentation = "https://github.com/MUmairAB/job-hunt-open-source-package#readme"
+Repository = "https://github.com/MUmairAB/job-hunt-open-source-package"
+Issues = "https://github.com/MUmairAB/job-hunt-open-source-package/issues"
 
 [project.scripts]
 jhc = "jobcopilot.cli:app"
