@@ -10,18 +10,36 @@ command submits an application.
 The project is in early development. Assistant and speech quality remain
 experimental; see the [results](docs/results.md).
 
-## Try the demo
+## Install
 
-The demo needs [git](https://git-scm.com/downloads) and
-[uv](https://docs.astral.sh/uv/getting-started/installation/). uv installs
-Python 3.12 if it is missing. Installing dependencies needs network access; the
-demo itself does not.
+Job-Hunt Copilot needs Python 3.12 or later. The easiest route is
+[uv](https://docs.astral.sh/uv/getting-started/installation/), which installs
+Python for you if it is missing. Any one of these commands installs the `jhc`
+command straight from GitHub:
 
 ```sh
-git clone https://github.com/MUmairAB/job-hunt-open-source-package.git
-cd job-hunt-open-source-package
-uv sync --locked
-uv run jhc demo
+uv tool install git+https://github.com/MUmairAB/job-hunt-open-source-package
+pipx install git+https://github.com/MUmairAB/job-hunt-open-source-package
+python -m pip install git+https://github.com/MUmairAB/job-hunt-open-source-package
+```
+
+To try it without installing anything permanently, run it through `uvx`:
+
+```sh
+uvx --from git+https://github.com/MUmairAB/job-hunt-open-source-package jhc demo
+```
+
+Installing needs network access; the demo and everything below run offline. To
+work on the code, clone the repository and run each command through `uv run`
+instead, for example `jhc demo`; [contributing](CONTRIBUTING.md) has the
+details.
+
+## Try the demo
+
+Build a demo workspace in the current directory:
+
+```sh
+jhc demo
 ```
 
 `jhc demo` creates a `jhc-demo/` directory holding a configuration and a
@@ -35,45 +53,46 @@ skills, the evidence IDs behind each match, and any filter a posting fails, such
 as location or years of experience:
 
 ```sh
-uv run jhc match --config jhc-demo/config.toml --limit 5
+jhc match --config jhc-demo/config.toml --limit 5
 ```
 
 See which skills the best matches ask for that the candidate lacks, and who the
 candidate knows at Copperwren AI, the employer of job 19:
 
 ```sh
-uv run jhc gaps --config jhc-demo/config.toml
-uv run jhc referrals find 19 --config jhc-demo/config.toml
+jhc gaps --config jhc-demo/config.toml
+jhc referrals find 19 --config jhc-demo/config.toml
 ```
 
 List the applications rebuilt from the mailbox, and print the daily digest:
 
 ```sh
-uv run jhc track list --config jhc-demo/config.toml
-uv run jhc digest --config jhc-demo/config.toml
+jhc track list --config jhc-demo/config.toml
+jhc digest --config jhc-demo/config.toml
 ```
 
 Open the browser workspace, then visit the address it prints,
 `http://127.0.0.1:8765`. Stop the server with Ctrl+C.
 
 ```sh
-uv run jhc serve --config jhc-demo/config.toml
+jhc serve --config jhc-demo/config.toml
 ```
 
 While the server runs, the [Chrome extension](docs/extension.md) can save the
 posting in your current tab and show its fit and the people the candidate knows
-there. Load the `extension/` folder from `chrome://extensions` with Developer
-mode on. Then, in another terminal, print a one-time code and enter it in the
-extension:
+there. Open `chrome://extensions`, turn on Developer mode, choose Load unpacked
+and select the folder that `jhc extension path` prints (the `extension/` folder
+in a clone). Then, in another terminal, print a one-time code and enter it in
+the extension:
 
 ```sh
-uv run jhc extension pair --config jhc-demo/config.toml
+jhc extension pair --config jhc-demo/config.toml
 ```
 
 The assistant (`jhc ask`) and drafting (`jhc draft`) need a local model; follow
 the [local model setup](docs/local-models.md) and add its `[models]` settings to
 `jhc-demo/config.toml`. Delete `jhc-demo/` to remove the demo. To build it
-elsewhere, pass a new or empty directory: `uv run jhc demo path/to/dir`.
+elsewhere, pass a new or empty directory: `jhc demo path/to/dir`.
 
 ## How it works
 
@@ -105,13 +124,76 @@ posting for each value it reports. Candidate evidence comes from your own files 
 exports, and you confirm each item before it counts. Matching applies hard
 filters, then scores skill coverage and role fit, and cites the evidence behind
 each matched skill; `jhc match` also scores profile similarity when an embedding
-model is configured. Drafts may state only facts from cited
-evidence, and a checker removes sentences it cannot support.
+model is configured. Drafts may state only facts from cited evidence, and a
+checker removes sentences it cannot support.
 
 SQLite holds all state. Models run through a local Ollama server, and the
-application refuses to send it data unless its cloud features are disabled. LinkedIn and Indeed are never fetched or automated; use their
-exports or paste text. Read the [architecture](docs/architecture.md) for the
-boundaries and hardware design.
+application refuses to send it data unless its cloud features are disabled.
+LinkedIn and Indeed are never fetched or automated; use their exports or paste
+text.
+
+## Architecture
+
+Job-Hunt Copilot is one Python package, `jobcopilot`, with a `jhc` command line,
+a local web workspace and a Chrome extension. The
+[architecture](docs/architecture.md) describes it in three structures, and
+[architecture design](docs/design.md) explains the decisions and open risks.
+
+### Module structure
+
+```mermaid
+flowchart TB
+  entry["cli, ui, demo, evaluation"] --> services["workspace, apply, agent"]
+  services --> domain["ingest, extract, profile, match, graph, tracker, draft"]
+  domain --> adapters["sources, llm, voice"]
+  adapters --> base["config, runtime, db, attestation"]
+```
+
+Each package owns one part of the job search, and the layers follow the real
+imports: a package uses its own layer or the ones below. Domain packages take an
+open SQLite connection and own their SQL; the schema lives in numbered files in
+`src/jobcopilot/db/migrations/`. The few exceptions to the layering are listed
+in the [module structure](docs/architecture.md#module-structure).
+
+### Component and connector structure
+
+```mermaid
+flowchart LR
+  page["Web workspace"] -->|"loopback, session capability"| server["jhc serve"]
+  ext["Chrome extension"] -->|"loopback, paired token"| server
+  cli["jhc CLI"] --> db[("SQLite")]
+  server --> db
+  server -->|"loopback, cloud off"| ollama["Ollama"]
+  cli -->|"loopback, cloud off"| ollama
+  server -->|"subprocess"| speech["whisper.cpp, eSpeak NG"]
+  cli -->|"HTTPS GET, allowlist"| boards["Greenhouse, Lever, Ashby"]
+```
+
+The web server binds `127.0.0.1` and accepts browser requests only with a
+capability created for each run; the extension uses its own token from a
+one-time pairing code. Model calls go only to a loopback Ollama daemon that
+reports its cloud features disabled, and speech engines run as local
+subprocesses. Board reads use an HTTPS transport with an exact host allowlist,
+DNS checks and request budgets.
+
+### Allocation structure
+
+```mermaid
+flowchart LR
+  subgraph pc["Your computer"]
+    jhc["jhc and jhc serve"] --> data[("data_dir")]
+    jhc --> ollama["Ollama, optional GPU"]
+    chrome["Chrome extension"] --> jhc
+  end
+  jhc -->|"HTTPS GET"| boards["Public ATS boards"]
+```
+
+Everything runs on your computer; there is no hosted service, and private files
+stay in `data_dir`. A GPU is optional and used through Ollama. The wheel ships
+the package with its migrations, web assets, evaluation datasets, demo data and
+the extension. Contributors can pick an area from the
+[work-assignment table](docs/architecture.md#work-assignment), which lists the
+tests that cover each.
 
 ## Results
 
@@ -125,13 +207,15 @@ in 20 reviewed synthetic drafts.
 
 ## Use your own data
 
-Keep real profiles, mail, connection exports, credentials and databases under
-`data/`, which git ignores. Create the directory, copy `config.example.toml` to
-`data/config.toml`, edit the `[target]` settings, then create the database:
+Keep real profiles, mail, connection exports, credentials and databases in a
+private folder such as `data/`; in a clone, git ignores `data/`. Create the
+directory, copy [`config.example.toml`](config.example.toml) from a clone or
+from GitHub to `data/config.toml`, edit the `[target]` settings, then create the
+database:
 
 ```sh
-uv run jhc config-check --config data/config.toml
-uv run jhc init --config data/config.toml
+jhc config-check --config data/config.toml
+jhc init --config data/config.toml
 ```
 
 Paths inside the config are relative to that file. Omitting `data_dir` uses the
@@ -145,8 +229,8 @@ default location.
 Save a posting's text as UTF-8 in `data/posting.txt`, then import it:
 
 ```sh
-uv run jhc import-text data/posting.txt --company "Example Company" --title "ML Engineer" --url "https://example.org/jobs/example"
-uv run jhc search Python
+jhc import-text data/posting.txt --company "Example Company" --title "ML Engineer" --url "https://example.org/jobs/example"
+jhc search Python
 ```
 
 `import-text` never fetches the reference URL, including LinkedIn and Indeed
@@ -157,12 +241,14 @@ and employer name, or collect a reviewed directory of boards with shared request
 budgets:
 
 ```sh
-uv run jhc fetch --source lever --board your-board-token --company "Example Company"
-uv run jhc fetch-directory --boards config/source-boards.json
+jhc fetch --source lever --board your-board-token --company "Example Company"
+jhc fetch-directory --boards config/source-boards.json
 ```
 
 Supported sources are `greenhouse`, `lever` and `ashby`; Lever EU boards use
-`--lever-region eu`. The bundled directory lists 60 boards, and collection
+`--lever-region eu`. The reviewed directory,
+[`config/source-boards.json`](config/source-boards.json), lists 60 boards;
+without a clone, download it first. Collection
 reports successful, empty and failed boards separately. Only a complete board
 read enters storage. Repeated imports update existing jobs, and a job is closed
 after it is missing from a fixed number of consecutive complete reads. Possible
@@ -178,7 +264,7 @@ After the [local model setup](docs/local-models.md), extract a stored job by the
 ID that search returns:
 
 ```sh
-uv run jhc extract 1
+jhc extract 1
 ```
 
 The model supplies exact quotes; the application verifies their offsets and
@@ -187,10 +273,10 @@ Extracted fields are not reviewed for correctness. Skill names resolve against a
 curated list of 77 skills and their aliases; other names wait in a review queue:
 
 ```sh
-uv run jhc skills list
-uv run jhc skills approve "Prompt evaluation"
-uv run jhc skills alias "Pytorch framework" --to PyTorch
-uv run jhc skills reject "Customer mindset"
+jhc skills list
+jhc skills approve "Prompt evaluation"
+jhc skills alias "Pytorch framework" --to PyTorch
+jhc skills reject "Customer mindset"
 ```
 
 ### Build your profile, then match and track
@@ -199,26 +285,26 @@ Import your evidence from local files and permitted public sources, then review
 it; see [candidate evidence](docs/profile.md):
 
 ```sh
-uv run jhc profile import --cv data/profile/cv.md --linkedin data/linkedin --notes data/notes
-uv run jhc evidence list
+jhc profile import --cv data/profile/cv.md --linkedin data/linkedin --notes data/notes
+jhc evidence list
 ```
 
 Rank jobs, review skill gaps, and find and draft referral requests to send
 yourself; see [matching, gaps and referrals](docs/matching.md):
 
 ```sh
-uv run jhc match --limit 20
-uv run jhc gaps
-uv run jhc referrals find 42
-uv run jhc referrals draft 42 7
+jhc match --limit 20
+jhc gaps
+jhc referrals find 42
+jhc referrals draft 42 7
 ```
 
 Track applications from a mailbox export, such as a Google Takeout `.mbox` file;
 see the [application tracker](docs/tracker.md):
 
 ```sh
-uv run jhc track import --mbox data/mail/Takeout.mbox
-uv run jhc track reminders
+jhc track import --mbox data/mail/Takeout.mbox
+jhc track reminders
 ```
 
 ### Ask, draft and apply
@@ -228,10 +314,10 @@ drafts. Each draft keeps the complete cited facts for your review, and legal
 answers require an exact entry you approved in the answer bank:
 
 ```sh
-uv run jhc ask "Which saved jobs are remote?"
-uv run jhc draft 42 --kind cv_bullet
-uv run jhc digest
-uv run jhc serve
+jhc ask "Which saved jobs are remote?"
+jhc draft 42 --kind cv_bullet
+jhc digest
+jhc serve
 ```
 
 Read the [interface guide](docs/interface.md), [drafting rules](docs/drafting.md)
@@ -246,6 +332,9 @@ form filling so far runs only on saved copies of forms; live Assisted and Auto
 workflows are pending. See [application preparation](docs/applications.md).
 
 ## Development
+
+[Contributing](CONTRIBUTING.md) covers setup, the ground rules and how to open a
+pull request. The checks CI runs are:
 
 ```sh
 uv sync --locked
@@ -285,6 +374,15 @@ uv run python scripts/check_distribution.py --install
 The installation check installs the wheel and its dependencies in a temporary
 environment, then exercises it, including a demo build, with network sockets
 disabled.
+
+## Contributing
+
+Bug reports, documentation fixes, new public job sources, evaluation data and
+code are all welcome. Start with [contributing](CONTRIBUTING.md), which explains
+the ground rules (no LinkedIn or Indeed automation, local models by default, no
+personal data in the repository) and how to get a change merged. Everyone taking
+part follows the [code of conduct](CODE_OF_CONDUCT.md). Please report security
+problems privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
