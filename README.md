@@ -103,8 +103,9 @@ Ashby), from pasted text, or from the page open in Chrome through the extension.
 seniority, remote type, location, years of experience and visa terms, quoting the
 posting for each value it reports. Candidate evidence comes from your own files and
 exports, and you confirm each item before it counts. Matching applies hard
-filters, then scores skill coverage, profile similarity and role fit, and cites
-the evidence behind each matched skill. Drafts may state only facts from cited
+filters, then scores skill coverage and role fit, and cites the evidence behind
+each matched skill; `jhc match` also scores profile similarity when an embedding
+model is configured. Drafts may state only facts from cited
 evidence, and a checker removes sentences it cannot support.
 
 SQLite holds all state. Models run through a local Ollama server, and the
@@ -255,8 +256,9 @@ uv run mypy
 uv run jhc eval
 ```
 
-The test suite blocks network sockets and needs no model or GPU. Optional live
-and hardware checks are marked and excluded by default. `jhc eval` validates the
+The test suite blocks network sockets and needs no model or GPU. Checks that
+need a browser, a model or the network are opt-in; see
+[contributing](CONTRIBUTING.md). `jhc eval` validates the
 synthetic evaluation sets and scores the model-free methods, writing nothing by
 default. To refresh the saved reports and the
 [evaluation summary](eval/reports/summary.md):

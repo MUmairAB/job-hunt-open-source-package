@@ -74,10 +74,12 @@ uv run mypy
 uv run jhc eval
 ```
 
-The test suite blocks network sockets and needs no model, GPU or browser. Some
-checks are opt-in: `--run-live` for read-only checks against real public boards,
-`--run-hardware` for real model benchmarks, and `--run-browser` for the Chrome
-extension test, which needs the browser extra:
+The test suite blocks network sockets and needs no model, GPU or browser. Three
+kinds of check are opt-in. `uv run jhc eval --live` runs the synthetic postings
+through your configured local model. `uv run python scripts/check_sources.py
+--live --source lever --board BOARD --company NAME` makes read-only requests to
+one real public board. `--run-browser` adds the Chrome extension test, which
+needs the browser extra:
 
 ```sh
 uv sync --locked --extra browser

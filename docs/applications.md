@@ -167,8 +167,9 @@ providers.
 
 The internal policy requires exact supported and configured ATS hosts, current
 evidence and form fingerprints, known questions and exact approved legal answers.
-Auto additionally requires a finite sufficient match score, remaining daily cap,
-config opt-in, confirmation for the current session and an unset kill switch.
+Assisted and Auto both stop while the kill switch is set. Auto additionally
+requires a finite sufficient match score, remaining daily cap, config opt-in and
+confirmation for the current session.
 CAPTCHA, changed state or missing state refuses Auto. Trusted snapshots
 must be reconstructed from current local state; they are not client assertions
 or model-generated permissions.
