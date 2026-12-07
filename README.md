@@ -60,6 +60,16 @@ Open the browser workspace, then visit the address it prints,
 uv run jhc serve --config jhc-demo/config.toml
 ```
 
+While the server runs, the [Chrome extension](docs/extension.md) can save the
+posting in your current tab and show its fit and the people the candidate knows
+there. Load the `extension/` folder from `chrome://extensions` with Developer
+mode on. Then, in another terminal, print a one-time code and enter it in the
+extension:
+
+```sh
+uv run jhc extension pair --config jhc-demo/config.toml
+```
+
 The assistant (`jhc ask`) and drafting (`jhc draft`) need a local model; follow
 the [local model setup](docs/local-models.md) and add its `[models]` settings to
 `jhc-demo/config.toml`. Delete `jhc-demo/` to remove the demo. To build it
@@ -70,7 +80,7 @@ elsewhere, pass a new or empty directory: `uv run jhc demo path/to/dir`.
 ```mermaid
 flowchart LR
   Boards[Public ATS boards] --> Ingest[Normalize and deduplicate]
-  Pasted[Pasted posting text] --> Ingest
+  Pasted[Pasted text and Chrome extension captures] --> Ingest
   Ingest --> Extract[Extract fields with exact quotes]
   Profile[CV, LinkedIn export, GitHub, portfolio, notes] --> Evidence[Evidence you confirm]
   Mail[Mailbox export] --> Tracker[Label email and link applications]
@@ -79,7 +89,7 @@ flowchart LR
   Tracker --> Store
   Store --> Match[Match, gaps, referrals, digest]
   Store --> Assist[Assistant and cited drafts]
-  Match --> Interface[CLI and local web UI]
+  Match --> Interface[CLI, local web UI and Chrome extension]
   Assist --> Interface
   Interface --> Apply[Manual packets and gated form filling]
   Models[Local models through Ollama] -.-> Extract
@@ -89,7 +99,7 @@ flowchart LR
 ```
 
 Postings come from public applicant-tracking boards (Greenhouse, Lever and
-Ashby) or from pasted text. A local model extracts each posting's title, skills,
+Ashby), from pasted text, or from the page open in Chrome through the extension. A local model extracts each posting's title, skills,
 seniority, remote type, location, years of experience and visa terms, quoting the
 posting for each value it reports. Candidate evidence comes from your own files and
 exports, and you confirm each item before it counts. Matching applies hard
@@ -256,7 +266,8 @@ uv run jhc eval --reports-dir eval/reports
 ```
 
 Add `--include-test` to also score the held-out synthetic deduplication pairs;
-leave it off while changing a method. `--live` also runs the synthetic postings
+leave it off while changing a method. `uv run pytest --run-browser` also runs
+the Chrome extension test, after `uv run playwright install chromium`. `--live` also runs the synthetic postings
 through the configured local model. See the
 [evaluation strategy](docs/evaluation.md) and the [fixture rubric](eval/README.md).
 

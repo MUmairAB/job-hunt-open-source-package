@@ -65,7 +65,7 @@ fetched or automated; user exports and pasted text are supported inputs.
 ```mermaid
 flowchart LR
   Boards[Public ATS boards] --> Ingest[Normalize and deduplicate]
-  Pasted[Pasted posting text] --> Ingest
+  Pasted[Pasted text and Chrome extension captures] --> Ingest
   Ingest --> Extract[Extract fields with exact quotes]
   Profile[CV, LinkedIn export, GitHub, portfolio, notes] --> Evidence[Evidence you confirm]
   Mail[Mailbox export] --> Tracker[Label email and link applications]
@@ -74,7 +74,7 @@ flowchart LR
   Tracker --> Store
   Store --> Match[Match, gaps, referrals, digest]
   Store --> Assist[Assistant and cited drafts]
-  Match --> Interface[CLI and local web UI]
+  Match --> Interface[CLI, local web UI and Chrome extension]
   Assist --> Interface
   Interface --> Apply[Manual packets and gated form filling]
   Models[Local models through Ollama] -.-> Extract

@@ -6,6 +6,8 @@ Run the local server with `jhc serve` and open the loopback address printed by t
 
 Each server instance creates a random session capability, included in the initial HTML and sent in an API header. API requests require that capability. Non-loopback Host headers and mismatched Origin headers are rejected. Responses disable caching, framing, and third-party resources. The capability guards against cross-site browser requests; it is not an account system or protection against other software already running as the same local user. The service is not designed for remote hosting.
 
+The [Chrome extension](extension.md) uses separate routes under `/api/extension/` with its own paired token. The session capability does not open those routes, and the extension token does not open the workspace.
+
 Imported job descriptions, evidence, citations, and assistant answers render as text. Original source links accept HTTP and HTTPS only, open through an explicit click, and send no referrer. Draft review shows sentence support status and citation snapshots. Read both the statement and its source before copying an answer into an application.
 
 Answers preserve complete evidence text and its context. A changed source or approval during generation rejects the answer. Listen checks the saved source fingerprint again before and after synthesis. Historical drafts retain their original snapshots; changed sources display a warning and require preparing a new draft. The source check is conservative: any change to a tool-visible source table can require asking again, even if it concerns another record.

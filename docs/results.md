@@ -2,9 +2,11 @@
 
 This page collects the measured results for each evaluation area, with baselines
 where one was run. Each number comes from a report in
-[`eval/reports/`](../eval/reports/); the [evaluation summary](../eval/reports/summary.md)
+[`eval/reports/`](../eval/reports/), except the Chrome extension checks, which come
+from its browser test and a one-off live check described on the
+[extension page](extension.md). The [evaluation summary](../eval/reports/summary.md)
 lists every report, including development runs not shown here. Results as of
-6 December 2026.
+7 December 2026.
 
 Most sets are small and synthetic, and most labels are machine-proposed rather
 than human-reviewed. Human judgments come from one person, the owner, who
@@ -26,6 +28,7 @@ these sets, not as estimates of performance on another person's job search.
 | Apply gates | 66 synthetic gate cases | unsafe cases refused (target 100%) | 58/58 | not applicable |
 | Apply forms | 3 synthetic forms and 1 saved real Lever page | fields filled correctly | 28/28 and 20/20 | not applicable |
 | Voice | 15 held-out synthetic speech clips | word error rate | 0.24, whisper.cpp base.en on CPU | none run |
+| Chrome extension | 7 synthetic pages; 3 live public postings | fields captured as expected | 6/6 postings and 1 refusal; title and employer 3/3 | not applicable |
 
 ## Agent questions
 
@@ -137,11 +140,25 @@ transcription took 0.42 seconds, and the Whisper process peaked at 287 MiB.
 Whether a spoken request completes the intended task was not measured. Details:
 [voice evaluation](../eval/voice.md).
 
+## Chrome extension
+
+The extension reads the open tab and the server turns it into posting fields.
+A browser test loaded the unpacked extension in Chromium 159 against a demo
+workspace: on seven synthetic pages it reported the expected title, employer,
+location and text source for all six postings, and refused the sign-in page.
+Once, on 7 December 2026, the same page reader ran on one current public posting
+from each of a Greenhouse, a Lever and an Ashby board: all three gave the correct
+title and employer, and two of the three also gave the location. These are
+checks of the capture fallbacks, not an accuracy estimate. Details:
+[Chrome extension](extension.md).
+
 ## Portability, privacy and system measurements
 
-Continuous integration is configured to run the offline test suite on Ubuntu,
-macOS and Windows with Python 3.12 and 3.14; hosted CI has not yet run on the
-current version, whose suite passes locally on macOS. Those tests use fixtures
+Continuous integration runs the offline test suite on Ubuntu, macOS and Windows
+with Python 3.12 and 3.14. On the first public version it passed on Ubuntu and
+macOS and failed on Windows, where checked-out line endings and default text
+encodings differed. Those causes are fixed and the suite passes locally on
+macOS; a hosted Windows run of the fix is pending. Those tests use fixtures
 and fake adapters; they do not run a model. Models were measured on one Apple M3
 Pro with 18 GB of memory. The distillation teacher ran on four NVIDIA H100 GPUs
 and the fine-tuning on one, but the application's own runtime has not been
