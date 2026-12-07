@@ -18,8 +18,8 @@ Python 3.12 if it is missing. Installing dependencies needs network access; the
 demo itself does not.
 
 ```sh
-git clone https://github.com/MUmairAB/job-hunt-copilot-package.git
-cd job-hunt-copilot-package
+git clone https://github.com/MUmairAB/job-hunt-open-source-package.git
+cd job-hunt-open-source-package
 uv sync --locked
 uv run jhc demo
 ```
