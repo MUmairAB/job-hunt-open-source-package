@@ -7,14 +7,19 @@ and every value is treated as untrusted data.
 
 import json
 import re
-import unicodedata
 from dataclasses import dataclass
 from html import unescape
 from typing import Annotated, Literal
-from urllib.parse import unquote, urlsplit, urlunsplit
+from urllib.parse import urlsplit, urlunsplit
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from jobcopilot.sources.blocked import (
+    BLOCKED_HOST,
+    BLOCKED_REFERENCE,
+    carries_blocked_address,
+    is_blocked_host,
+)
 from jobcopilot.sources.models import RawPosting, validate_reference_url
 from jobcopilot.sources.paste import import_pasted_text
 
@@ -23,12 +28,7 @@ MAX_STRUCTURED_BLOCKS = 10
 MIN_POSTING_TEXT = 50
 # Structured data deeper than this is not a posting this reader understands.
 MAX_STRUCTURED_DEPTH = 8
-# A LinkedIn or Indeed label followed by another label: linkedin.com, ca.indeed.com,
-# indeed.co.uk, and proxy hosts such as www-linkedin-com.translate.goog. The
-# extension uses the same two patterns.
-BLOCKED_HOST = re.compile(r"(?:^|[.-])(?:linkedin|indeed)[.-]|(?:^|[.-])lnkd[.-]in(?:[.-]|$)")
-# A LinkedIn or Indeed address inside the path or query, as in archived copies.
-BLOCKED_REFERENCE = re.compile(r"(?<![a-z0-9])(?:linkedin|indeed|lnkd)\.[a-z]{2}")
+__all__ = ["BLOCKED_HOST", "BLOCKED_REFERENCE", "is_blocked_host"]
 BLOCK_TAGS = frozenset(
     {"p", "div", "br", "li", "ul", "ol", "h1", "h2", "h3", "h4", "h5", "h6"}
     | {"section", "article", "blockquote", "tr", "td", "th", "hr"}
@@ -84,19 +84,6 @@ class PostingPreview:
     structured_data: bool
 
 
-def is_blocked_host(host: str) -> bool:
-    """Return whether a host belongs to, or proxies, LinkedIn or Indeed."""
-    host = unicodedata.normalize("NFKC", host)
-    for dot in ("\u3002", "\uff0e", "\uff61"):
-        host = host.replace(dot, ".")
-    return BLOCKED_HOST.search(host.casefold().rstrip(".")) is not None
-
-
-def _carries_blocked_address(path_and_query: str) -> bool:
-    lowered = path_and_query.casefold()
-    return any(BLOCKED_REFERENCE.search(form) is not None for form in (lowered, unquote(lowered)))
-
-
 def posting_url(url: str) -> str:
     """Return an http(s) page address without its fragment, refusing blocked hosts."""
     try:
@@ -106,7 +93,7 @@ def posting_url(url: str) -> str:
         raise CaptureError("Open a job posting page served over http or https.") from None
     if parts.scheme not in {"http", "https"} or not host or parts.username or parts.password:
         raise CaptureError("Open a job posting page served over http or https.")
-    if is_blocked_host(host) or _carries_blocked_address(f"{parts.path}?{parts.query}"):
+    if is_blocked_host(host) or carries_blocked_address(f"{parts.path}?{parts.query}"):
         raise CaptureError(
             "Job-Hunt Copilot does not read LinkedIn or Indeed pages; paste the text instead."
         )

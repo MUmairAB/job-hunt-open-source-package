@@ -16,6 +16,7 @@ from jobcopilot.apply.schema import (
 )
 from jobcopilot.attestation import contains_attestation
 from jobcopilot.draft.citation_check import render_evidence
+from jobcopilot.sources.blocked import carries_blocked_address, is_blocked_host
 
 SUPPORTED_FORM_HOSTS = frozenset(
     {
@@ -68,10 +69,7 @@ def _parsed_host(url: str) -> str | None:
         or not re.fullmatch(r"[a-z0-9]+(?:[.-][a-z0-9]+)*", host)
     ):
         return None
-    if any(
-        host == blocked or host.endswith("." + blocked)
-        for blocked in ("linkedin.com", "indeed.com")
-    ):
+    if is_blocked_host(host) or carries_blocked_address(f"{parsed.path}?{parsed.query}"):
         return None
     path = parsed.path
     if (

@@ -15,6 +15,8 @@ from email.utils import parsedate_to_datetime
 from typing import Protocol
 from urllib.parse import parse_qsl, urljoin, urlsplit, urlunsplit
 
+from jobcopilot.sources.blocked import carries_blocked_address, is_blocked_host
+
 DEFAULT_HOSTS = frozenset(
     {
         "boards-api.greenhouse.io",
@@ -115,9 +117,7 @@ ConnectionFactory = Callable[[str, str, float], Connection]
 
 
 def _blocked_host(host: str) -> bool:
-    return any(
-        host == domain or host.endswith("." + domain) for domain in ("linkedin.com", "indeed.com")
-    )
+    return is_blocked_host(host)
 
 
 def validate_public_source_url(url: str, allowed_hosts: Collection[str]) -> tuple[str, str, str]:
@@ -140,6 +140,7 @@ def validate_public_source_url(url: str, allowed_hosts: Collection[str]) -> tupl
         or port not in (None, 443)
         or parsed.fragment
         or _blocked_host(host)
+        or carries_blocked_address(f"{parsed.path}?{parsed.query}")
         or host not in allowed_hosts
     ):
         raise SourceTransportError("Source destination is not permitted")

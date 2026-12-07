@@ -278,7 +278,16 @@ def test_ambiguous_url_refused(url: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "domain", ["linkedin.com", "indeed.com", "ca.indeed.com", "www.linkedin.com"]
+    "domain",
+    [
+        "linkedin.com",
+        "indeed.com",
+        "ca.indeed.com",
+        "www.linkedin.com",
+        "www.indeed.ca",
+        "lnkd.in",
+        "www-linkedin-com.translate.goog",
+    ],
 )
 @pytest.mark.parametrize("mode", ["manual", "assisted", "auto"])
 def test_prohibited_domains_never_prepare(domain: str, mode: Any) -> None:

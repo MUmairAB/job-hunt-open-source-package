@@ -125,6 +125,11 @@ def test_get_pins_validated_address_and_sends_only_generic_headers() -> None:
         "https://sub.linkedin.com/job",
         "https://indeed.com/job",
         "https://a.indeed.com/job",
+        "https://www.indeed.ca/job",
+        "https://lnkd.in/job",
+        "https://www.linkedin.cn/job",
+        "https://www-linkedin-com.translate.goog/job",
+        "https://api.lever.co/v0/https://www.linkedin.com/jobs",
         "https://api.lever.co.evil.example/job",
         "https://api.lever.co./job",
         "https://secret@api.lever.co/job",
@@ -219,6 +224,7 @@ def test_each_retry_resolves_again_and_refuses_rebinding() -> None:
     [
         "https://linkedin.com/secret",
         "https://sub.indeed.com/secret",
+        "https://uk.indeed.co.uk/secret",
         "http://api.lever.co/secret",
         "https://not-allowed.example/secret",
         "https://user:secret@api.lever.co/secret",
@@ -376,6 +382,8 @@ def test_responses_requesting_no_cache_are_not_stored(headers: list[tuple[str, s
         {"max_body_bytes": True},
         {"allowed_hosts": frozenset({"linkedin.com"})},
         {"allowed_hosts": frozenset({"sub.indeed.com"})},
+        {"allowed_hosts": frozenset({"www.indeed.ca"})},
+        {"allowed_hosts": frozenset({"lnkd.in"})},
         {"allowed_hosts": frozenset({"*.example.org"})},
     ],
 )
