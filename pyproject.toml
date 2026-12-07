@@ -28,6 +28,7 @@ dependencies = [
     "fastapi>=0.163,<1",
     "networkx>=3.4,<4",
     "pydantic>=2.10,<3",
+    "rich>=13.7,<16",
     "typer>=0.15,<1",
     "uvicorn>=0.54,<1",
 ]

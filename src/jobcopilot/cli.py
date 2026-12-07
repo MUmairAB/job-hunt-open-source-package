@@ -90,6 +90,13 @@ from jobcopilot.sources.transport import (
     SourceTransportError,
     TransportPolicy,
 )
+from jobcopilot.terminal import (
+    emit,
+    render_applications,
+    render_gaps,
+    render_matches,
+    render_referrers,
+)
 from jobcopilot.tracker.mbox import MailboxError, read_mbox
 from jobcopilot.tracker.model import rules_then_model
 from jobcopilot.tracker.rules import classify as classify_email
@@ -103,6 +110,9 @@ from jobcopilot.tracker.store import (
 from jobcopilot.tracker.store import Classifier as EmailClassifier
 
 app = typer.Typer(no_args_is_help=True, help="Local job-search tools.")
+JsonOption = Annotated[
+    bool, typer.Option("--json", help="Print JSON even in a terminal; pipes always get JSON.")
+]
 ConfigOption = Annotated[Path | None, typer.Option("--config", help="Path to a local TOML config.")]
 
 answers_app = typer.Typer(help="Edit and approve your exact written answers.", no_args_is_help=True)
@@ -1026,6 +1036,7 @@ def referrals_find(
             "--include-possible", help="Also list connections whose employer needs confirming."
         ),
     ] = False,
+    json_output: JsonOption = False,
     config: ConfigOption = None,
 ) -> None:
     """List connections at a job's employer, most relevant first, without modifying storage."""
@@ -1049,7 +1060,7 @@ def referrals_find(
         "company": company,
         "referrers": [asdict(item) for item in referrers],
     }
-    typer.echo(json.dumps(output, indent=2))
+    emit(output, render_referrers, json_output)
 
 
 class MatchSetupError(Exception):
@@ -1116,6 +1127,7 @@ def _matching_error(error: Exception) -> NoReturn:
 @app.command("match")
 def match(
     limit: Annotated[int, typer.Option(min=1, max=500)] = 20,
+    json_output: JsonOption = False,
     config: ConfigOption = None,
 ) -> None:
     """Rank open jobs for your evidence and settings, with explanations.
@@ -1138,7 +1150,7 @@ def match(
         "notes": notes,
         "results": [asdict(result) for result in results[:limit]],
     }
-    typer.echo(json.dumps(output, indent=2))
+    emit(output, render_matches, json_output)
 
 
 @app.command("gaps")
@@ -1146,6 +1158,7 @@ def gaps(
     top: Annotated[
         int, typer.Option(min=1, max=200, help="Matches to use when no job is labelled.")
     ] = 20,
+    json_output: JsonOption = False,
     config: ConfigOption = None,
 ) -> None:
     """Compare skills wanted by jobs you marked interested with your evidence."""
@@ -1176,7 +1189,7 @@ def gaps(
     except (OutdatedStorageError, MatchSetupError, OSError, sqlite3.Error, ValueError) as error:
         _matching_error(error)
     output = {"basis": basis, "notes": notes, "gaps": [asdict(gap) for gap in report]}
-    typer.echo(json.dumps(output, indent=2))
+    emit(output, render_gaps, json_output)
 
 
 @referrals_app.command("draft")
@@ -1284,10 +1297,10 @@ def _read_tracker(config: Path | None) -> tuple[Settings, list[Application]]:
 
 
 @track_app.command("list")
-def track_list(config: ConfigOption = None) -> None:
+def track_list(json_output: JsonOption = False, config: ConfigOption = None) -> None:
     """List tracked applications, most recent activity first, without modifying storage."""
     _, applications = _read_tracker(config)
-    typer.echo(json.dumps([asdict(item) for item in applications], indent=2))
+    emit([asdict(item) for item in applications], render_applications, json_output)
 
 
 @track_app.command("reminders")
