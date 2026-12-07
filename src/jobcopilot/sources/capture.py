@@ -38,7 +38,10 @@ class CapturedPage(BaseModel):
     url: str = Field(min_length=1, max_length=2048)
     title: str = Field(default="", max_length=1000)
     site_name: str = Field(default="", max_length=300)
+    meta_title: str = Field(default="", max_length=300)
+    heading: str = Field(default="", max_length=300)
     selection: str = Field(default="", max_length=MAX_PAGE_TEXT)
+    section_text: str = Field(default="", max_length=MAX_PAGE_TEXT)
     text: str = Field(default="", max_length=MAX_PAGE_TEXT)
     json_ld: list[Annotated[str, Field(max_length=MAX_PAGE_TEXT)]] = Field(
         default_factory=list, max_length=MAX_STRUCTURED_BLOCKS
@@ -173,6 +176,16 @@ def _description(posting: dict[str, object]) -> str:
     return _clean_text(html_to_text(value))
 
 
+def _employer_in_page_title(page_title: str, title: str | None) -> str | None:
+    """Read the employer from a tab title such as "Applications for Analyst at Acme"."""
+    if not title:
+        return None
+    found = re.search(re.escape(title) + r"\s+at\s+(.+)$", page_title, re.IGNORECASE)
+    if found is None:
+        return None
+    return _clean_line(re.split(r"\s+[|\-\u2013\u2014]\s+", found.group(1))[0], 300)
+
+
 def read_captured_page(page: CapturedPage) -> PostingPreview:
     """Turn a captured tab into reviewable posting fields, preferring structured data."""
     url = posting_url(page.url)
@@ -197,14 +210,25 @@ def read_captured_page(page: CapturedPage) -> PostingPreview:
         text, text_source = description, "structured_data"
     elif len(selection := _clean_text(page.selection)) >= MIN_POSTING_TEXT:
         text, text_source = selection, "selection"
+    elif len(section := _clean_text(page.section_text)) >= MIN_POSTING_TEXT:
+        text, text_source = section, "page"
     else:
         text, text_source = _clean_text(page.text), "page"
     if len(text) < MIN_POSTING_TEXT:
         raise CaptureError("No posting text found; select the posting text or paste it.")
+    title = (
+        title
+        or _clean_line(page.meta_title, 300)
+        or _clean_line(page.heading, 300)
+        or _clean_line(page.title, 300)
+    )
+    company = (
+        company or _clean_line(page.site_name, 300) or _employer_in_page_title(page.title, title)
+    )
     return PostingPreview(
         url=url,
-        title=title or _clean_line(page.title, 300),
-        company=company or _clean_line(page.site_name, 300),
+        title=title,
+        company=company,
         location=location,
         text=text,
         text_source=text_source,

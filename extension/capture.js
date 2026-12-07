@@ -35,12 +35,30 @@ function readPage(maxText) {
     blocks.push(text);
     total += text.length;
   }
-  const site = document.querySelector('meta[property="og:site_name"]');
+  const meta = (property) => {
+    const node = document.querySelector(`meta[property="${property}"]`);
+    return clip(node && node.getAttribute("content"), 300);
+  };
+  const heading = document.querySelector("h1");
+  // The posting body is often in a description element apart from menus and forms;
+  // try the most specific containers first.
+  let section = "";
+  search: for (const selector of ['[itemprop="description"]', '[class*="description" i]', "main", "article"]) {
+    for (const node of document.querySelectorAll(selector)) {
+      if ((node.innerText || "").trim().length >= 200) {
+        section = node.innerText;
+        break search;
+      }
+    }
+  }
   return {
     url: location.href,
     title: clip(document.title, 1000),
-    site_name: clip(site && site.getAttribute("content"), 300),
+    site_name: meta("og:site_name"),
+    meta_title: meta("og:title"),
+    heading: clip(heading && heading.innerText, 300),
     selection: clip(window.getSelection(), maxText),
+    section_text: clip(section, maxText),
     text: clip(document.body ? document.body.innerText : "", maxText),
     json_ld: blocks,
   };

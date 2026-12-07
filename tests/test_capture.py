@@ -106,6 +106,54 @@ def test_page_without_structured_data_uses_selection_then_page_text() -> None:
     assert whole.text == posting and whole.text_source == "page"
 
 
+def test_page_metadata_heading_and_description_section_fill_missing_fields() -> None:
+    description = "Platform Engineer. Build Kubernetes services and Python platform libraries."
+    preview = read_captured_page(
+        CapturedPage(
+            url="https://boards.example.org/acme/jobs/7",
+            title="Job Application for Platform Engineer at Acme Robotics | Careers",
+            meta_title="Platform Engineer",
+            heading="Ignored when metadata names the role",
+            section_text=description,
+            text="Back to jobs " + description + " First Name Last Name Resume/CV Submit",
+        )
+    )
+    assert (preview.title, preview.company) == ("Platform Engineer", "Acme Robotics")
+    assert preview.text == description and preview.text_source == "page"
+    headed = read_captured_page(
+        CapturedPage(
+            url="https://example.org/jobs/8",
+            title="Careers",
+            heading=" Data Analyst ",
+            text=description,
+        )
+    )
+    assert (headed.title, headed.company) == ("Data Analyst", None)
+
+
+@pytest.mark.parametrize(
+    ("page_title", "employer"),
+    [
+        ("Senior Analyst at Example Retail - Jobs", "Example Retail"),
+        ("Applications for senior analyst AT Example Retail", "Example Retail"),
+        ("Senior Analyst | Example Retail", None),
+        ("Analyst at Example Retail", None),
+    ],
+)
+def test_employer_is_read_from_title_only_after_the_role(
+    page_title: str, employer: str | None
+) -> None:
+    preview = read_captured_page(
+        CapturedPage(
+            url="https://example.org/jobs/9",
+            title=page_title,
+            meta_title="Senior Analyst",
+            text="Senior Analyst. Model demand with Python and SQL for a retail team.",
+        )
+    )
+    assert preview.company == employer
+
+
 def test_short_structured_description_falls_back_but_keeps_its_fields() -> None:
     preview = read_captured_page(
         CapturedPage(

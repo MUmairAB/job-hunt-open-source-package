@@ -184,6 +184,8 @@ def test_extension_pairs_captures_saves_and_shows_fit(tmp_path: Path) -> None:
                         expected["location"],
                     ), name
                     assert notes[expected["source"]] in result["note"], name
+                    if "text_excludes" in expected:
+                        assert expected["text_excludes"] not in result["text"], name
                     assert result["url"] == f"http://127.0.0.1:{page_port}/{name}", name
                 selected = captured["selection-page.html"]["text"]
                 assert selected.startswith("Machine Learning Engineer, Clinical Notes")
