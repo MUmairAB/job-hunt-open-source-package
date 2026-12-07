@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest an improvement or a new capability.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+      description: How it could work. Sketches and examples are welcome.
+    validations:
+      required: true
+  - type: checkboxes
+    id: ground-rules
+    attributes:
+      label: Ground rules
+      description: See CONTRIBUTING.md for why these matter.
+      options:
+        - label: It does not scrape or automate LinkedIn or Indeed.
+          required: true
+        - label: It keeps processing local by default and never submits an application without the user.
+          required: true
