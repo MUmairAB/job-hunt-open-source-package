@@ -16,7 +16,7 @@ TARGET = (PERSONA_ROOT / "target.toml").read_text(encoding="utf-8")
 
 def _persona(tmp_path: Path) -> tuple[CliRunner, Path]:
     config = tmp_path / "config.toml"
-    config.write_text('data_dir = "."\n\n' + TARGET, encoding="utf-8")
+    config.write_text('data_dir = "."\n\n' + TARGET, encoding="utf-8", newline="\n")
     runner = CliRunner()
     imported = runner.invoke(
         app,

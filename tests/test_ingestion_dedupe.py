@@ -297,7 +297,7 @@ def test_duplicates_command_lists_queued_pairs_read_only(tmp_path: Path) -> None
     from jobcopilot.cli import app
 
     config = tmp_path / "config.toml"
-    config.write_text('data_dir = "."\n', encoding="utf-8")
+    config.write_text('data_dir = "."\n', encoding="utf-8", newline="\n")
     with closing(connect_database(tmp_path / "jobcopilot.sqlite3")) as opened:
         migrate_database(opened)
         ingest_postings(opened, [posting(), posting("lever", seconds=1)])
@@ -316,7 +316,7 @@ def test_duplicates_command_lists_queued_pairs_read_only(tmp_path: Path) -> None
     assert result.exit_code == 2
     empty = tmp_path / "empty"
     empty.mkdir()
-    (empty / "config.toml").write_text('data_dir = "."\n', encoding="utf-8")
+    (empty / "config.toml").write_text('data_dir = "."\n', encoding="utf-8", newline="\n")
     result = runner.invoke(app, ["duplicates", "--config", str(empty / "config.toml")])
     assert result.exit_code == 2
     assert not (empty / "jobcopilot.sqlite3").exists()
@@ -342,7 +342,7 @@ def test_review_commands_ask_for_an_upgrade_on_older_storage(
         with closing(connect_database(storage)) as opened:
             assert migrate_database(opened) == 1
     config = tmp_path / "config.toml"
-    config.write_text('data_dir = "."\n', encoding="utf-8")
+    config.write_text('data_dir = "."\n', encoding="utf-8", newline="\n")
     before = storage.read_bytes()
     runner = CliRunner()
     result = runner.invoke(app, [*command, "--config", str(config)])

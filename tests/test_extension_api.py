@@ -254,7 +254,7 @@ def test_save_refuses_before_writing_when_matching_cannot_summarize(tmp_path: Pa
     pinned = 'extractor_version = "demo-authored-labels-v1"\n'
     text = config.read_text(encoding="utf-8")
     assert pinned in text
-    config.write_text(text.replace(pinned, ""), encoding="utf-8")
+    config.write_text(text.replace(pinned, ""), encoding="utf-8", newline="\n")
     client = Client(config)
     with closing(connect_database(client.database, must_exist=True)) as connection:
         connection.execute(

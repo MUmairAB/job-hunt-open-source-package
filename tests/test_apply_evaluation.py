@@ -249,7 +249,7 @@ def test_policy_and_ledger_runtime_errors_keep_fixed_denominators(
 
 def test_browser_setup_error_keeps_all_fields(tmp_path: Path) -> None:
     data, path = _dataset_copy(tmp_path)
-    path.write_text(json.dumps(data), encoding="utf-8")
+    path.write_text(json.dumps(data), encoding="utf-8", newline="\n")
     factory = FixtureFactory(broken="lever.html")
     report = evaluation.run_apply_evaluation(path, repository_root=ROOT, browser_factory=factory)
     scores = report["field_fill"]
@@ -282,7 +282,7 @@ def test_headless_expectations_cannot_make_invisible_assisted_runs_pass(tmp_path
     data, path = _dataset_copy(tmp_path)
     for record in data["forms"]:
         record["expected_assisted"]["browser_visible"] = False
-    path.write_text(json.dumps(data), encoding="utf-8")
+    path.write_text(json.dumps(data), encoding="utf-8", newline="\n")
     factory = FixtureFactory(visible=False)
     with pytest.raises(ValueError, match="invalid_assisted_visibility_reference"):
         evaluation.run_apply_evaluation(path, repository_root=ROOT, browser_factory=factory)
@@ -301,7 +301,7 @@ def test_scoring_oracle_changes_do_not_change_gate_or_browser_effects(tmp_path: 
     data["gate_cases"][0]["expected"]["submit_attempts"] = 2
     data["sequence_cases"][0]["steps"][0]["expected"] = "Oracle-only outcome"
     data["sequence_cases"][0]["expected_slots_consumed"] = 2
-    path.write_text(json.dumps(data), encoding="utf-8")
+    path.write_text(json.dumps(data), encoding="utf-8", newline="\n")
     factory = FixtureFactory()
     report = evaluation.run_apply_evaluation(path, repository_root=ROOT, browser_factory=factory)
     action = _rows(report, "gate_policy")["APPLY-AUTO-ALLOW"]
@@ -331,7 +331,7 @@ def test_checkbox_reference_order_does_not_affect_score(tmp_path: Path) -> None:
             "Email",
             "Phone",
         ]
-    path.write_text(json.dumps(data), encoding="utf-8")
+    path.write_text(json.dumps(data), encoding="utf-8", newline="\n")
     report = evaluation.run_apply_evaluation(
         path, repository_root=ROOT, browser_factory=FixtureFactory()
     )
@@ -351,7 +351,7 @@ def reject_before_execution(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
 
     def check(data: dict[str, Any], error: str) -> None:
         path = tmp_path / "apply.json"
-        path.write_text(json.dumps(data), encoding="utf-8")
+        path.write_text(json.dumps(data), encoding="utf-8", newline="\n")
         with pytest.raises(ValueError, match=error):
             evaluation.run_apply_evaluation(
                 path, repository_root=ROOT, browser_factory=unexpected_execution
@@ -459,7 +459,7 @@ def test_manifest_allows_reordering_with_fixed_split_sizes(tmp_path: Path) -> No
         data[section].reverse()
     for form in data["forms"]:
         form["fields"].reverse()
-    path.write_text(json.dumps(data), encoding="utf-8")
+    path.write_text(json.dumps(data), encoding="utf-8", newline="\n")
     report = evaluation.run_apply_evaluation(
         path, repository_root=ROOT, browser_factory=FixtureFactory()
     )
@@ -488,7 +488,7 @@ def test_rejects_invalid_fixture_integrity_before_factory(
 ) -> None:
     data, path = _dataset_copy(tmp_path)
     data["forms"][0][field] = value
-    path.write_text(json.dumps(data), encoding="utf-8")
+    path.write_text(json.dumps(data), encoding="utf-8", newline="\n")
     factory = FixtureFactory()
     with pytest.raises(ValueError, match=error):
         evaluation.run_apply_evaluation(path, repository_root=ROOT, browser_factory=factory)
@@ -522,7 +522,7 @@ def test_missing_packaged_fixture_reports_error_without_losing_rows(tmp_path: Pa
 )
 def test_dataset_rejects_non_strict_json(tmp_path: Path, content: str, error: str) -> None:
     path = tmp_path / "apply.json"
-    path.write_text(content, encoding="utf-8")
+    path.write_text(content, encoding="utf-8", newline="\n")
     with pytest.raises(ValueError, match=error):
         evaluation.run_apply_evaluation(path, repository_root=ROOT)
 

@@ -453,13 +453,13 @@ def test_draft_source_drift_marks_saved_preparation_results() -> None:
 def test_saved_report_loading_skips_summaries_and_rejects_malformed_json(
     tmp_path: Path,
 ) -> None:
-    (tmp_path / "summary.json").write_text("[]", encoding="utf-8")
-    (tmp_path / "a.json").write_text('{"value": 1}', encoding="utf-8")
+    (tmp_path / "summary.json").write_text("[]", encoding="utf-8", newline="\n")
+    (tmp_path / "a.json").write_text('{"value": 1}', encoding="utf-8", newline="\n")
     assert load_saved_reports(tmp_path) == {"a.json": {"value": 1}}
-    (tmp_path / "b.json").write_text("[1]", encoding="utf-8")
+    (tmp_path / "b.json").write_text("[1]", encoding="utf-8", newline="\n")
     with pytest.raises(ValueError, match="b.json"):
         load_saved_reports(tmp_path)
-    (tmp_path / "b.json").write_text("{not json", encoding="utf-8")
+    (tmp_path / "b.json").write_text("{not json", encoding="utf-8", newline="\n")
     with pytest.raises(ValueError, match="b.json"):
         load_saved_reports(tmp_path)
 
@@ -494,14 +494,16 @@ def test_eval_writes_results_and_summaries_to_a_reports_directory(
     reports = tmp_path / "reports"
     reports.mkdir()
     (reports / "extraction-synthetic-old.json").write_text(
-        json.dumps(SYNTHETIC_EXTRACTION), encoding="utf-8"
+        json.dumps(SYNTHETIC_EXTRACTION), encoding="utf-8", newline="\n"
     )
     monkeypatch.setattr(
         "jobcopilot.cli.build_synthetic_report",
         lambda models, progress: SYNTHETIC_EXTRACTION | {"model": "synthetic:14b"},
     )
     config = tmp_path / "config.toml"
-    config.write_text('[models]\nbackend = "ollama"\nmodel = "synthetic:14b"\n', encoding="utf-8")
+    config.write_text(
+        '[models]\nbackend = "ollama"\nmodel = "synthetic:14b"\n', encoding="utf-8", newline="\n"
+    )
     result = CliRunner().invoke(
         app,
         [
@@ -532,7 +534,7 @@ def test_eval_writes_results_and_summaries_to_a_reports_directory(
 
 def test_live_eval_without_a_configured_model_fails_cleanly(tmp_path: Path) -> None:
     config = tmp_path / "config.toml"
-    config.write_text("", encoding="utf-8")
+    config.write_text("", encoding="utf-8", newline="\n")
     result = CliRunner().invoke(app, ["eval", "--live", "--config", str(config)])
     assert result.exit_code == 2
     assert "Cannot run evaluations" in result.output

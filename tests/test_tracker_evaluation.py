@@ -59,7 +59,7 @@ def _dataset(emails: list[dict[str, Any]]) -> dict[str, Any]:
 
 def _write_dataset(tmp_path: Path, data: dict[str, Any]) -> Path:
     path = tmp_path / "invented-mailbox.json"
-    path.write_text(json.dumps(data), encoding="utf-8")
+    path.write_text(json.dumps(data), encoding="utf-8", newline="\n")
     return path
 
 

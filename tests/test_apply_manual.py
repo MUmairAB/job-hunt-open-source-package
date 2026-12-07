@@ -202,7 +202,7 @@ def test_missing_database_is_not_created(tmp_path):
 
 def test_apply_cli_is_explicitly_manual_and_requires_new_private_output(settings):
     config = settings.data_dir / "config.toml"
-    config.write_text('[application]\nmode="auto"\n', encoding="utf-8")
+    config.write_text('[application]\nmode="auto"\n', encoding="utf-8", newline="\n")
     result = CliRunner().invoke(app, ["apply", "1", "--config", str(config)])
     assert result.exit_code == 0, result.output
     assert json.loads(result.stdout)["mode"] == "manual"

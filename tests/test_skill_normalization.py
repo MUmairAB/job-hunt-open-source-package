@@ -220,7 +220,7 @@ def test_skills_commands_review_the_queue(tmp_path: Path, connection: sqlite3.Co
     persist(connection)
     connection.commit()
     config = tmp_path / "config.toml"
-    config.write_text('data_dir = "."\n', encoding="utf-8")
+    config.write_text('data_dir = "."\n', encoding="utf-8", newline="\n")
     storage = tmp_path / "jobcopilot.sqlite3"
     runner = CliRunner()
     before = storage.read_bytes()

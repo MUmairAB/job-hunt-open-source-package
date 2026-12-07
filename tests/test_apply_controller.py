@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import sqlite3
 import stat
 from contextlib import closing
@@ -238,8 +239,9 @@ def assert_successful_audit(exercise, outcome, connection, page):
         NOW.isoformat(),
     )
     assert not connection.execute("PRAGMA foreign_key_check").fetchall()
-    for path in (exercise.directory, *exercise.directory.rglob("*")):
-        assert stat.S_IMODE(path.stat().st_mode) == (0o700 if path.is_dir() else 0o600)
+    if os.name != "nt":  # POSIX permission modes are not Windows ACLs.
+        for path in (exercise.directory, *exercise.directory.rglob("*")):
+            assert stat.S_IMODE(path.stat().st_mode) == (0o700 if path.is_dir() else 0o600)
 
 
 def expected_answers():
@@ -295,7 +297,7 @@ def test_saved_application_controller_contract(case, tmp_path, monkeypatch):
         seed_job(workspace, JOB_ID, URL)
         if case == "MANUAL-DEFAULT":
             config = tmp_path / "config.toml"
-            config.write_text('[application]\nmode="auto"\n', encoding="utf-8")
+            config.write_text('[application]\nmode="auto"\n', encoding="utf-8", newline="\n")
 
             def no_browser(*args, **kwargs):
                 pytest.fail("The default command opened a browser")

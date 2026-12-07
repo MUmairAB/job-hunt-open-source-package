@@ -21,7 +21,7 @@ from jobcopilot.runtime import Device
 def configuration(tmp_path: Path) -> Path:
     """Select a temporary private root without creating storage."""
     path = tmp_path / "config.toml"
-    path.write_text('data_dir = "private"\n', encoding="utf-8")
+    path.write_text('data_dir = "private"\n', encoding="utf-8", newline="\n")
     return path
 
 
@@ -164,7 +164,7 @@ def test_digest_refuses_overwrite(configuration: Path, workspace_stub: Mock) -> 
     workspace_stub.digest.return_value = "Replacement"
     output = configuration.parent / "private" / "today.md"
     output.parent.mkdir()
-    output.write_text("Existing digest", encoding="utf-8")
+    output.write_text("Existing digest", encoding="utf-8", newline="\n")
     result = CliRunner().invoke(
         app, ["digest", "--output", str(output), "--config", str(configuration)]
     )
@@ -294,6 +294,7 @@ def test_voice_configuration_resolves_local_paths_without_loading_engines(
         'transcription_executable = "tools/whisper-cli"\n'
         'synthesis_executable = "tools/espeak-ng"\n',
         encoding="utf-8",
+        newline="\n",
     )
     other = configuration.parent / "other"
     other.mkdir()

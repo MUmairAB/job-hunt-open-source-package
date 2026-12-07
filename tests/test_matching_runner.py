@@ -35,7 +35,7 @@ def test_labels_change_scores_but_never_decisions(tmp_path: Path) -> None:
         pair["scenario"] = "hidden"
         pair["rationale"] = "hidden"
     flipped = tmp_path / "dedupe.json"
-    flipped.write_text(json.dumps(dataset), encoding="utf-8")
+    flipped.write_text(json.dumps(dataset), encoding="utf-8", newline="\n")
     original = run_matching_dedupe("development")
     changed = run_matching_dedupe("development", flipped)
     for policy, score in original["metrics"].items():

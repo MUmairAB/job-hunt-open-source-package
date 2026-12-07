@@ -36,7 +36,7 @@ def test_scan_then_review_retains_jobs_and_review_provenance(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     config = tmp_path / "config.toml"
-    config.write_text('data_dir = "."\n', encoding="utf-8")
+    config.write_text('data_dir = "."\n', encoding="utf-8", newline="\n")
     database = tmp_path / "jobcopilot.sqlite3"
     with closing(connect_database(database)) as connection:
         migrate_database(connection)
@@ -100,7 +100,7 @@ def test_scan_then_review_retains_jobs_and_review_provenance(
 
 def test_duplicate_commands_do_not_create_missing_storage(tmp_path: Path) -> None:
     config = tmp_path / "config.toml"
-    config.write_text('data_dir = "."\n', encoding="utf-8")
+    config.write_text('data_dir = "."\n', encoding="utf-8", newline="\n")
     runner = CliRunner()
     for arguments in (
         ["scan-duplicates", "--embedding-model", "synthetic"],
@@ -116,7 +116,7 @@ def test_scan_model_failure_does_not_write_candidates(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     config = tmp_path / "config.toml"
-    config.write_text('data_dir = "."\n', encoding="utf-8")
+    config.write_text('data_dir = "."\n', encoding="utf-8", newline="\n")
     with closing(connect_database(tmp_path / "jobcopilot.sqlite3")) as connection:
         migrate_database(connection)
 

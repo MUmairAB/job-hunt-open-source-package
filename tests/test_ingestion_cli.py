@@ -12,7 +12,7 @@ from jobcopilot.sources.transport import SourceResponse, SourceTransportError
 
 def configuration(tmp_path: Path) -> Path:
     path = tmp_path / "config.toml"
-    path.write_text("", encoding="utf-8")
+    path.write_text("", encoding="utf-8", newline="\n")
     return path
 
 
@@ -25,7 +25,7 @@ def test_pasted_posting_import_is_idempotent_and_searchable(
     monkeypatch.setattr("jobcopilot.cli.SourceTransport", reject_transport)
     config = configuration(tmp_path)
     path = tmp_path / "posting.txt"
-    path.write_text("Python at Montréal 🤖", encoding="utf-8")
+    path.write_text("Python at Montréal 🤖", encoding="utf-8", newline="\n")
     command = [
         "import-text",
         str(path),
@@ -55,7 +55,7 @@ def test_pasted_posting_import_is_idempotent_and_searchable(
 def test_url_free_paste_remains_raw_without_invented_facts(tmp_path: Path) -> None:
     config = configuration(tmp_path)
     path = tmp_path / "posting.txt"
-    path.write_text("Python required", encoding="utf-8")
+    path.write_text("Python required", encoding="utf-8", newline="\n")
     result = CliRunner().invoke(app, ["import-text", str(path), "--config", str(config)])
     assert result.exit_code == 0, result.output
     assert json.loads(result.stdout)["unnormalized"] == 1
@@ -179,6 +179,7 @@ def test_directory_command_reports_partial_failure_with_successes_retained(
             }
         ),
         encoding="utf-8",
+        newline="\n",
     )
     config = configuration(tmp_path)
     runner = CliRunner()

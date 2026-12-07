@@ -192,7 +192,7 @@ def test_evaluation_copy_handles_odd_paths_and_refuses_rejected_evidence(tmp_pat
             ).fetchone()[0]
             == 35
         )
-    assert sorted(path.name for path in tmp_path.iterdir()) == ["run#1?.sqlite3"]
+    assert sorted(path.name for path in tmp_path.iterdir()) == [source.name]
     with closing(connect_database(source)) as connection:
         connection.execute("UPDATE evidence SET review_status = 'rejected' WHERE id = 'EV-001'")
         connection.commit()

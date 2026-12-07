@@ -93,7 +93,7 @@ def test_real_controller_runs_four_contracts_with_synthetic_browser(
     data = owner_workspace / "data"
     data.mkdir()
     config = data / "config.toml"
-    config.write_text("SYNTHETIC_SECRET", encoding="utf-8")
+    config.write_text("SYNTHETIC_SECRET", encoding="utf-8", newline="\n")
     monkeypatch.chdir(owner_workspace)
     monkeypatch.setenv("JHC_KILL_SWITCH", "from an unrelated synthetic workspace")
 

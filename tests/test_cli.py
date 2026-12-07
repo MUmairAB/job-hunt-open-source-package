@@ -56,7 +56,7 @@ def test_doctor_reports_inference_status_without_contacting_models(
 ) -> None:
     """Distinguish missing configuration from an unprobed or unimplemented backend."""
     configuration = tmp_path / "config.toml"
-    configuration.write_text(f"[models]\n{models}", encoding="utf-8")
+    configuration.write_text(f"[models]\n{models}", encoding="utf-8", newline="\n")
     result = CliRunner().invoke(app, ["doctor", "--config", str(configuration)])
     assert result.exit_code == 0, result.output
     assert json.loads(result.stdout)["model_inference_status"] == expected
@@ -65,7 +65,7 @@ def test_doctor_reports_inference_status_without_contacting_models(
 def test_initialize_configured_database_preserves_existing_evidence(tmp_path: Path) -> None:
     """Initialize the selected path and preserve data on the next invocation."""
     configuration = tmp_path / "config.toml"
-    configuration.write_text('data_dir = "private"\n', encoding="utf-8")
+    configuration.write_text('data_dir = "private"\n', encoding="utf-8", newline="\n")
     command = ["init", "--config", str(configuration)]
     runner = CliRunner()
     result = runner.invoke(app, command)
@@ -101,7 +101,7 @@ def test_configuration_errors_do_not_echo_private_values(tmp_path: Path) -> None
 def test_initialize_refuses_newer_schema_without_changes(tmp_path: Path) -> None:
     """Leave an unsupported schema intact and report a clean CLI error."""
     path = tmp_path / "config.toml"
-    path.write_text("", encoding="utf-8")
+    path.write_text("", encoding="utf-8", newline="\n")
     database_path = tmp_path / "jobcopilot.sqlite3"
     with closing(connect_database(database_path)) as connection:
         connection.execute("PRAGMA user_version = 999")

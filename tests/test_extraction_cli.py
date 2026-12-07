@@ -17,9 +17,10 @@ def prepare(tmp_path: Path) -> Path:
     config.write_text(
         '[models]\nbackend="ollama"\nmodel="synthetic:small"\nallow_cpu_fallback=true\n',
         encoding="utf-8",
+        newline="\n",
     )
     text = tmp_path / "posting.txt"
-    text.write_text("Python", encoding="utf-8")
+    text.write_text("Python", encoding="utf-8", newline="\n")
     result = CliRunner().invoke(
         app,
         [
@@ -137,7 +138,7 @@ def test_batch_extraction_reports_each_job_and_exits_one_on_failure(
 
     monkeypatch.setattr("jobcopilot.cli.OllamaGenerator", Generator)
     ids = tmp_path / "ids.txt"
-    ids.write_text("999\n", encoding="utf-8")
+    ids.write_text("999\n", encoding="utf-8", newline="\n")
     result = CliRunner().invoke(
         app, ["extract", "1", "--from-file", str(ids), "--config", str(config)]
     )

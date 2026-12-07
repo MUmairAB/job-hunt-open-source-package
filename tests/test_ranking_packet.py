@@ -59,7 +59,7 @@ def storage(tmp_path: Path) -> Iterator[tuple[Path, sqlite3.Connection]]:
 
 def brief(tmp_path: Path) -> Path:
     path = tmp_path / "brief.md"
-    path.write_text("# Fictional persona\n", encoding="utf-8")
+    path.write_text("# Fictional persona\n", encoding="utf-8", newline="\n")
     return path
 
 

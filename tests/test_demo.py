@@ -51,7 +51,7 @@ def test_demo_builds_a_workspace_the_commands_can_use(tmp_path: Path) -> None:
 
 def test_demo_refuses_a_directory_with_files(tmp_path: Path) -> None:
     keep = tmp_path / "notes.txt"
-    keep.write_text("keep", encoding="utf-8")
+    keep.write_text("keep", encoding="utf-8", newline="\n")
     with pytest.raises(FileExistsError):
         build_demo(tmp_path)
     assert [path.name for path in tmp_path.iterdir()] == ["notes.txt"]

@@ -146,7 +146,7 @@ def test_notes_use_entries_or_paragraphs() -> None:
 
 
 def write_csv(path: Path, text: str) -> None:
-    path.write_text(text, encoding="utf-8")
+    path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def test_linkedin_files_are_classified_by_headers(tmp_path: Path) -> None:
@@ -406,7 +406,7 @@ def test_portfolio_fetch_uses_the_given_transport() -> None:
 
 def test_profile_commands_import_list_and_review_persona(tmp_path: Path) -> None:
     config = tmp_path / "config.toml"
-    config.write_text('data_dir = "."\n', encoding="utf-8")
+    config.write_text('data_dir = "."\n', encoding="utf-8", newline="\n")
     runner = CliRunner()
     result = runner.invoke(
         app,
@@ -546,7 +546,7 @@ def test_portfolio_pages_with_the_same_file_name_stay_apart(
     drafts = []
     for folder in ("about", "projects"):
         (tmp_path / folder).mkdir()
-        (tmp_path / folder / "index.html").write_text(paragraph, encoding="utf-8")
+        (tmp_path / folder / "index.html").write_text(paragraph, encoding="utf-8", newline="\n")
         drafts += read_portfolio_file(tmp_path / folder / "index.html")
     summary = store_evidence(connection, "portfolio", drafts, "2026-11-15T00:00:00+00:00")
     assert summary.created == 2
@@ -554,7 +554,7 @@ def test_portfolio_pages_with_the_same_file_name_stay_apart(
 
 def test_failed_profile_import_changes_nothing(tmp_path: Path) -> None:
     config = tmp_path / "config.toml"
-    config.write_text('data_dir = "."\n', encoding="utf-8")
+    config.write_text('data_dir = "."\n', encoding="utf-8", newline="\n")
     github = tmp_path / "github"
     github.mkdir()
     for path in (PERSONA_ROOT / "github").rglob("*"):
@@ -564,7 +564,9 @@ def test_failed_profile_import_changes_nothing(tmp_path: Path) -> None:
         else:
             target.write_bytes(path.read_bytes())
     listing = json.loads((github / "repos.json").read_text(encoding="utf-8"))
-    (github / "repos.json").write_text(json.dumps(listing + listing[:1]), encoding="utf-8")
+    (github / "repos.json").write_text(
+        json.dumps(listing + listing[:1]), encoding="utf-8", newline="\n"
+    )
     result = CliRunner().invoke(
         app,
         [

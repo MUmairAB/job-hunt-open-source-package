@@ -210,7 +210,7 @@ def test_mailbox_dataset_is_checked(tmp_path: Path) -> None:
     data = load_mailbox()
     broken = dict(data, emails=data["emails"] + data["emails"][:1])
     path = tmp_path / "broken.json"
-    path.write_text(json.dumps(broken), encoding="utf-8")
+    path.write_text(json.dumps(broken), encoding="utf-8", newline="\n")
     with pytest.raises(TrackerDatasetError, match="unique"):
         load_mailbox(path)
 
@@ -227,7 +227,7 @@ def test_development_evaluation_reports_counts() -> None:
 
 def test_track_commands(tmp_path: Path) -> None:
     config = tmp_path / "config.toml"
-    config.write_text('data_dir = "."\n', encoding="utf-8")
+    config.write_text('data_dir = "."\n', encoding="utf-8", newline="\n")
     box = tmp_path / "persona.mbox"
     write_mbox(load_mailbox(), box)
     runner = CliRunner()

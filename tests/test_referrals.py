@@ -147,7 +147,7 @@ def test_referral_evaluation_never_confidently_picks_a_wrong_employer() -> None:
 
 def test_referral_commands_match_and_rank_persona_connections(tmp_path: Path) -> None:
     config = tmp_path / "config.toml"
-    config.write_text('data_dir = "."\n', encoding="utf-8")
+    config.write_text('data_dir = "."\n', encoding="utf-8", newline="\n")
     runner = CliRunner()
     imported = runner.invoke(
         app,

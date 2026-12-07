@@ -140,7 +140,7 @@ def test_whisper_flags_output_and_cleanup(tmp_path: Path, monkeypatch: pytest.Mo
     def fake_run(arguments: list[str], **kwargs: object) -> None:
         calls.append(arguments)
         output = Path(arguments[arguments.index("-of") + 1]).with_suffix(".txt")
-        output.write_text("Find Python roles", encoding="utf-8")
+        output.write_text("Find Python roles", encoding="utf-8", newline="\n")
 
     monkeypatch.setattr(adapters, "run_local", fake_run)
     transcriber = WhisperCppTranscriber(
@@ -306,7 +306,7 @@ def test_adapter_rejects_non_speech_and_cleans_sidecar(
 
     def fake_run(arguments: list[str], **kwargs: object) -> None:
         Path(arguments[arguments.index("-of") + 1]).with_suffix(".txt").write_text(
-            "(blender whirring)", encoding="utf-8"
+            "(blender whirring)", encoding="utf-8", newline="\n"
         )
 
     monkeypatch.setattr(adapters, "run_local", fake_run)

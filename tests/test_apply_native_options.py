@@ -389,7 +389,7 @@ def test_disclosure_or_inexact_approval_refuses_before_any_browser_write(
 ) -> None:
     html = inputs.html.replace("Choose an answer", "I authorize a background check")
     path = tmp_path / "disclosure.html"
-    path.write_text(html, encoding="utf-8")
+    path.write_text(html, encoding="utf-8", newline="\n")
     page = NativePage()
     contract = inputs.contract(html)
     session = SavedFixtureSession(

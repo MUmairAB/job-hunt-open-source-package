@@ -43,7 +43,7 @@ def item(identifier: str, group: str, split: str, text: str, **changes: Any) -> 
 def write(tmp_path: Path, items: list[dict[str, Any]], **changes: Any) -> Path:
     path = tmp_path / "packet.json"
     packet = {"packet_id": "synthetic", "split_review_status": "APPROVED", "items": items}
-    path.write_text(json.dumps(packet | changes), encoding="utf-8")
+    path.write_text(json.dumps(packet | changes), encoding="utf-8", newline="\n")
     return path
 
 

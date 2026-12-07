@@ -161,7 +161,7 @@ def test_cli_pairs_lists_and_revokes(tmp_path: Path) -> None:
 
 def test_cli_pairing_needs_existing_storage(tmp_path: Path) -> None:
     config = tmp_path / "config.toml"
-    config.write_text("", encoding="utf-8")
+    config.write_text("", encoding="utf-8", newline="\n")
     result = CliRunner().invoke(app, ["extension", "pair", "--config", str(config)])
     assert result.exit_code == 2
     assert not (tmp_path / "jobcopilot.sqlite3").exists()

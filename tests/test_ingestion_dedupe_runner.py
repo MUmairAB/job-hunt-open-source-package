@@ -46,7 +46,7 @@ def test_labels_change_scores_but_never_ingestion_outcomes(tmp_path: Path) -> No
         pair["scenario"] = "hidden"
         pair["rationale"] = "hidden"
     flipped = tmp_path / "dedupe.json"
-    flipped.write_text(json.dumps(dataset), encoding="utf-8")
+    flipped.write_text(json.dumps(dataset), encoding="utf-8", newline="\n")
     original = run_ingestion_dedupe("development")
     changed = run_ingestion_dedupe("development", flipped)
     assert original["outcome_counts"] == changed["outcome_counts"]

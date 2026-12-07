@@ -90,7 +90,7 @@ def test_development_runner_sends_only_source_text_to_generation(
             return GenerationResult("{}", request.model, DeviceSelection(Device.AUTO, None))
 
     config = tmp_path / "config.toml"
-    config.write_text('[models]\nmodel="synthetic:small"\n', encoding="utf-8")
+    config.write_text('[models]\nmodel="synthetic:small"\n', encoding="utf-8", newline="\n")
     output = tmp_path / "report.json"
     monkeypatch.setattr(extraction, "OllamaGenerator", Generator)
     monkeypatch.setattr(
@@ -131,7 +131,7 @@ def test_revision_checks_include_failed_extractions(
     monkeypatch.setattr(extraction, "OllamaGenerator", Generator)
     monkeypatch.setattr(extraction, "extract_description", run)
     config = tmp_path / "config.toml"
-    config.write_text('[models]\nmodel="synthetic:small"\n', encoding="utf-8")
+    config.write_text('[models]\nmodel="synthetic:small"\n', encoding="utf-8", newline="\n")
     output = tmp_path / "report.json"
     monkeypatch.setattr(
         "sys.argv", ["extraction", "--live", "--config", str(config), "--output", str(output)]
