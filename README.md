@@ -1,4 +1,4 @@
-# Job-Hunt Copilot
+<h1 align="center"><img src="docs/images/logo.png" alt="Job-Hunt Copilot" width="480"></h1>
 
 Job-Hunt Copilot is a local job-search assistant. It collects postings, extracts
 their requirements with a local language model, ranks them against evidence from
@@ -14,27 +14,27 @@ experimental; see the [results](docs/results.md).
 
 [![Title frame of the demo video: Job-Hunt Copilot, a local job-search assistant](docs/images/demo-poster.png)](docs/media/demo.mp4)
 
-The [2½-minute demo video](docs/media/demo.mp4) (MP4, 10 MB) walks through the
-whole flow on the synthetic demo workspace: building it, ranking jobs, finding
-a referral, the web workspace and the Chrome extension. Everything shown is
-fictional. The narration uses the open-source Kokoro-82M voice (Apache-2.0).
+The [four-minute demo video](docs/media/demo.mp4) (MP4, 18 MB) shows the whole
+flow on the synthetic demo workspace: installing it from a terminal, the two ways
+to use it, a tour of the browser workspace, and setting up the Chrome extension.
+Everything shown is fictional.
 
 <table>
 <tr>
-<td width="50%"><a href="docs/images/workspace-jobs.png"><img src="docs/images/workspace-jobs.png" alt="Web workspace, Jobs view: job 19, Machine Learning Engineer, LLM Applications at Copperwren AI, with matched skills such as Python and the evidence IDs behind them"></a><br>Each match lists the evidence behind every skill.</td>
-<td width="50%"><a href="docs/images/workspace-filter.png"><img src="docs/images/workspace-filter.png" alt="Fit for job 28 at Kestrel Mobility in Ottawa: the location filter fails and the missing skills C++, Computer vision and CUDA are listed"></a><br>Failed filters and missing skills are shown, not hidden.</td>
+<td width="50%"><a href="docs/images/workspace-jobs.png"><img src="docs/images/workspace-jobs.png" alt="Web workspace, Jobs view: job 19, Machine Learning Engineer, LLM Applications at Copperwren AI, with a 100% fit gauge, all three filters passing, and the skills its evidence covers with their evidence IDs"></a><br>Each match lists the evidence behind every skill.</td>
+<td width="50%"><a href="docs/images/workspace-filter.png"><img src="docs/images/workspace-filter.png" alt="Job 28, Perception Machine Learning Engineer at Kestrel Mobility in Ottawa: 64% fit, the location filter fails, and the missing skills C++, Computer vision and CUDA are listed"></a><br>Failed filters and missing skills are shown, not hidden.</td>
 </tr>
 <tr>
-<td width="50%"><a href="docs/images/workspace-evidence.png"><img src="docs/images/workspace-evidence.png" alt="Profile and evidence view with confirmed evidence cards EV-001 to EV-006 from the fictional candidate's CV"></a><br>Evidence comes from your own files, and you confirm it.</td>
-<td width="50%"><a href="docs/images/workspace-tracker.png"><img src="docs/images/workspace-tracker.png" alt="Application tracker grouping the fictional candidate's applications by status: rejection, received, assessment and interview"></a><br>Applications rebuilt from a mailbox export.</td>
+<td width="50%"><a href="docs/images/workspace-evidence.png"><img src="docs/images/workspace-evidence.png" alt="Profile and evidence view with confirmed evidence cards from the fictional candidate's CV, each showing its source"></a><br>Evidence comes from your own files, and you confirm it.</td>
+<td width="50%"><a href="docs/images/workspace-tracker.png"><img src="docs/images/workspace-tracker.png" alt="Application tracker with 31 applications, status filters, the applications table and the follow-ups due"></a><br>Applications rebuilt from a mailbox export.</td>
 </tr>
 <tr>
-<td width="50%"><a href="docs/images/workspace-digest.png"><img src="docs/images/workspace-digest.png" alt="Daily digest listing saved roles, skill gaps across the top matches, referral possibilities and follow-ups"></a><br>A daily digest of roles, gaps, referrals and follow-ups.</td>
-<td width="50%"><a href="docs/images/terminal-match.png"><img src="docs/images/terminal-match.png" alt="Terminal output of jhc match for the demo workspace, showing the top three ranked synthetic jobs with matched skills and evidence IDs"></a><br>The same results from the command line.</td>
+<td width="50%"><a href="docs/images/workspace-digest.png"><img src="docs/images/workspace-digest.png" alt="Daily digest: counts of top roles, skill gaps, people to ask and follow-ups, then the top roles with their fit and the skill gaps grouped by action"></a><br>A daily digest of roles, gaps, referrals and follow-ups.</td>
+<td width="50%"><a href="docs/images/terminal-match.png"><img src="docs/images/terminal-match.png" alt="Terminal output of jhc match on the demo workspace: a table of the top five synthetic jobs with fit, filters, matched skills and missing skills"></a><br>The same results as a table in the terminal.</td>
 </tr>
 </table>
 
-[![The synthetic Copperwren AI posting next to the extension popup after saving it as job 31, with fit score, matched skills, filters and the contact Nadia Benali](docs/images/extension-popup.png)](docs/images/extension-popup.png)
+[![The synthetic Copperwren AI posting in Chrome with the extension popup open under its toolbar button after saving it as job 31: 100% fit, passes the filters, and matched skills with evidence IDs](docs/images/extension-popup.png)](docs/images/extension-popup.png)
 
 The [Chrome extension](docs/extension.md) saves the posting in the open tab and
 shows its fit and the people you know at the employer.
@@ -84,6 +84,10 @@ as location or years of experience:
 ```sh
 jhc match --config jhc-demo/config.toml --limit 5
 ```
+
+In a terminal, `match`, `gaps`, `referrals find` and `track list` print readable
+tables. Add `--json`, or pipe the output to another program, to get JSON with
+every field, including the evidence IDs.
 
 See which skills the best matches ask for that the candidate lacks, and who the
 candidate knows at Copperwren AI, the employer of job 19:
