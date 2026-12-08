@@ -25,6 +25,19 @@ def test_manifest_asks_only_for_the_current_tab_and_the_local_server() -> None:
     assert "content_security_policy" not in manifest
 
 
+def test_manifest_icons_are_bundled_pngs_of_their_declared_size() -> None:
+    manifest = json.loads((EXTENSION / "manifest.json").read_text(encoding="utf-8"))
+    declared = {**manifest["icons"], **manifest["action"]["default_icon"]}
+    assert set(manifest["icons"]) == {"16", "32", "48", "128"}
+    for size, relative in declared.items():
+        content = (EXTENSION / relative).read_bytes()
+        # A PNG starts with its signature and an IHDR chunk holding width and height.
+        assert content[:8] == b"\x89PNG\r\n\x1a\n", relative
+        assert content[12:16] == b"IHDR", relative
+        width, height = int.from_bytes(content[16:20]), int.from_bytes(content[20:24])
+        assert (width, height) == (int(size), int(size)), relative
+
+
 def test_scripts_render_text_and_load_no_remote_code() -> None:
     for path in EXTENSION.glob("*.js"):
         source = path.read_text(encoding="utf-8")

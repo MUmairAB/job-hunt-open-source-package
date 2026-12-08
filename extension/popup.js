@@ -53,20 +53,28 @@ function showPaste(note, problem = false) {
   show("paste", "review");
 }
 
+// Each entry is [text, detail, class]; the class only selects a style.
 function fillList(id, entries, empty) {
   const list = byId(id);
   list.replaceChildren();
-  for (const [text, detail] of entries.length ? entries : [[empty, ""]]) {
+  for (const [text, detail, kind] of entries.length ? entries : [[empty, "", "empty"]]) {
     const entry = document.createElement("li");
-    entry.textContent = text;
+    if (kind) entry.className = kind;
+    const name = document.createElement("span");
+    name.textContent = text;
+    entry.append(name);
     if (detail) {
       const note = document.createElement("span");
       note.className = "detail";
-      note.textContent = ` (${detail})`;
+      note.textContent = detail;
       entry.append(note);
     }
     list.append(entry);
   }
+}
+
+function outcome(item) {
+  return ["pass", "fail", "unclear"].includes(item.outcome) ? item.outcome : "unclear";
 }
 
 function level(skill) {
@@ -78,9 +86,17 @@ function showJob(job, heading) {
   byId("job-heading").textContent = `${heading} as job ${job.job_id}`;
   byId("job-title").textContent =
     `${job.title} at ${job.company}` + (job.location ? `, ${job.location}` : "");
-  byId("fit").textContent =
-    `Fit score ${Math.round(match.score * 100)}%; ` +
-    (match.passed_filters ? "passes your filters." : "fails a filter.");
+  const score = Math.round(match.score * 100);
+  const failed = match.filters.filter((item) => item.outcome === "fail").map((item) => item.name);
+  byId("fit-gauge").style.setProperty("--score", String(score));
+  byId("fit-gauge").setAttribute("aria-label", `Fit score ${score}%`);
+  byId("fit-value").textContent = `${score}%`;
+  byId("fit").className = match.passed_filters ? "pass" : "fail";
+  byId("fit").textContent = match.passed_filters
+    ? "Passes your filters"
+    : failed.length
+      ? `Fails your ${failed.join(" and ")} filter`
+      : "Fails a filter";
   const scan = byId("scan-note");
   scan.hidden = job.extracted;
   scan.textContent = job.extracted
@@ -88,11 +104,19 @@ function showJob(job, heading) {
     : `Skills come from a keyword scan of the text. Run jhc extract ${job.job_id} with a local model for all fields.`;
   fillList(
     "matched",
-    match.matched.map((skill) => [skill.skill, `${level(skill)}; evidence ${skill.evidence_ids.join(", ")}`]),
+    match.matched.map((skill) => [
+      skill.skill,
+      `${level(skill)}; evidence ${skill.evidence_ids.join(", ")}`,
+      "have",
+    ]),
     "None found.",
   );
-  fillList("missing", match.missing.map((skill) => [skill.skill, level(skill)]), "None.");
-  fillList("filters", match.filters.map((item) => [`${item.name}: ${item.outcome}`, item.detail]), "None.");
+  fillList("missing", match.missing.map((skill) => [skill.skill, level(skill), "missing"]), "None.");
+  fillList(
+    "filters",
+    match.filters.map((item) => [`${item.name}: ${item.outcome}`, item.detail, outcome(item)]),
+    "None.",
+  );
   fillList(
     "referrers",
     job.referrers.map((person) => [
@@ -100,6 +124,7 @@ function showJob(job, heading) {
       [person.position, person.confidence === "possible" ? "employer needs confirming" : ""]
         .filter(Boolean)
         .join("; "),
+      person.confidence === "possible" ? "person possible" : "person",
     ]),
     "No connections found at this employer.",
   );

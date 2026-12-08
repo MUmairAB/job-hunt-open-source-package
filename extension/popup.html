@@ -7,12 +7,33 @@
 <script type="module" src="popup.js"></script>
 </head>
 <body data-state="loading">
-<header><h1>Job-Hunt Copilot</h1></header>
+<header class="top">
+  <svg class="mark" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="mark-tile" x1="6" y1="2" x2="58" y2="62" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#4338ca"/></linearGradient>
+      <linearGradient id="mark-path" x1="18" y1="45" x2="52" y2="16" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0ea5e9"/><stop offset="1" stop-color="#7dd3fc"/></linearGradient>
+    </defs>
+    <rect width="64" height="64" rx="16" fill="url(#mark-tile)"/>
+    <path d="M21.5 24v-4a4.5 4.5 0 0 1 4.5-4.5h6a4.5 4.5 0 0 1 4.5 4.5v4" fill="none" stroke="#fff" stroke-width="4.5"/>
+    <rect x="10" y="24" width="38" height="27" rx="6.5" fill="#fff"/>
+    <g fill="none" stroke="url(#mark-path)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18.5 38.5l6.5 6.5L51 19"/><path d="M42 18h10v10"/></g>
+  </svg>
+  <div>
+    <h1>Job-Hunt <span>Copilot</span></h1>
+    <p class="tagline">Saves postings to your local workspace</p>
+  </div>
+</header>
 <p id="message" role="status"></p>
 
 <section id="setup" hidden>
-  <p>Pair this extension with Job-Hunt Copilot on this computer. Start <code>jhc serve</code>, run <code>jhc extension pair</code> in another terminal, and enter the code it prints.</p>
-  <form id="setup-form">
+  <h2 class="section-title">Pair with your workspace</h2>
+  <p class="intro">Pair this extension with Job-Hunt Copilot on this computer.</p>
+  <ol class="steps">
+    <li><span>Start <code>jhc serve</code>.</span></li>
+    <li><span>Run <code>jhc extension pair</code> in another terminal.</span></li>
+    <li><span>Enter the code it prints.</span></li>
+  </ol>
+  <form id="setup-form" class="form">
     <label>Server address <input id="server" autocomplete="off" spellcheck="false"></label>
     <label>Pairing code <input id="code" autocomplete="off" spellcheck="false" placeholder="ABCD-EFGH"></label>
     <button type="submit">Pair</button>
@@ -20,8 +41,9 @@
 </section>
 
 <section id="review" hidden>
+  <h2 class="section-title">Check the posting</h2>
   <p id="review-note" class="note"></p>
-  <form id="review-form">
+  <form id="review-form" class="form">
     <label>Job title <input id="title" required maxlength="300"></label>
     <label>Employer <input id="company" required maxlength="300"></label>
     <label>Location <input id="location" maxlength="300"></label>
@@ -35,20 +57,25 @@
 <section id="job" hidden>
   <h2 id="job-heading"></h2>
   <p id="job-title"></p>
-  <p id="fit"></p>
-  <p id="scan-note" class="note" hidden></p>
+  <div class="fit">
+    <div id="fit-gauge" class="gauge" role="img" aria-label="Fit score"><span id="fit-value"></span><small>fit</small></div>
+    <div class="fit-text">
+      <p id="fit"></p>
+      <p id="scan-note" class="note" hidden></p>
+    </div>
+  </div>
   <h3>Matched skills</h3>
-  <ul id="matched"></ul>
+  <ul id="matched" class="chips"></ul>
   <h3>Missing skills</h3>
-  <ul id="missing"></ul>
+  <ul id="missing" class="chips"></ul>
   <h3>Filters</h3>
-  <ul id="filters"></ul>
+  <ul id="filters" class="rows"></ul>
   <h3>People you know there</h3>
-  <ul id="referrers"></ul>
+  <ul id="referrers" class="rows"></ul>
 </section>
 
 <footer>
-  <a id="workspace" href="http://127.0.0.1:8765/" target="_blank" rel="noreferrer">Open workspace</a>
+  <a id="workspace" href="http://127.0.0.1:8765/" target="_blank" rel="noreferrer">Open workspace ↗</a>
   <button type="button" id="unpair" class="link" hidden>Unpair</button>
 </footer>
 </body>

@@ -56,7 +56,19 @@ DEMO_FIXTURES = {
     "demo/persona/notes/mentoring.md",
     "demo/persona/mail/persona.mbox",
 }
-EXTENSION_FILES = {"manifest.json", "popup.html", "popup.css", "popup.js", "api.js", "capture.js"}
+# Paths inside the extension folder; the toolbar icons live in a subfolder.
+EXTENSION_FILES = {
+    "manifest.json",
+    "popup.html",
+    "popup.css",
+    "popup.js",
+    "api.js",
+    "capture.js",
+    "icons/icon-16.png",
+    "icons/icon-32.png",
+    "icons/icon-48.png",
+    "icons/icon-128.png",
+}
 SMOKE_CODE = """
 from contextlib import closing
 import hashlib
@@ -88,8 +100,14 @@ with closing(connect_database(Path('smoke.sqlite3'))) as connection:
     assert 'answer_bank_metadata' in tables
     assert 'extension_clients' in tables
 from jobcopilot.ui.extension import extension_directory
-assert sorted(path.name for path in extension_directory().iterdir()) == [
-    'api.js', 'capture.js', 'manifest.json', 'popup.css', 'popup.html', 'popup.js'
+extension_root = extension_directory()
+assert sorted(
+    path.relative_to(extension_root).as_posix()
+    for path in extension_root.rglob('*')
+    if path.is_file()
+) == [
+    'api.js', 'capture.js', 'icons/icon-128.png', 'icons/icon-16.png', 'icons/icon-32.png',
+    'icons/icon-48.png', 'manifest.json', 'popup.css', 'popup.html', 'popup.js'
 ]
 from jobcopilot.apply.answer_bank import LocalAnswerBank
 bank = LocalAnswerBank(Settings(data_dir=Path.cwd(), database_path=Path('smoke.sqlite3')))
@@ -182,9 +200,10 @@ def check_source(source: Path) -> None:
                     raise ValueError(f"Unexpected demo fixture: {member.name}")
                 found_demo.add(relative)
             if parts[1] == "extension":
-                if len(parts) != 3 or parts[2] not in EXTENSION_FILES:
+                inside = PurePosixPath(*parts[2:]).as_posix() if len(parts) > 2 else ""
+                if inside not in EXTENSION_FILES:
                     raise ValueError(f"Unexpected extension file: {member.name}")
-                found_extension.add(parts[2])
+                found_extension.add(inside)
     if found_extension != EXTENSION_FILES:
         raise ValueError("Source archive is missing extension files")
     missing = DEMO_FIXTURES - found_demo
@@ -249,9 +268,9 @@ def check_wheel(wheel: Path) -> None:
         for fixture in DEMO_FIXTURES - {"demo/jobs.json"}:
             archive.read(f"jobcopilot/demo_data/{fixture.removeprefix('demo/')}")
         bundled = {
-            PurePosixPath(name).name
+            PurePosixPath(name).relative_to("jobcopilot/extension").as_posix()
             for name in archive.namelist()
-            if PurePosixPath(name).parent == PurePosixPath("jobcopilot/extension")
+            if name.startswith("jobcopilot/extension/") and not name.endswith("/")
         }
         manifest = json.loads(archive.read("jobcopilot/extension/manifest.json"))
         if bundled != EXTENSION_FILES or manifest["host_permissions"] != ["http://127.0.0.1/*"]:

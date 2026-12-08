@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Job-Hunt Copilot">
+  <defs>
+    <linearGradient id="jhc-mark-tile" x1="6" y1="2" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#4338ca"/>
+    </linearGradient>
+    <linearGradient id="jhc-mark-path" x1="18" y1="45" x2="52" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0ea5e9"/>
+      <stop offset="1" stop-color="#7dd3fc"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#jhc-mark-tile)"/>
+  <path d="M21.5 24v-4a4.5 4.5 0 0 1 4.5-4.5h6a4.5 4.5 0 0 1 4.5 4.5v4" fill="none" stroke="#fff" stroke-width="4.5"/>
+  <rect x="10" y="24" width="38" height="27" rx="6.5" fill="#fff"/>
+  <g fill="none" stroke="url(#jhc-mark-path)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18.5 38.5l6.5 6.5L51 19"/>
+    <path d="M42 18h10v10"/>
+  </g>
+</svg>
