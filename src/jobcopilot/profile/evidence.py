@@ -1,6 +1,7 @@
 """Store evidence items with stable IDs, linked skills and review status."""
 
 import hashlib
+import re
 import sqlite3
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -285,3 +286,36 @@ def set_evidence_status(
         raise
     placeholders = ",".join("?" for _ in evidence_ids)
     return _items(connection, f"WHERE id IN ({placeholders})", list(evidence_ids))
+
+
+SOURCE_NAMES = {
+    "cv": "CV",
+    "github": "GitHub",
+    "portfolio": "Portfolio",
+    "linkedin": "LinkedIn",
+    "note": "Note",
+}
+
+
+def evidence_label(source: str, context: str | None, text: str) -> str:
+    """Name an evidence item by where it comes from, such as "CV · Data Scientist, Acme".
+
+    The label is for people; the evidence ID stays the stable reference.
+    """
+    name = SOURCE_NAMES.get(source, source.title())
+    detail = (context or "").split(">")[-1].strip()
+    if source == "github":
+        detail = text.split(":", 1)[0].strip() or detail
+    elif source == "linkedin" and detail.casefold().endswith("position"):
+        detail = text.split(".", 1)[0]
+    elif source == "linkedin":
+        detail = re.sub(r"^LinkedIn\s+", "", detail, flags=re.IGNORECASE)
+        detail = detail[:1].upper() + detail[1:]
+    # Dates and asides make a label long without helping to recognise it.
+    detail = re.sub(r"\s*\([^)]*\)", "", detail)
+    detail = re.sub(r",\s*(?:19|20)\d{2}\b.*$", "", detail).strip(" ,")
+    if not detail:
+        detail = " ".join(text.split()[:6])
+    if len(detail) > 60:
+        detail = detail[:59].rstrip() + "…"
+    return f"{name} · {detail}"

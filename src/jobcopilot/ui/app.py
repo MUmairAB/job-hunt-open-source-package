@@ -21,6 +21,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from jobcopilot import __version__
 from jobcopilot.sources.capture import CapturedPage, CaptureError, ReviewedPosting
 from jobcopilot.ui.pairing import PairingError, is_extension_origin
+from jobcopilot.workspace_filters import JobFilters
 
 ASSETS = Path(__file__).with_name("assets")
 MAX_JSON_BYTES = 32_768
@@ -34,7 +35,10 @@ class UiBackend(Protocol):
     """Supply private application data without exposing configuration secrets."""
 
     def session_info(self) -> dict[str, Any]: ...
-    def jobs(self, query: str, limit: int) -> list[dict[str, Any]]: ...
+    def jobs(
+        self, query: str, limit: int, filters: JobFilters | None = None
+    ) -> list[dict[str, Any]]: ...
+    def job_facets(self, query: str = "", filters: JobFilters | None = None) -> dict[str, Any]: ...
     def job(self, job_id: int) -> dict[str, Any]: ...
     def application_packet(self, job_id: int) -> dict[str, Any]: ...
     def evidence(self) -> list[dict[str, Any]]: ...
@@ -258,11 +262,38 @@ def create_app(backend: UiBackend, session_token: str | None = None) -> FastAPI:
     def session() -> dict[str, Any]:
         return backend.session_info()
 
+    def _filters(passes: bool, employer: str, work_type: str, min_fit: int) -> JobFilters:
+        try:
+            return JobFilters(
+                passes=passes, employer=employer, work_type=work_type, min_fit=min_fit
+            )
+        except ValueError:
+            raise HTTPException(422) from None
+
     @app.get("/api/jobs")
-    def jobs(query: str = "", limit: int = 50) -> list[dict[str, Any]]:
+    def jobs(
+        query: str = "",
+        limit: int = 50,
+        passes: bool = False,
+        employer: str = "",
+        work_type: str = "",
+        min_fit: int = 0,
+    ) -> list[dict[str, Any]]:
         if len(query) > 200 or not 1 <= limit <= 100:
             raise HTTPException(422)
-        return backend.jobs(query, limit)
+        return backend.jobs(query, limit, _filters(passes, employer, work_type, min_fit))
+
+    @app.get("/api/job-facets")
+    def job_facets(
+        query: str = "",
+        passes: bool = False,
+        employer: str = "",
+        work_type: str = "",
+        min_fit: int = 0,
+    ) -> dict[str, Any]:
+        if len(query) > 200:
+            raise HTTPException(422)
+        return backend.job_facets(query, _filters(passes, employer, work_type, min_fit))
 
     @app.get("/api/jobs/{job_id}")
     def job(job_id: int) -> dict[str, Any]:

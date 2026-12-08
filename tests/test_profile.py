@@ -636,3 +636,38 @@ def test_github_fixtures_reject_symlinks_outside_root(
     (root / folder / ("safe-repo." + suffix)).symlink_to(outside)
     with pytest.raises(EvidenceError, match="inside"):
         read_github_fixtures(root)
+
+
+@pytest.mark.parametrize(
+    ("source", "context", "text", "label"),
+    [
+        (
+            "cv",
+            "Experience > Data Scientist, Acme Analytics (fictional), 2021 to present",
+            "Built churn models.",
+            "CV · Data Scientist, Acme Analytics",
+        ),
+        ("cv", "Skills", "Python, SQL", "CV · Skills"),
+        ("github", "GitHub repository", "churn-model: Predicts churn", "GitHub · churn-model"),
+        ("linkedin", "LinkedIn skills", "Lists SQL as a skill.", "LinkedIn · Skills"),
+        (
+            "linkedin",
+            "LinkedIn position",
+            "Data Scientist at Acme. Built models.",
+            "LinkedIn · Data Scientist at Acme",
+        ),
+        ("note", "Launch review", "Led the review.", "Note · Launch review"),
+        (
+            "portfolio",
+            None,
+            "A short page about forecasting work",
+            "Portfolio · A short page about forecasting work",
+        ),
+    ],
+)
+def test_evidence_labels_name_the_source_and_section(
+    source: str, context: str | None, text: str, label: str
+) -> None:
+    from jobcopilot.profile.evidence import evidence_label
+
+    assert evidence_label(source, context, text) == label

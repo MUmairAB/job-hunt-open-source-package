@@ -54,6 +54,24 @@ def test_demo_builds_a_workspace_the_commands_can_use(tmp_path: Path) -> None:
     assert job["posting"]["requirements"] and job["posting"]["extracted"] is True
     assert {item["level"] for item in job["posting"]["requirements"]} <= {"must", "nice"}
     assert "Nadia Benali" in [person["name"] for person in job["referrers"]]
+    # Filters narrow the ranked list; the summary counts every open job.
+    from jobcopilot.workspace_filters import JobFilters
+
+    passing = workspace.jobs("", 100, JobFilters(passes=True))
+    assert passing and all(item["match"]["passed_filters"] for item in passing)
+    remote = workspace.jobs("", 100, JobFilters(work_type="remote"))
+    assert remote and {item["work_type"] for item in remote} == {"remote"}
+    assert [
+        item["id"] for item in workspace.jobs("", 100, JobFilters(employer="copperwren ai"))
+    ] == [19]
+    strong = workspace.jobs("", 100, JobFilters(min_fit=95))
+    assert strong and all(item["match"]["score"] >= 0.945 for item in strong)
+    facets = workspace.job_facets("", JobFilters(passes=True))
+    assert facets["total"] == 30 and facets["matching"] == len(passing)
+    assert sum(facets["work_types"].values()) == 30
+    # People see where each piece of evidence comes from, not only its ID.
+    assert all(" · " in item["label"] for item in workspace.evidence())
+    assert job["evidence"] and all(" · " in item["label"] for item in job["evidence"].values())
     view = workspace.digest_view()
     assert view["gaps"]["basis"] == "top_matches" and view["gaps"]["items"]
     assert any(item["name"] == "Nadia Benali" for item in view["referrals"])

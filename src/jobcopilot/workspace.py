@@ -41,6 +41,7 @@ from jobcopilot.match.facts import extractor_versions, load_job_facts
 from jobcopilot.match.gaps import gap_report
 from jobcopilot.match.referrals import referrers_for_company
 from jobcopilot.match.scorer import rank_jobs
+from jobcopilot.profile.evidence import evidence_label
 from jobcopilot.runtime import Generator
 from jobcopilot.sources.capture import (
     CapturedPage,
@@ -58,6 +59,7 @@ from jobcopilot.ui.pairing import (
 )
 from jobcopilot.voice import VoiceService
 from jobcopilot.voice.adapters import EspeakSynthesizer, WhisperCppTranscriber
+from jobcopilot.workspace_filters import JobFilters, work_type
 
 
 def _now() -> str:
@@ -163,23 +165,68 @@ class Workspace:
                 "JOIN companies ON companies.id = jobs.company_id WHERE jobs.status = 'open'"
             )
         }
-        return [dict(records[item.job_id], match=asdict(item)) for item in matches]
+        remote_types = {fact.job_id: fact.remote_type for fact in facts}
+        return [
+            dict(
+                records[item.job_id],
+                match=asdict(item),
+                work_type=work_type(
+                    remote_types.get(item.job_id) or records[item.job_id]["remote_type"],
+                    records[item.job_id]["location"],
+                ),
+            )
+            for item in matches
+        ]
 
-    def jobs(self, query: str, limit: int) -> list[dict[str, Any]]:
-        if len(query) > 200 or type(limit) is not int or not 1 <= limit <= 100:
-            raise ValueError("Invalid job search")
+    def _search(
+        self, connection: sqlite3.Connection, query: str, filters: JobFilters
+    ) -> list[dict[str, Any]]:
         wanted = query.casefold()
-        with self._connection() as connection:
-            return [
-                item
-                for item in self._jobs(connection)
-                if wanted in item["title"].casefold()
+        return [
+            item
+            for item in self._jobs(connection)
+            if (
+                wanted in item["title"].casefold()
                 or wanted in item["company"].casefold()
                 or any(
                     wanted in skill["skill"].casefold()
                     for skill in (*item["match"]["matched"], *item["match"]["missing"])
                 )
-            ][:limit]
+            )
+            and filters.accepts(item)
+        ]
+
+    def jobs(
+        self, query: str, limit: int, filters: JobFilters | None = None
+    ) -> list[dict[str, Any]]:
+        """Rank open jobs, keeping those that match the search and the chosen filters."""
+        if len(query) > 200 or type(limit) is not int or not 1 <= limit <= 100:
+            raise ValueError("Invalid job search")
+        with self._connection() as connection:
+            return self._search(connection, query, filters or JobFilters())[:limit]
+
+    def job_facets(self, query: str = "", filters: JobFilters | None = None) -> dict[str, Any]:
+        """Count all open jobs, the ones the search and filters keep, and the filter choices."""
+        if len(query) > 200:
+            raise ValueError("Invalid job search")
+        with self._connection() as connection:
+            every = self._jobs(connection)
+            kept = self._search(connection, query, filters or JobFilters())
+        employers: dict[str, int] = {}
+        work_types = {"remote": 0, "hybrid": 0, "onsite": 0, "unknown": 0}
+        for item in every:
+            employers[item["company"]] = employers.get(item["company"], 0) + 1
+            work_types[item["work_type"] or "unknown"] += 1
+        return {
+            "total": len(every),
+            "matching": len(kept),
+            "passing": sum(item["match"]["passed_filters"] for item in kept),
+            "employers": [
+                {"name": name, "count": count}
+                for name, count in sorted(employers.items(), key=lambda pair: pair[0].casefold())
+            ],
+            "work_types": work_types,
+        }
 
     def _job(self, connection: sqlite3.Connection, job_id: int) -> dict[str, Any]:
         row = connection.execute(
@@ -221,6 +268,7 @@ class Workspace:
                 asdict(referrer)
                 for referrer in referrers_for_company(connection, item["company_id"], True)[:10]
             ]
+            item["evidence"] = self._evidence_cited(connection, item["match"])
             return item
 
     # Extension requests never migrate storage: `jhc serve` and `jhc init` do that,
@@ -254,6 +302,7 @@ class Workspace:
                 facts, build_graph(connection, facts), self.settings.target, self.settings.match
             )[0]
             referrers = referrers_for_company(connection, item["company_id"], True)
+            evidence = self._evidence_cited(connection, asdict(result))
         return {
             "job_id": job_id,
             "title": item["title"],
@@ -264,6 +313,7 @@ class Workspace:
             "extracted": facts[0].extracted,
             "match": asdict(result),
             "referrers": [asdict(referrer) for referrer in referrers[:10]],
+            "evidence": evidence,
         }
 
     def preview_capture(self, page: CapturedPage) -> dict[str, Any]:
@@ -315,12 +365,34 @@ class Workspace:
     def evidence(self) -> list[dict[str, Any]]:
         with self._connection() as connection:
             return [
-                dict(row)
+                dict(row, label=evidence_label(row["source"], row["context"], row["text"]))
                 for row in connection.execute(
                     "SELECT id, source, text, context, url, date, review_status FROM evidence "
                     "WHERE review_status IN ('confirmed', 'pending') ORDER BY id"
                 )
             ]
+
+    def _evidence_cited(
+        self, connection: sqlite3.Connection, match: dict[str, Any]
+    ) -> dict[str, dict[str, str]]:
+        """Describe each evidence item a match cites, keyed by its ID."""
+        wanted = sorted(
+            {evidence_id for skill in match["matched"] for evidence_id in skill["evidence_ids"]}
+        )
+        described: dict[str, dict[str, str]] = {}
+        for start in range(0, len(wanted), 500):
+            chunk = wanted[start : start + 500]
+            placeholders = ",".join("?" for _ in chunk)
+            for row in connection.execute(
+                f"SELECT id, source, context, text FROM evidence WHERE id IN ({placeholders})",
+                chunk,
+            ):
+                described[str(row["id"])] = {
+                    "source": str(row["source"]),
+                    "label": evidence_label(row["source"], row["context"], row["text"]),
+                    "text": str(row["text"]),
+                }
+        return described
 
     def _tracker(self, connection: sqlite3.Connection) -> dict[str, Any]:
         applications = [

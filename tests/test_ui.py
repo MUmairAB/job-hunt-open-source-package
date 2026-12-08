@@ -12,6 +12,7 @@ import pytest_socket
 
 from jobcopilot.ui import create_app
 from jobcopilot.ui.app import MAX_AUDIO_BYTES, MAX_JSON_BYTES
+from jobcopilot.workspace_filters import JobFilters
 
 TOKEN = "synthetic-session-token"
 HEADERS = {"X-JHC-Session": TOKEN}
@@ -26,9 +27,15 @@ class Backend:
     def session_info(self) -> dict[str, Any]:
         return {"mode": "manual", "voice": {"enabled": False}}
 
-    def jobs(self, query: str, limit: int) -> list[dict[str, Any]]:
+    def jobs(self, query: str, limit: int, filters: Any = None) -> list[dict[str, Any]]:
         self.calls.append((query, limit))
+        if filters is not None and filters != JobFilters():
+            self.calls.append(filters)
         return [{"id": 1, "title": "<script>untrusted</script>"}]
+
+    def job_facets(self, query: str = "", filters: Any = None) -> dict[str, Any]:
+        self.calls.append(("facets", query, filters))
+        return {"total": 1, "matching": 1, "passing": 1, "employers": [], "work_types": {}}
 
     def job(self, job_id: int) -> dict[str, Any]:
         return {"id": job_id, "description_text": "Synthetic role"}
@@ -386,3 +393,19 @@ def test_chunked_upload_cannot_bypass_limit_without_content_length() -> None:
 @pytest.mark.parametrize("origin", ["http://[", "http://127.0.0.1:8123/path"])
 def test_malformed_origins_fail_closed(origin: str) -> None:
     assert request("/api/session", headers={**HEADERS, "Origin": origin}).status_code == 403
+
+
+def test_job_filters_reach_the_backend_and_bad_values_are_refused() -> None:
+    backend = Backend()
+    response = request(
+        "/api/jobs?passes=true&employer=Acme&work_type=remote&min_fit=70",
+        backend=backend,
+        headers=HEADERS,
+    )
+    assert response.status_code == 200
+    assert JobFilters(passes=True, employer="Acme", work_type="remote", min_fit=70) in backend.calls
+    facets = request("/api/job-facets?work_type=hybrid", backend=backend, headers=HEADERS)
+    assert facets.status_code == 200 and facets.json()["total"] == 1
+    for query in ("work_type=moon", "min_fit=101", "min_fit=-1", "employer=" + "x" * 201):
+        assert request(f"/api/jobs?{query}", headers=HEADERS).status_code == 422
+        assert request(f"/api/job-facets?{query}", headers=HEADERS).status_code == 422
