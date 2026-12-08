@@ -14,7 +14,7 @@ experimental; see the [results](docs/results.md).
 
 [![Title frame of the demo video: Job-Hunt Copilot, a local job-search assistant](docs/images/demo-poster.png)](docs/media/demo.mp4)
 
-The [five-minute demo video](docs/media/demo.mp4) (MP4, 20 MB) shows the whole
+The [five-and-a-half-minute demo video](docs/media/demo.mp4) (MP4, 15 MB) shows the whole
 flow: installing it from a terminal, the two ways to use it, a tour of the
 browser workspace, setting up the Chrome extension, and using it with real
 postings. The demo uses sample postings and a fictional candidate; the last part
@@ -46,6 +46,11 @@ shows its fit and the people you know at the employer.
 It works the same way on real careers pages. Here a real Anthropic posting is
 scored against the fictional demo candidate; the example implies no
 affiliation.
+
+[![The Jobs view on a workspace with 676 real Anthropic roles and the demo postings, filtered to Anthropic, remote work and roles that pass the user's filters: 4 of 706 roles match](docs/images/workspace-filters.png)](docs/images/workspace-filters.png)
+
+With hundreds of roles saved, filter them by employer, work type, minimum fit or
+only the roles that pass your own settings.
 
 ## Install
 
