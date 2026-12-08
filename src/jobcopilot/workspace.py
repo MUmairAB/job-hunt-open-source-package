@@ -192,6 +192,7 @@ class Workspace:
         return dict(row)
 
     def job(self, job_id: int) -> dict[str, Any]:
+        """Return a saved job with its fit, what the posting asks for and known contacts."""
         with self._connection() as connection:
             item = self._job(connection, job_id)
             facts = load_job_facts(connection, [job_id], self._version(connection))
@@ -200,6 +201,26 @@ class Workspace:
                     facts, build_graph(connection, facts), self.settings.target, self.settings.match
                 )[0]
             )
+            fact = facts[0]
+            item["posting"] = {
+                "extracted": fact.extracted,
+                "requirement_source": fact.requirement_source,
+                "requirements": [
+                    {"skill": requirement.name, "level": requirement.level}
+                    for requirement in fact.requirements
+                ],
+                "unrecognized": list(fact.unrecognized),
+                "seniority": fact.seniority,
+                "remote_type": fact.remote_type,
+                "visa": fact.visa,
+                "locations": list(fact.locations),
+                "years_min": fact.years_min,
+                "years_max": fact.years_max,
+            }
+            item["referrers"] = [
+                asdict(referrer)
+                for referrer in referrers_for_company(connection, item["company_id"], True)[:10]
+            ]
             return item
 
     # Extension requests never migrate storage: `jhc serve` and `jhc init` do that,
@@ -591,7 +612,8 @@ class Workspace:
                 records.append(dict(payload, id=row["id"], stale_source=stale))
             return records
 
-    def digest(self) -> str:
+    def digest_view(self) -> dict[str, Any]:
+        """Collect the daily digest as structured sections for the browser."""
         with self._connection() as connection:
             jobs = self._jobs(connection)
             facts = load_job_facts(connection, extractor_version=self._version(connection))
@@ -603,40 +625,82 @@ class Workspace:
             }
             # Without jobs labelled interested, use the top matches that pass the
             # filters, as `jhc gaps` does.
-            heading = "## Skill gaps across interested jobs"
+            basis = "interested"
             if not interested:
-                heading = "## Skill gaps across your top matches"
+                basis = "top_matches"
                 passing = [item["id"] for item in jobs if item["match"]["passed_filters"]]
                 interested = set(passing[:20])
             gaps = gap_report(
                 [item for item in facts if item.job_id in interested],
                 build_graph(connection, facts),
             )
-            lines = ["# Local job-search digest", "", "## Saved roles"]
-            lines.extend(
-                f"- {_markdown(item['title'])} at {_markdown(item['company'])} (job {item['id']})"
+            referrals = [
+                {
+                    "job_id": item["id"],
+                    "company": item["company"],
+                    "name": ref.name,
+                    "position": ref.position,
+                    "confidence": ref.confidence,
+                }
                 for item in jobs[:10]
-            )
-            lines.extend(["", heading])
-            lines.extend(
-                f"- {_markdown(item.skill)}: {item.jobs} jobs; {_markdown(item.action)}"
-                for item in gaps
-            )
-            lines.extend(["", "## Referral possibilities"])
-            for item in jobs[:10]:
-                refs = referrers_for_company(connection, item["company_id"])
-                lines.extend(
-                    f"- {_markdown(ref.name)} at {_markdown(item['company'])}: "
-                    f"{_markdown(ref.position or '')}; "
-                    f"{_markdown(ref.confidence)} employer match"
-                    for ref in refs[:3]
-                )
-            lines.extend(["", "## Follow-ups"])
-            lines.extend(
-                f"- Application {item['id']}: {item['silent_days']} days without an event"
-                for item in self._tracker(connection)["reminders"]
-            )
-            return "\n".join(lines)
+                for ref in referrers_for_company(connection, item["company_id"])[:3]
+            ]
+            return {
+                "roles": [
+                    {
+                        "job_id": item["id"],
+                        "title": item["title"],
+                        "company": item["company"],
+                        "location": item["location"],
+                        "score": item["match"]["score"],
+                        "passed_filters": item["match"]["passed_filters"],
+                    }
+                    for item in jobs[:10]
+                ],
+                "gaps": {
+                    "basis": basis,
+                    "items": [
+                        {"skill": gap.skill, "jobs": gap.jobs, "action": gap.action} for gap in gaps
+                    ],
+                },
+                "referrals": referrals,
+                "follow_ups": [
+                    {"application_id": item["id"], "silent_days": item["silent_days"]}
+                    for item in self._tracker(connection)["reminders"]
+                ],
+            }
+
+    def digest(self) -> str:
+        """Render the daily digest as Markdown, escaping every stored value."""
+        view = self.digest_view()
+        heading = (
+            "## Skill gaps across interested jobs"
+            if view["gaps"]["basis"] == "interested"
+            else "## Skill gaps across your top matches"
+        )
+        lines = ["# Local job-search digest", "", "## Saved roles"]
+        lines.extend(
+            f"- {_markdown(item['title'])} at {_markdown(item['company'])} (job {item['job_id']})"
+            for item in view["roles"]
+        )
+        lines.extend(["", heading])
+        lines.extend(
+            f"- {_markdown(item['skill'])}: {item['jobs']} jobs; {_markdown(item['action'])}"
+            for item in view["gaps"]["items"]
+        )
+        lines.extend(["", "## Referral possibilities"])
+        lines.extend(
+            f"- {_markdown(item['name'])} at {_markdown(item['company'])}: "
+            f"{_markdown(item['position'] or '')}; "
+            f"{_markdown(item['confidence'])} employer match"
+            for item in view["referrals"]
+        )
+        lines.extend(["", "## Follow-ups"])
+        lines.extend(
+            f"- Application {item['application_id']}: {item['silent_days']} days without an event"
+            for item in view["follow_ups"]
+        )
+        return "\n".join(lines)
 
     def _voice(self) -> VoiceService:
         settings = self.settings.voice

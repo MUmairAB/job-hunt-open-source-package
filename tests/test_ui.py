@@ -61,6 +61,9 @@ class Backend:
     def digest(self) -> str:
         return "Synthetic digest"
 
+    def digest_view(self) -> dict[str, Any]:
+        return {"roles": [], "gaps": {"basis": "top_matches", "items": []}, "referrals": []}
+
     def transcribe(self, audio: bytes, cancel: threading.Event) -> dict[str, Any]:
         self.calls.append(audio)
         return {"text": "Editable synthetic transcript", "model": "fake", "device": "cpu"}

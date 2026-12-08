@@ -50,6 +50,14 @@ def test_demo_builds_a_workspace_the_commands_can_use(tmp_path: Path) -> None:
     by_skill = workspace.jobs("kubernetes", 50)
     assert by_skill and not any("kubernetes" in item["title"].casefold() for item in by_skill)
     assert workspace.jobs("no such role or skill", 50) == []
+    job = workspace.job(19)
+    assert job["posting"]["requirements"] and job["posting"]["extracted"] is True
+    assert {item["level"] for item in job["posting"]["requirements"]} <= {"must", "nice"}
+    assert "Nadia Benali" in [person["name"] for person in job["referrers"]]
+    view = workspace.digest_view()
+    assert view["gaps"]["basis"] == "top_matches" and view["gaps"]["items"]
+    assert any(item["name"] == "Nadia Benali" for item in view["referrals"])
+    assert len(view["roles"]) == 10
     digest = workspace.digest()
     assert "Copperwren AI" in digest
     # With no jobs labelled interested, gaps come from the top matches, as in `jhc gaps`.
