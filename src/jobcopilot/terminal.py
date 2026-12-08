@@ -89,7 +89,7 @@ def render_matches(console: Console, output: Mapping[str, Any]) -> None:
             fit,
             _filters(result["filters"]),
             Text(_skills(result["matched"]), style="blue"),
-            Text(_skills(result["missing"]), style="yellow"),
+            Text(_skills(result["missing"]), style="yellow" if result["missing"] else "dim"),
         )
     console.print(table)
     for note in output["notes"]:
