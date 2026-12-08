@@ -7,7 +7,7 @@ class Node {
   constructor(tag = "div") {
     this.tag = tag; this.children = []; this.dataset = {}; this.events = {};
     this.textContent = ""; this.value = ""; this.disabled = false; this.hidden = false;
-    this.classList = {toggle() {}};
+    this.classList = {toggle() {}}; this.style = {setProperty() {}};
   }
   append(...nodes) { this.children.push(...nodes); }
   prepend(node) { this.children.unshift(node); }
@@ -38,6 +38,11 @@ const responses = {
     checklist:["Review the original posting.","Review each answer."],
   },
   evidence: [{id:"EV-001",text:malicious}],
+  "job-facets": {total:3,matching:1,passing:1,employers:[{name:"Synthetic Company",count:2},{name:malicious,count:1}],work_types:{remote:1,hybrid:0,onsite:1,unknown:1}},
+  "jobs/2": {id:2,title:"Synthetic labelled role",company:"Synthetic Company",description_text:"Synthetic",
+    match:{score:0.8,passed_filters:true,components:{coverage:0.8,role:1},filters:[],red_flags:[],missing:[],
+      matched:[{skill:"Python",level:"must",evidence_ids:["EV-001","EV-002","EV-003"],via:null}]},
+    evidence:{"EV-001":{source:"cv",label:"CV · Skills",text:"Synthetic statement one."},"EV-002":{source:"cv",label:"CV · Skills",text:"Synthetic statement two."},"EV-003":{source:"github",label:malicious,text:"Synthetic statement three."}}},
   tracker:{applications:[],reminders:[],unresolved:[]},drafts:[],digest:{text:"Synthetic digest"},
   "voice/transcribe":{text:"Unedited transcript"},
   ask:{status:"answered",run_id:"run-1",text:malicious,value:malicious,references:[{evidence_id:"EV-001",text:malicious}]},
@@ -224,4 +229,47 @@ assert.equal(nodes["voice-status"].textContent,newestStatus);
 assert.equal(nodes.question.value,"Newer capture review text");
 assert.equal(nodes["stop-record"].disabled,false);
 await sandbox.cancelVoice();
+
+// Filters travel to the server as query parameters and the bar shows the choices.
+const jobRequests=()=>requests.filter(request=>request.url.startsWith("/api/jobs?"));
+assert.ok(requests.some(request=>request.url.startsWith("/api/job-facets?")),"Load the filter summary with the list");
+assert.ok(nodes["filter-employer"].children.some(node=>node.textContent==="Synthetic Company (2)"));
+assert.ok(nodes["filter-employer"].children.some(node=>node.textContent===`${malicious} (1)`),"Employer names stay text");
+assert.equal(nodes["clear-filters"].hidden,true);
+nodes["filter-passes"].checked=true;
+nodes["filter-employer"].value="Synthetic Company";
+nodes["filter-work"].value="remote";
+nodes["filter-fit"].value="70";
+await nodes["filter-fit"].events.change();
+await settle();
+const filtered=jobRequests().at(-1).url;
+for(const part of ["passes=true","employer=Synthetic%20Company","work_type=remote","min_fit=70","limit=100"])assert.ok(filtered.includes(part),part);
+assert.equal(nodes["clear-filters"].hidden,false);
+responses.jobs=[];
+await nodes["filter-work"].events.change();
+await settle();
+const emptyText=all(nodes["job-list"]).map(node=>node.textContent).join(" | ");
+assert.match(emptyText,/Passes my filters/);
+assert.match(emptyText,/Employer: Synthetic Company/);
+assert.match(emptyText,/Work type: Remote/);
+await nodes["clear-filters"].events.click();
+await settle();
+assert.equal(nodes["filter-passes"].checked,false);
+assert.equal(jobRequests().at(-1).url,"/api/jobs?query=&limit=100");
+
+// Evidence appears by readable label, grouped, with IDs only as secondary detail.
+await sandbox.loadJob(2);
+await settle();
+const detail=()=>all(nodes["job-detail"]);
+assert.equal(detail().some(node=>/^EV-\d+$/.test(node.textContent)),false,"No bare evidence ID before opening a label");
+const cvLabel=detail().find(node=>node.tag==="button"&&node.children.some(child=>child.textContent==="CV · Skills"));
+assert.ok(cvLabel);
+assert.ok(cvLabel.children.some(child=>child.textContent==="2 statements"));
+assert.ok(detail().some(node=>node.textContent===malicious),"Labels stay text");
+await click(cvLabel);
+assert.ok(detail().some(node=>node.textContent==="Synthetic statement two."));
+assert.ok(detail().some(node=>node.textContent==="EV-002"&&node.className==="ev-id"));
+const labelledDraft=all(sandbox.renderDraft({id:3,kind:"cv_bullet",status:"ready_for_review",sentences:[{text:"Fact.",support_status:"exact_evidence",citations:[{evidence_id:"EV-001"}]}]},new Map([["EV-001",{label:"CV · Skills",source:"cv"}]])));
+assert.ok(labelledDraft.some(node=>node.textContent==="CV · Skills"));
+assert.equal(labelledDraft.some(node=>node.textContent==="EV-001"),false);
 console.log("UI browser contract checks passed (synthetic DOM, no sockets or microphone).");

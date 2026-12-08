@@ -81,6 +81,23 @@ function level(skill) {
   return skill.level === "must" ? "required" : "nice to have";
 }
 
+// Name where a skill's evidence comes from, such as "backed by CV · Skills; GitHub · policy-qa-rag".
+function backedBy(skill, evidence) {
+  const labels = new Map();
+  let unnamed = 0;
+  for (const id of skill.evidence_ids) {
+    const label = evidence && Object.hasOwn(evidence, id) ? evidence[id].label : "";
+    if (label) labels.set(label, (labels.get(label) || 0) + 1);
+    else unnamed += 1;
+  }
+  const parts = [...labels].map(([label, count]) => (count > 1 ? `${label} (${count})` : label));
+  // The popup names the first few sources; the workspace lists them all.
+  const more = Math.max(0, parts.length - 3) + unnamed;
+  const shown = parts.slice(0, 3);
+  if (more) shown.push(`${more} more`);
+  return shown.length ? `backed by ${shown.join("; ")}` : "";
+}
+
 function showJob(job, heading) {
   const match = job.match;
   byId("job-heading").textContent = `${heading} as job ${job.job_id}`;
@@ -106,7 +123,7 @@ function showJob(job, heading) {
     "matched",
     match.matched.map((skill) => [
       skill.skill,
-      `${level(skill)}; evidence ${skill.evidence_ids.join(", ")}`,
+      [level(skill), backedBy(skill, job.evidence)].filter(Boolean).join(", "),
       "have",
     ]),
     "None found.",

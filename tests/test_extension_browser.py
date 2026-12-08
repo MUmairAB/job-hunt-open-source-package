@@ -220,6 +220,9 @@ def test_extension_pairs_captures_saves_and_shows_fit(tmp_path: Path) -> None:
                 assert popup.inner_text("#job-heading") == "Saved as job 31"
                 assert "Nadia Benali" in popup.inner_text("#referrers")
                 assert "Python" in popup.inner_text("#matched")
+                # Evidence is named by where it comes from, not by a bare ID.
+                assert "backed by CV · " in popup.inner_text("#matched")
+                assert "EV-" not in popup.inner_text("#matched")
                 assert "jhc extract 31" in popup.inner_text("#scan-note")
 
                 blocked = {"id": tab_id, "url": "https://www.linkedin.com/jobs/view/1"}

@@ -76,6 +76,8 @@ job search; a few top-level modules hold shared policy and the entry points.
 | `ui/` | The FastAPI application, its middleware and static assets, extension pairing storage, and the lookup of the bundled extension folder. | `app.py`, `pairing.py`, `extension.py`, `assets/` |
 | `workspace.py` | `Workspace`, the backend behind the web UI, the extension routes and the `jhc ask`, `jhc draft` and `jhc digest` commands; `jhc apply` reaches it through `apply.manual`. It opens connections, serializes model work and records assistant runs and drafts. | `Workspace` |
 | `cli.py` | The Typer application installed as `jhc`. | `app` |
+| `terminal.py` | Print `match`, `gaps`, `referrals find` and `track list` results as tables in an interactive terminal, and JSON otherwise. | `emit`, `render_matches` |
+| `workspace_filters.py` | Narrow the ranked job list by passing filters, employer, work type and minimum fit; shared by `Workspace` and the web routes. | `JobFilters`, `work_type` |
 | `demo.py` | Build a self-contained demo workspace from bundled synthetic data. | `build_demo` |
 | `evaluation/` | Validate datasets, score methods, summarize reports, prepare blind review packets, and build and score the distillation pool. Nothing here runs during ordinary use except one parser the demo borrows. | `validation.py`, `suite.py`, `extraction.py`, `ranking.py`, `tracker.py`, `apply.py`, `distillation.py` and others |
 
@@ -132,7 +134,7 @@ flowchart TB
 
 | Package | Imports from these `jobcopilot` packages |
 | --- | --- |
-| `runtime`, `db`, `attestation` | none |
+| `runtime`, `db`, `attestation`, `terminal`, `workspace_filters` | none |
 | `config` | `runtime` |
 | `llm` | `config`, `runtime` |
 | `voice` | `runtime` |
@@ -146,11 +148,11 @@ flowchart TB
 | `draft` | `attestation`, `llm`, `runtime` |
 | `agent` | `apply`, `attestation`, `draft`, `runtime` |
 | `apply` | `agent`, `attestation`, `config`, `db`, `draft`, `graph`, `ingest`, `match`, `sources`, `workspace` |
-| `workspace` | `agent`, `apply`, `config`, `db`, `draft`, `graph`, `ingest`, `llm`, `match`, `runtime`, `sources`, `tracker`, `ui`, `voice` |
-| `ui` | `sources` |
+| `workspace` | `agent`, `apply`, `config`, `db`, `draft`, `graph`, `ingest`, `llm`, `match`, `profile`, `runtime`, `sources`, `tracker`, `ui`, `voice`, `workspace_filters` |
+| `ui` | `sources`, `workspace_filters` |
 | `demo` | `config`, `db`, `evaluation`, `extract`, `ingest`, `profile`, `sources`, `tracker` |
 | `evaluation` | `agent`, `apply`, `config`, `db`, `draft`, `extract`, `graph`, `ingest`, `llm`, `match`, `profile`, `runtime`, `sources`, `tracker` |
-| `cli` | `apply`, `config`, `db`, `demo`, `evaluation`, `extract`, `graph`, `ingest`, `llm`, `match`, `profile`, `sources`, `tracker`, `ui`, `workspace` |
+| `cli` | `apply`, `config`, `db`, `demo`, `evaluation`, `extract`, `graph`, `ingest`, `llm`, `match`, `profile`, `sources`, `terminal`, `tracker`, `ui`, `workspace` |
 
 Third-party imports follow the same split. Only `ui` imports FastAPI and
 Starlette, only `cli` imports Typer and Uvicorn, only `graph` imports NetworkX,

@@ -41,6 +41,7 @@ const COMPONENTS = {
   role: ["Title match", "How closely the job title matches the roles you are targeting."],
 };
 const SOURCES = { cv: "CV", github: "GitHub", portfolio: "Portfolio", linkedin: "LinkedIn", note: "Note" };
+const WORK_TYPES = { remote: "Remote", hybrid: "Hybrid", onsite: "On-site" };
 const STATUSES = {
   received: ["Received", ""],
   assessment: ["Assessment", "!"],
@@ -97,6 +98,7 @@ let searchTimer = null;
 let selectedJob = null;
 let modelConfigured = true;
 let evidenceCache = null;
+let draftEvidence = new Map();
 let evidenceFilter = "all";
 let trackerFilter = "all";
 const jobCards = new Map();
@@ -256,15 +258,48 @@ function sourceBadge(source) {
   const key = String(source || "").toLowerCase();
   return el("span", SOURCES[key] || humanize(source) || "Source", `source-badge ${key}`);
 }
-function evidenceButton(id, viewer) {
-  const button = el("button", id, "ev-chip");
+function sourceKey(source) {
+  const key = String(source || "").toLowerCase();
+  return SOURCES[key] ? key : "other";
+}
+// Group cited evidence IDs by their readable label, so repeated labels show once.
+function evidenceGroups(ids, describe) {
+  const groups = new Map();
+  for (const id of ids || []) {
+    const item = describe(id);
+    const label = item?.label || "Unlabelled evidence";
+    if (!groups.has(label)) groups.set(label, { label, source: sourceKey(item?.source), items: [] });
+    groups.get(label).items.push({ id, text: item?.text || "" });
+  }
+  return [...groups.values()];
+}
+function statementCount(count) {
+  return count > 1 ? `${count} statements` : "";
+}
+function labelParts(node, group) {
+  const dot = add(node, "span", undefined, "source-dot");
+  dot.setAttribute("aria-hidden", "true");
+  node.append(el("span", group.label, "ev-label-text"));
+  const count = statementCount(group.items.length);
+  if (count) node.append(el("span", count, "ev-label-count"));
+  node.title = `Evidence ${group.items.map((item) => item.id).join(", ")}`;
+}
+// A non-interactive label, for drafts and packets.
+function evidenceLabel(group) {
+  const chip = el("span", undefined, `ev-label ${group.source}`);
+  labelParts(chip, group);
+  return chip;
+}
+// A label that reveals the statements it stands for.
+function evidenceLabelButton(group, viewer) {
+  const button = el("button", undefined, `ev-label ${group.source}`);
   button.type = "button";
-  button.title = "Show this evidence";
   button.setAttribute("aria-expanded", "false");
-  button.addEventListener("click", () => toggleEvidence(button, id, viewer).catch(showError));
+  labelParts(button, group);
+  button.addEventListener("click", () => toggleStatements(button, group, viewer).catch(showError));
   return button;
 }
-async function toggleEvidence(button, id, viewer) {
+async function toggleStatements(button, group, viewer) {
   const previous = viewer.activeButton;
   if (previous) {
     previous.setAttribute("aria-expanded", "false");
@@ -280,24 +315,26 @@ async function toggleEvidence(button, id, viewer) {
   button.setAttribute("aria-expanded", "true");
   button.classList.toggle("active", true);
   viewer.hidden = false;
-  viewer.replaceChildren(loading("Loading evidence…"));
-  let item;
-  try {
-    item = (await evidenceItems()).get(id);
-  } catch (error) {
-    if (viewer.activeButton === button) viewer.replaceChildren(el("p", "This evidence could not be loaded. Try again.", "muted"));
-    throw error;
+  let items = group.items;
+  if (items.some((item) => !item.text)) {
+    viewer.replaceChildren(loading("Loading evidence…"));
+    try {
+      const known = await evidenceItems();
+      items = items.map((item) => ({ ...item, text: item.text || known.get(item.id)?.text || "" }));
+    } catch (error) {
+      if (viewer.activeButton === button) viewer.replaceChildren(el("p", "This evidence could not be loaded. Try again.", "muted"));
+      throw error;
+    }
+    if (viewer.activeButton !== button) return;
   }
-  if (viewer.activeButton !== button) return;
-  const head = el("div", undefined, "evidence-viewer-head");
-  head.append(el("span", id, "ev-id"));
-  if (!item) {
-    viewer.replaceChildren(head, el("p", "This evidence is not in your confirmed or pending evidence. It may have been rejected or withdrawn.", "muted"));
-    return;
+  const head = el("p", group.label, "evidence-viewer-head");
+  const statements = el("ul", undefined, "statements");
+  for (const item of items) {
+    const row = add(statements, "li");
+    row.append(el("p", item.text || "This statement is not in your confirmed or pending evidence. It may have been rejected or withdrawn.", "long-text"));
+    row.append(el("span", item.id, "ev-id"));
   }
-  head.prepend(sourceBadge(item.source || item.source_type));
-  viewer.replaceChildren(head, el("p", item.text, "long-text"));
-  if (item.context) viewer.append(el("p", item.context, "evidence-context"));
+  viewer.replaceChildren(head, statements);
 }
 
 /* Jobs */
@@ -328,6 +365,91 @@ function filterSummary(match) {
   }
   return { tone: "pass", symbol: "✓", short: "Passes filters", long: "Passes all your filters" };
 }
+function currentFilters() {
+  return {
+    query: $("search").value.trim(),
+    passes: !!$("filter-passes").checked,
+    employer: $("filter-employer").value || "",
+    workType: $("filter-work").value || "",
+    minFit: Number($("filter-fit").value) || 0,
+  };
+}
+function filterQuery(filters) {
+  const parts = [`query=${encodeURIComponent(filters.query)}`];
+  if (filters.passes) parts.push("passes=true");
+  if (filters.employer) parts.push(`employer=${encodeURIComponent(filters.employer)}`);
+  if (filters.workType) parts.push(`work_type=${encodeURIComponent(filters.workType)}`);
+  if (filters.minFit) parts.push(`min_fit=${filters.minFit}`);
+  return parts.join("&");
+}
+// Name each filter that is set, in the words the filter bar uses.
+function activeFilters(filters) {
+  const active = [];
+  if (filters.passes) active.push("Passes my filters");
+  if (filters.employer) active.push(`Employer: ${filters.employer}`);
+  if (filters.workType) active.push(`Work type: ${WORK_TYPES[filters.workType] || filters.workType}`);
+  if (filters.minFit) active.push(`Minimum fit: ${filters.minFit}%+`);
+  return active;
+}
+function option(value, text, selected) {
+  const node = el("option", text);
+  node.value = value;
+  if (selected) node.selected = true;
+  return node;
+}
+function updateFilterBar(facets, filters) {
+  const employers = facets?.employers || [];
+  const employerOptions = [option("", "Any employer", !filters.employer)];
+  for (const item of employers) employerOptions.push(option(item.name, `${item.name} (${item.count})`, item.name.toLowerCase() === filters.employer.toLowerCase()));
+  if (filters.employer && !employers.some((item) => item.name.toLowerCase() === filters.employer.toLowerCase())) {
+    employerOptions.push(option(filters.employer, filters.employer, true));
+  }
+  const counts = facets?.work_types || {};
+  const workOptions = [option("", "Any", !filters.workType)];
+  for (const [value, label] of Object.entries(WORK_TYPES)) {
+    const count = counts[value];
+    workOptions.push(option(value, count === undefined ? label : `${label} (${count})`, value === filters.workType));
+  }
+  // Rebuild a select only when its choices change, so an open list is left alone.
+  for (const [id, options] of [["filter-employer", employerOptions], ["filter-work", workOptions]]) {
+    const select = $(id);
+    const signature = JSON.stringify(options.map((node) => [node.value, node.textContent]));
+    if (select.dataset.signature !== signature) {
+      select.replaceChildren(...options);
+      select.dataset.signature = signature;
+    }
+  }
+  $("filter-employer").value = optionValue(employerOptions, filters.employer);
+  $("filter-work").value = filters.workType;
+  for (const [id, active] of [["filter-employer", !!filters.employer], ["filter-work", !!filters.workType], ["filter-fit", !!filters.minFit]]) {
+    $(id).classList.toggle("active", active);
+  }
+  $("clear-filters").hidden = !activeFilters(filters).length;
+}
+function optionValue(options, wanted) {
+  const found = options.find((node) => node.value.toLowerCase() === wanted.toLowerCase());
+  return found ? found.value : "";
+}
+function clearFilters() {
+  $("filter-passes").checked = false;
+  $("filter-employer").value = "";
+  $("filter-work").value = "";
+  $("filter-fit").value = "0";
+  return loadJobs();
+}
+function countLine(jobs, facets, filters) {
+  const narrowed = !!filters.query || activeFilters(filters).length > 0;
+  if (!facets) {
+    const capped = jobs.length === JOB_LIMIT;
+    return capped ? `Showing your best ${JOB_LIMIT} roles` : plural(jobs.length, narrowed ? "matching role" : "saved role");
+  }
+  const passing = filters.passes ? "" : ` · ${facets.passing} pass your filters`;
+  if (jobs.length < facets.matching) {
+    return `Showing ${jobs.length} of ${facets.matching} ${narrowed ? "matching" : "saved"} roles${passing}`;
+  }
+  if (narrowed) return `${facets.matching} of ${plural(facets.total, "role")} ${facets.matching === 1 ? "matches" : "match"}${passing}`;
+  return `${plural(facets.total, "saved role")}${passing}`;
+}
 function markSelected() {
   for (const [id, { card, open }] of jobCards) {
     const active = id === selectedJob;
@@ -346,6 +468,7 @@ function jobCard(job) {
     const summary = filterSummary(match);
     signals.append(badge(summary.tone, summary.short, summary.symbol));
   }
+  if (WORK_TYPES[job.work_type]) signals.append(el("span", WORK_TYPES[job.work_type], "work-badge"));
   const open = el("button", undefined, "card-hit");
   open.type = "button";
   open.append(el("span", `View details: ${job.title || "role"}`, "sr"));
@@ -358,31 +481,44 @@ async function loadJobs(event) {
   event?.preventDefault();
   clearTimeout(searchTimer);
   const request = ++searchRequest;
-  const query = $("search").value.trim();
-  const jobs = await api(`jobs?query=${encodeURIComponent(query)}&limit=${JOB_LIMIT}`);
-  if (request !== searchRequest) return;
+  const filters = currentFilters();
+  const params = filterQuery(filters);
   const list = $("job-list");
+  list.classList.toggle("updating", true);
+  list.setAttribute("aria-busy", "true");
+  let jobs, facets;
+  try {
+    [jobs, facets] = await Promise.all([
+      api(`jobs?${params}&limit=${JOB_LIMIT}`),
+      api(`job-facets?${params}`).catch(() => null),
+    ]);
+  } finally {
+    if (request === searchRequest) {
+      list.classList.toggle("updating", false);
+      list.setAttribute("aria-busy", "false");
+    }
+  }
+  if (request !== searchRequest) return;
+  updateFilterBar(facets, filters);
   list.replaceChildren();
   jobCards.clear();
   if (!jobs.length) {
-    $("job-count").textContent = "";
-    list.append(
-      query
-        ? emptyState("No saved jobs match this search", "Try a job title, an employer or a skill, such as Python.")
-        : emptyState("No saved jobs yet", "Save a posting with the browser extension, or import postings with jhc, then reload this page."),
-    );
+    $("job-count").textContent = facets ? `0 of ${plural(facets.total, "role")} match` : "";
+    const relax = [...(filters.query ? [`the search “${filters.query}”`] : []), ...activeFilters(filters)];
+    if (relax.length) {
+      const actions = el("div", undefined, "empty-actions");
+      if (activeFilters(filters).length) {
+        const clear = add(actions, "button", "Clear filters", "secondary");
+        clear.type = "button";
+        clear.addEventListener("click", () => clearFilters().catch(showError));
+      }
+      list.append(emptyState("No roles match all of these", `Try relaxing one: ${relax.join(" · ")}.`, actions));
+    } else {
+      list.append(emptyState("No saved jobs yet", "Save a posting with the browser extension, or import postings with jhc, then reload this page."));
+    }
     return;
   }
-  const passing = jobs.filter((job) => job.match?.passed_filters).length;
-  // The list stops at JOB_LIMIT, so a full list means there may be more roles.
-  const capped = jobs.length === JOB_LIMIT;
-  $("job-count").textContent = query
-    ? capped
-      ? `Showing the best ${JOB_LIMIT} roles that match “${query}”`
-      : `${plural(jobs.length, "role")} match “${query}”`
-    : capped
-      ? `Showing your best ${JOB_LIMIT} saved roles · ${passing} of them pass your filters`
-      : `${plural(jobs.length, "saved role")} · ${passing} pass your filters`;
+  $("job-count").textContent = countLine(jobs, facets, filters);
   for (const job of jobs) list.append(jobCard(job));
   markSelected();
 }
@@ -405,7 +541,7 @@ async function loadJob(id) {
   if (window.matchMedia?.("(max-width: 960px)").matches) panel.scrollIntoView?.({ block: "start", behavior: "smooth" });
 }
 function workType(value) {
-  return { remote: "Remote", hybrid: "Hybrid", onsite: "On-site" }[value] || "";
+  return WORK_TYPES[value] || "";
 }
 function experience(posting) {
   const low = posting.years_min, high = posting.years_max;
@@ -426,7 +562,7 @@ function renderJob(panel, job, id) {
   header.append(el("h2", job.title || "Untitled role"));
   const facts = add(header, "div", undefined, "detail-facts");
   fact(facts, job.location || "Location not stated");
-  fact(facts, workType(posting?.remote_type || job.remote_type));
+  fact(facts, workType(job.work_type || posting?.remote_type || job.remote_type));
   if (posting?.seniority && posting.seniority !== "unknown") fact(facts, humanize(posting.seniority));
   if (posting && experience(posting)) fact(facts, `${experience(posting)} of experience`);
   const actions = add(header, "div", undefined, "detail-actions");
@@ -436,7 +572,7 @@ function renderJob(panel, job, id) {
   if (link) actions.append(link);
   panel.replaceChildren(header, review.output, fitSection(match));
   if (match) {
-    panel.append(filtersSection(match), skillsSection(match), missingSection(match));
+    panel.append(filtersSection(match), skillsSection(match, job.evidence), missingSection(match));
   }
   if (job.referrers) panel.append(peopleSection(job.referrers));
   if (posting) panel.append(postingSection(posting, id));
@@ -521,11 +657,11 @@ function level(item) {
   const must = item.level === "must";
   return el("span", must ? "Required" : "Nice to have", `level ${must ? "must" : "nice"}`);
 }
-function skillsSection(match) {
+function skillsSection(match, evidence) {
   const matched = match.matched || [];
   const node = section(
     "Skills you have evidence for",
-    matched.length ? "Each skill lists the evidence IDs that back it. Select an ID to read the statement." : "",
+    matched.length ? "Each skill lists where its evidence comes from. Select one to read the statements." : "",
     matched.length,
   );
   if (!matched.length) {
@@ -547,8 +683,9 @@ function skillsSection(match) {
     const refs = add(line, "div", undefined, "evidence-ids");
     refs.setAttribute("role", "group");
     refs.setAttribute("aria-label", `Evidence for ${item.skill}`);
-    refs.append(el("span", ids.length ? "Evidence" : "No evidence IDs recorded", "label"));
-    for (const id of ids) refs.append(evidenceButton(id, viewer));
+    refs.append(el("span", ids.length ? "Backed by" : "No evidence recorded", "label"));
+    const describe = (id) => (Object.hasOwn(evidence || {}, id) ? evidence[id] : null);
+    for (const group of evidenceGroups(ids, describe)) refs.append(evidenceLabelButton(group, viewer));
     row.append(viewer);
   }
   return node;
@@ -743,7 +880,22 @@ function referenceRow(parent, label, ids, className = "") {
   row.append(el("span", label, "label"));
   for (const id of ids) row.append(el("span", id, `ref-chip ${className}`.trim()));
 }
-function renderApplicationPacket(packet, close) {
+// Show where cited evidence comes from; the IDs stay as small secondary text.
+function evidenceRow(parent, label, ids, known, showIds = true) {
+  if (!ids || !ids.length) return;
+  const row = add(parent, "div", undefined, "ref-row");
+  row.append(el("span", label, "label"));
+  for (const group of evidenceGroups(ids, (id) => known?.get(id) || null)) row.append(evidenceLabel(group));
+  if (showIds) row.append(el("span", ids.join(", "), "ref-ids"));
+}
+async function knownEvidence() {
+  try {
+    return await evidenceItems();
+  } catch {
+    return new Map();
+  }
+}
+function renderApplicationPacket(packet, close, known) {
   const content = el("div", undefined, "application-packet");
   const head = add(content, "div", undefined, "packet-head");
   const title = add(head, "div");
@@ -760,7 +912,7 @@ function renderApplicationPacket(packet, close) {
     item.append(el("h4", documentLabels.get(document.kind) || "Application draft"));
     if (document.question) item.append(el("p", document.question, "application-question long-text"));
     item.append(el("p", document.text, "application-copy long-text"));
-    referenceRow(item, "Evidence", document.evidence_ids);
+    evidenceRow(item, "Evidence", document.evidence_ids, known);
     referenceRow(item, "Answer bank", document.answer_bank_ids, "answer");
   }
   applicationList(content, "Missing documents", (packet.missing_documents || []).map((kind) => documentLabels.get(kind) || humanize(kind)), "h4");
@@ -779,14 +931,14 @@ function applicationReview(jobId) {
     view.append(status);
     output.replaceChildren(view);
     try {
-      const packet = await api(`jobs/${jobId}/application`);
+      const [packet, known] = await Promise.all([api(`jobs/${jobId}/application`), knownEvidence()]);
       const close = el("button", "Hide", "ghost small");
       close.type = "button";
       close.addEventListener("click", () => {
         output.replaceChildren();
         button.focus();
       });
-      view.append(renderApplicationPacket(packet, close));
+      view.append(renderApplicationPacket(packet, close, known));
       status.replaceChildren(el("span", "Manual packet ready for review."));
       status.className = "sr";
     } catch {
@@ -804,12 +956,17 @@ function applicationReview(jobId) {
 function evidenceCard(item) {
   const card = el("article", undefined, "panel evidence-card");
   const head = add(card, "header");
-  head.append(sourceBadge(item.source || item.source_type), el("span", item.id, "ev-id"));
+  head.append(sourceBadge(item.source || item.source_type));
   const confirmed = item.review_status === "confirmed";
   head.append(confirmed ? badge("pass", "Confirmed", "✓") : badge("unclear", item.review_status === "pending" ? "Needs review" : humanize(item.review_status) || "Needs review", "!"));
+  // The source badge already names the source, so the title keeps the rest of the label.
+  const label = String(item.label || "");
+  const title = label.includes(" · ") ? label.slice(label.indexOf(" · ") + 3) : label;
+  card.append(el("h3", title || "Evidence", "evidence-title"));
   card.append(el("p", item.text, "evidence-text long-text"));
   if (item.context) card.append(el("p", item.context, "evidence-context"));
   const footer = el("footer");
+  footer.append(el("span", item.id, "ev-id"));
   if (item.date) footer.append(el("span", `Dated ${formatDate(item.date)}`));
   const link = sourceLink(item.url, "Open source ↗");
   if (link) footer.append(link);
@@ -964,7 +1121,7 @@ async function loadTracker() {
 
 /* Drafts */
 
-function renderDraft(draft) {
+function renderDraft(draft, known = draftEvidence) {
   const stale = draft.stale_source === true;
   const node = el("article", undefined, `panel draft-card${stale ? " stale" : ""}`);
   if (draft.id) node.dataset.draftId = String(draft.id);
@@ -986,10 +1143,8 @@ function renderDraft(draft) {
     const meta = add(block, "div", undefined, "sentence-meta");
     if (stale) meta.append(badge("unclear", "Historical source snapshot"));
     else meta.append(badge(support ? support[1] : "unclear", support ? support[0] : humanize(sentence.support_status) || "Review required"));
-    for (const citation of sentence.citations || []) {
-      const id = typeof citation === "string" ? citation : citation.evidence_id || citation.id;
-      if (id) meta.append(el("span", id, "ref-chip"));
-    }
+    const ids = (sentence.citations || []).map(referenceId).filter(Boolean);
+    for (const group of evidenceGroups(ids, (id) => known?.get(id) || null)) meta.append(evidenceLabel(group));
     if (sentence.answer_bank_id) meta.append(el("span", sentence.answer_bank_id, "ref-chip answer"));
   }
   const removed = (draft.removed_sentences || []).length + (draft.flagged_sentences || []).length;
@@ -1002,7 +1157,8 @@ function renderDraft(draft) {
 async function loadDrafts() {
   const parent = $("draft-list");
   parent.replaceChildren(loading("Loading drafts…"));
-  const drafts = await api("drafts");
+  const [drafts, known] = await Promise.all([api("drafts"), knownEvidence()]);
+  draftEvidence = known;
   parent.replaceChildren();
   parent.dataset.empty = String(!drafts.length);
   if (!drafts.length) {
@@ -1168,7 +1324,12 @@ function referenceId(ref) {
   if (typeof ref === "string" || typeof ref === "number") return String(ref);
   return ref?.evidence_id || ref?.id || "";
 }
-function renderAnswer(answer) {
+const RECORD_KINDS = { J: "Job", A: "Application", C: "Company", E: "Email" };
+function recordName(id) {
+  const found = /^([JACE])(\d+)$/.exec(id);
+  return found ? `${RECORD_KINDS[found[1]]} ${found[2]}` : id;
+}
+function renderAnswer(answer, known = new Map()) {
   const node = el("article", undefined, "message assistant");
   const head = add(node, "div", undefined, "message-head");
   const labels = {
@@ -1182,7 +1343,17 @@ function renderAnswer(answer) {
   const value = answer.status === "answered" && answer.value !== undefined && answer.value !== null ? answer.value : answer.text || answer.error || "No answer available.";
   node.append(renderValue(value));
   const ids = (answer.references || []).map(referenceId).filter(Boolean);
-  if (ids.length) referenceRow(node, "Sources", ids);
+  const cited = ids.filter((id) => known.has(id) || /^EV-/i.test(id));
+  const records = ids.filter((id) => !cited.includes(id));
+  if (cited.length || records.length) {
+    const row = add(node, "div", undefined, "ref-row");
+    row.append(el("span", "Sources", "label"));
+    for (const group of evidenceGroups(cited, (id) => known.get(id) || null)) row.append(evidenceLabel(group));
+    for (const id of records) {
+      const chip = add(row, "span", recordName(id), "ref-chip");
+      chip.title = id;
+    }
+  }
   if (speechOutput && answer.run_id && answer.status === "answered") {
     const button = el("button", "Listen", "secondary small");
     button.type = "button";
@@ -1424,8 +1595,8 @@ $("ask-form").addEventListener("submit", async (event) => {
   $("conversation").append(el("div", question, "message user long-text"));
   $("assistant-busy").hidden = false;
   try {
-    const answer = await post("ask", { question });
-    const reply = renderAnswer(answer);
+    const [answer, known] = await Promise.all([post("ask", { question }), knownEvidence()]);
+    const reply = renderAnswer(answer, known);
     $("conversation").append(reply);
     reply.scrollIntoView?.({ block: "nearest" });
     $("question").value = "";
@@ -1449,6 +1620,10 @@ $("suggestions").addEventListener("click", (event) => {
   $("question").focus();
 });
 $("search-form").addEventListener("submit", (event) => loadJobs(event).catch(showError));
+for (const id of ["filter-passes", "filter-employer", "filter-work", "filter-fit"]) {
+  $(id).addEventListener("change", () => loadJobs().catch(showError));
+}
+$("clear-filters").addEventListener("click", () => clearFilters().catch(showError));
 $("search").addEventListener("input", () => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => loadJobs().catch(showError), 300);

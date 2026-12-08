@@ -308,7 +308,8 @@ main {
   white-space: nowrap;
 }
 .badge .icon { font-size: 11px; font-weight: 800; }
-.badge.large { padding: 4px 12px; font-size: 13.5px; }
+.badge.large { padding: 4px 12px; font-size: 13.5px; white-space: normal; line-height: 1.4; }
+.fit-body > div { min-width: 0; }
 .badge.pass { border-color: var(--pass-line); background: var(--pass-soft); color: var(--pass); }
 .badge.fail { border-color: var(--fail-line); background: var(--fail-soft); color: var(--fail); }
 .badge.unclear, .badge.warn { border-color: var(--warn-line); background: var(--warn-soft); color: var(--warn); }
@@ -348,21 +349,50 @@ main {
 .level.must { background: rgb(17 24 39 / 8%); color: var(--text); }
 .level.nice { background: rgb(17 24 39 / 4%); color: var(--muted); }
 
-.ev-chip, .ref-chip {
+.ref-chip {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
   padding: 1px 8px;
-  border: 1px solid var(--evidence-line);
+  border: 1px solid var(--line);
   border-radius: 6px;
-  background: var(--evidence-soft);
-  color: var(--evidence);
-  font: 600 12px/1.5 var(--mono);
+  background: var(--surface-muted);
+  color: var(--text-soft);
+  font-size: 12.5px;
+  font-weight: 600;
 }
-button.ev-chip { cursor: pointer; }
-button.ev-chip:hover { background: #f3e8ff; border-color: #d8b4fe; }
-button.ev-chip.active, button.ev-chip[aria-expanded="true"] { background: var(--evidence); border-color: var(--evidence); color: #fff; }
 .ref-chip.answer { border-color: var(--pass-line); background: var(--pass-soft); color: var(--pass); }
+.ref-ids { color: var(--muted); font: 11.5px var(--mono); }
+
+.ev-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 3px 11px 3px 9px;
+  border: 1px solid var(--evidence-line);
+  border-radius: 999px;
+  background: var(--evidence-soft);
+  color: #581c87;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.35;
+  text-align: left;
+}
+button.ev-label { cursor: pointer; }
+button.ev-label:hover { background: #f3e8ff; border-color: #d8b4fe; }
+button.ev-label[aria-expanded="true"] { background: var(--evidence); border-color: var(--evidence); color: #fff; }
+.ev-label-text { overflow-wrap: anywhere; }
+.ev-label-count { flex: none; padding: 0 7px; border-radius: 999px; background: rgb(126 34 206 / 10%); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+button.ev-label[aria-expanded="true"] .ev-label-count { background: rgb(255 255 255 / 22%); }
+.source-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #9ca3af; }
+.ev-label.cv .source-dot { background: #4f46e5; }
+.ev-label.linkedin .source-dot { background: #2563eb; }
+.ev-label.github .source-dot { background: #334155; }
+.ev-label.portfolio .source-dot { background: #c026d3; }
+.ev-label.note .source-dot { background: #0891b2; }
+button.ev-label[aria-expanded="true"] .source-dot { box-shadow: 0 0 0 2px #fff; }
 
 .source-badge {
   display: inline-flex;
@@ -382,7 +412,93 @@ button.ev-chip.active, button.ev-chip[aria-expanded="true"] { background: var(--
 .source-badge.note { background: #cffafe; color: #155e75; }
 
 /* Jobs view */
-.search { display: flex; gap: 10px; margin-bottom: 18px; max-width: 760px; }
+.search { display: flex; gap: 10px; margin-bottom: 12px; max-width: 760px; }
+
+/* Job filter bar */
+.filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 18px; }
+.switch { position: relative; display: inline-flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; color: var(--text-soft); cursor: pointer; }
+.switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.switch-track {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--line-strong);
+  transition: background-color 120ms ease;
+}
+.switch-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 25%);
+  transition: transform 120ms ease;
+}
+.switch input:checked + .switch-track { background: var(--pass-strong); }
+.switch input:checked + .switch-track::after { transform: translateX(16px); }
+.switch input:checked ~ span:last-child { color: var(--pass); }
+.switch input:focus-visible + .switch-track { outline: 2px solid var(--primary); outline-offset: 2px; }
+.filter-select { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.select-wrap { position: relative; display: inline-flex; }
+.select-wrap::after {
+  content: "";
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -5px;
+  border-right: 1.6px solid var(--muted);
+  border-bottom: 1.6px solid var(--muted);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+select {
+  appearance: none;
+  max-width: 240px;
+  min-height: 34px;
+  padding: 6px 30px 6px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+select:hover { border-color: #9ca3af; }
+select:focus-visible { outline: 2px solid var(--primary); outline-offset: 0; border-color: var(--primary); }
+select.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-ink); }
+.text-button {
+  min-height: 0;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.text-button:hover { background: none; color: var(--primary-hover); }
+.job-list.updating { opacity: 0.55; transition: opacity 120ms ease; }
+.empty-actions:empty { display: none; }
+.work-badge {
+  padding: 1px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
 .search-field {
   position: relative;
   flex: 1;
@@ -453,7 +569,15 @@ textarea { resize: vertical; line-height: 1.5; }
   background: var(--primary);
 }
 .job-card-title { font-size: 14.5px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
-.job-card-meta { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.job-card-meta {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
 .job-card-signals { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 2px; }
 .card-hit {
   position: absolute;
@@ -632,10 +756,12 @@ textarea { resize: vertical; line-height: 1.5; }
   border-radius: var(--radius-small);
   background: var(--evidence-soft);
 }
-.evidence-viewer-head { display: flex; align-items: center; gap: 8px; }
-.evidence-viewer-head .ev-id { font: 600 12.5px var(--mono); color: var(--evidence); }
+.evidence-viewer-head { color: var(--evidence); font-size: 12.5px; font-weight: 700; }
+.statements { display: grid; gap: 8px; }
+.statements li { display: grid; gap: 2px; }
+.statements li + li { padding-top: 8px; border-top: 1px solid var(--evidence-line); }
 .evidence-viewer p { font-size: 14px; color: var(--text); }
-.evidence-viewer .evidence-context { color: var(--muted); font-size: 12.5px; }
+.ev-id { color: var(--muted); font: 11.5px var(--mono); }
 
 .people { display: grid; gap: 8px; }
 .person {
@@ -752,8 +878,8 @@ textarea { resize: vertical; line-height: 1.5; }
 .evidence-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
 .evidence-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
 .evidence-card header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.evidence-card .ev-id { font: 600 12.5px var(--mono); color: var(--evidence); }
 .evidence-card header .badge { margin-left: auto; }
+.evidence-title { font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
 .evidence-text { font-size: 14.5px; color: var(--text); }
 .evidence-context { color: var(--muted); font-size: 12.5px; }
 .evidence-card footer { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: auto; color: var(--muted); font-size: 12.5px; }
