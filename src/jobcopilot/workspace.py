@@ -88,6 +88,8 @@ class Workspace:
         self.generator_factory = generator_factory
         self.voice_service = voice_service
         self._busy = threading.Lock()
+        self._ranking_lock = threading.Lock()
+        self._ranking: tuple[tuple[int, ...], list[dict[str, Any]]] | None = None
 
     @contextmanager
     def _connection(
@@ -153,6 +155,40 @@ class Workspace:
             },
         }
 
+    def _storage_state(self) -> tuple[int, ...]:
+        """Identify the stored data, so a cached ranking is reused only while it is current.
+
+        The header's file change counter rises with every committed write in
+        SQLite's default rollback journal; size and modification times also cover
+        a write-ahead log, which does not update that counter.
+        """
+        path = self.settings.database_path
+        with path.open("rb") as stream:
+            header = stream.read(28)
+        state = [int.from_bytes(header[24:28], "big")]
+        for candidate in (path, path.with_name(path.name + "-wal")):
+            try:
+                stat = candidate.stat()
+            except FileNotFoundError:
+                continue
+            state.extend((stat.st_mtime_ns, stat.st_size))
+        return tuple(state)
+
+    def _ranked(self, connection: sqlite3.Connection) -> list[dict[str, Any]]:
+        """Return every open job ranked, recomputing only after the data changes.
+
+        Ranking every job is the slow part of a search, and a filter change asks
+        for the same ranking again. Callers must not modify the returned items.
+        """
+        state = self._storage_state()
+        with self._ranking_lock:
+            if self._ranking is not None and self._ranking[0] == state:
+                return self._ranking[1]
+        ranked = self._jobs(connection)
+        with self._ranking_lock:
+            self._ranking = (state, ranked)
+        return ranked
+
     def _jobs(self, connection: sqlite3.Connection) -> list[dict[str, Any]]:
         facts = load_job_facts(connection, extractor_version=self._version(connection))
         matches = rank_jobs(
@@ -178,13 +214,14 @@ class Workspace:
             for item in matches
         ]
 
+    @staticmethod
     def _search(
-        self, connection: sqlite3.Connection, query: str, filters: JobFilters
+        ranked: list[dict[str, Any]], query: str, filters: JobFilters
     ) -> list[dict[str, Any]]:
         wanted = query.casefold()
         return [
             item
-            for item in self._jobs(connection)
+            for item in ranked
             if (
                 wanted in item["title"].casefold()
                 or wanted in item["company"].casefold()
@@ -203,15 +240,16 @@ class Workspace:
         if len(query) > 200 or type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError("Invalid job search")
         with self._connection() as connection:
-            return self._search(connection, query, filters or JobFilters())[:limit]
+            return self._search(self._ranked(connection), query, filters or JobFilters())[:limit]
 
     def job_facets(self, query: str = "", filters: JobFilters | None = None) -> dict[str, Any]:
         """Count all open jobs, the ones the search and filters keep, and the filter choices."""
         if len(query) > 200:
             raise ValueError("Invalid job search")
         with self._connection() as connection:
-            every = self._jobs(connection)
-            kept = self._search(connection, query, filters or JobFilters())
+            # Rank once: the summary and the kept roles come from the same ranking.
+            every = self._ranked(connection)
+        kept = self._search(every, query, filters or JobFilters())
         employers: dict[str, int] = {}
         work_types = {"remote": 0, "hybrid": 0, "onsite": 0, "unknown": 0}
         for item in every:

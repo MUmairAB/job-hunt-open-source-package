@@ -1,7 +1,9 @@
 """Check that the demo workspace builds offline from the bundled synthetic data."""
 
 import json
+from contextlib import closing
 from pathlib import Path
+from typing import Any
 
 import pytest
 from typer.testing import CliRunner
@@ -9,6 +11,7 @@ from typer.testing import CliRunner
 from jobcopilot import demo
 from jobcopilot.cli import app
 from jobcopilot.config import load_settings
+from jobcopilot.db import connect_database
 from jobcopilot.demo import DemoError, build_demo, demo_data
 from jobcopilot.evaluation.distillation import parse_generation
 from jobcopilot.workspace import Workspace
@@ -117,3 +120,33 @@ def test_demo_command_prints_next_steps_and_refuses_reuse(tmp_path: Path) -> Non
     assert f"jhc match --config {target.as_posix()}/config.toml" in first.output
     second = runner.invoke(app, ["demo", str(target)])
     assert second.exit_code == 2 and "new or empty directory" in second.output
+
+
+def test_ranking_is_reused_until_storage_changes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from jobcopilot import workspace as workspace_module
+    from jobcopilot.config import load_settings
+    from jobcopilot.workspace import Workspace
+    from jobcopilot.workspace_filters import JobFilters
+
+    summary = build_demo(tmp_path / "demo")
+    calls: list[int] = []
+    real_rank = workspace_module.rank_jobs
+
+    def counted(*arguments: Any, **keywords: Any) -> Any:
+        calls.append(1)
+        return real_rank(*arguments, **keywords)
+
+    monkeypatch.setattr(workspace_module, "rank_jobs", counted)
+    workspace = Workspace(load_settings(summary.config))
+    first = workspace.jobs("", 100)
+    workspace.job_facets("", JobFilters(passes=True))
+    workspace.jobs("", 100, JobFilters(work_type="remote"))
+    assert len(calls) == 1
+    with closing(connect_database(summary.config.parent / "jobcopilot.sqlite3")) as connection:
+        connection.execute("UPDATE jobs SET status = 'closed' WHERE id = 2")
+        connection.commit()
+    after = workspace.jobs("", 100)
+    assert len(calls) == 2
+    assert 2 in {item["id"] for item in first} and 2 not in {item["id"] for item in after}
