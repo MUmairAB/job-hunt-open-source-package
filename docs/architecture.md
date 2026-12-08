@@ -361,7 +361,8 @@ See [optional local speech](voice.md).
 `api.ashbyhq.com`. Each attempt resolves the host once, refuses the destination
 if any address is not global, and connects to the validated address while TLS
 checks the original hostname. Redirects are followed by hand and pass the same
-checks. A transport instance enforces timeouts, a 5,000,000-byte body limit,
+checks. A transport instance enforces timeouts, a body limit (5,000,000 bytes,
+or 40,000,000 for a whole board in one response),
 capped retries with `Retry-After`, one second between requests to a host and a
 budget of 100 exchanges. `fetch_board` returns a whole board or fails, so a
 partial read never closes jobs. Profile import uses the same transport with an

@@ -13,6 +13,7 @@ from jobcopilot.sources.transport import (
     SourceTransportError,
     TransportPolicy,
     _PinnedHTTPSConnection,
+    board_policy,
 )
 
 HOST = "api.lever.co"
@@ -772,3 +773,21 @@ def test_only_client_error_statuses_can_be_allowed(statuses: frozenset[Any]) -> 
     with pytest.raises(SourceTransportError, match="client error"):
         harness.transport.get(URL, allowed_statuses=statuses)
     assert harness.connect_calls == []
+
+
+def test_whole_board_responses_get_a_larger_limit_than_other_pages() -> None:
+    """A 675-role board is about 9 MB, over the general 5 MB limit."""
+    board = board_policy()
+    body = b'{"jobs": []}' + b" " * 9_000_000
+    assert board.max_body_bytes >= len(body) > TransportPolicy().max_body_bytes
+    general = Harness([FakeResponse(body=body)])
+    with pytest.raises(SourceTransportError):
+        general.transport.get(URL)
+    large = Harness(
+        [FakeResponse(body=body)],
+        max_body_bytes=board.max_body_bytes,
+        timeout_seconds=board.timeout_seconds,
+    )
+    assert large.transport.get(URL).body == body
+    with pytest.raises(SourceTransportError):
+        TransportPolicy(max_body_bytes=50_000_001)

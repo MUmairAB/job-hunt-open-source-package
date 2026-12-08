@@ -7,7 +7,12 @@ import pytest
 from typer.testing import CliRunner
 
 from jobcopilot.cli import app
-from jobcopilot.sources.transport import SourceResponse, SourceTransportError
+from jobcopilot.sources.transport import (
+    SourceResponse,
+    SourceTransportError,
+    TransportPolicy,
+    board_policy,
+)
 
 
 def configuration(tmp_path: Path) -> Path:
@@ -75,7 +80,13 @@ def test_search_does_not_create_missing_storage(
 def test_fetch_failure_does_not_create_storage_or_echo_response(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    policies: list[TransportPolicy | None] = []
+
     class FailedTransport:
+        def __init__(self, policy: TransportPolicy | None = None) -> None:
+            self.policy = policy
+            policies.append(policy)
+
         def get(self, url: str) -> SourceResponse:
             raise SourceTransportError("Synthetic failure")
 
@@ -102,7 +113,13 @@ def test_fetch_failure_does_not_create_storage_or_echo_response(
 def test_fetch_and_search_use_real_storage_with_a_fake_source(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    policies: list[TransportPolicy | None] = []
+
     class FakeTransport:
+        def __init__(self, policy: TransportPolicy | None = None) -> None:
+            self.policy = policy
+            policies.append(policy)
+
         def get(self, url: str) -> SourceResponse:
             body = json.dumps(
                 [
@@ -131,6 +148,8 @@ def test_fetch_and_search_use_real_storage_with_a_fake_source(
         str(config),
     ]
     assert runner.invoke(app, command).exit_code == 0
+    # A whole board arrives in one response, so fetches use the board limits.
+    assert policies == [board_policy()]
     result = runner.invoke(app, ["search", "ML", "--config", str(config)])
     assert result.exit_code == 0, result.output
     assert json.loads(result.stdout)[0]["description_text"] == "Python"
@@ -151,7 +170,13 @@ def test_directory_command_reports_partial_failure_with_successes_retained(
 ) -> None:
     from test_board_directory import board
 
+    policies: list[TransportPolicy | None] = []
+
     class FakeTransport:
+        def __init__(self, policy: TransportPolicy | None = None) -> None:
+            self.policy = policy
+            policies.append(policy)
+
         def get(self, url: str) -> SourceResponse:
             if "/broken?" in url:
                 raise SourceTransportError("PRIVATE FAILURE")
@@ -189,5 +214,6 @@ def test_directory_command_reports_partial_failure_with_successes_retained(
     assert result.exit_code == 1, result.output
     assert json.loads(result.stdout)["failed_boards"] == 1
     assert "PRIVATE FAILURE" not in result.output
+    assert policies == [board_policy()]
     result = runner.invoke(app, ["search", "--config", str(config)])
     assert len(json.loads(result.stdout)) == 1

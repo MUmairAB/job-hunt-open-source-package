@@ -47,6 +47,16 @@ class SourceTransportError(ValueError):
     """Report a fetch failure without including remote data or request URLs."""
 
 
+def board_policy() -> "TransportPolicy":
+    """Return the limits for reading a whole board in one response.
+
+    A large employer's board returns every posting with its description at once;
+    a 675-role Greenhouse board is about 9 MB, so the general 5 MB body limit
+    would refuse it. Boards get a larger limit and a longer exchange deadline.
+    """
+    return TransportPolicy(max_body_bytes=40_000_000, timeout_seconds=60.0)
+
+
 @dataclass(frozen=True)
 class TransportPolicy:
     """Set conservative local budgets, independently of provider-side limits."""
@@ -72,7 +82,7 @@ class TransportPolicy:
             if isinstance(value, bool) or not math.isfinite(value) or not lower <= value <= upper:
                 raise SourceTransportError("Invalid transport policy")
         for value, lower, upper in (
-            (self.max_body_bytes, 1, 20_000_000),
+            (self.max_body_bytes, 1, 50_000_000),
             (self.max_redirects, 0, 10),
             (self.max_retries, 0, 5),
             (self.max_requests, 1, 1000),

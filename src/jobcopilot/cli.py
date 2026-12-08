@@ -89,6 +89,7 @@ from jobcopilot.sources.transport import (
     SourceTransport,
     SourceTransportError,
     TransportPolicy,
+    board_policy,
 )
 from jobcopilot.terminal import (
     emit,
@@ -463,7 +464,7 @@ def fetch(
             cast(SourceName, source),
             board,
             company,
-            SourceTransport(),
+            SourceTransport(board_policy()),
             lever_region=cast(Literal["global", "eu"], lever_region),
             now=lambda: observed_at,
         )
@@ -637,7 +638,7 @@ def fetch_directory(
             outcomes = collect_directory(
                 connection,
                 directory,
-                SourceTransport(),
+                SourceTransport(board_policy()),
                 close_after_missed_fetches=settings.sources.close_after_missed_fetches,
             )
     except (ValueError, OSError, sqlite3.Error):
