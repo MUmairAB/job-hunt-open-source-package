@@ -9,7 +9,7 @@ import threading
 import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import UTC, date, datetime
 from typing import Any
 from uuid import uuid4
@@ -243,17 +243,22 @@ class Workspace:
             return self._search(self._ranked(connection), query, filters or JobFilters())[:limit]
 
     def job_facets(self, query: str = "", filters: JobFilters | None = None) -> dict[str, Any]:
-        """Count all open jobs, the ones the search and filters keep, and the filter choices."""
+        """Count all open jobs, the ones the search and filters keep, and each filter's choices."""
         if len(query) > 200:
             raise ValueError("Invalid job search")
         with self._connection() as connection:
             # Rank once: the summary and the kept roles come from the same ranking.
             every = self._ranked(connection)
-        kept = self._search(every, query, filters or JobFilters())
-        employers: dict[str, int] = {}
+        chosen = filters or JobFilters()
+        kept = self._search(every, query, chosen)
+        # Each menu counts the roles the other choices keep, so a number beside an
+        # option is what the list shows when that option is picked. Every employer
+        # stays listed, so a chosen one never disappears from its menu.
+        employers = {item["company"]: 0 for item in every}
+        for item in self._search(every, query, replace(chosen, employer="")):
+            employers[item["company"]] += 1
         work_types = {"remote": 0, "hybrid": 0, "onsite": 0, "unknown": 0}
-        for item in every:
-            employers[item["company"]] = employers.get(item["company"], 0) + 1
+        for item in self._search(every, query, replace(chosen, work_type="")):
             work_types[item["work_type"] or "unknown"] += 1
         return {
             "total": len(every),

@@ -71,7 +71,13 @@ def test_demo_builds_a_workspace_the_commands_can_use(tmp_path: Path) -> None:
     assert strong and all(item["match"]["score"] >= 0.945 for item in strong)
     facets = workspace.job_facets("", JobFilters(passes=True))
     assert facets["total"] == 30 and facets["matching"] == len(passing)
-    assert sum(facets["work_types"].values()) == 30
+    # Each menu's counts follow the other choices, and every employer stays listed.
+    assert sum(facets["work_types"].values()) == len(passing)
+    assert len(facets["employers"]) == len({item["company"] for item in workspace.jobs("", 100)})
+    chosen = JobFilters(passes=True, work_type="remote")
+    remote_passing = workspace.job_facets("", chosen)
+    assert remote_passing["work_types"]["remote"] == remote_passing["matching"]
+    assert sum(item["count"] for item in remote_passing["employers"]) == remote_passing["matching"]
     # People see where each piece of evidence comes from, not only its ID.
     assert all(" · " in item["label"] for item in workspace.evidence())
     assert job["evidence"] and all(" · " in item["label"] for item in job["evidence"].values())
