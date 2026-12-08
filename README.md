@@ -14,10 +14,12 @@ experimental; see the [results](docs/results.md).
 
 [![Title frame of the demo video: Job-Hunt Copilot, a local job-search assistant](docs/images/demo-poster.png)](docs/media/demo.mp4)
 
-The [four-minute demo video](docs/media/demo.mp4) (MP4, 18 MB) shows the whole
-flow on the synthetic demo workspace: installing it from a terminal, the two ways
-to use it, a tour of the browser workspace, and setting up the Chrome extension.
-Everything shown is fictional.
+The [five-minute demo video](docs/media/demo.mp4) (MP4, 20 MB) shows the whole
+flow: installing it from a terminal, the two ways to use it, a tour of the
+browser workspace, setting up the Chrome extension, and using it with real
+postings. The demo uses sample postings and a fictional candidate; the last part
+uses real public postings from Anthropic's careers board as an example, with no
+affiliation.
 
 <table>
 <tr>
@@ -38,6 +40,12 @@ Everything shown is fictional.
 
 The [Chrome extension](docs/extension.md) saves the posting in the open tab and
 shows its fit and the people you know at the employer.
+
+[![A real Anthropic posting open in Chrome with the extension popup after saving it: 63% fit for the fictional candidate, the location filter fails, and the skills come from a keyword scan. Example only; not affiliated with Anthropic.](docs/images/real-posting.png)](docs/images/real-posting.png)
+
+It works the same way on real careers pages. Here a real Anthropic posting is
+scored against the fictional demo candidate; the example implies no
+affiliation.
 
 ## Install
 
