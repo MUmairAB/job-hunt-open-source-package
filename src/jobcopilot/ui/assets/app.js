@@ -2,6 +2,8 @@
 // Job-Hunt Copilot local workspace. Every value from the API is rendered as text
 // through textContent or new elements; nothing is parsed as HTML.
 
+// The jobs API returns at most this many roles per request.
+const JOB_LIMIT = 100;
 const $ = (id) => document.getElementById(id);
 const token = document.querySelector('meta[name="jhc-session"]').content;
 
@@ -357,7 +359,7 @@ async function loadJobs(event) {
   clearTimeout(searchTimer);
   const request = ++searchRequest;
   const query = $("search").value.trim();
-  const jobs = await api(`jobs?query=${encodeURIComponent(query)}&limit=100`);
+  const jobs = await api(`jobs?query=${encodeURIComponent(query)}&limit=${JOB_LIMIT}`);
   if (request !== searchRequest) return;
   const list = $("job-list");
   list.replaceChildren();
@@ -372,9 +374,15 @@ async function loadJobs(event) {
     return;
   }
   const passing = jobs.filter((job) => job.match?.passed_filters).length;
+  // The list stops at JOB_LIMIT, so a full list means there may be more roles.
+  const capped = jobs.length === JOB_LIMIT;
   $("job-count").textContent = query
-    ? `${plural(jobs.length, "role")} match “${query}”`
-    : `${plural(jobs.length, "saved role")} · ${passing} pass your filters`;
+    ? capped
+      ? `Showing the best ${JOB_LIMIT} roles that match “${query}”`
+      : `${plural(jobs.length, "role")} match “${query}”`
+    : capped
+      ? `Showing your best ${JOB_LIMIT} saved roles · ${passing} of them pass your filters`
+      : `${plural(jobs.length, "saved role")} · ${passing} pass your filters`;
   for (const job of jobs) list.append(jobCard(job));
   markSelected();
 }
