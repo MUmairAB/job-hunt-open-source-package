@@ -51,7 +51,7 @@ reports each area with its set, baseline and limits, including results that do
 not favour the method, such as the ranking matcher not beating its baselines
 with confidence.
 
-**Portability.** The core needs Python 3.12 and five pure-Python dependencies.
+**Portability.** The core needs Python 3.12 and six pure-Python dependencies.
 GPU placement belongs to Ollama, so the package has no CUDA or Metal code of its
 own. CI runs the offline suite on Ubuntu, macOS and Windows with Python 3.12 and
 3.14; all six jobs passed on 7 December 2026. That establishes the code paths,
@@ -409,8 +409,8 @@ student.
 tests in CI, and still support browsers, GPUs and speech for those who want
 them.
 
-**Decision.** Runtime dependencies are FastAPI, NetworkX, Pydantic, Typer and
-Uvicorn. Playwright is an extra, loaded with `importlib` only when a saved form
+**Decision.** Runtime dependencies are FastAPI, NetworkX, Pydantic, Rich, Typer
+and Uvicorn; Rich only draws tables when a person is reading a terminal. Playwright is an extra, loaded with `importlib` only when a saved form
 is opened. Models and speech engines are external programs. `runtime` defines
 protocols without importing any framework, and the distribution check fails if
 `torch` or `mlx` is imported.

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<!-- Source of ../how-it-works-collect-and-filter.png. Render it with Playwright Chromium on a
+     900 px wide page at device scale factor 2 by taking a screenshot of #figure.
+     The product screenshots are the PNG files in docs/images. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How it works: collecting a public board, then filtering it</title>
+<link rel="stylesheet" href="figure.css">
+<style>
+  #figure { height: 838px; }
+  .label { position: absolute; left: 20px; margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: #475569; }
+  pre { margin: 6px 0 6px; font: 12.5px/1.45 var(--mono); color: var(--text); white-space: pre; }
+</style>
+</head>
+<body>
+<div id="figure">
+  <h1 class="title">Collecting a public board, then filtering it</h1>
+  <p class="subtitle">jhc fetch stores a whole board or nothing. The workspace ranks the stored jobs once and filters that ranking.</p>
+
+  <p class="label" style="top: 84px">COLLECT</p>
+  <div class="card ours" style="left: 20px; top: 108px; width: 250px; height: 132px;">
+    <h3><span class="step">1</span>jhc fetch</h3>
+    <pre>jhc fetch --source greenhouse
+  --board TOKEN --company NAME</pre>
+    <p>Keeps the whole board, or fails without storing anything.</p>
+  </div>
+  <div class="card ours" style="left: 330px; top: 108px; width: 240px; height: 132px;">
+    <h3>Source transport</h3>
+    <p>Allowlisted hosts only, public DNS answers, no credentials. A whole board may be up to 40 MB and take up to 60 s.</p>
+  </div>
+  <div class="card net" style="left: 630px; top: 108px; width: 250px; height: 132px;">
+    <h3>Public board API</h3>
+    <p>Greenhouse, Lever or Ashby. One response per board; Lever in pages of 100.</p>
+  </div>
+
+  <p class="label" style="top: 270px">STORE AND FILTER</p>
+  <div class="card data" style="left: 20px; top: 294px; width: 250px;">
+    <h3><span class="step">3</span>SQLite</h3>
+    <p>One transaction per board: new and updated jobs. A job closes after 3 complete reads without it (the default). Possible duplicates wait for your review.</p>
+  </div>
+  <div class="card ours" style="left: 330px; top: 294px; width: 240px;">
+    <h3><span class="step">4</span>Workspace in jhc serve</h3>
+    <p>Ranks every open job once, then reuses that ranking until the database file changes.</p>
+  </div>
+  <div class="card ours" style="left: 630px; top: 294px; width: 250px;">
+    <h3><span class="step">5</span>Job filters</h3>
+    <p>Keep roles that pass your filters, at one employer, of one work type, or at or above a minimum fit. Each menu counts what the other choices keep.</p>
+  </div>
+
+  <svg width="900" height="838" viewBox="0 0 900 838">
+    <defs>
+      <marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#4f46e5"/></marker>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#be123c"/></marker>
+      <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#64748b"/></marker>
+      <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0369a1"/></marker>
+    </defs>
+    <path d="M270 150 H328" stroke="#4f46e5" stroke-width="2" marker-end="url(#ai)"/>
+    <path d="M570 150 H628" stroke="#be123c" stroke-width="2" marker-end="url(#ar)"/>
+    <circle cx="599" cy="132" r="9" fill="#be123c"/><text x="599" y="136.5" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:700">2</text>
+    <text x="599" y="170" text-anchor="middle" style="fill:#be123c;font-weight:600">GET</text>
+    <path d="M630 210 H572" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ag)"/>
+    <path d="M330 210 H272" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ag)"/>
+    <text x="599" y="228" text-anchor="middle">JSON</text>
+    <path d="M220 240 V292" stroke="#0369a1" stroke-width="2" marker-end="url(#as)"/>
+    <text x="230" y="270" style="fill:#0369a1;font-weight:600">store</text>
+    <path d="M270 340 H328" stroke="#0369a1" stroke-width="2" marker-end="url(#as)"/>
+    <text x="276" y="332" style="fill:#0369a1;font-weight:600">read</text>
+    <path d="M570 340 H628" stroke="#4f46e5" stroke-width="2" marker-end="url(#ai)"/>
+    <!-- Browser request and answer -->
+    <path d="M400 470 V412" stroke="#4f46e5" stroke-width="2" marker-end="url(#ai)"/>
+    <text x="410" y="446" class="lab">GET /api/jobs and /api/job-facets</text>
+    <path d="M760 428 V468" stroke="#4f46e5" stroke-width="2" marker-end="url(#ai)"/>
+    <circle cx="779" cy="443" r="9" fill="#4f46e5"/><text x="779" y="447.5" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:700">6</text>
+    <text x="794" y="448" class="lab">roles, counts</text>
+  </svg>
+
+  <div class="shot" style="left: 250px; top: 472px; --iw: 1280; --cx: 252; --cy: 0; --cw: 1028; --ch: 548; --s: 0.6128"><img src="../workspace-filters.png" alt=""></div>
+  <div class="caption" style="left: 20px; top: 486px; width: 214px;">
+    <p><b>The Jobs view</b> with 706 saved roles: 676 real roles from Anthropic's public board (an example; no affiliation) and the 30 demo postings.</p>
+    <p style="margin-top: 10px">Choosing Anthropic, remote work and <b>Passes my filters</b> leaves 4 roles. Each number in a menu is the count that choice would show.</p>
+    <p style="margin-top: 10px">The list shows the best 100 matches; a role opens with its fit, filters, skills and people.</p>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1076" viewBox="0 0 900 1076" role="img" aria-labelledby="title desc">
+  <title id="title">Component and connector view of Job-Hunt Copilot at run time</title>
+  <desc id="desc">The browser page and the Chrome extension talk to jhc serve over loopback HTTP. jhc serve and the jhc CLI share SQLite files and call a loopback Ollama server, and jhc serve runs speech engines as subprocesses. Only the CLI reads the internet, through an allowlisted HTTPS transport, and only the CLI drives Chromium for saved forms.</desc>
+  <defs>
+    <marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#4f46e5"/></marker>
+    <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0369a1"/></marker>
+    <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b45309"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#be123c"/></marker>
+    <style>
+      text { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; fill: #111827; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+      .title { font-size: 20px; font-weight: 700; }
+      .sub { font-size: 14px; fill: #4b5563; }
+      .region { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; fill: #475569; }
+      .h { font-size: 15px; font-weight: 700; }
+      .hm { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 15px; font-weight: 700; }
+      .t { font-size: 13px; fill: #4b5563; }
+      .tm { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 13px; fill: #374151; }
+      .lab { font-size: 13px; font-weight: 600; }
+      .li { fill: #4f46e5; } .ls { fill: #0369a1; } .la { fill: #b45309; } .lr { fill: #be123c; }
+      .row { font-size: 13.5px; fill: #374151; }
+      .rowh { font-size: 13.5px; font-weight: 700; fill: #111827; }
+      .ours { fill: #eef2ff; stroke: #a5b4fc; }
+      .ourspart { fill: #ffffff; stroke: #c7d2fe; }
+      .other { fill: #ffffff; stroke: #cbd5e1; }
+      .net { fill: #ffffff; stroke: #fecdd3; }
+      .ci { stroke: #4f46e5; stroke-width: 2; fill: none; marker-end: url(#ai); }
+      .cs { stroke: #0369a1; stroke-width: 2; fill: none; marker-end: url(#as); }
+      .ca { stroke: #b45309; stroke-width: 2; fill: none; marker-end: url(#aa); }
+      .cr { stroke: #be123c; stroke-width: 2; fill: none; marker-end: url(#ar); }
+    </style>
+  </defs>
+
+  <rect width="900" height="1076" fill="#ffffff"/>
+  <text class="title" x="20" y="36">Component and connector view (run time)</text>
+  <text class="sub" x="20" y="58">What runs while you use it and how the parts talk. Numbers match the connector list below.</text>
+
+  <!-- Regions -->
+  <rect x="16" y="76" width="868" height="490" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 5"/>
+  <text class="region" x="32" y="98">YOUR COMPUTER</text>
+  <rect x="16" y="594" width="868" height="112" rx="14" fill="#fff1f2" stroke="#fda4af" stroke-dasharray="6 5"/>
+  <text class="region" x="32" y="616" style="fill:#be123c">INTERNET</text>
+
+  <!-- Chrome with the page and the extension -->
+  <rect class="other" x="32" y="112" width="188" height="214" rx="10"/>
+  <text class="h" x="46" y="136">Your browser</text>
+  <rect class="ours" x="44" y="148" width="164" height="70" rx="8"/>
+  <text class="lab" x="56" y="170">Web workspace page</text>
+  <text class="t" x="56" y="188">HTML, JS and CSS</text>
+  <text class="t" x="56" y="205">served by jhc serve</text>
+  <rect class="ours" x="44" y="230" width="164" height="82" rx="8"/>
+  <text class="lab" x="56" y="252">Extension popup</text>
+  <text class="t" x="56" y="270">Chrome, Manifest V3;</text>
+  <text class="t" x="56" y="287">reads the open tab only</text>
+  <text class="t" x="56" y="304">after you click</text>
+
+  <!-- jhc serve -->
+  <rect class="ours" x="346" y="112" width="244" height="190" rx="10"/>
+  <text class="hm" x="360" y="136">jhc serve</text>
+  <text class="t" x="360" y="155">Uvicorn on 127.0.0.1:8765</text>
+  <rect class="ourspart" x="360" y="166" width="216" height="48" rx="7"/>
+  <text class="lab" x="372" y="186">FastAPI app</text>
+  <text class="t" x="372" y="204">checks every request</text>
+  <rect class="ourspart" x="360" y="224" width="216" height="64" rx="7"/>
+  <text class="lab" x="372" y="244">Workspace backend</text>
+  <text class="t" x="372" y="262">ranking cache; one model or</text>
+  <text class="t" x="372" y="279">speech job at a time</text>
+
+  <!-- SQLite -->
+  <path d="M382 346 v68 a86 12 0 0 0 172 0 v-68" fill="#f0f9ff" stroke="#7dd3fc"/>
+  <ellipse cx="468" cy="346" rx="86" ry="12" fill="#e0f2fe" stroke="#7dd3fc"/>
+  <text class="lab" x="468" y="379" text-anchor="middle" style="fill:#0369a1">SQLite files</text>
+  <text class="tm" x="468" y="397" text-anchor="middle">jobcopilot.sqlite3</text>
+  <text class="tm" x="468" y="414" text-anchor="middle">embeddings.sqlite3</text>
+
+  <!-- CLI -->
+  <rect class="ours" x="346" y="472" width="244" height="72" rx="10"/>
+  <text class="hm" x="360" y="496">jhc CLI</text>
+  <text class="t" x="360" y="515">one short process per command;</text>
+  <text class="t" x="360" y="532">tables in a terminal, else JSON</text>
+
+  <!-- Speech and Ollama -->
+  <rect class="other" x="700" y="112" width="168" height="86" rx="10"/>
+  <text class="h" x="714" y="136">Speech, optional</text>
+  <text class="tm" x="714" y="156">whisper-cli</text>
+  <text class="tm" x="714" y="173">espeak-ng</text>
+  <text class="t" x="714" y="190">started per request</text>
+
+  <rect class="other" x="700" y="296" width="168" height="88" rx="10"/>
+  <text class="h" x="714" y="320">Ollama server</text>
+  <text class="tm" x="714" y="340">127.0.0.1:11434</text>
+  <text class="t" x="714" y="359">runs local models;</text>
+  <text class="t" x="714" y="376">uses a GPU if present</text>
+
+  <!-- Chromium for saved forms -->
+  <rect class="other" x="32" y="456" width="188" height="88" rx="10"/>
+  <text class="h" x="46" y="480">Chromium</text>
+  <text class="t" x="46" y="499">driven by Playwright;</text>
+  <text class="t" x="46" y="516">saved form copies only,</text>
+  <text class="t" x="46" y="533">optional browser extra</text>
+
+  <!-- Internet -->
+  <rect class="net" x="346" y="628" width="244" height="64" rx="10"/>
+  <text class="h" x="360" y="652">Public job boards</text>
+  <text class="t" x="360" y="672">Greenhouse, Lever and Ashby APIs</text>
+  <rect class="net" x="32" y="628" width="232" height="64" rx="10"/>
+  <text class="h" x="46" y="652">GitHub API, portfolio page</text>
+  <text class="t" x="46" y="672">read during profile import</text>
+  <rect x="640" y="636" width="228" height="48" rx="24" fill="#ffffff" stroke="#be123c"/>
+  <path d="M660 652 l16 16 M676 652 l-16 16" stroke="#be123c" stroke-width="2.2"/>
+  <text class="lab lr" x="688" y="656">LinkedIn and Indeed:</text>
+  <text class="lab lr" x="688" y="674">never fetched</text>
+
+  <!-- 1 and 2: browser to jhc serve -->
+  <path class="ci" d="M208 190 H344"/>
+  <text class="lab li" x="226" y="181">1 loopback HTTP</text>
+  <text class="t" x="226" y="208">session capability</text>
+  <path class="ci" d="M208 268 H344"/>
+  <text class="lab li" x="226" y="259">2 loopback HTTP</text>
+  <text class="t" x="226" y="286">paired token</text>
+
+  <!-- 3: processes to SQLite -->
+  <path class="cs" d="M468 302 V332"/>
+  <path class="cs" d="M468 472 V428"/>
+  <text class="lab ls" x="480" y="322">3 SQL transactions</text>
+  <text class="lab ls" x="480" y="456">3 SQL transactions</text>
+
+  <!-- 4: processes to Ollama -->
+  <path class="ci" d="M590 270 L698 322"/>
+  <path class="ci" d="M590 496 L698 372"/>
+  <text class="lab li" x="604" y="232">4 loopback HTTP</text>
+  <text class="t" x="604" y="250">cloud must be off</text>
+
+  <!-- 5: jhc serve to speech -->
+  <path class="ca" d="M590 150 H698"/>
+  <text class="lab la" x="604" y="141">5 subprocess</text>
+
+  <!-- 6: CLI to the internet -->
+  <path class="cr" d="M468 544 V626"/>
+  <path class="cr" d="M400 544 L230 626"/>
+  <text class="lab lr" x="480" y="584">6 HTTPS GET, allowlist</text>
+
+  <!-- 7: CLI to Chromium -->
+  <path class="ca" d="M346 500 H222"/>
+  <text class="lab la" x="236" y="491">7 Playwright</text>
+
+  <!-- Connector list -->
+  <text class="h" x="20" y="740">Connectors</text>
+  <circle cx="30" cy="763" r="10" fill="#4f46e5"/><text x="30" y="768" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:700">1</text>
+  <text class="rowh" x="48" y="768">Page</text>
+  <text class="row" x="132" y="768">HTTP on 127.0.0.1. Every API call carries the per-run session capability, and the server</text>
+  <text class="row" x="132" y="786">checks the Host, Origin and Sec-Fetch headers. Request bodies are size-limited and validated.</text>
+  <circle cx="30" cy="809" r="10" fill="#4f46e5"/><text x="30" y="814" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:700">2</text>
+  <text class="rowh" x="48" y="814">Extension</text>
+  <text class="row" x="132" y="814">Only the /api/extension/ routes, by POST or DELETE, with a token from a one-time pairing code.</text>
+  <text class="row" x="132" y="832">The database keeps only its hash, bound to the extension's origin. Captured pages are untrusted data.</text>
+  <circle cx="30" cy="855" r="10" fill="#0369a1"/><text x="30" y="860" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:700">3</text>
+  <text class="rowh" x="48" y="860">SQLite</text>
+  <text class="row" x="132" y="860">In-process sqlite3 with foreign keys on. Views open the file read-only, callers own their</text>
+  <text class="row" x="132" y="878">transactions, and pending migrations run together in one transaction.</text>
+  <circle cx="30" cy="901" r="10" fill="#4f46e5"/><text x="30" y="906" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:700">4</text>
+  <text class="rowh" x="48" y="906">Ollama</text>
+  <text class="row" x="132" y="906">JSON over loopback HTTP to five routes. Before any text is sent, Ollama must report its cloud</text>
+  <text class="row" x="132" y="924">features disabled and serve one exact local model. There is no cloud fallback.</text>
+  <circle cx="30" cy="947" r="10" fill="#b45309"/><text x="30" y="952" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:700">5</text>
+  <text class="rowh" x="48" y="952">Speech</text>
+  <text class="row" x="132" y="952">Child processes from absolute paths, without a shell or proxy variables; timeout, cancel, output cap.</text>
+  <circle cx="30" cy="975" r="10" fill="#be123c"/><text x="30" y="980" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:700">6</text>
+  <text class="rowh" x="48" y="980">Internet</text>
+  <text class="row" x="132" y="980">Anonymous HTTPS GET to an exact host allowlist; every DNS answer must be a public address. Limits</text>
+  <text class="row" x="132" y="998">per request: 5 MB and 15 s, or 40 MB and 60 s for a whole board. LinkedIn and Indeed are refused.</text>
+  <circle cx="30" cy="1021" r="10" fill="#b45309"/><text x="30" y="1026" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:700">7</text>
+  <text class="rowh" x="48" y="1026">Chromium</text>
+  <text class="row" x="132" y="1026">Only hash-checked saved copies of forms, from jhc eval --application-browser. Every network</text>
+  <text class="row" x="132" y="1044">request is aborted, and filling stops before Submit.</text>
+
+</svg>

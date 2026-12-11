@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<!-- Source of ../how-it-works-rank-and-explain.png. Render it with Playwright Chromium on a
+     900 px wide page at device scale factor 2 by taking a screenshot of #figure.
+     The product screenshots are the PNG files in docs/images. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How it works: ranking a job and explaining the fit</title>
+<link rel="stylesheet" href="figure.css">
+<style>
+  #figure { height: 1032px; }
+  .label { position: absolute; margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: #475569; }
+  .rank ol { margin: 4px 0 0; padding: 0; list-style: none; }
+  .rank li { position: relative; padding-left: 26px; margin-top: 7px; }
+  .rank li .step { position: absolute; left: 0; top: 0; }
+</style>
+</head>
+<body>
+<div id="figure">
+  <h1 class="title">Ranking a job and explaining the fit</h1>
+  <p class="subtitle">Each matched skill points to evidence you confirmed, and every filter result is shown, including failures.</p>
+
+  <p class="label" style="left: 20px; top: 80px">INPUTS</p>
+  <p class="label" style="left: 300px; top: 80px">RANKING</p>
+  <p class="label" style="left: 650px; top: 80px">WHAT YOU SEE</p>
+
+  <!-- Inputs -->
+  <div class="card evidence" style="left: 20px; top: 104px; width: 236px;">
+    <h3>Confirmed evidence</h3>
+    <p>Statements from your CV, LinkedIn export, GitHub, portfolio and notes. Only items you confirm count. Each has a stable ID and a label such as CV · Skills.</p>
+  </div>
+  <div class="card data" style="left: 20px; top: 248px; width: 236px;">
+    <h3>Posting requirements</h3>
+    <p>Skills a local model extracted with exact quotes, each required or nice-to-have; without extraction, a keyword scan of the text.</p>
+  </div>
+  <div class="card" style="left: 20px; top: 374px; width: 236px;">
+    <h3>Your settings</h3>
+    <p>Target roles and seniority, work countries, commute cities, remote work and relocation.</p>
+  </div>
+  <div class="card people" style="left: 20px; top: 482px; width: 236px;">
+    <h3>Your connections</h3>
+    <p>From the LinkedIn export, matched to employers by name.</p>
+  </div>
+
+  <!-- Ranking -->
+  <div class="card ours rank" style="left: 300px; top: 104px; width: 310px;">
+    <h3>Rank every open job</h3>
+    <ol>
+      <li><span class="step">1</span><b>Filters:</b> location, sponsorship and seniority each pass, fail or stay unclear.</li>
+      <li><span class="step">2</span><b>Skill coverage:</b> a required skill backed by evidence earns 1, a nice-to-have 0.5, and a related skill half of that.</li>
+      <li><span class="step">3</span><b>Title match</b> with your target roles, word by word.</li>
+      <li><span class="step">4</span><b>Fit</b> is the weighted average. A role that fails a filter ranks below every role that passes.</li>
+    </ol>
+  </div>
+  <div class="card people" style="left: 300px; top: 482px; width: 310px;">
+    <h3>Find people you know there</h3>
+    <p>Ranked by role relevance, employer match and how recently you connected.</p>
+  </div>
+
+  <!-- Results -->
+  <div class="card ours" style="left: 654px; top: 104px; width: 226px;">
+    <h3>Fit and filter results</h3>
+    <p>each part of the score, and the reason for each filter result</p>
+  </div>
+  <div class="card evidence" style="left: 654px; top: 196px; width: 226px;">
+    <h3>Matched skills</h3>
+    <p>each with the IDs and labels of the evidence behind it</p>
+  </div>
+  <div class="card warn" style="left: 654px; top: 288px; width: 226px;">
+    <h3>Missing skills</h3>
+    <p>asked for, but no confirmed evidence shows them</p>
+  </div>
+  <div class="card people" style="left: 654px; top: 482px; width: 226px;">
+    <h3>People you know there</h3>
+    <p>uncertain employer matches are marked</p>
+  </div>
+
+  <svg width="900" height="600" viewBox="0 0 900 600">
+    <defs>
+      <marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#4f46e5"/></marker>
+      <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7e22ce"/></marker>
+      <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0369a1"/></marker>
+      <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#64748b"/></marker>
+      <marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0e7490"/></marker>
+    </defs>
+    <path d="M256 160 H298" stroke="#7e22ce" stroke-width="2" marker-end="url(#ap)"/>
+    <path d="M256 300 H298" stroke="#0369a1" stroke-width="2" marker-end="url(#as)"/>
+    <path d="M256 430 H276 V334 H298" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#ag)"/>
+    <path d="M256 520 H298" stroke="#0e7490" stroke-width="2" marker-end="url(#ac)"/>
+    <path d="M610 140 H652" stroke="#4f46e5" stroke-width="2" marker-end="url(#ai)"/>
+    <path d="M610 232 H652" stroke="#4f46e5" stroke-width="2" marker-end="url(#ai)"/>
+    <path d="M610 324 H652" stroke="#4f46e5" stroke-width="2" marker-end="url(#ai)"/>
+    <path d="M610 520 H652" stroke="#0e7490" stroke-width="2" marker-end="url(#ac)"/>
+  </svg>
+
+  <!-- Screenshots -->
+  <div class="shot" style="left: 20px; top: 590px; --iw: 1280; --cx: 670; --cy: 214; --cw: 574; --ch: 1136; --s: 0.36"><img src="../workspace-jobs.png" alt=""></div>
+  <div class="shot" style="left: 250px; top: 590px; --iw: 1280; --cx: 40; --cy: 60; --cw: 1200; --ch: 590; --s: 0.525"><img src="../terminal-match.png" alt=""></div>
+  <div class="caption" style="left: 250px; top: 912px; width: 630px;">
+    <p><b>Left:</b> the Jobs view explains job 19 for the fictional candidate: a 100% fit, the three filters passed, and each skill with the evidence behind it by label, such as GitHub · fraud-detection-pipeline.</p>
+    <p style="margin-top: 10px"><b>Above:</b> <code class="mono">jhc match</code> prints the ranking as a table in a terminal, or JSON with every evidence ID. With an embedding model set, it also scores profile and title similarity.</p>
+  </div>
+</div>
+</body>
+</html>

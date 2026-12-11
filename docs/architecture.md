@@ -61,10 +61,10 @@ job search; a few top-level modules hold shared policy and the entry points.
 | `runtime/` | Framework-free inference contracts: devices, generation requests and results, and the `Generator`, `Transcriber` and `Synthesizer` protocols. Imports no model framework. | `runtime/__init__.py` |
 | `db/` | Open SQLite connections with foreign keys on, and apply numbered SQL migrations in one transaction. | `database.py`, `migrations/*.sql` |
 | `attestation.py` | Recognize legal and attestation questions (work authorization, sponsorship, EEO and similar) with one shared pattern. | `contains_attestation`, `attestation_question` |
-| `sources/` | Source records and everything that reads the outside world: pasted text, the bounded HTTPS transport, Greenhouse, Lever and Ashby parsers, complete-board fetching, the reviewed board directory, and parsing of pages captured by the extension. | `models.py`, `paste.py`, `transport.py`, `boards.py`, `fetch.py`, `directory.py`, `capture.py`, `identity.py` |
+| `sources/` | Source records and everything that reads the outside world: pasted text, the bounded HTTPS transport and its larger limits for whole boards, Greenhouse, Lever and Ashby parsers, complete-board fetching, the reviewed board directory, and parsing of pages captured by the extension. | `models.py`, `paste.py`, `transport.py`, `boards.py`, `fetch.py`, `directory.py`, `capture.py`, `identity.py` |
 | `ingest/` | Normalize text, employers and URLs; store postings as jobs; queue possible duplicates for review; open and close jobs from complete board reads; propose duplicates by description similarity. | `normalize.py`, `repository.py`, `matching.py`, `lifecycle.py`, `similarity.py`, `dedupe.py` |
 | `extract/` | Ask a local model for posting fields with exact quotes, verify every quote, validate the result, and resolve skill names against the curated vocabulary and its review queue. | `extractor.py`, `schema.py`, `normalization.py`, `skills.py`, `repository.py`, `skill_seeds.json` |
-| `profile/` | Import candidate evidence from a CV, a LinkedIn export, GitHub, portfolio pages and notes; give items stable IDs and review status; detect the skills each item states. | `cv.py`, `linkedin_export.py`, `github.py`, `portfolio.py`, `notes.py`, `evidence.py`, `skill_scan.py` |
+| `profile/` | Import candidate evidence from a CV, a LinkedIn export, GitHub, portfolio pages and notes; give items stable IDs and review status; detect the skills each item states; name each item for people with a readable label such as "CV · Skills". | `cv.py`, `linkedin_export.py`, `github.py`, `portfolio.py`, `notes.py`, `evidence.py`, `skill_scan.py` |
 | `graph/` | Build the in-memory NetworkX graph of jobs, employers, skills, evidence and connections for each command. | `skills.py`, `skill_relations.json` |
 | `match/` | Load job facts, apply hard filters, score coverage and similarities, explain gaps, match connections to employers and draft referral requests. | `facts.py`, `filters.py`, `locations.py`, `scorer.py`, `similarity.py`, `gaps.py`, `referrals.py`, `messages.py`, `baselines.py` |
 | `tracker/` | Read an mbox export, keep job-related mail, label it by rules with an optional model fallback, and link it to applications. | `mbox.py`, `rules.py`, `model.py`, `link.py`, `store.py` |
@@ -73,10 +73,10 @@ job search; a few top-level modules hold shared policy and the entry points.
 | `apply/` | Manual application packets, the answer bank, the pure application policy, trusted state snapshots, the SQLite attempt ledger, saved-form inspection and filling, and the Lever handlers. | `manual.py`, `answer_bank.py`, `policy.py`, `schema.py`, `state.py`, `store.py`, `controller.py`, `browser.py`, `forms.py`, `targets.py`, `bootstrap.py`, `handlers/` |
 | `llm/` | The Ollama adapters: a loopback JSON client, `OllamaGenerator`, `OllamaEmbedder`, and `PinnedGenerator`, which keeps one model revision across a multi-step request. | `ollama.py`, `embeddings.py`, `session.py` |
 | `voice/` | Validate recordings and run whisper.cpp and eSpeak NG as subprocesses. | `service.py`, `adapters.py` |
-| `ui/` | The FastAPI application, its middleware and static assets, extension pairing storage, and the lookup of the bundled extension folder. | `app.py`, `pairing.py`, `extension.py`, `assets/` |
-| `workspace.py` | `Workspace`, the backend behind the web UI, the extension routes and the `jhc ask`, `jhc draft` and `jhc digest` commands; `jhc apply` reaches it through `apply.manual`. It opens connections, serializes model work and records assistant runs and drafts. | `Workspace` |
+| `ui/` | The FastAPI application, its middleware and routes (including the job list and its filter counts), the static workspace page, extension pairing storage, and the lookup of the bundled extension folder. | `app.py`, `pairing.py`, `extension.py`, `assets/` |
+| `workspace.py` | `Workspace`, the backend behind the web UI, the extension routes and the `jhc ask`, `jhc draft` and `jhc digest` commands; `jhc apply` reaches it through `apply.manual`. It opens connections, keeps the ranking of every open job until the database changes, counts the job filters' options, serializes model work and records assistant runs and drafts. | `Workspace` |
 | `cli.py` | The Typer application installed as `jhc`. | `app` |
-| `terminal.py` | Print `match`, `gaps`, `referrals find` and `track list` results as tables in an interactive terminal, and JSON otherwise. | `emit`, `render_matches` |
+| `terminal.py` | Print `match`, `gaps`, `referrals find` and `track list` results as Rich tables in an interactive terminal, and as JSON with `--json` or when standard output is not a terminal. | `emit`, `render_matches` |
 | `workspace_filters.py` | Narrow the ranked job list by passing filters, employer, work type and minimum fit; shared by `Workspace` and the web routes. | `JobFilters`, `work_type` |
 | `demo.py` | Build a self-contained demo workspace from bundled synthetic data. | `build_demo` |
 | `evaluation/` | Validate datasets, score methods, summarize reports, prepare blind review packets, and build and score the distillation pool. Nothing here runs during ordinary use except one parser the demo borrows. | `validation.py`, `suite.py`, `extraction.py`, `ranking.py`, `tracker.py`, `apply.py`, `distillation.py` and others |
@@ -91,19 +91,21 @@ run migrations.
 
 The layers below come from parsing every `from jobcopilot.X import` statement
 and every relative import under `src/jobcopilot`. A package may use packages in
-its own layer or below. The diagram is a summary; the table after it is the
-complete package-level relation.
+its own layer or below. The figure and the diagram are summaries; the table
+after them is the complete package-level relation.
+
+![Module view: the packages in five layers, entry points, services, domain, adapters and foundation, with the main uses relations, the UiBackend protocol between ui and workspace, and the imports that go against the layering](images/architecture-module-view.png)
 
 ```mermaid
 flowchart TB
   subgraph L4["Entry points"]
-    cli["cli"]
+    cli["cli and terminal"]
     ui["ui"]
     demo["demo"]
     evaluation["evaluation"]
   end
   subgraph L3["Application services"]
-    workspace["workspace"]
+    workspace["workspace and workspace_filters"]
     apply["apply"]
     agent["agent"]
   end
@@ -155,8 +157,9 @@ flowchart TB
 | `cli` | `apply`, `config`, `db`, `demo`, `evaluation`, `extract`, `graph`, `ingest`, `llm`, `match`, `profile`, `sources`, `terminal`, `tracker`, `ui`, `workspace` |
 
 Third-party imports follow the same split. Only `ui` imports FastAPI and
-Starlette, only `cli` imports Typer and Uvicorn, only `graph` imports NetworkX,
-and `apply/browser.py` and `apply/handlers/lever_fill.py` load Playwright with
+Starlette, `cli` and `terminal` import Typer, only `cli` imports Uvicorn, only
+`terminal` imports Rich, only `graph` imports NetworkX, and
+`apply/browser.py` and `apply/handlers/lever_fill.py` load Playwright with
 `importlib` inside the functions that launch a browser, so the optional
 `browser` extra is needed only there.
 Pydantic is used across the package for boundary models. No module imports
@@ -230,6 +233,12 @@ payload, a snapshot of the cited evidence and the model revision.
 `application_attempts` has partial unique indexes so that at most one active
 attempt exists per job, target and idempotency key.
 
+Evidence labels are not stored. When the web workspace or the extension lists
+evidence, `profile.evidence.evidence_label` builds a label from the item's
+source, context and text, such as "CV · Skills" or "GitHub ·
+fraud-detection-pipeline". The label is for people; matches, drafts and JSON
+output still cite evidence IDs.
+
 Embedding vectors are not in the main database. `match.similarity.EmbeddingCache`
 keeps them in `embeddings.sqlite3` in the data directory, keyed by model digest,
 context size and a hash of the exact input. The file has its own one-table
@@ -237,12 +246,14 @@ schema, created on first use, and can be deleted at the cost of recomputing.
 
 ## Component-and-connector structure
 
+![Component and connector view: the browser with the web workspace page and the Chrome extension popup talks to jhc serve over loopback HTTP; jhc serve and the jhc CLI share the SQLite files and the loopback Ollama server; jhc serve runs speech engines as subprocesses; only the CLI reads public boards over HTTPS and drives Chromium for saved forms](images/architecture-runtime-view.png)
+
 ### Components
 
 | Component | Runs as | Code |
 | --- | --- | --- |
 | `jhc` CLI | A short-lived Python process per command | `cli.py` |
-| Web server | `jhc serve`: Uvicorn on `127.0.0.1`, port 8765 by default, serving the FastAPI app with a `Workspace` backend | `ui/app.py`, `workspace.py` |
+| Web server | `jhc serve`: Uvicorn on `127.0.0.1`, port 8765 by default, serving the FastAPI app with a `Workspace` backend that keeps the current job ranking in memory | `ui/app.py`, `workspace.py`, `workspace_filters.py` |
 | Web workspace page | Static HTML, JavaScript and CSS in the user's browser | `ui/assets/` |
 | Chrome extension | A Manifest V3 popup with `activeTab`, `scripting` and `storage` permissions and host access to `http://127.0.0.1/*` only | `extension/` |
 | Main database | One SQLite file, `jobcopilot.sqlite3` in `data_dir` unless configured | `db/` |
@@ -363,12 +374,18 @@ See [optional local speech](voice.md).
 `api.ashbyhq.com`. Each attempt resolves the host once, refuses the destination
 if any address is not global, and connects to the validated address while TLS
 checks the original hostname. Redirects are followed by hand and pass the same
-checks. A transport instance enforces timeouts, a body limit (5,000,000 bytes,
-or 40,000,000 for a whole board in one response),
-capped retries with `Retry-After`, one second between requests to a host and a
-budget of 100 exchanges. `fetch_board` returns a whole board or fails, so a
-partial read never closes jobs. Profile import uses the same transport with an
-allowlist of exactly `api.github.com`, or exactly the portfolio page's host.
+checks. A transport instance enforces a deadline for each exchange (15 seconds
+by default), a body limit (5,000,000 bytes by default), capped retries with
+`Retry-After`, one second between requests to a host and a budget of 100
+exchanges. `jhc fetch` and `jhc fetch-directory` build their transport from
+`board_policy()`, which allows 40,000,000 bytes and 60 seconds per exchange,
+because a board returns every posting with its description in one response; a
+675-role Greenhouse board is about 9 MB. In `jhc fetch-directory` every board
+shares one transport, so the budget and the host spacing cover the whole run.
+`fetch_board` returns a whole board or fails, so a partial read never closes
+jobs. Profile import uses the same transport with an allowlist of exactly
+`api.github.com` (45 requests), or exactly the portfolio page's host (5
+requests per page).
 Whatever the allowlist says, the shared check in `sources/blocked.py` refuses
 LinkedIn and Indeed hosts, their country domains, `lnkd.in`, proxies and
 archived copies of their pages. See [source transport](source-transport.md) and
@@ -415,8 +432,11 @@ sequenceDiagram
   S->>W: save_posting(fields)
   W->>D: ingest_postings inside a savepoint, then commit
   W->>D: Load facts, build the graph, rank, find referrers
-  S-->>P: Fit, matched and missing skills, contacts
+  W->>D: Read the cited evidence and build its labels
+  S-->>P: Fit, filters, matched skills with evidence labels, missing skills, contacts
 ```
+
+![Saving a posting from a careers page, step by step: the popup reads the tab once, sends it to jhc serve with the paired token, the user reviews the fields and saves, the posting is stored in SQLite, and the popup shows the fit, filters, matched skills and people. Screenshots show the popup on the synthetic demo posting and on a real public posting.](images/how-it-works-save-posting.png)
 
 **Ranking jobs.** `jhc match` opens the database read-only. Embeddings are used
 only when `[models] embedding_model` is set.
@@ -440,12 +460,57 @@ sequenceDiagram
     C->>O: Read the digest again and refuse a changed model
   end
   C->>C: rank_jobs applies filters, coverage and similarities
-  C-->>U: JSON results with evidence IDs and red flags
+  C-->>U: A table in a terminal, otherwise JSON with evidence IDs and red flags
 ```
 
 The web workspace, the extension popup and `jhc digest` rank through
 `Workspace`, which calls `rank_jobs` without similarities, so their order can
 differ from `jhc match` when an embedding model is configured.
+
+![Ranking a job and explaining the fit: confirmed evidence, posting requirements and the user's settings feed the ranking, which applies the hard filters, scores skill coverage and title match, and orders failing roles last; connections give the people the user knows at the employer. Screenshots show a job's fit, filters and evidence labels in the web workspace, and jhc match in a terminal.](images/how-it-works-rank-and-explain.png)
+
+**Filtering the job list.** The Jobs view sends the same search and filter
+choices to two routes at once: `/api/jobs` for the roles and `/api/job-facets`
+for the counts. Both reuse one ranking.
+
+```mermaid
+sequenceDiagram
+  actor U as User
+  participant B as Jobs view
+  participant S as Server middleware
+  participant W as Workspace
+  participant D as SQLite read-only
+  U->>B: Choose an employer, work type, minimum fit or Passes my filters
+  B->>S: GET /api/jobs and GET /api/job-facets with the same choices
+  S->>S: Check loopback Host, Origin, capability and Sec-Fetch-Site
+  S->>W: jobs(query, 100, JobFilters) and job_facets(query, JobFilters)
+  W->>D: Read the file's change counter, size and modification time
+  alt The stored data changed since the kept ranking
+    W->>D: load_job_facts, build_graph, rank_jobs for every open job
+    W->>W: Keep the new ranking with that storage state
+  else Nothing changed
+    W->>W: Reuse the kept ranking
+  end
+  W->>W: Keep roles that match the search and every chosen filter
+  W->>W: Count each menu's options under the other choices
+  S-->>B: Up to 100 roles, the total, matching and passing counts, and menu counts
+```
+
+The ranking lives in the `jhc serve` process and is never written to disk. Its
+key combines the change counter in the SQLite file header, which rises with
+every committed write in the default rollback journal, with the size and
+modification time of the database file and of a write-ahead log if one exists.
+A write by another process, such as `jhc fetch`, therefore makes the next
+request rank again. `JobFilters` in `workspace_filters.py` accepts an employer
+name of up to 200 characters, a work type of `remote`, `hybrid` or `onsite`, and
+a whole-number minimum fit from 0 to 100; the routes answer anything else with
+status 422. A job's work type is its extracted remote type, or else "remote" or
+"hybrid" found in its location text; a job with neither counts as unknown. Each
+menu counts the roles the other choices keep, so the number beside an option is
+what the list shows when that option is picked. A single job's view, the
+extension popup and the digest rank on each request without the cache.
+
+![Collecting a public board, then filtering it: jhc fetch reads a whole board through the allowlisted transport and stores it in one transaction; jhc serve ranks the stored jobs once and filters that ranking. The screenshot shows the Jobs view filtered to 4 of 706 roles.](images/how-it-works-collect-and-filter.png)
 
 **Preparing a Manual application packet.** The same code serves the web
 workspace's **Prepare Manual packet** and `jhc apply`. Nothing is written, no
@@ -481,6 +546,8 @@ sequenceDiagram
 Everything runs on the user's computer. There is no hosted service, account or
 telemetry; the network is used only for the source and profile reads above and
 for installing software and models, which are separate, explicit steps.
+
+![Allocation view: on the user's computer, the Python package with jhc serve and the jhc CLI, the private data_dir with config.toml, jobcopilot.sqlite3, embeddings.sqlite3, voice files, digests and packets, the browser with the workspace tab and the Chrome extension, Ollama, optional speech programs and Chromium, the CPU and an optional GPU used through Ollama; on the internet, the public job boards and profile hosts read by the CLI; kept apart, the one-off distillation training on a GPU cluster, whose weights are not published](images/architecture-deployment-view.png)
 
 ```mermaid
 flowchart TB
@@ -586,9 +653,9 @@ source archive but not in the wheel, so `jhc fetch-directory --boards
 config/source-boards.json` needs a checkout or a copy of that file.
 
 The `jhc` entry point is `jobcopilot.cli:app`. Runtime dependencies are FastAPI,
-NetworkX, Pydantic, Typer and Uvicorn. The `browser` extra adds Playwright. The
-development group adds build, httpx, mypy, pytest, pytest-socket, ruff and
-networkx type stubs.
+NetworkX, Pydantic, Rich, Typer and Uvicorn. The `browser` extra adds
+Playwright. The development group adds build, httpx, mypy, pytest,
+pytest-socket, ruff and networkx type stubs.
 
 CI (`.github/workflows/ci.yml`) runs on every push and pull request on Ubuntu,
 macOS and Windows with Python 3.12 and 3.14. Each job installs the locked
@@ -620,12 +687,12 @@ released one. Every area must keep the ground rules in
 | Drafting and the assistant | `draft/`, `agent/`, `attestation.py` | `test_draft_writer`, `test_legal_approval`, `test_agent`, `test_m4_cli` | |
 | Local model adapters and runtime contracts | `llm/`, `runtime/`, `config.py` | `test_ollama`, `test_embeddings`, `test_generation_session`, `test_runtime`, `test_config` | `jhc eval --live` against an installed model |
 | Application preparation and gates | `apply/` | `test_apply_*` (13 files), `test_answer_bank_cli`, `test_lever_native_inspection`, `test_lever_assisted`, `test_saved_application_integration` | `jhc eval --applications`, `jhc eval --application-browser`, `scripts/check_saved_application_integration.py`, `scripts/check_lever_assisted.py` |
-| Web workspace | `ui/app.py`, `ui/assets/`, `workspace.py` | `test_ui`, `test_workspace` | `node tests/ui_browser_checks.mjs` (not run by CI) |
+| Web workspace | `ui/app.py`, `ui/assets/`, `workspace.py`, `workspace_filters.py` | `test_ui`, `test_workspace`, and the ranking reuse test in `test_demo` | `node tests/ui_browser_checks.mjs` (not run by CI) |
 | Chrome extension | `extension/`, `ui/pairing.py`, `sources/capture.py` | `test_extension_files`, `test_extension_api`, `test_extension_pairing`, `test_capture` | `pytest --run-browser tests/test_extension_browser.py` |
 | Speech | `voice/` | `test_voice` | the protocol in [voice evaluation](../eval/voice.md) |
 | Storage | `db/` | `test_database`, and every test that builds a migrated database | |
 | Evaluation harness and datasets | `evaluation/`, `eval/` | `test_evaluation`, `test_evaluation_suite`, `test_annotation`, `test_distillation_pool`, `test_distillation_scores` | `jhc eval --reports-dir eval/reports` |
-| Demo, CLI and packaging | `demo.py`, `cli.py`, `pyproject.toml`, `scripts/check_distribution.py` | `test_demo`, `test_cli`, `test_offline` | `uv build` and the distribution check |
+| Demo, CLI and packaging | `demo.py`, `cli.py`, `terminal.py`, `pyproject.toml`, `scripts/check_distribution.py` | `test_demo`, `test_cli`, `test_terminal`, `test_offline` | `uv build` and the distribution check |
 | Distillation training | `training/`, `scripts/m6_*.py` | none | needs a GPU cluster; see [training/README.md](../training/README.md) |
 
 The default suite blocks sockets (`--disable-socket` in `pyproject.toml`) and

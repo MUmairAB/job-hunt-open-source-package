@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="830" viewBox="0 0 900 830" role="img" aria-labelledby="title desc">
+  <title id="title">Allocation view of Job-Hunt Copilot</title>
+  <desc id="desc">Everything at run time runs on the user's computer: the Python package with the jhc CLI and jhc serve, the private data_dir, the browser with the workspace tab and the Chrome extension, Ollama, optional speech programs and Chromium, the CPU and an optional GPU used through Ollama. Only the jhc CLI reads the internet, from public job boards and profile hosts. The one-off distillation training ran separately on a GPU cluster and its weights are not published.</desc>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#be123c"/></marker>
+    <marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#4f46e5"/></marker>
+    <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0369a1"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#64748b"/></marker>
+    <style>
+      text { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; fill: #111827; }
+      .title { font-size: 20px; font-weight: 700; }
+      .sub { font-size: 14px; fill: #4b5563; }
+      .region { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; fill: #475569; }
+      .regionnote { font-size: 13px; fill: #64748b; }
+      .h { font-size: 15px; font-weight: 700; }
+      .hm { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 15px; font-weight: 700; }
+      .lab { font-size: 13px; font-weight: 600; }
+      .t { font-size: 13px; fill: #4b5563; }
+      .tm { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 13px; fill: #111827; }
+      .ours { fill: #eef2ff; stroke: #a5b4fc; }
+      .ourspart { fill: #ffffff; stroke: #c7d2fe; }
+      .other { fill: #ffffff; stroke: #cbd5e1; }
+      .data { fill: #f0f9ff; stroke: #7dd3fc; }
+      .net { fill: #ffffff; stroke: #fecdd3; }
+    </style>
+  </defs>
+
+  <rect width="900" height="830" fill="#ffffff"/>
+  <text class="title" x="20" y="36">Allocation view (deployment)</text>
+  <text class="sub" x="20" y="58">Where each part runs and where your files live. There is no hosted service, account or telemetry.</text>
+
+  <!-- Your computer -->
+  <rect x="16" y="76" width="868" height="446" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 5"/>
+  <text class="region" x="32" y="98">YOUR COMPUTER</text>
+  <text class="regionnote" x="176" y="98">macOS, Linux or Windows</text>
+
+  <!-- Python environment -->
+  <rect class="ours" x="32" y="112" width="252" height="272" rx="10"/>
+  <text class="h" x="46" y="136">Python 3.12 or later</text>
+  <text class="t" x="46" y="155">job-hunt-copilot, with its migrations,</text>
+  <text class="t" x="46" y="172">web assets, demo data and extension</text>
+  <rect class="ourspart" x="46" y="186" width="224" height="80" rx="8"/>
+  <text class="hm" x="58" y="209">jhc serve</text>
+  <text class="t" x="58" y="228">web server on 127.0.0.1:8765;</text>
+  <text class="t" x="58" y="245">keeps the job ranking in memory</text>
+  <rect class="ourspart" x="46" y="278" width="224" height="92" rx="8"/>
+  <text class="hm" x="58" y="301">jhc CLI</text>
+  <text class="t" x="58" y="320">one process per command; the</text>
+  <text class="t" x="58" y="337">only part that reads the internet</text>
+  <text class="t" x="58" y="354">or drives Chromium</text>
+
+  <!-- data_dir -->
+  <path class="data" d="M320 124 a8 8 0 0 1 8 -8 h84 l12 12 h144 a8 8 0 0 1 8 8 v240 a8 8 0 0 1 -8 8 h-240 a8 8 0 0 1 -8 -8 z"/>
+  <text class="hm" x="336" y="150" style="fill:#0369a1">data_dir</text>
+  <text class="t" x="420" y="150">your private folder</text>
+  <text class="tm" x="336" y="182">config.toml</text>
+  <text class="t" x="336" y="199">settings; by default, data_dir is here</text>
+  <text class="tm" x="336" y="226">jobcopilot.sqlite3</text>
+  <text class="t" x="336" y="243">jobs, evidence, mail, drafts, answers</text>
+  <text class="tm" x="336" y="270">embeddings.sqlite3</text>
+  <text class="t" x="336" y="287">vector cache, safe to delete</text>
+  <text class="tm" x="336" y="314">voice/</text>
+  <text class="t" x="336" y="331">temporary speech files</text>
+  <text class="tm" x="336" y="358">digests and packets</text>
+  <text class="t" x="336" y="375">written only here, by --output</text>
+  <path d="M286 250 H318" stroke="#0369a1" stroke-width="2" marker-end="url(#as)"/>
+
+  <!-- Chrome, optional programs and Ollama -->
+  <rect class="other" x="612" y="112" width="256" height="88" rx="10"/>
+  <text class="h" x="626" y="136">Your browser</text>
+  <text class="t" x="626" y="156">workspace tab at 127.0.0.1:8765;</text>
+  <text class="t" x="626" y="173">Chrome 116 or later for the</text>
+  <text class="t" x="626" y="190">unpacked extension, paired once</text>
+
+  <rect class="other" x="612" y="212" width="256" height="76" rx="10"/>
+  <text class="h" x="626" y="236">Optional programs</text>
+  <text class="tm" x="626" y="256">whisper-cli, espeak-ng</text>
+  <text class="t" x="626" y="276">Playwright Chromium, saved forms</text>
+
+  <rect class="other" x="612" y="300" width="256" height="84" rx="10"/>
+  <text class="h" x="626" y="324">Ollama daemon</text>
+  <text class="tm" x="626" y="344">127.0.0.1:11434</text>
+  <text class="t" x="626" y="364">models you install; cloud off</text>
+
+  <!-- Hardware -->
+  <rect class="other" x="320" y="404" width="256" height="100" rx="10"/>
+  <text class="h" x="336" y="428">CPU</text>
+  <text class="t" x="336" y="448">runs the package and SQLite;</text>
+  <text class="t" x="336" y="465">speech recognition runs here</text>
+  <text class="t" x="336" y="482">too (whisper.cpp with -ng)</text>
+
+  <rect x="612" y="404" width="256" height="100" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-dasharray="5 4"/>
+  <text class="h" x="626" y="428">GPU, optional</text>
+  <text class="t" x="626" y="448">Apple Metal or NVIDIA CUDA,</text>
+  <text class="t" x="626" y="465">used only through Ollama, which</text>
+  <text class="t" x="626" y="482">decides placement</text>
+  <path d="M740 384 V402" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#ag)"/>
+
+  <!-- Internet -->
+  <rect x="16" y="544" width="868" height="98" rx="14" fill="#fff1f2" stroke="#fda4af" stroke-dasharray="6 5"/>
+  <text class="region" x="32" y="566" style="fill:#be123c">INTERNET</text>
+  <rect class="net" x="196" y="556" width="380" height="76" rx="10"/>
+  <text class="h" x="210" y="579">Public job boards</text>
+  <text class="tm" x="210" y="599">boards-api.greenhouse.io, api.lever.co,</text>
+  <text class="tm" x="210" y="618">api.eu.lever.co, api.ashbyhq.com</text>
+  <rect class="net" x="612" y="556" width="256" height="76" rx="10"/>
+  <text class="h" x="626" y="579">Profile import</text>
+  <text class="tm" x="626" y="599">api.github.com</text>
+  <text class="t" x="626" y="618">or one portfolio host you name</text>
+  <path d="M120 370 V542" stroke="#be123c" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <text class="lab" x="130" y="420" style="fill:#be123c">HTTPS GET</text>
+  <text class="t" x="130" y="437">allowlisted hosts,</text>
+  <text class="t" x="130" y="454">no credentials</text>
+
+  <!-- Training, kept apart -->
+  <rect x="16" y="664" width="868" height="150" rx="14" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="2 4"/>
+  <text class="region" x="32" y="688">ONE-OFF DISTILLATION TRAINING</text>
+  <text class="regionnote" x="290" y="688">not part of the runtime; the fine-tuned weights are not published</text>
+  <rect class="other" x="32" y="702" width="190" height="74" rx="10"/>
+  <text class="lab" x="46" y="724">Teacher labels</text>
+  <text class="t" x="46" y="742">public postings</text>
+  <text class="t" x="46" y="760">GPU cluster, 4 × H100</text>
+  <rect class="other" x="248" y="702" width="190" height="74" rx="10"/>
+  <text class="lab" x="262" y="724">LoRA fine-tuning</text>
+  <text class="t" x="262" y="742">of a Qwen3 4B student</text>
+  <text class="t" x="262" y="760">GPU cluster, 1 × H100</text>
+  <rect class="other" x="464" y="702" width="190" height="74" rx="10"/>
+  <text class="lab" x="478" y="724">Merge and quantize</text>
+  <text class="t" x="478" y="742">to a Q4_K_M GGUF file</text>
+  <text class="t" x="478" y="760">GPU cluster</text>
+  <rect class="other" x="680" y="702" width="188" height="74" rx="10"/>
+  <text class="lab" x="694" y="724">Import by hand</text>
+  <text class="t" x="694" y="742">into the owner's own</text>
+  <text class="t" x="694" y="760">Ollama, for evaluation</text>
+  <path d="M222 739 H246" stroke="#64748b" stroke-width="2" marker-end="url(#ag)"/>
+  <path d="M438 739 H462" stroke="#64748b" stroke-width="2" marker-end="url(#ag)"/>
+  <path d="M654 739 H678" stroke="#64748b" stroke-width="2" marker-end="url(#ag)"/>
+  <text class="t" x="32" y="801">The application has no special path for this model: any model is an Ollama tag named in the configuration.</text>
+</svg>

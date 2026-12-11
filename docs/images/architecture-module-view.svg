@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="862" viewBox="0 0 900 862" role="img" aria-labelledby="title desc">
+  <title id="title">Module view of Job-Hunt Copilot</title>
+  <desc id="desc">The packages in src/jobcopilot arranged in five layers, entry points, services, domain, adapters and foundation, with the main uses relations and the imports that go against the layering.</desc>
+  <defs>
+    <marker id="use" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="odd" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#be123c"/>
+    </marker>
+    <style>
+      text { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; fill: #111827; }
+      .title { font-size: 20px; font-weight: 700; }
+      .sub { font-size: 14px; fill: #4b5563; }
+      .layer { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; fill: #4f46e5; }
+      .name { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 14px; font-weight: 700; }
+      .desc { font-size: 13px; fill: #4b5563; }
+      .note { font-size: 13px; fill: #374151; }
+      .rose { fill: #be123c; }
+      .band { fill: #f8fafc; stroke: #e5e7eb; }
+      .box { fill: #ffffff; stroke: #cbd5e1; }
+      .use { stroke: #4f46e5; stroke-width: 1.75; fill: none; marker-end: url(#use); }
+      .via { stroke: #4f46e5; stroke-width: 1.75; fill: none; stroke-dasharray: 5 4; marker-end: url(#use); }
+      .odd { stroke: #be123c; stroke-width: 1.75; fill: none; stroke-dasharray: 5 4; marker-end: url(#odd); }
+      .both { marker-start: url(#odd); }
+    </style>
+  </defs>
+
+  <rect width="900" height="862" fill="#ffffff"/>
+  <text class="title" x="20" y="36">Module view</text>
+  <text class="sub" x="20" y="58">Packages in src/jobcopilot, by layer. Arrows point from a package to a package it uses.</text>
+
+  <!-- Layer bands -->
+  <rect class="band" x="20" y="76" width="860" height="110" rx="12"/>
+  <rect class="band" x="20" y="218" width="860" height="110" rx="12"/>
+  <rect class="band" x="20" y="360" width="860" height="110" rx="12"/>
+  <rect class="band" x="20" y="502" width="860" height="110" rx="12"/>
+  <rect class="band" x="20" y="644" width="860" height="110" rx="12"/>
+  <text class="layer" x="36" y="98">ENTRY POINTS</text>
+  <text class="layer" x="36" y="240">SERVICES</text>
+  <text class="layer" x="36" y="382">DOMAIN</text>
+  <text class="layer" x="36" y="524">ADAPTERS</text>
+  <text class="layer" x="36" y="666">FOUNDATION</text>
+
+  <!-- Entry points -->
+  <rect class="box" x="36" y="108" width="280" height="66" rx="8"/>
+  <text class="name" x="48" y="132">ui</text>
+  <text class="desc" x="48" y="151">FastAPI app and its request checks,</text>
+  <text class="desc" x="48" y="167">extension pairing, web assets</text>
+
+  <rect class="box" x="336" y="108" width="148" height="66" rx="8"/>
+  <text class="name" x="348" y="132">cli</text>
+  <text class="desc" x="348" y="151">Typer commands;</text>
+  <text class="desc" x="348" y="167">also calls domain</text>
+
+  <rect class="box" x="512" y="108" width="122" height="66" rx="8"/>
+  <text class="name" x="524" y="132">terminal</text>
+  <text class="desc" x="524" y="151">Rich tables,</text>
+  <text class="desc" x="524" y="167">else JSON</text>
+
+  <rect class="box" x="650" y="108" width="96" height="66" rx="8"/>
+  <text class="name" x="662" y="132">demo</text>
+  <text class="desc" x="662" y="151">sample</text>
+  <text class="desc" x="662" y="167">workspace</text>
+
+  <rect class="box" x="758" y="108" width="106" height="66" rx="8"/>
+  <text class="name" x="770" y="132">evaluation</text>
+  <text class="desc" x="770" y="151">jhc eval,</text>
+  <text class="desc" x="770" y="167">datasets</text>
+
+  <!-- Services -->
+  <rect class="box" x="36" y="250" width="162" height="66" rx="8"/>
+  <text class="name" x="48" y="274">workspace_filters</text>
+  <text class="desc" x="48" y="293">fit, employer and</text>
+  <text class="desc" x="48" y="309">work-type filters</text>
+
+  <rect class="box" x="230" y="250" width="250" height="66" rx="8"/>
+  <text class="name" x="242" y="274">workspace</text>
+  <text class="desc" x="242" y="293">Workspace backend, ranking cache;</text>
+  <text class="desc" x="242" y="309">uses most domain packages</text>
+
+  <rect class="box" x="520" y="250" width="160" height="66" rx="8"/>
+  <text class="name" x="532" y="274">apply</text>
+  <text class="desc" x="532" y="293">Manual packets,</text>
+  <text class="desc" x="532" y="309">gated form filling</text>
+
+  <rect class="box" x="720" y="250" width="144" height="66" rx="8"/>
+  <text class="name" x="732" y="274">agent</text>
+  <text class="desc" x="732" y="293">assistant loop,</text>
+  <text class="desc" x="732" y="309">read-only tools</text>
+
+  <!-- Domain -->
+  <rect class="box" x="36" y="392" width="100" height="66" rx="8"/>
+  <text class="name" x="48" y="416">extract</text>
+  <text class="desc" x="48" y="435">fields with</text>
+  <text class="desc" x="48" y="451">exact quotes</text>
+
+  <rect class="box" x="151" y="392" width="100" height="66" rx="8"/>
+  <text class="name" x="163" y="416">profile</text>
+  <text class="desc" x="163" y="435">evidence and</text>
+  <text class="desc" x="163" y="451">its labels</text>
+
+  <rect class="box" x="266" y="392" width="100" height="66" rx="8"/>
+  <text class="name" x="278" y="416">ingest</text>
+  <text class="desc" x="278" y="435">store jobs,</text>
+  <text class="desc" x="278" y="451">duplicates</text>
+
+  <rect class="box" x="400" y="392" width="100" height="66" rx="8"/>
+  <text class="name" x="412" y="416">match</text>
+  <text class="desc" x="412" y="435">filters, fit,</text>
+  <text class="desc" x="412" y="451">gaps, people</text>
+
+  <rect class="box" x="534" y="392" width="100" height="66" rx="8"/>
+  <text class="name" x="546" y="416">graph</text>
+  <text class="desc" x="546" y="435">skills graph</text>
+  <text class="desc" x="546" y="451">(NetworkX)</text>
+
+  <rect class="box" x="649" y="392" width="100" height="66" rx="8"/>
+  <text class="name" x="661" y="416">tracker</text>
+  <text class="desc" x="661" y="435">mail to</text>
+  <text class="desc" x="661" y="451">applications</text>
+
+  <rect class="box" x="764" y="392" width="100" height="66" rx="8"/>
+  <text class="name" x="776" y="416">draft</text>
+  <text class="desc" x="776" y="435">drafts that</text>
+  <text class="desc" x="776" y="451">cite evidence</text>
+
+  <!-- Adapters -->
+  <rect class="box" x="36" y="534" width="140" height="66" rx="8"/>
+  <text class="name" x="48" y="558">voice</text>
+  <text class="desc" x="48" y="577">whisper.cpp and</text>
+  <text class="desc" x="48" y="593">eSpeak NG runners</text>
+
+  <rect class="box" x="196" y="534" width="228" height="66" rx="8"/>
+  <text class="name" x="208" y="558">sources</text>
+  <text class="desc" x="208" y="577">board readers, HTTPS transport,</text>
+  <text class="desc" x="208" y="593">captured pages</text>
+
+  <rect class="box" x="448" y="534" width="416" height="66" rx="8"/>
+  <text class="name" x="460" y="558">llm</text>
+  <text class="desc" x="460" y="577">Ollama adapters: loopback JSON client,</text>
+  <text class="desc" x="460" y="593">generator, embedder, pinned model revision</text>
+
+  <!-- Foundation -->
+  <rect class="box" x="36" y="676" width="264" height="66" rx="8"/>
+  <text class="name" x="48" y="700">runtime</text>
+  <text class="desc" x="48" y="719">Generator, Transcriber and</text>
+  <text class="desc" x="48" y="735">Synthesizer protocols</text>
+
+  <rect class="box" x="324" y="676" width="236" height="66" rx="8"/>
+  <text class="name" x="336" y="700">config</text>
+  <text class="desc" x="336" y="719">TOML settings; model endpoints</text>
+  <text class="desc" x="336" y="735">must be loopback</text>
+
+  <rect class="box" x="584" y="676" width="120" height="66" rx="8"/>
+  <text class="name" x="596" y="700">db</text>
+  <text class="desc" x="596" y="719">SQLite and</text>
+  <text class="desc" x="596" y="735">migrations</text>
+
+  <rect class="box" x="728" y="676" width="136" height="66" rx="8"/>
+  <text class="name" x="740" y="700">attestation</text>
+  <text class="desc" x="740" y="719">legal-question</text>
+  <text class="desc" x="740" y="735">check</text>
+
+  <!-- Entry points to services -->
+  <path class="use" d="M150 174 V248"/>
+  <path class="via" d="M258 174 V248"/>
+  <text class="note" x="252" y="209" text-anchor="end">UiBackend</text>
+  <text class="note" x="252" y="225" text-anchor="end">protocol</text>
+  <path class="odd" d="M298 250 V176"/>
+  <text class="note rose" x="306" y="209">imports</text>
+  <text class="note rose" x="306" y="225">ui.pairing</text>
+  <path class="use" d="M444 174 V248"/>
+  <path class="use" d="M484 141 H510"/>
+
+  <!-- Inside services -->
+  <path class="use" d="M230 283 H200"/>
+  <path class="odd both" d="M481 283 H519"/>
+  <path class="odd both" d="M681 283 H719"/>
+
+  <!-- Services to domain -->
+  <path class="use" d="M444 316 V390"/>
+  <path class="use" d="M814 316 V390"/>
+
+  <!-- Inside domain -->
+  <path class="odd both" d="M367 425 H399"/>
+  <path class="odd both" d="M501 425 H533"/>
+
+  <!-- Domain to adapters -->
+  <path class="use" d="M224 458 V532"/>
+  <path class="odd both" d="M316 459 V533"/>
+  <path class="use" d="M474 458 V532"/>
+  <path class="use" d="M814 458 V532"/>
+
+  <!-- Adapters to foundation -->
+  <path class="use" d="M150 600 V674"/>
+  <path class="use" d="M500 600 V674"/>
+  <path class="use" d="M470 600 V632 H270 V674"/>
+
+  <!-- Legend -->
+  <path class="use" d="M24 786 H62"/>
+  <text class="note" x="72" y="791">uses; main relations only, the full table is in docs/architecture.md</text>
+  <path class="via" d="M24 810 H62"/>
+  <text class="note" x="72" y="815">calls through a protocol without importing it</text>
+  <path class="odd both" d="M26 834 H60"/>
+  <text class="note" x="72" y="839">imports against the layering, or two packages that import each other</text>
+</svg>
