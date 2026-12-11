@@ -54,16 +54,52 @@ only the roles that pass your own settings.
 
 ## Install
 
-Job-Hunt Copilot needs Python 3.12 or later. The easiest route is
-[uv](https://docs.astral.sh/uv/getting-started/installation/), which installs
-Python for you if it is missing. Any one of these commands installs the `jhc`
-command straight from GitHub:
+Job-Hunt Copilot runs on macOS, Linux and Windows and needs Python 3.12 or
+later. Type the commands below in a terminal: **Terminal** on macOS, your
+terminal app on Linux, or **PowerShell** (or Windows Terminal) on Windows. Only
+the setup in step 1 differs between systems; every `jhc` command after it is the
+same on all three.
+
+### 1. Install uv and git
+
+[uv](https://docs.astral.sh/uv/getting-started/installation/) installs Python
+for you if it is missing.
+
+**macOS and Linux**
+
+```sh
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+**Windows (PowerShell)**
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+Then close the terminal and open a new one, so it can find `uv`.
+
+Installing from GitHub also needs [git](https://git-scm.com/install/), if you
+do not have it yet:
+
+| System | Command |
+| --- | --- |
+| macOS | `xcode-select --install` (or `brew install git`) |
+| Linux | your package manager, for example `sudo apt install git` or `sudo dnf install git` |
+| Windows | `winget install --id Git.Git -e --source winget`, or the [Git for Windows installer](https://git-scm.com/install/windows) |
+
+### 2. Install Job-Hunt Copilot
+
+Any one of these commands installs the `jhc` command straight from GitHub; they
+work the same on every system:
 
 ```sh
 uv tool install git+https://github.com/MUmairAB/job-hunt-open-source-package
 pipx install git+https://github.com/MUmairAB/job-hunt-open-source-package
 python -m pip install git+https://github.com/MUmairAB/job-hunt-open-source-package
 ```
+
+On Windows, use `py -m pip` if the `python` command is not found.
 
 To try it without installing anything permanently, run it through `uvx`:
 
@@ -73,7 +109,7 @@ uvx --from git+https://github.com/MUmairAB/job-hunt-open-source-package jhc demo
 
 Installing needs network access; the demo and everything below run offline. To
 work on the code, clone the repository and run each command through `uv run`
-instead, for example `jhc demo`; [contributing](CONTRIBUTING.md) has the
+instead, for example `uv run jhc demo`; [contributing](CONTRIBUTING.md) has the
 details.
 
 ## Try the demo
@@ -83,6 +119,8 @@ Build a demo workspace in the current directory:
 ```sh
 jhc demo
 ```
+
+Paths such as `jhc-demo/config.toml` below work as written on Windows too.
 
 `jhc demo` creates a `jhc-demo/` directory holding a configuration and a
 database for a fictional candidate, Avery Synthetic: 30 synthetic postings at
@@ -142,27 +180,6 @@ elsewhere, pass a new or empty directory: `jhc demo path/to/dir`.
 
 ## How it works
 
-```mermaid
-flowchart LR
-  Boards[Public ATS boards] --> Ingest[Normalize and deduplicate]
-  Pasted[Pasted text and Chrome extension captures] --> Ingest
-  Ingest --> Extract[Extract fields with exact quotes]
-  Profile[CV, LinkedIn export, GitHub, portfolio, notes] --> Evidence[Evidence you confirm]
-  Mail[Mailbox export] --> Tracker[Label email and link applications]
-  Extract --> Store[(SQLite)]
-  Evidence --> Store
-  Tracker --> Store
-  Store --> Match[Match, gaps, referrals, digest]
-  Store --> Assist[Assistant and cited drafts]
-  Match --> Interface[CLI, local web UI and Chrome extension]
-  Assist --> Interface
-  Interface --> Apply[Manual packets and gated form filling]
-  Models[Local models through Ollama] -.-> Extract
-  Models -.-> Match
-  Models -.-> Assist
-  Speech[Optional local speech] -.-> Interface
-```
-
 Postings come from public applicant-tracking boards (Greenhouse, Lever and
 Ashby), from pasted text, or from the page open in Chrome through the extension. A local model extracts each posting's title, skills,
 seniority, remote type, location, years of experience and visa terms, quoting the
@@ -182,64 +199,69 @@ text.
 
 Job-Hunt Copilot is one Python package, `jobcopilot`, with a `jhc` command line,
 a local web workspace and a Chrome extension. The
-[architecture](docs/architecture.md) describes it in three structures, and
+[architecture](docs/architecture.md) describes it in three views, with the
+complete tables and a sequence diagram for each
+[runtime scenario](docs/architecture.md#runtime-scenarios), and
 [architecture design](docs/design.md) explains the decisions and open risks.
 
-### Module structure
+### Module View
 
-```mermaid
-flowchart TB
-  entry["cli, ui, demo, evaluation"] --> services["workspace, apply, agent"]
-  services --> domain["ingest, extract, profile, match, graph, tracker, draft"]
-  domain --> adapters["sources, llm, voice"]
-  adapters --> base["config, runtime, db, attestation"]
-```
+![Module view: the packages in src/jobcopilot in five layers, entry points, services, domain, adapters and foundation, with the main uses relations](docs/images/architecture-module-view.png)
 
-Each package owns one part of the job search, and the layers follow the real
-imports: a package uses its own layer or the ones below. Domain packages take an
-open SQLite connection and own their SQL; the schema lives in numbered files in
-`src/jobcopilot/db/migrations/`. The few exceptions to the layering are listed
-in the [module structure](docs/architecture.md#module-structure).
+Each package owns one part of the job search, and a package uses packages in
+its own layer or below. The real imports follow that rule except where the
+figure marks them in rose: `workspace` imports `ui.pairing`, and five pairs of
+packages, including `sources` and `ingest`, import each other. The web UI
+reaches `Workspace` through the `UiBackend` protocol rather than an import.
+Domain packages take an open SQLite connection and own their SQL; the schema
+lives in numbered files in `src/jobcopilot/db/migrations/`.
 
-### Component and connector structure
+### Component & Connector View (Runtime)
 
-```mermaid
-flowchart LR
-  page["Web workspace"] -->|"loopback, session capability"| server["jhc serve"]
-  ext["Chrome extension"] -->|"loopback, paired token"| server
-  cli["jhc CLI"] --> db[("SQLite")]
-  server --> db
-  server -->|"loopback, cloud off"| ollama["Ollama"]
-  cli -->|"loopback, cloud off"| ollama
-  server -->|"subprocess"| speech["whisper.cpp, eSpeak NG"]
-  cli -->|"HTTPS GET, allowlist"| boards["Greenhouse, Lever, Ashby"]
-```
+![Component and connector view: the browser with the web workspace page and the Chrome extension, jhc serve, the jhc CLI, the SQLite files, Ollama, speech subprocesses, Chromium for saved forms and the public job boards, joined by numbered connectors](docs/images/architecture-runtime-view.png)
 
-The web server binds `127.0.0.1` and accepts browser requests only with a
-capability created for each run; the extension uses its own token from a
-one-time pairing code. Model calls go only to a loopback Ollama daemon that
-reports its cloud features disabled, and speech engines run as local
-subprocesses. Board reads use an HTTPS transport with an exact host allowlist,
-DNS checks and request budgets.
+`jhc serve` binds `127.0.0.1` and accepts browser requests only with a
+capability created for each run, after checking the Host, Origin and Sec-Fetch
+headers; the extension uses its own token from a one-time pairing code. The
+server and the CLI share the SQLite files and call a loopback Ollama server
+that must report its cloud features disabled, and speech engines run as local
+subprocesses. Only the CLI reaches the internet, through an HTTPS transport
+with an exact host allowlist and size limits; LinkedIn and Indeed are never
+fetched.
 
-### Allocation structure
+### Allocation View (Deployment)
 
-```mermaid
-flowchart LR
-  subgraph pc["Your computer"]
-    jhc["jhc and jhc serve"] --> data[("data_dir")]
-    jhc --> ollama["Ollama, optional GPU"]
-    chrome["Chrome extension"] --> jhc
-  end
-  jhc -->|"HTTPS GET"| boards["Public ATS boards"]
-```
+![Allocation view: on your computer, the Python package, the private data_dir, the browser with the Chrome extension, Ollama, optional speech programs and Chromium, the CPU and an optional GPU; on the internet, the public job boards; kept apart, the one-off distillation training](docs/images/architecture-deployment-view.png)
 
-Everything runs on your computer; there is no hosted service, and private files
-stay in `data_dir`. A GPU is optional and used through Ollama. The wheel ships
-the package with its migrations, web assets, evaluation datasets, demo data and
-the extension. Contributors can pick an area from the
+Everything runs on your computer, there is no hosted service, and private
+files stay in `data_dir`: the SQLite database, the embeddings cache, temporary
+speech files, digests and application packets, and by default the
+configuration. A GPU is optional and used only through Ollama. The distillation
+experiment that fine-tuned a small extraction model ran once on a GPU cluster;
+it is not part of the runtime, and its weights are not published. Contributors
+can pick an area from the
 [work-assignment table](docs/architecture.md#work-assignment), which lists the
 tests that cover each.
+
+### How it works at run time
+
+![Saving a posting from a careers page, step by step, with screenshots of the extension popup](docs/images/how-it-works-save-posting.png)
+
+The extension reads the open tab once after you click, `jhc serve` checks the
+paired token and stores the posting you reviewed, and the popup shows its fit,
+filters, evidence and the people you know there.
+
+![Collecting a public board with jhc fetch, then filtering the stored roles in the web workspace, with a screenshot of the Jobs view](docs/images/how-it-works-collect-and-filter.png)
+
+`jhc fetch` stores a whole public board in one transaction or nothing, and the
+web workspace ranks the stored jobs once and filters that ranking by fit,
+employer and work type.
+
+![Ranking a job and explaining its fit, with screenshots of a job in the web workspace and jhc match in a terminal](docs/images/how-it-works-rank-and-explain.png)
+
+Skill coverage backed by confirmed evidence and a title match give each job its
+fit, roles that fail a hard filter rank last, and every matched skill names the
+evidence behind it.
 
 ## Results
 

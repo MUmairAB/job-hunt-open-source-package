@@ -55,7 +55,10 @@ breaks one of them will not be merged, however useful it is otherwise.
 
 You need [git](https://git-scm.com/downloads) and
 [uv](https://docs.astral.sh/uv/getting-started/installation/). uv installs
-Python 3.12 if it is missing.
+Python 3.12 if it is missing. The README's
+[install steps](README.md#1-install-uv-and-git) give the commands for macOS,
+Linux and Windows. On Windows, run the commands below in PowerShell; they are
+the same on every system.
 
 ```sh
 git clone https://github.com/MUmairAB/job-hunt-open-source-package.git
