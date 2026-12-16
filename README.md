@@ -12,14 +12,9 @@ experimental; see the [results](docs/results.md).
 
 ## See it working
 
-[![Title frame of the demo video: Job-Hunt Copilot, a local job-search assistant](docs/images/demo-poster.png)](docs/media/demo.mp4)
-
-The [five-and-a-half-minute demo video](docs/media/demo.mp4) (MP4, 15 MB) shows the whole
-flow: installing it from a terminal, the two ways to use it, a tour of the
-browser workspace, setting up the Chrome extension, and using it with real
-postings. The demo uses sample postings and a fictional candidate; the last part
-uses real public postings from Anthropic's careers board as an example, with no
-affiliation.
+These screenshots come from the demo workspace, which uses sample postings and a
+fictional candidate. The last two use real public postings from Anthropic's
+careers board as an example, with no affiliation.
 
 <table>
 <tr>
