@@ -212,6 +212,12 @@ def test_extension_pairs_captures_saves_and_shows_fit(tmp_path: Path) -> None:
                     "async (address) => (await chrome.tabs.query({url: address}))[0].id", page.url
                 )
                 assert start_popup(popup, tab_id) == "review"
+                # Paste mode empties the read fields but keeps the tab's address as the reference.
+                popup.click("#paste")
+                popup.wait_for_selector('body[data-state="paste"]')
+                assert popup.input_value("#title") == popup.input_value("#text") == ""
+                assert popup.input_value("#url") == page.url
+                assert start_popup(popup, tab_id) == "review"
                 popup.click("#review-form button")
                 assert "https address" in popup.inner_text("#message")
                 popup.fill("#url", SAVED_URL)
@@ -228,6 +234,9 @@ def test_extension_pairs_captures_saves_and_shows_fit(tmp_path: Path) -> None:
                 blocked = {"id": tab_id, "url": "https://www.linkedin.com/jobs/view/1"}
                 assert start_popup(popup, blocked) == "paste"
                 assert "LinkedIn or Indeed" in popup.inner_text("#message")
+                # The address is only a reference: filled in, never read or opened.
+                assert popup.input_value("#url") == blocked["url"]
+                assert popup.input_value("#text") == ""
 
                 # The page reader refuses LinkedIn even if a tab moves there after a click.
                 context.route(

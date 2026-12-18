@@ -12,6 +12,9 @@ const SOURCES = {
 const SECTIONS = ["setup", "review", "job"];
 const FIELDS = ["title", "company", "location", "url", "text"];
 let settings = { server: DEFAULT_SERVER, token: "" };
+// The open tab's address. The paste form offers it as the posting's reference, because
+// the popup closes when the user clicks the page to copy it. It is never opened.
+let tabAddress = "";
 
 const byId = (id) => document.getElementById(id);
 
@@ -46,7 +49,7 @@ function showReview(preview) {
 }
 
 function showPaste(note, problem = false) {
-  fillReview({});
+  fillReview({ url: tabAddress });
   byId("review-note").textContent =
     "Paste the posting text and fill in its details. The address is kept as a reference and never opened.";
   say(note, problem);
@@ -150,6 +153,7 @@ function showJob(job, heading) {
 }
 
 export async function start(tab) {
+  tabAddress = tab && isWebPage(tab.url) ? tab.url : "";
   settings = await loadSettings();
   if (!settings.token) return showSetup("");
   say("Connecting…");

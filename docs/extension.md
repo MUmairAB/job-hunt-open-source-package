@@ -61,11 +61,14 @@ the `jhc extract` command to run. Opening the popup again on a posting saved at
 the same address shows its current fit.
 
 **Paste the posting instead** clears the form so you can paste text and type the
-details yourself. Use it on LinkedIn and Indeed: the extension never reads their
-pages, including their country domains, `lnkd.in` links, translation and AMP
-proxies, and archived copies whose address contains theirs. It checks the address
-again inside the page before reading anything. You may still paste a posting
-from them as text, with its address as a reference.
+details yourself. It keeps the open tab's address as the posting address, since the
+popup closes when you click the page; the address is a reference and is never
+opened. Use it on LinkedIn and Indeed: the extension never reads their pages,
+including their country domains, `lnkd.in` links, translation and AMP proxies, and
+archived copies whose address contains theirs. It checks the address again inside
+the page before reading anything. There the popup opens on the paste form with the
+tab's address filled in: copy the posting's text, click the toolbar button, paste
+the text and fill in the title and employer.
 
 ## Privacy and boundaries
 
@@ -94,8 +97,9 @@ The extension does not extract fields, draft text or fill application forms.
 An optional browser test loads the unpacked extension in Chromium against the
 local web server, built as `jhc serve` builds it, on a demo workspace. It pairs
 the extension, reads seven synthetic pages, saves a posting, and checks the fit,
-contacts, the LinkedIn refusals and unpairing. It also checks that an extension
-page cannot fetch the workspace page while the workspace still loads in a tab.
+contacts, the LinkedIn refusals, the paste form's address and unpairing. It also
+checks that an extension page cannot fetch the workspace page while the workspace
+still loads in a tab.
 The test needs the optional `browser` dependencies:
 
 ```sh
